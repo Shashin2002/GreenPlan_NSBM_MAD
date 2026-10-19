@@ -423,20 +423,20 @@ Messages describe publication of existing feature source, not fictional authorsh
 
 ### Maintainer bootstrap (instructions only; no push performed)
 
-An empty remote has no main/dev to clone. One maintainer must seed it first. On this local tree, Shashin's five foundation commits can be created on `feature/shashin-foundation`; startup/DI remain deferred. To publish a minimal main first, use a separate clean clone and copy ONLY README.md, CONTRIBUTING.md, COMMIT_PLAN.md, LICENSE and .gitignore from the handover. Commit as yourself, push main, branch dev from it, and push dev. Open Shashin's foundation PR to dev afterward. Identical documentation already in the seed should not be recopied as duplicate work. Seed commit is a real setup commit in addition to the module checklist.
+An empty remote has no main/dev to clone. Shashin's five foundation commits have been created locally on `feature/shashin-foundation`; startup/DI remain deferred. The first local commit is the documentation seed (including attribution, handover metadata and the packaging tool). Have another member review that seed before publishing it. Create main and dev at that SAME root commit, then publish the foundation branch and open its PR to dev for commits 2–5. Do not independently initialize main in another clone: unrelated root commits prevent normal pull requests. These commands are future instructions only; no remote was configured or pushed by the preparation work.
 
 ```powershell
-git clone https://github.com/Shashin2002/GreenPlan_NSBM_MAD.git GreenPlan-bootstrap
-cd GreenPlan-bootstrap
-git config user.name "Shashin Sandeepa"
-git config user.email "shashinsandeepa2002@gmail.com"
-git checkout -b main
-# Copy only the five seed files listed above into this clone.
-git add README.md CONTRIBUTING.md COMMIT_PLAN.md LICENSE .gitignore
-git commit -m "docs: initialize project attribution and contribution plan"
+# Run in the existing local project with the five foundation commits.
+git remote add origin https://github.com/Shashin2002/GreenPlan_NSBM_MAD.git
+git ls-remote --heads origin
+# STOP if the remote is not empty; inspect and reconcile rather than force-push.
+$seedCommit = git rev-list --max-parents=0 feature/shashin-foundation
+git branch main $seedCommit
+git branch dev $seedCommit
 git push -u origin main
-git checkout -b dev
 git push -u origin dev
+git push -u origin feature/shashin-foundation
+# GitHub: PR feature/shashin-foundation -> dev; request M2 review.
 ```
 
 Do not recreate main if the remote is already initialized. Fetch and inspect first. Do not force-push. Configure main/dev to require PRs and one approval by someone other than the author. All feature work targets dev. Preserve individual feature commits with a merge commit instead of squash if the team wants the small commits visible.
@@ -448,6 +448,8 @@ Each member downloads their own ZIP under `handover/packages/`. Extract it to a 
 Commands below are for the named person on their own machine. Missing identities MUST be replaced first. No command sets any other person's authorship. Open each PR in the GitHub UI, base `dev`, compare your feature branch; include attribution, changed behavior, validation, limitations and a reviewer. Local repository preparation does not push anything automatically.
 
 ### M1: Shashin Sandeepa
+
+The five initial commits already exist locally. Do not recreate them with the commands below. Use the bootstrap procedure to publish their shared ancestry, then resume this same feature branch only for deferred commit 6 after all feature branches merge. The commands below also document the per-file grouping for a fresh handover; skip files already present in the seed and never create empty duplicate commits. The final foundation commit also includes a correction to these publishing instructions.
 
 ```powershell
 git clone https://github.com/Shashin2002/GreenPlan_NSBM_MAD.git GreenPlan-shashin

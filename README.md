@@ -105,4 +105,3 @@ Generate source-only packages with `python tools/prepare_handover.py`. Download 
 
 ## Acknowledgements and license
 
-This work contains pre-existing Smart Gebere source. The retained [MIT license](LICENSE) credits **Liben Adugna, copyright 2025**. Preserve that license and copyright in all substantial copies. The previous local Git remote was [chamodyha123/GreenHouse_mobile_app](https://github.com/chamodyha123/GreenHouse_mobile_app), an immediate source location; the exact upstream URL for Liben Adugna's original project has not been established here. Confirm and add it when known. Do not describe this nine-person publication plan as the original development history or replace the original copyright.

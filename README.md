@@ -90,12 +90,12 @@ These are validation instructions, not a claim that this new handover has passed
 | Member | Supplied GitHub / contact | Proposed area |
 |---|---|---|
 | Shashin Sandeepa | Shashin2002 / shashinsandeepa2002@gmail.com | Foundation and final wiring |
-| Chamoth (full name pending) | Username pending / peshanchamoth759@gmail.com | Authentication |
+| Chamodyha Peshan | chamodyha123 / peshanchamoth759@gmail.com | Authentication |
 | Sachintha Dilshan | dilshan24142 / dilshans626@gmail.com | Dashboard and privacy |
-| Member 4 (name pending) | Username pending / sudeesharavisara2@gmail.com | Crop management |
-| Member 5 (name pending) | Username pending / wijesekarahansi85@gmail.com | Scheduling |
-| Member 6 (name pending) | Madushi200310 (confirm) / email pending | Crop health |
-| Member 7 (name pending) | kavishka608 / kavishkadewduni@gmail.com | Weather, mapping and yield |
+| Sudeesha Ravisara | sudeesharavisara2-sys / sudeesharavisara2@gmail.com | Crop management |
+| Madushi Wijesekara | Madushi200310 / wijesekarahansi85@gmail.com | Scheduling |
+| Member 6 (details missing) | All details pending | Crop health |
+| Kavishka Dewduni | kavishka608 / kavishkadewduni@gmail.com | Weather, mapping and yield |
 | Member 8 | All details pending | Farm business |
 | Member 9 | All details pending | Settings and knowledge |
 

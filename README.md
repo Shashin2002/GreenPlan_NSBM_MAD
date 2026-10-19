@@ -94,7 +94,6 @@ These are validation instructions, not a claim that this new handover has passed
 | Sachintha Dilshan | dilshan24142 / dilshans626@gmail.com | Dashboard and privacy |
 | Sudeesha Ravisara | sudeesharavisara2-sys / sudeesharavisara2@gmail.com | Crop management |
 | Madushi Wijesekara | Madushi200310 / wijesekarahansi85@gmail.com | Scheduling |
-| Member 6 (details missing) | All details pending | Crop health |
 | Kavishka Dewduni | kavishka608 / kavishkadewduni@gmail.com | Weather, mapping and yield |
 | Member 8 | All details pending | Farm business |
 | Member 9 | All details pending | Settings and knowledge |

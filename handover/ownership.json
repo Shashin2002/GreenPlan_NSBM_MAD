@@ -217,9 +217,9 @@
     },
     {
       "id": "M2",
-      "name": "Chamoth (full name unconfirmed)",
+      "name": "Chamodyha Peshan",
       "short": "chamoth",
-      "username": "TBD_CHAMOTH_USERNAME",
+      "username": "chamodyha123",
       "email": "peshanchamoth759@gmail.com",
       "module": "authentication",
       "branch": "feature/chamoth-authentication",
@@ -324,12 +324,12 @@
     },
     {
       "id": "M4",
-      "name": "Member 4 (name unconfirmed)",
-      "short": "member4",
-      "username": "TBD_MEMBER4_USERNAME",
+      "name": "Sudeesha Ravisara",
+      "short": "sudeesha",
+      "username": "sudeesharavisara2-sys",
       "email": "sudeesharavisara2@gmail.com",
       "module": "crop-management",
-      "branch": "feature/member4-crop-management",
+      "branch": "feature/sudeesha-crop-management",
       "commits": [
         {
           "message": "feat: add farmer crop field and week entities",
@@ -380,12 +380,12 @@
     },
     {
       "id": "M5",
-      "name": "Member 5 (name unconfirmed)",
-      "short": "member5",
-      "username": "TBD_MEMBER5_USERNAME",
+      "name": "Madushi Wijesekara",
+      "short": "madushi",
+      "username": "Madushi200310",
       "email": "wijesekarahansi85@gmail.com",
       "module": "scheduling",
-      "branch": "feature/member5-scheduling",
+      "branch": "feature/madushi-scheduling",
       "commits": [
         {
           "message": "feat: generate crop schedules with Gemini",
@@ -423,9 +423,9 @@
     },
     {
       "id": "M6",
-      "name": "Member 6 (name unconfirmed)",
+      "name": "Member 6 (details missing)",
       "short": "member6",
-      "username": "Madushi200310 (confirm)",
+      "username": "TBD_MEMBER6_USERNAME",
       "email": "TBD_MEMBER6_EMAIL",
       "module": "crop-health",
       "branch": "feature/member6-crop-health",
@@ -460,12 +460,12 @@
     },
     {
       "id": "M7",
-      "name": "Member 7 (name unconfirmed)",
-      "short": "member7",
+      "name": "Kavishka Dewduni",
+      "short": "kavishka",
       "username": "kavishka608",
       "email": "kavishkadewduni@gmail.com",
       "module": "weather-yield-mapping",
-      "branch": "feature/member7-weather-yield-mapping",
+      "branch": "feature/kavishka-weather-yield-mapping",
       "commits": [
         {
           "message": "feat: add location and weather data services",

@@ -1,0 +1,594 @@
+{
+  "repository": "https://github.com/Shashin2002/GreenPlan_NSBM_MAD.git",
+  "notes": "Proposed publication and maintenance ownership, not original authorship. Identity placeholders must be confirmed.",
+  "members": [
+    {
+      "id": "M1",
+      "name": "Shashin Sandeepa",
+      "short": "shashin",
+      "username": "Shashin2002",
+      "email": "shashinsandeepa2002@gmail.com",
+      "module": "foundation",
+      "branch": "feature/shashin-foundation",
+      "commits": [
+        {
+          "message": "docs: document source attribution and team handover",
+          "files": [
+            "CHANGELOG.md",
+            "COMMIT_PLAN.md",
+            "CONTRIBUTING.md",
+            "LICENSE",
+            "README.md",
+            "docs/API_REFERENCE.md",
+            "docs/ARCHITECTURE.md",
+            "docs/ENTERPRISE_REVIEW.md",
+            "docs/FEATURES.md",
+            "docs/GREENPLAN_CLEANUP_AUDIT.md",
+            "docs/GREENPLAN_CLEANUP_REPORT.md",
+            "docs/GREENPLAN_FUTURE_MODULES.md",
+            "docs/GREENPLAN_PHASE1C_REPORT.md",
+            "docs/GREENPLAN_STABILIZATION_REPORT.md",
+            "docs/QUICK_REFERENCE_AM.md",
+            "docs/README.md",
+            "docs/SETUP.md",
+            "docs/USER_GUIDE.md",
+            "handover/HANDOVER.md",
+            "handover/ownership.json",
+            "test.md",
+            "tools/prepare_handover.py"
+          ]
+        },
+        {
+          "message": "chore: configure Flutter platform scaffolding and dependency locks",
+          "files": [
+            ".env.example",
+            ".github/workflows/ci.yml",
+            ".gitignore",
+            "analysis_options.yaml",
+            "android/.gitignore",
+            "android/app/build.gradle",
+            "android/app/src/debug/AndroidManifest.xml",
+            "android/app/src/main/AndroidManifest.xml",
+            "android/app/src/main/kotlin/com/example/smart_gebere/MainActivity.kt",
+            "android/app/src/main/res/drawable-v21/launch_background.xml",
+            "android/app/src/main/res/drawable/launch_background.xml",
+            "android/app/src/main/res/mipmap-hdpi/ic_launcher.png",
+            "android/app/src/main/res/mipmap-mdpi/ic_launcher.png",
+            "android/app/src/main/res/mipmap-xhdpi/ic_launcher.png",
+            "android/app/src/main/res/mipmap-xxhdpi/ic_launcher.png",
+            "android/app/src/main/res/mipmap-xxxhdpi/ic_launcher.png",
+            "android/app/src/main/res/values-night/styles.xml",
+            "android/app/src/main/res/values/styles.xml",
+            "android/app/src/profile/AndroidManifest.xml",
+            "android/build.gradle",
+            "android/gradle.properties",
+            "android/gradle/wrapper/gradle-wrapper.properties",
+            "android/settings.gradle",
+            "devtools_options.yaml",
+            "firebase.json",
+            "firestore.rules",
+            "ios/.gitignore",
+            "ios/Flutter/AppFrameworkInfo.plist",
+            "ios/Flutter/Debug.xcconfig",
+            "ios/Flutter/Release.xcconfig",
+            "ios/Runner.xcodeproj/project.pbxproj",
+            "ios/Runner.xcodeproj/project.xcworkspace/contents.xcworkspacedata",
+            "ios/Runner.xcodeproj/project.xcworkspace/xcshareddata/IDEWorkspaceChecks.plist",
+            "ios/Runner.xcodeproj/project.xcworkspace/xcshareddata/WorkspaceSettings.xcsettings",
+            "ios/Runner.xcodeproj/xcshareddata/xcschemes/Runner.xcscheme",
+            "ios/Runner.xcworkspace/contents.xcworkspacedata",
+            "ios/Runner.xcworkspace/xcshareddata/IDEWorkspaceChecks.plist",
+            "ios/Runner.xcworkspace/xcshareddata/WorkspaceSettings.xcsettings",
+            "ios/Runner/AppDelegate.swift",
+            "ios/Runner/Assets.xcassets/AppIcon.appiconset/Contents.json",
+            "ios/Runner/Assets.xcassets/AppIcon.appiconset/Icon-App-1024x1024@1x.png",
+            "ios/Runner/Assets.xcassets/AppIcon.appiconset/Icon-App-20x20@1x.png",
+            "ios/Runner/Assets.xcassets/AppIcon.appiconset/Icon-App-20x20@2x.png",
+            "ios/Runner/Assets.xcassets/AppIcon.appiconset/Icon-App-20x20@3x.png",
+            "ios/Runner/Assets.xcassets/AppIcon.appiconset/Icon-App-29x29@1x.png",
+            "ios/Runner/Assets.xcassets/AppIcon.appiconset/Icon-App-29x29@2x.png",
+            "ios/Runner/Assets.xcassets/AppIcon.appiconset/Icon-App-29x29@3x.png",
+            "ios/Runner/Assets.xcassets/AppIcon.appiconset/Icon-App-40x40@1x.png",
+            "ios/Runner/Assets.xcassets/AppIcon.appiconset/Icon-App-40x40@2x.png",
+            "ios/Runner/Assets.xcassets/AppIcon.appiconset/Icon-App-40x40@3x.png",
+            "ios/Runner/Assets.xcassets/AppIcon.appiconset/Icon-App-60x60@2x.png",
+            "ios/Runner/Assets.xcassets/AppIcon.appiconset/Icon-App-60x60@3x.png",
+            "ios/Runner/Assets.xcassets/AppIcon.appiconset/Icon-App-76x76@1x.png",
+            "ios/Runner/Assets.xcassets/AppIcon.appiconset/Icon-App-76x76@2x.png",
+            "ios/Runner/Assets.xcassets/AppIcon.appiconset/Icon-App-83.5x83.5@2x.png",
+            "ios/Runner/Assets.xcassets/LaunchImage.imageset/Contents.json",
+            "ios/Runner/Assets.xcassets/LaunchImage.imageset/LaunchImage.png",
+            "ios/Runner/Assets.xcassets/LaunchImage.imageset/LaunchImage@2x.png",
+            "ios/Runner/Assets.xcassets/LaunchImage.imageset/LaunchImage@3x.png",
+            "ios/Runner/Assets.xcassets/LaunchImage.imageset/README.md",
+            "ios/Runner/Base.lproj/LaunchScreen.storyboard",
+            "ios/Runner/Base.lproj/Main.storyboard",
+            "ios/Runner/Info.plist",
+            "ios/Runner/Runner-Bridging-Header.h",
+            "ios/RunnerTests/RunnerTests.swift",
+            "linux/.gitignore",
+            "linux/CMakeLists.txt",
+            "linux/flutter/CMakeLists.txt",
+            "linux/flutter/generated_plugin_registrant.cc",
+            "linux/flutter/generated_plugin_registrant.h",
+            "linux/flutter/generated_plugins.cmake",
+            "linux/main.cc",
+            "linux/my_application.cc",
+            "linux/my_application.h",
+            "macos/.gitignore",
+            "macos/Flutter/Flutter-Debug.xcconfig",
+            "macos/Flutter/Flutter-Release.xcconfig",
+            "macos/Flutter/GeneratedPluginRegistrant.swift",
+            "macos/Runner.xcodeproj/project.pbxproj",
+            "macos/Runner.xcodeproj/project.xcworkspace/xcshareddata/IDEWorkspaceChecks.plist",
+            "macos/Runner.xcodeproj/xcshareddata/xcschemes/Runner.xcscheme",
+            "macos/Runner.xcworkspace/contents.xcworkspacedata",
+            "macos/Runner.xcworkspace/xcshareddata/IDEWorkspaceChecks.plist",
+            "macos/Runner/AppDelegate.swift",
+            "macos/Runner/Assets.xcassets/AppIcon.appiconset/Contents.json",
+            "macos/Runner/Assets.xcassets/AppIcon.appiconset/app_icon_1024.png",
+            "macos/Runner/Assets.xcassets/AppIcon.appiconset/app_icon_128.png",
+            "macos/Runner/Assets.xcassets/AppIcon.appiconset/app_icon_16.png",
+            "macos/Runner/Assets.xcassets/AppIcon.appiconset/app_icon_256.png",
+            "macos/Runner/Assets.xcassets/AppIcon.appiconset/app_icon_32.png",
+            "macos/Runner/Assets.xcassets/AppIcon.appiconset/app_icon_512.png",
+            "macos/Runner/Assets.xcassets/AppIcon.appiconset/app_icon_64.png",
+            "macos/Runner/Base.lproj/MainMenu.xib",
+            "macos/Runner/Configs/AppInfo.xcconfig",
+            "macos/Runner/Configs/Debug.xcconfig",
+            "macos/Runner/Configs/Release.xcconfig",
+            "macos/Runner/Configs/Warnings.xcconfig",
+            "macos/Runner/DebugProfile.entitlements",
+            "macos/Runner/Info.plist",
+            "macos/Runner/MainFlutterWindow.swift",
+            "macos/Runner/Release.entitlements",
+            "macos/RunnerTests/RunnerTests.swift",
+            "pubspec.lock",
+            "pubspec.yaml",
+            "web/favicon.png",
+            "web/icons/Icon-192.png",
+            "web/icons/Icon-512.png",
+            "web/icons/Icon-maskable-192.png",
+            "web/icons/Icon-maskable-512.png",
+            "web/index.html",
+            "web/manifest.json",
+            "web/preview.json",
+            "windows/.gitignore",
+            "windows/CMakeLists.txt",
+            "windows/flutter/CMakeLists.txt",
+            "windows/flutter/generated_plugin_registrant.cc",
+            "windows/flutter/generated_plugin_registrant.h",
+            "windows/flutter/generated_plugins.cmake",
+            "windows/runner/CMakeLists.txt",
+            "windows/runner/Runner.rc",
+            "windows/runner/flutter_window.cpp",
+            "windows/runner/flutter_window.h",
+            "windows/runner/main.cpp",
+            "windows/runner/resource.h",
+            "windows/runner/resources/app_icon.ico",
+            "windows/runner/runner.exe.manifest",
+            "windows/runner/utils.cpp",
+            "windows/runner/utils.h",
+            "windows/runner/win32_window.cpp",
+            "windows/runner/win32_window.h"
+          ]
+        },
+        {
+          "message": "feat: add shared error handling and validation contracts",
+          "files": [
+            "lib/core/errors/exceptions.dart",
+            "lib/core/errors/failures.dart",
+            "lib/core/network/network_info.dart",
+            "lib/core/services/logger_service.dart",
+            "lib/core/usecases/usecase.dart",
+            "lib/core/utils/input_validator.dart",
+            "test/core/utils/input_validator_test.dart"
+          ]
+        },
+        {
+          "message": "feat: add offline cache and connectivity infrastructure",
+          "files": [
+            "lib/core/services/connectivity_io.dart",
+            "lib/core/services/connectivity_service.dart",
+            "lib/core/services/connectivity_stub.dart",
+            "lib/core/services/connectivity_web.dart",
+            "lib/core/services/offline_storage.dart"
+          ]
+        },
+        {
+          "message": "feat: add content contracts and shared theme foundations",
+          "files": [
+            "lib/core/models/knowledge_article.dart",
+            "lib/core/models/market_price.dart",
+            "lib/core/services/content_service.dart",
+            "lib/utils/theme/app_theme.dart"
+          ]
+        },
+        {
+          "message": "feat: wire application startup and dependency registration",
+          "files": [
+            "lib/core/di/injection.dart",
+            "lib/main.dart"
+          ]
+        }
+      ],
+      "file_count": 170,
+      "dart_lines": 2951
+    },
+    {
+      "id": "M2",
+      "name": "Chamoth (full name unconfirmed)",
+      "short": "chamoth",
+      "username": "TBD_CHAMOTH_USERNAME",
+      "email": "peshanchamoth759@gmail.com",
+      "module": "authentication",
+      "branch": "feature/chamoth-authentication",
+      "commits": [
+        {
+          "message": "feat: add authentication entities and repository contract",
+          "files": [
+            "lib/features/auth/domain/entities/user_entity.dart",
+            "lib/features/auth/domain/repositories/auth_repository.dart"
+          ]
+        },
+        {
+          "message": "feat: add Firebase authentication repository and use cases",
+          "files": [
+            "lib/features/auth/data/repositories/auth_repository_impl.dart",
+            "lib/features/auth/domain/usecases/login_usecase.dart",
+            "lib/features/auth/domain/usecases/logout_usecase.dart",
+            "lib/features/auth/domain/usecases/signup_usecase.dart"
+          ]
+        },
+        {
+          "message": "feat: add reusable authentication widgets",
+          "files": [
+            "lib/features/chamoth/presentation/widgets/green_plan_auth_scaffold.dart",
+            "lib/features/chamoth/presentation/widgets/green_plan_benefit_card.dart",
+            "lib/features/chamoth/presentation/widgets/green_plan_logo.dart",
+            "lib/features/chamoth/presentation/widgets/green_plan_primary_button.dart"
+          ]
+        },
+        {
+          "message": "feat: add login registration and welcome screens",
+          "files": [
+            "lib/auth/login/login.dart",
+            "lib/auth/signup/registration_service.dart",
+            "lib/auth/signup/sign_up.dart",
+            "lib/splash/splash_screen.dart"
+          ]
+        },
+        {
+          "message": "feat: route sessions through the authentication gate",
+          "files": [
+            "lib/stream/stream_provider.dart"
+          ]
+        },
+        {
+          "message": "test: cover authentication use cases and session screens",
+          "files": [
+            "test/features/auth/domain/usecases/login_usecase_test.dart",
+            "test/features/chamoth/presentation/pages/login_page_test.dart",
+            "test/features/chamoth/presentation/pages/splash_welcome_page_test.dart",
+            "test/features/chamoth/stream/auth_session_gate_test.dart"
+          ]
+        }
+      ],
+      "file_count": 19,
+      "dart_lines": 2562
+    },
+    {
+      "id": "M3",
+      "name": "Sachintha Dilshan",
+      "short": "sachintha",
+      "username": "dilshan24142",
+      "email": "dilshans626@gmail.com",
+      "module": "dashboard",
+      "branch": "feature/sachintha-dashboard",
+      "commits": [
+        {
+          "message": "feat: add dashboard brand assets",
+          "files": [
+            "assets/image_1.jpg",
+            "assets/image_2.jpg"
+          ]
+        },
+        {
+          "message": "feat: add dashboard hero presentation",
+          "files": [
+            "lib/Home/widgets/animated_hero_section.dart"
+          ]
+        },
+        {
+          "message": "feat: add first-run onboarding and loading screen",
+          "files": [
+            "lib/Loading/loading.dart",
+            "lib/onboarding/onboarding_page.dart"
+          ]
+        },
+        {
+          "message": "feat: add privacy and account data controls",
+          "files": [
+            "lib/features/privacy/privacy_page.dart"
+          ]
+        },
+        {
+          "message": "feat: integrate dashboard feature navigation",
+          "files": [
+            "lib/Home/Home.dart"
+          ]
+        }
+      ],
+      "file_count": 7,
+      "dart_lines": 3332
+    },
+    {
+      "id": "M4",
+      "name": "Member 4 (name unconfirmed)",
+      "short": "member4",
+      "username": "TBD_MEMBER4_USERNAME",
+      "email": "sudeesharavisara2@gmail.com",
+      "module": "crop-management",
+      "branch": "feature/member4-crop-management",
+      "commits": [
+        {
+          "message": "feat: add farmer crop field and week entities",
+          "files": [
+            "lib/features/farmer/domain/entities/crop_entity.dart",
+            "lib/features/farmer/domain/entities/farmer_entity.dart",
+            "lib/features/farmer/domain/entities/field_entity.dart",
+            "lib/features/farmer/domain/entities/week_entity.dart"
+          ]
+        },
+        {
+          "message": "feat: add farmer repository contract and use cases",
+          "files": [
+            "lib/features/farmer/domain/repositories/farmer_repository.dart",
+            "lib/features/farmer/domain/usecases/get_crops_usecase.dart",
+            "lib/features/farmer/domain/usecases/get_farmer_usecase.dart",
+            "lib/features/farmer/domain/usecases/save_crop_usecase.dart"
+          ]
+        },
+        {
+          "message": "feat: add Firestore farmer repository",
+          "files": [
+            "lib/features/farmer/data/repositories/farmer_repository_impl.dart"
+          ]
+        },
+        {
+          "message": "feat: add crop recommendation entry and results",
+          "files": [
+            "lib/task_management/descrition.dart",
+            "lib/task_management/list_suggestion.dart"
+          ]
+        },
+        {
+          "message": "feat: add crop detail presentation",
+          "files": [
+            "lib/Home/cropdetailpage.dart"
+          ]
+        },
+        {
+          "message": "test: cover crop entity behavior",
+          "files": [
+            "test/features/farmer/domain/entities/crop_entity_test.dart"
+          ]
+        }
+      ],
+      "file_count": 13,
+      "dart_lines": 3138
+    },
+    {
+      "id": "M5",
+      "name": "Member 5 (name unconfirmed)",
+      "short": "member5",
+      "username": "TBD_MEMBER5_USERNAME",
+      "email": "wijesekarahansi85@gmail.com",
+      "module": "scheduling",
+      "branch": "feature/member5-scheduling",
+      "commits": [
+        {
+          "message": "feat: generate crop schedules with Gemini",
+          "files": [
+            "lib/scheduling/schedule.dart"
+          ]
+        },
+        {
+          "message": "feat: show weekly crop tasks",
+          "files": [
+            "lib/Home/weeklydetailpage.dart"
+          ]
+        },
+        {
+          "message": "feat: show expected crop events",
+          "files": [
+            "lib/Home/expected_event.dart"
+          ]
+        },
+        {
+          "message": "feat: display saved tasks and completion state",
+          "files": [
+            "lib/Home/created_task.dart"
+          ]
+        },
+        {
+          "message": "feat: add dashboard task creation actions",
+          "files": [
+            "lib/Home/task_creation.dart"
+          ]
+        }
+      ],
+      "file_count": 5,
+      "dart_lines": 3497
+    },
+    {
+      "id": "M6",
+      "name": "Member 6 (name unconfirmed)",
+      "short": "member6",
+      "username": "Madushi200310 (confirm)",
+      "email": "TBD_MEMBER6_EMAIL",
+      "module": "crop-health",
+      "branch": "feature/member6-crop-health",
+      "commits": [
+        {
+          "message": "feat: add crop diagnosis history model",
+          "files": [
+            "lib/core/models/detection_history.dart"
+          ]
+        },
+        {
+          "message": "feat: add reusable AI request reliability helpers",
+          "files": [
+            "lib/core/services/ai_reliability.dart"
+          ]
+        },
+        {
+          "message": "feat: add image-based disease detection workflow",
+          "files": [
+            "lib/Disease_page/DiseaseDetection.dart"
+          ]
+        },
+        {
+          "message": "feat: add AI crop doctor and diagnosis history",
+          "files": [
+            "lib/features/ai_doctor/ai_crop_doctor_page.dart"
+          ]
+        }
+      ],
+      "file_count": 4,
+      "dart_lines": 2894
+    },
+    {
+      "id": "M7",
+      "name": "Member 7 (name unconfirmed)",
+      "short": "member7",
+      "username": "kavishka608",
+      "email": "kavishkadewduni@gmail.com",
+      "module": "weather-yield-mapping",
+      "branch": "feature/member7-weather-yield-mapping",
+      "commits": [
+        {
+          "message": "feat: add location and weather data services",
+          "files": [
+            "lib/core/services/weather_service.dart",
+            "lib/geo_Location/location.dart",
+            "lib/geo_Location/wetherdata.dart"
+          ]
+        },
+        {
+          "message": "feat: add weather advisory presentation",
+          "files": [
+            "lib/features/weather_advisor/weather_advisor_page.dart"
+          ]
+        },
+        {
+          "message": "feat: add GPS field mapping and area management",
+          "files": [
+            "lib/features/field_mapping/field_mapping_page.dart"
+          ]
+        },
+        {
+          "message": "feat: add yield prediction and chart presentation",
+          "files": [
+            "lib/features/yield_prediction/yield_prediction_page.dart"
+          ]
+        }
+      ],
+      "file_count": 6,
+      "dart_lines": 3386
+    },
+    {
+      "id": "M8",
+      "name": "Member 8 (details missing)",
+      "short": "member8",
+      "username": "TBD_MEMBER8_USERNAME",
+      "email": "TBD_MEMBER8_EMAIL",
+      "module": "farm-business",
+      "branch": "feature/member8-farm-business",
+      "commits": [
+        {
+          "message": "feat: add farm profile domain model",
+          "files": [
+            "lib/core/models/farm_profile.dart"
+          ]
+        },
+        {
+          "message": "feat: add farm profile editor and persistence",
+          "files": [
+            "lib/features/farm_profile/farm_profile_page.dart"
+          ]
+        },
+        {
+          "message": "feat: add farm record domain model",
+          "files": [
+            "lib/core/models/farm_record.dart"
+          ]
+        },
+        {
+          "message": "feat: add farm records and offline synchronization UI",
+          "files": [
+            "lib/features/farm_records/farm_records_page.dart"
+          ]
+        },
+        {
+          "message": "feat: add market pricing and analysis screen",
+          "files": [
+            "lib/features/market_prices/market_prices_page.dart"
+          ]
+        }
+      ],
+      "file_count": 5,
+      "dart_lines": 2712
+    },
+    {
+      "id": "M9",
+      "name": "Member 9 (details missing)",
+      "short": "member9",
+      "username": "TBD_MEMBER9_USERNAME",
+      "email": "TBD_MEMBER9_EMAIL",
+      "module": "settings-knowledge",
+      "branch": "feature/member9-settings-knowledge",
+      "commits": [
+        {
+          "message": "feat: add locale persistence across platforms",
+          "files": [
+            "lib/settings/locale_store.dart",
+            "lib/settings/locale_store_io.dart",
+            "lib/settings/locale_store_stub.dart",
+            "lib/settings/locale_store_web.dart"
+          ]
+        },
+        {
+          "message": "feat: add localization resources and fallback delegates",
+          "files": [
+            "lib/l10n/app_am.arb",
+            "lib/l10n/app_en.arb",
+            "lib/l10n/app_localizations.dart",
+            "lib/l10n/app_om.arb",
+            "lib/l10n/fallback_localizations.dart"
+          ]
+        },
+        {
+          "message": "feat: add shared application settings state",
+          "files": [
+            "lib/settings/app_settings.dart"
+          ]
+        },
+        {
+          "message": "feat: add application preferences screen",
+          "files": [
+            "lib/settings/settings_page.dart"
+          ]
+        },
+        {
+          "message": "feat: add searchable knowledge library",
+          "files": [
+            "lib/features/knowledge_base/knowledge_base_page.dart"
+          ]
+        }
+      ],
+      "file_count": 12,
+      "dart_lines": 2753
+    }
+  ]
+}

@@ -30,12 +30,12 @@ This is a proposed allocation; confirm it with all members before they publish. 
 | Member | GitHub / email | Branch | Module | Exact files |
 |---|---|---|---|---|
 | M1 Shashin Sandeepa | Shashin2002 / shashinsandeepa2002@gmail.com | `feature/shashin-foundation` | foundation | 170; enumerated in M1 checklist and `handover/ownership.json` |
-| M2 Chamoth (full name unconfirmed) | TBD_CHAMOTH_USERNAME / peshanchamoth759@gmail.com | `feature/chamoth-authentication` | authentication | 19; enumerated in M2 checklist and `handover/ownership.json` |
+| M2 Chamodyha Peshan | chamodyha123 / peshanchamoth759@gmail.com | `feature/chamoth-authentication` | authentication | 19; enumerated in M2 checklist and `handover/ownership.json` |
 | M3 Sachintha Dilshan | dilshan24142 / dilshans626@gmail.com | `feature/sachintha-dashboard` | dashboard | 7; enumerated in M3 checklist and `handover/ownership.json` |
-| M4 Member 4 (name unconfirmed) | TBD_MEMBER4_USERNAME / sudeesharavisara2@gmail.com | `feature/member4-crop-management` | crop-management | 13; enumerated in M4 checklist and `handover/ownership.json` |
-| M5 Member 5 (name unconfirmed) | TBD_MEMBER5_USERNAME / wijesekarahansi85@gmail.com | `feature/member5-scheduling` | scheduling | 5; enumerated in M5 checklist and `handover/ownership.json` |
-| M6 Member 6 (name unconfirmed) | Madushi200310 (confirm) / TBD_MEMBER6_EMAIL | `feature/member6-crop-health` | crop-health | 4; enumerated in M6 checklist and `handover/ownership.json` |
-| M7 Member 7 (name unconfirmed) | kavishka608 / kavishkadewduni@gmail.com | `feature/member7-weather-yield-mapping` | weather-yield-mapping | 6; enumerated in M7 checklist and `handover/ownership.json` |
+| M4 Sudeesha Ravisara | sudeesharavisara2-sys / sudeesharavisara2@gmail.com | `feature/sudeesha-crop-management` | crop-management | 13; enumerated in M4 checklist and `handover/ownership.json` |
+| M5 Madushi Wijesekara | Madushi200310 / wijesekarahansi85@gmail.com | `feature/madushi-scheduling` | scheduling | 5; enumerated in M5 checklist and `handover/ownership.json` |
+| M6 Member 6 (details missing) | TBD_MEMBER6_USERNAME / TBD_MEMBER6_EMAIL | `feature/member6-crop-health` | crop-health | 4; enumerated in M6 checklist and `handover/ownership.json` |
+| M7 Kavishka Dewduni | kavishka608 / kavishkadewduni@gmail.com | `feature/kavishka-weather-yield-mapping` | weather-yield-mapping | 6; enumerated in M7 checklist and `handover/ownership.json` |
 | M8 Member 8 (details missing) | TBD_MEMBER8_USERNAME / TBD_MEMBER8_EMAIL | `feature/member8-farm-business` | farm-business | 5; enumerated in M8 checklist and `handover/ownership.json` |
 | M9 Member 9 (details missing) | TBD_MEMBER9_USERNAME / TBD_MEMBER9_EMAIL | `feature/member9-settings-knowledge` | settings-knowledge | 12; enumerated in M9 checklist and `handover/ownership.json` |
 
@@ -268,7 +268,7 @@ Messages describe publication of existing feature source, not fictional authorsh
   - `lib/core/di/injection.dart`
   - `lib/main.dart`
 
-### M2: Chamoth (full name unconfirmed) — `feature/chamoth-authentication`
+### M2: Chamodyha Peshan — `feature/chamoth-authentication`
 
 19 files; 2,562 Dart lines including existing tests; 6 logical commits.
 
@@ -315,7 +315,7 @@ Messages describe publication of existing feature source, not fictional authorsh
 - [ ] 5. `feat: integrate dashboard feature navigation`.
   - `lib/Home/Home.dart`
 
-### M4: Member 4 (name unconfirmed) — `feature/member4-crop-management`
+### M4: Sudeesha Ravisara — `feature/sudeesha-crop-management`
 
 13 files; 3,138 Dart lines including existing tests; 6 logical commits.
 
@@ -339,7 +339,7 @@ Messages describe publication of existing feature source, not fictional authorsh
 - [ ] 6. `test: cover crop entity behavior`.
   - `test/features/farmer/domain/entities/crop_entity_test.dart`
 
-### M5: Member 5 (name unconfirmed) — `feature/member5-scheduling`
+### M5: Madushi Wijesekara — `feature/madushi-scheduling`
 
 5 files; 3,497 Dart lines including existing tests; 5 logical commits.
 
@@ -354,7 +354,7 @@ Messages describe publication of existing feature source, not fictional authorsh
 - [ ] 5. `feat: add dashboard task creation actions`.
   - `lib/Home/task_creation.dart`
 
-### M6: Member 6 (name unconfirmed) — `feature/member6-crop-health`
+### M6: Member 6 (details missing) — `feature/member6-crop-health`
 
 4 files; 2,894 Dart lines including existing tests; 4 logical commits.
 
@@ -367,7 +367,7 @@ Messages describe publication of existing feature source, not fictional authorsh
 - [ ] 4. `feat: add AI crop doctor and diagnosis history`.
   - `lib/features/ai_doctor/ai_crop_doctor_page.dart`
 
-### M7: Member 7 (name unconfirmed) — `feature/member7-weather-yield-mapping`
+### M7: Kavishka Dewduni — `feature/kavishka-weather-yield-mapping`
 
 6 files; 3,386 Dart lines including existing tests; 4 logical commits.
 
@@ -423,20 +423,20 @@ Messages describe publication of existing feature source, not fictional authorsh
 
 ### Maintainer bootstrap (instructions only; no push performed)
 
-An empty remote has no main/dev to clone. One maintainer must seed it first. On this local tree, Shashin's five foundation commits can be created on `feature/shashin-foundation`; startup/DI remain deferred. To publish a minimal main first, use a separate clean clone and copy ONLY README.md, CONTRIBUTING.md, COMMIT_PLAN.md, LICENSE and .gitignore from the handover. Commit as yourself, push main, branch dev from it, and push dev. Open Shashin's foundation PR to dev afterward. Identical documentation already in the seed should not be recopied as duplicate work. Seed commit is a real setup commit in addition to the module checklist.
+An empty remote has no main/dev to clone. Shashin's five foundation commits have been created locally on `feature/shashin-foundation`; startup/DI remain deferred. The first local commit is the documentation seed (including attribution, handover metadata and the packaging tool). Have another member review that seed before publishing it. Create main and dev at that SAME root commit, then publish the foundation branch and open its PR to dev for commits 2–5. Do not independently initialize main in another clone: unrelated root commits prevent normal pull requests. These commands are future instructions only; no remote was configured or pushed by the preparation work.
 
 ```powershell
-git clone https://github.com/Shashin2002/GreenPlan_NSBM_MAD.git GreenPlan-bootstrap
-cd GreenPlan-bootstrap
-git config user.name "Shashin Sandeepa"
-git config user.email "shashinsandeepa2002@gmail.com"
-git checkout -b main
-# Copy only the five seed files listed above into this clone.
-git add README.md CONTRIBUTING.md COMMIT_PLAN.md LICENSE .gitignore
-git commit -m "docs: initialize project attribution and contribution plan"
+# Run in the existing local project with the five foundation commits.
+git remote add origin https://github.com/Shashin2002/GreenPlan_NSBM_MAD.git
+git ls-remote --heads origin
+# STOP if the remote is not empty; inspect and reconcile rather than force-push.
+$seedCommit = git rev-list --max-parents=0 feature/shashin-foundation
+git branch main $seedCommit
+git branch dev $seedCommit
 git push -u origin main
-git checkout -b dev
 git push -u origin dev
+git push -u origin feature/shashin-foundation
+# GitHub: PR feature/shashin-foundation -> dev; request M2 review.
 ```
 
 Do not recreate main if the remote is already initialized. Fetch and inspect first. Do not force-push. Configure main/dev to require PRs and one approval by someone other than the author. All feature work targets dev. Preserve individual feature commits with a merge commit instead of squash if the team wants the small commits visible.
@@ -448,6 +448,8 @@ Each member downloads their own ZIP under `handover/packages/`. Extract it to a 
 Commands below are for the named person on their own machine. Missing identities MUST be replaced first. No command sets any other person's authorship. Open each PR in the GitHub UI, base `dev`, compare your feature branch; include attribution, changed behavior, validation, limitations and a reviewer. Local repository preparation does not push anything automatically.
 
 ### M1: Shashin Sandeepa
+
+The five initial commits already exist locally. Do not recreate them with the commands below. Use the bootstrap procedure to publish their shared ancestry, then resume this same feature branch only for deferred commit 6 after all feature branches merge. The commands below also document the per-file grouping for a fresh handover; skip files already present in the seed and never create empty duplicate commits. The final foundation commit also includes a correction to these publishing instructions.
 
 ```powershell
 git clone https://github.com/Shashin2002/GreenPlan_NSBM_MAD.git GreenPlan-shashin
@@ -659,12 +661,12 @@ git push -u origin feature/shashin-foundation
 # GitHub: open PR, base dev, compare feature/shashin-foundation.
 ```
 
-### M2: Chamoth (full name unconfirmed)
+### M2: Chamodyha Peshan
 
 ```powershell
 git clone https://github.com/Shashin2002/GreenPlan_NSBM_MAD.git GreenPlan-chamoth
 cd GreenPlan-chamoth
-git config user.name "TBD_M2_FULL_NAME"
+git config user.name "Chamodyha Peshan"
 git config user.email "peshanchamoth759@gmail.com"
 git checkout dev
 git pull --ff-only origin dev
@@ -757,16 +759,16 @@ git push -u origin feature/sachintha-dashboard
 # GitHub: open PR, base dev, compare feature/sachintha-dashboard.
 ```
 
-### M4: Member 4 (name unconfirmed)
+### M4: Sudeesha Ravisara
 
 ```powershell
-git clone https://github.com/Shashin2002/GreenPlan_NSBM_MAD.git GreenPlan-member4
-cd GreenPlan-member4
-git config user.name "TBD_M4_FULL_NAME"
+git clone https://github.com/Shashin2002/GreenPlan_NSBM_MAD.git GreenPlan-sudeesha
+cd GreenPlan-sudeesha
+git config user.name "Sudeesha Ravisara"
 git config user.email "sudeesharavisara2@gmail.com"
 git checkout dev
 git pull --ff-only origin dev
-git checkout -b feature/member4-crop-management
+git checkout -b feature/sudeesha-crop-management
 # Copy ONLY checklist commit 1 files from the extracted handover into this clone.
 git add -- "lib/features/farmer/domain/entities/crop_entity.dart"
 git add -- "lib/features/farmer/domain/entities/farmer_entity.dart"
@@ -804,20 +806,20 @@ git add -- "test/features/farmer/domain/entities/crop_entity_test.dart"
 git diff --cached --name-only
 git diff --cached --check
 git commit -m "test: cover crop entity behavior" -m "Import existing project source; original license retained. Reviewed by the committing contributor."
-git push -u origin feature/member4-crop-management
-# GitHub: open PR, base dev, compare feature/member4-crop-management.
+git push -u origin feature/sudeesha-crop-management
+# GitHub: open PR, base dev, compare feature/sudeesha-crop-management.
 ```
 
-### M5: Member 5 (name unconfirmed)
+### M5: Madushi Wijesekara
 
 ```powershell
-git clone https://github.com/Shashin2002/GreenPlan_NSBM_MAD.git GreenPlan-member5
-cd GreenPlan-member5
-git config user.name "TBD_M5_FULL_NAME"
+git clone https://github.com/Shashin2002/GreenPlan_NSBM_MAD.git GreenPlan-madushi
+cd GreenPlan-madushi
+git config user.name "Madushi Wijesekara"
 git config user.email "wijesekarahansi85@gmail.com"
 git checkout dev
 git pull --ff-only origin dev
-git checkout -b feature/member5-scheduling
+git checkout -b feature/madushi-scheduling
 # Copy ONLY checklist commit 1 files from the extracted handover into this clone.
 git add -- "lib/scheduling/schedule.dart"
 git diff --cached --name-only
@@ -843,11 +845,11 @@ git add -- "lib/Home/task_creation.dart"
 git diff --cached --name-only
 git diff --cached --check
 git commit -m "feat: add dashboard task creation actions" -m "Import existing project source; original license retained. Reviewed by the committing contributor."
-git push -u origin feature/member5-scheduling
-# GitHub: open PR, base dev, compare feature/member5-scheduling.
+git push -u origin feature/madushi-scheduling
+# GitHub: open PR, base dev, compare feature/madushi-scheduling.
 ```
 
-### M6: Member 6 (name unconfirmed)
+### M6: Member 6 (details missing)
 
 ```powershell
 git clone https://github.com/Shashin2002/GreenPlan_NSBM_MAD.git GreenPlan-member6
@@ -881,16 +883,16 @@ git push -u origin feature/member6-crop-health
 # GitHub: open PR, base dev, compare feature/member6-crop-health.
 ```
 
-### M7: Member 7 (name unconfirmed)
+### M7: Kavishka Dewduni
 
 ```powershell
-git clone https://github.com/Shashin2002/GreenPlan_NSBM_MAD.git GreenPlan-member7
-cd GreenPlan-member7
-git config user.name "TBD_M7_FULL_NAME"
+git clone https://github.com/Shashin2002/GreenPlan_NSBM_MAD.git GreenPlan-kavishka
+cd GreenPlan-kavishka
+git config user.name "Kavishka Dewduni"
 git config user.email "kavishkadewduni@gmail.com"
 git checkout dev
 git pull --ff-only origin dev
-git checkout -b feature/member7-weather-yield-mapping
+git checkout -b feature/kavishka-weather-yield-mapping
 # Copy ONLY checklist commit 1 files from the extracted handover into this clone.
 git add -- "lib/core/services/weather_service.dart"
 git add -- "lib/geo_Location/location.dart"
@@ -913,8 +915,8 @@ git add -- "lib/features/yield_prediction/yield_prediction_page.dart"
 git diff --cached --name-only
 git diff --cached --check
 git commit -m "feat: add yield prediction and chart presentation" -m "Import existing project source; original license retained. Reviewed by the committing contributor."
-git push -u origin feature/member7-weather-yield-mapping
-# GitHub: open PR, base dev, compare feature/member7-weather-yield-mapping.
+git push -u origin feature/kavishka-weather-yield-mapping
+# GitHub: open PR, base dev, compare feature/kavishka-weather-yield-mapping.
 ```
 
 ### M8: Member 8 (details missing)
@@ -1030,10 +1032,10 @@ The current package assignment balances Dart source and complexity, not generate
 | M1 shashin | 170 | 2,951 | 6 |
 | M2 chamoth | 19 | 2,562 | 6 |
 | M3 sachintha | 7 | 3,332 | 5 |
-| M4 member4 | 13 | 3,138 | 6 |
-| M5 member5 | 5 | 3,497 | 5 |
+| M4 sudeesha | 13 | 3,138 | 6 |
+| M5 madushi | 5 | 3,497 | 5 |
 | M6 member6 | 4 | 2,894 | 4 |
-| M7 member7 | 6 | 3,386 | 4 |
+| M7 kavishka | 6 | 3,386 | 4 |
 | M8 member8 | 5 | 2,712 | 5 |
 | M9 member9 | 12 | 2,753 | 5 |
 

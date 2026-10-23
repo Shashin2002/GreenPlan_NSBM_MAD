@@ -179,3 +179,60 @@ not modify application code or cloud data.
   Firestore, or configuration code was edited; the five target-main feature
   files were merged intact.
 - No Flutter app was connected to DTD, so hot restart was unavailable.
+
+## F. Phase 2 infrastructure recovery (2026-10-23)
+
+### Root cause and recovery
+
+- The target `dev-chamoth` branch had no `lib/main.dart` in its available Git
+  history; there was no deletion commit to restore. `COMMIT_PLAN.md` assigns
+  the entry point to M1 and describes its startup work as deferred. The
+  migration handover therefore left target startup integration incomplete.
+- Added a GreenPlan entry point that initializes dotenv, Firebase, offline
+  storage, settings, and connectivity only after complete Firebase options are
+  supplied. The existing `StreamProviderClass` remains the authenticated
+  session gate. Without approved options, the app reports the missing values
+  rather than selecting the historical Firebase project.
+- Restored localization, settings, and knowledge-base modules from the
+  target-owned `origin/feature/member9-settings-knowledge` branch. The
+  knowledge-base content was not rewritten or reviewed as Sri Lankan guidance;
+  its existing Ethiopian crop-guide fallback remains a product/content review
+  item.
+- Localization resources are handwritten and support English, Amharic, and
+  Afaan Oromo. Sinhala and Tamil resources are not present; no translations
+  were invented and no generation step is required.
+
+### Firebase and client-side configuration
+
+- No target Firebase project could be verified. `firebase.json` still names
+  `smart-gebere-d230e`; this identifier was not used as a fallback, and no
+  legacy client options or service credentials were copied. Platform-specific
+  client options must be supplied using the documented `FIREBASE_*` Dart
+  defines after the team confirms the project. Startup options currently
+  support Web, Android, and iOS; macOS and other desktop platforms remain
+  unsupported rather than reusing an unrelated app ID.
+- `pubspec.yaml` includes only the blank `.env.example` as its dotenv asset.
+  CI no longer creates a `.env` file. The ignored local `.env` is not tracked;
+  four non-empty local values were checked against the generated Web files,
+  with zero matches.
+- AI/weather/market integrations still read client-side API keys. Their safe
+  backend replacement is outside this infrastructure recovery, so they remain
+  unavailable with the blank template rather than receiving exposed keys.
+
+### Validation results
+
+| Command | Result |
+|---|---|
+| `flutter pub get` | Exit 0 |
+| `flutter analyze --no-pub` | Exit 1; **0 errors**, 101 warnings, 844 informational diagnostics |
+| `flutter test --no-pub` | Exit 0; **84 passed** |
+| `flutter build web --no-pub` | Exit 0; Web output built successfully |
+| `flutter build apk --debug --no-pub` | Exit 1; Flutter selected Android Studio Java 25.0.2, incompatible with Gradle 8.10. An installed JDK 17 was not selected; no global Flutter JDK setting was changed. |
+| Flutter hot restart | Restart command completed compilation; Flutter reported no connected client during restart. |
+| Web artifact environment check | `.env.example` is present; `.env` is not tracked; none of four local non-empty values occur in the output |
+
+Analysis warnings and informational diagnostics remain; analyzer exit status
+is therefore nonzero despite elimination of the 97 baseline errors. Android
+build verification remains blocked by the selected local Java runtime. No
+Firebase project, Firestore schema, feature-owned screens, or cloud data were
+changed.

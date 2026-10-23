@@ -14,46 +14,27 @@ flutter pub get
 
 ## Firebase client configuration
 
-The repository does not contain Firebase client options. The project ID in
-`firebase.json` is inherited configuration and is not confirmation that the
-team has approved that Firebase project. Without complete, platform-matched
-options, the app shows a Firebase setup screen instead of initializing
-Firebase.
+The verified Firebase project is `smart-gebere-d230e`. Android and Web
+Firebase client options are stored in `lib/firebase_options.dart`, and the
+Android Google Services configuration is in `android/app/google-services.json`.
+These files contain public client configuration, not service-account
+credentials. Keep them aligned with the approved Firebase apps.
 
-Obtain the following public client-configuration values from the authorized
-Firebase project administrator. Do not guess them or copy configuration from
-the legacy repository:
-
-- `FIREBASE_API_KEY`
-- `FIREBASE_MESSAGING_SENDER_ID`
-- `FIREBASE_PROJECT_ID`
-- `FIREBASE_WEB_APP_ID` for Web
-- `FIREBASE_ANDROID_APP_ID` for Android
-- `FIREBASE_IOS_APP_ID` for iOS
-- Optional: `FIREBASE_AUTH_DOMAIN`, `FIREBASE_STORAGE_BUCKET`,
-  `FIREBASE_IOS_BUNDLE_ID`
-
-Firebase startup options are currently supported for Web, Android, and iOS.
-macOS and other desktop platforms require separately registered platform apps
-and are not configured by this client-options implementation.
-
-Pass values to Flutter as `--dart-define` arguments when running or building,
-for example:
+The app initializes Firebase using
+`DefaultFirebaseOptions.currentPlatform`. If the Firebase apps are changed or
+new platforms are added, regenerate the options with the authenticated
+FlutterFire CLI:
 
 ```powershell
-flutter run -d chrome `
-  --dart-define=FIREBASE_API_KEY=<approved-value> `
-  --dart-define=FIREBASE_MESSAGING_SENDER_ID=<approved-value> `
-  --dart-define=FIREBASE_PROJECT_ID=<approved-value> `
-  --dart-define=FIREBASE_WEB_APP_ID=<approved-web-app-id>
+flutterfire configure --project=smart-gebere-d230e --platforms=android,web
 ```
 
-For Android builds, provide the same shared values and
-`--dart-define=FIREBASE_ANDROID_APP_ID=<approved-android-app-id>`. The Android
-Firebase app must be registered with the application ID in
-`android/app/build.gradle`. Firebase client values are visible in distributed
-applications; restrict API keys to the intended services and applications.
-Never pass service-account credentials or private API keys this way.
+The Android Firebase app must remain registered with the application ID in
+`android/app/build.gradle`. Current Firebase startup is configured only for
+Android and Web; unsupported platforms display an explicit configuration
+message until their app options are generated. Firebase client values are
+visible in distributed applications. Never add service-account credentials
+or private keys to the Flutter repository.
 
 Enable Email/Password Authentication and configure Firestore in the approved
 project. Phone authentication requires separate provider setup and is not

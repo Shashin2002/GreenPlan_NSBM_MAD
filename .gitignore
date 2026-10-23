@@ -49,6 +49,7 @@ build/
 .metadata
 coverage/
 android/.gradle/
+android/.kotlin/
 android/app/debug/
 android/app/profile/
 android/app/release/
@@ -90,7 +91,6 @@ secrets/
 .firebase/
 firebase-debug.log*
 
-# Local Firebase configuration: regenerate for the team's approved project
-/lib/firebase_options.dart
-/android/app/google-services.json
+# Firebase client configuration for the approved Android and Web apps is
+# versioned with the application. Never commit service-account credentials.
 **/GoogleService-Info.plist

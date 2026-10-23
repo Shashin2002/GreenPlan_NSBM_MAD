@@ -1,5 +1,7 @@
 // ignore_for_file: camel_case_types
 
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
@@ -27,6 +29,7 @@ import 'package:smart_gebere/core/services/weather_service.dart';
 import 'package:smart_gebere/l10n/app_localizations.dart';
 import 'package:smart_gebere/Home/widgets/animated_hero_section.dart';
 import 'package:smart_gebere/features/personal_profile/personal_profile.dart';
+import 'package:smart_gebere/Home/dashboard_summary.dart';
 
 class Home_Screen extends StatefulWidget {
   const Home_Screen({super.key});
@@ -44,6 +47,16 @@ class _Home_ScreenState extends State<Home_Screen>
   int _taskCount = 0;
   int _cropCount = 0;
   bool _isLoading = true;
+  String? _dashboardError;
+  String? _activeUserId;
+  int _dashboardRequest = 0;
+  bool _hasHandledAuthState = false;
+  late final StreamSubscription<User?> _authSubscription;
+  final DashboardGateway _dashboardGateway = FirestoreDashboardGateway();
+  final PersonalProfileGateway _personalProfileGateway =
+      PersonalProfileRepository();
+  Stream<PersonalProfile?> _personalProfileStream =
+      Stream<PersonalProfile?>.value(null);
 
   @override
   void initState() {
@@ -56,16 +69,42 @@ class _Home_ScreenState extends State<Home_Screen>
       CurvedAnimation(parent: _animationController, curve: Curves.easeIn),
     );
     _animationController.forward();
-    _loadDashboardData();
+    _authSubscription = FirebaseAuth.instance.userChanges().listen(_onAuthChanged);
   }
 
   @override
   void dispose() {
+    _authSubscription.cancel();
     _animationController.dispose();
     super.dispose();
   }
 
-  Future<void> _loadDashboardData() async {
+  void _onAuthChanged(User? user) {
+    final userId = user?.uid;
+    if (_hasHandledAuthState && _activeUserId == userId) return;
+    _hasHandledAuthState = true;
+    _dashboardRequest++;
+    if (mounted) {
+      setState(() {
+        _activeUserId = userId;
+        _personalProfileStream = userId == null
+            ? Stream<PersonalProfile?>.value(null)
+            : _personalProfileGateway.watchCurrent();
+        _cropCount = 0;
+        _taskCount = 0;
+        _dashboardError = null;
+        _isLoading = userId != null;
+      });
+    } else {
+      _activeUserId = userId;
+      _personalProfileStream = userId == null
+          ? Stream<PersonalProfile?>.value(null)
+          : _personalProfileGateway.watchCurrent();
+    }
+    if (userId != null) _loadDashboardData(userId, _dashboardRequest);
+  }
+
+  Future<void> _loadDashboardData(String userId, int request) async {
     // Load cached weather first for instant display
     final cachedWeather = OfflineStorage.getCachedWeather('current');
     if (cachedWeather != null && mounted) {
@@ -75,41 +114,44 @@ class _Home_ScreenState extends State<Home_Screen>
     // Fetch fresh weather in background
     _fetchWeatherData();
 
-    // Load task count from Firestore
-    final userId = FirebaseAuth.instance.currentUser?.uid;
-    if (userId != null) {
-      try {
-        final userDoc = await FirebaseFirestore.instance
-            .collection('Farmers')
-            .doc(userId)
-            .get();
-
-        if (userDoc.exists && mounted) {
-          final crops = userDoc.data()?['crops'] as List<dynamic>? ?? [];
-          var totalTasks = 0;
-          for (final crop in crops) {
-            final weeks = crop['weeks'] as List<dynamic>? ?? [];
-            for (final week in weeks) {
-              final tasks = week['tasks'] as List<dynamic>? ?? [];
-              totalTasks += tasks.length;
-            }
-          }
-
-          setState(() {
-            _cropCount = crops.length;
-            _taskCount = totalTasks;
-            _isLoading = false;
-          });
-        } else {
-          setState(() => _isLoading = false);
-        }
-      } catch (e) {
-        debugPrint('[Home] Error loading dashboard data: $e');
-        setState(() => _isLoading = false);
-      }
-    } else {
-      setState(() => _isLoading = false);
+    try {
+      final summary = await _dashboardGateway.loadSummary(userId);
+      if (!_isCurrentDashboardRequest(userId, request)) return;
+      setState(() {
+        _cropCount = summary.cropCount;
+        _taskCount = summary.taskCount;
+        _isLoading = false;
+      });
+    } on FirebaseException catch (error) {
+      if (!_isCurrentDashboardRequest(userId, request)) return;
+      setState(() {
+        _dashboardError = error.code == 'permission-denied'
+            ? 'You do not have permission to view dashboard data.'
+            : 'Dashboard data could not be loaded. Check your connection and try again.';
+        _isLoading = false;
+      });
+    } catch (error) {
+      if (!_isCurrentDashboardRequest(userId, request)) return;
+      debugPrint('[Home] Error loading dashboard data: $error');
+      setState(() {
+        _dashboardError = 'Dashboard data could not be loaded. Check your connection and try again.';
+        _isLoading = false;
+      });
     }
+  }
+
+  bool _isCurrentDashboardRequest(String userId, int request) =>
+      mounted && _activeUserId == userId && _dashboardRequest == request;
+
+  void _retryDashboard() {
+    final userId = _activeUserId;
+    if (userId == null) return;
+    final request = ++_dashboardRequest;
+    setState(() {
+      _dashboardError = null;
+      _isLoading = true;
+    });
+    _loadDashboardData(userId, request);
   }
 
   Future<void> _fetchWeatherData() async {
@@ -222,11 +264,15 @@ class _Home_ScreenState extends State<Home_Screen>
         // ═══════════════════════════════════════════════════════════════
         // Stunning Animated Hero Section
         // ═══════════════════════════════════════════════════════════════
-        AnimatedHeroSection(
-          weatherData: _weatherData,
-          getGreeting: _getGreeting,
-          getWeatherTemperature: _getWeatherTemperature,
-          connectivity: connectivity,
+        StreamBuilder<PersonalProfile?>(
+          stream: _personalProfileStream,
+          builder: (context, snapshot) => AnimatedHeroSection(
+            weatherData: _weatherData,
+            displayName: snapshot.data?.displayName ?? user?.displayName ?? user?.email,
+            getGreeting: _getGreeting,
+            getWeatherTemperature: _getWeatherTemperature,
+            connectivity: connectivity,
+          ),
         ),
 
         // Dashboard Content
@@ -238,6 +284,10 @@ class _Home_ScreenState extends State<Home_Screen>
               children: [
                 // Quick Stats Row
                 _buildStatsRow(),
+                if (_dashboardError != null) ...[
+                  const SizedBox(height: 12),
+                  _buildDashboardError(),
+                ],
                 const SizedBox(height: 24),
 
                 // Quick Actions
@@ -335,6 +385,32 @@ class _Home_ScreenState extends State<Home_Screen>
           ),
         ),
       ],
+    );
+  }
+
+  Widget _buildDashboardError() {
+    return Semantics(
+      label: 'Dashboard data error. Retry dashboard data loading.',
+      child: Material(
+        color: Colors.red.shade50,
+        borderRadius: BorderRadius.circular(12),
+        child: Padding(
+          padding: const EdgeInsets.all(12),
+          child: Row(
+            children: [
+              const Icon(Icons.error_outline, color: Colors.red),
+              const SizedBox(width: 10),
+              Expanded(
+                child: Text(
+                  _dashboardError!,
+                  style: GoogleFonts.poppins(fontSize: 12, color: Colors.red.shade900),
+                ),
+              ),
+              TextButton(onPressed: _retryDashboard, child: const Text('Retry')),
+            ],
+          ),
+        ),
+      ),
     );
   }
 
@@ -633,6 +709,16 @@ class _Home_ScreenState extends State<Home_Screen>
 
   // ===================== CROPS PAGE =====================
   Widget _buildCropsPage(AppLocalizations l10n) {
+    final userId = _activeUserId;
+    if (userId == null) {
+      return _buildEmptyState(
+        icon: Icons.grass,
+        title: 'No Crops Yet',
+        subtitle: 'Sign in to view your crop plans.',
+        buttonText: 'Back to Home',
+        onPressed: () => setState(() => _selectedIndex = 0),
+      );
+    }
     return Scaffold(
       backgroundColor: const Color(0xFFF5F7FA),
       appBar: AppBar(
@@ -642,14 +728,24 @@ class _Home_ScreenState extends State<Home_Screen>
         foregroundColor: Colors.white,
         elevation: 0,
       ),
-      body: StreamBuilder<DocumentSnapshot>(
+      body: StreamBuilder<DocumentSnapshot<Map<String, dynamic>>>(
         stream: FirebaseFirestore.instance
             .collection('Farmers')
-            .doc(FirebaseAuth.instance.currentUser?.uid)
+            .doc(userId)
             .snapshots(),
         builder: (context, snapshot) {
           if (snapshot.connectionState == ConnectionState.waiting) {
             return const Center(child: CircularProgressIndicator());
+          }
+
+          if (snapshot.hasError) {
+            return _buildEmptyState(
+              icon: Icons.error_outline,
+              title: 'Unable to load crops',
+              subtitle: 'Check your connection and try again.',
+              buttonText: 'Retry',
+              onPressed: () => setState(() {}),
+            );
           }
 
           if (!snapshot.hasData || !snapshot.data!.exists) {
@@ -665,8 +761,12 @@ class _Home_ScreenState extends State<Home_Screen>
             );
           }
 
-          final crops = snapshot.data!.data() as Map<String, dynamic>?;
-          final cropList = crops?['crops'] as List<dynamic>? ?? [];
+          final crops = snapshot.data!.data();
+          final cropList = (crops?['crops'] as List?)
+                  ?.whereType<Map>()
+                  .map((crop) => Map<String, dynamic>.from(crop))
+                  .toList() ??
+              const <Map<String, dynamic>>[];
 
           if (cropList.isEmpty) {
             return _buildEmptyState(
@@ -685,8 +785,7 @@ class _Home_ScreenState extends State<Home_Screen>
             padding: const EdgeInsets.all(16),
             itemCount: cropList.length,
             itemBuilder: (context, index) {
-              final crop = cropList[index] as Map<String, dynamic>;
-              return _buildCropCard(crop);
+              return _buildCropCard(cropList[index]);
             },
           );
         },

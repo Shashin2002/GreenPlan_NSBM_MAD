@@ -77,7 +77,8 @@ class AuthSessionGate extends StatelessWidget {
           }
           final user = snapshot.data;
           if (user != null &&
-              (readiness.state == RegistrationReadiness.creating ||
+              ((readiness.state == RegistrationReadiness.creating &&
+                      user.email?.trim().toLowerCase() == readiness.email) ||
                   (readiness.state == RegistrationReadiness.initializing &&
                       readiness.uid == user.uid))) {
             return const Scaffold(

@@ -30,7 +30,7 @@ class FirebaseRegistrationService implements RegistrationService {
   @override
   Future<void> register(
       {required RegistrationProfile profile, required String password}) async {
-    _readiness.begin();
+    _readiness.begin(email: profile.email);
     User? user;
     try {
       final credential = await _auth.createUserWithEmailAndPassword(
@@ -39,7 +39,7 @@ class FirebaseRegistrationService implements RegistrationService {
       if (user == null) throw StateError('Firebase did not return a user.');
       _readiness.attachUser(user.uid);
       await user.updateDisplayName(profile.fullName);
-      await _writeProfile(user: user, profile: profile);
+      await _ensureProfile(user: user, profile: profile);
       _readiness.complete();
     } on Object {
       if (user == null) {
@@ -49,7 +49,7 @@ class FirebaseRegistrationService implements RegistrationService {
           message:
               'Your account was created, but profile setup could not finish.',
           retry: () async {
-            await _writeProfile(user: user!, profile: profile);
+            await _ensureProfile(user: user!, profile: profile);
             _readiness.complete();
           },
         );
@@ -58,12 +58,16 @@ class FirebaseRegistrationService implements RegistrationService {
     }
   }
 
-  Future<void> _writeProfile({
+  Future<void> _ensureProfile({
     required User user,
     required RegistrationProfile profile,
   }) async {
+    final document = _firestore.collection('user_data').doc(user.uid);
+    // A retry after an ambiguous network failure must never overwrite a
+    // profile that was already created by the original request.
+    if ((await document.get()).exists) return;
     final names = profile.fullName.trim().split(RegExp(r'\s+'));
-    await _firestore.collection('user_data').doc(user.uid).set({
+    await document.set({
       'firstName': names.first,
       'lastName': names.skip(1).join(' '),
       'email': profile.email,

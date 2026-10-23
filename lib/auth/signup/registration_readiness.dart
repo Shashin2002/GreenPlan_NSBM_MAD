@@ -13,14 +13,18 @@ class RegistrationReadinessController extends ChangeNotifier {
   String? get uid => _uid;
   String? _uid;
 
+  String? get email => _email;
+  String? _email;
+
   String? get failureMessage => _failureMessage;
   String? _failureMessage;
 
   Future<void> Function()? _retry;
 
-  void begin() {
+  void begin({required String email}) {
     _state = RegistrationReadiness.creating;
     _uid = null;
+    _email = email.trim().toLowerCase();
     _failureMessage = null;
     _retry = null;
     notifyListeners();
@@ -49,6 +53,7 @@ class RegistrationReadinessController extends ChangeNotifier {
   void cancel() {
     _state = RegistrationReadiness.idle;
     _uid = null;
+    _email = null;
     _failureMessage = null;
     _retry = null;
     notifyListeners();

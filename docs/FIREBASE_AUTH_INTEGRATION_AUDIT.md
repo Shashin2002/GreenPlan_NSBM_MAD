@@ -195,6 +195,21 @@ collection. The guard is process-scoped deliberately: after an app restart,
 the remaining contract decision for legacy/missing profiles must be made by
 the team before adding a universal Firestore profile gate.
 
+### Phase 4.1 recovery verification
+
+Retries are idempotent: before creating `user_data/{uid}`, registration now
+reads that document and leaves it unchanged when it already exists. This covers
+an ambiguous client/network failure after a successful server write without
+overwriting a completed profile. The pending pre-UID state is also tied to the
+Signup email, so an unrelated account cannot be held by a rapid auth-state
+transition.
+
+Process death remains a documented architectural limit: after restart there is
+no safe way to classify an authenticated account with no `user_data` document
+as either an interrupted canonical Signup or a legitimate legacy
+`users`/`Farmers` account. A durable recovery marker plus an agreed migration
+contract is required before adding a restart-time universal readiness check.
+
 ## Logout and session restoration
 
 - `AuthService` uses `FirebaseAuth.authStateChanges`; Firebase Auth's persisted

@@ -53,10 +53,13 @@ void main() {
 
   testWidgets('holds a newly created user until profile setup completes',
       (tester) async {
-    final readiness = RegistrationReadinessController()..begin();
+    final readiness = RegistrationReadinessController()
+      ..begin(email: 'farmer@example.com');
     readiness.attachUser('farmer-1');
     await tester.pumpWidget(
-      buildGate(Stream<UserModel?>.value(UserModel(uid: 'farmer-1')),
+      buildGate(
+          Stream<UserModel?>.value(
+              UserModel(uid: 'farmer-1', email: 'farmer@example.com')),
           readiness: readiness),
     );
     await tester.pump();
@@ -72,7 +75,8 @@ void main() {
   testWidgets('offers profile setup retry instead of opening dashboard',
       (tester) async {
     var retries = 0;
-    final readiness = RegistrationReadinessController()..begin();
+    final readiness = RegistrationReadinessController()
+      ..begin(email: 'farmer@example.com');
     readiness.attachUser('farmer-1');
     readiness.fail(
       message: 'Profile setup failed.',
@@ -82,7 +86,9 @@ void main() {
       },
     );
     await tester.pumpWidget(
-      buildGate(Stream<UserModel?>.value(UserModel(uid: 'farmer-1')),
+      buildGate(
+          Stream<UserModel?>.value(
+              UserModel(uid: 'farmer-1', email: 'farmer@example.com')),
           readiness: readiness),
     );
     await tester.pump();

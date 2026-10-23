@@ -1,12 +1,12 @@
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:provider/provider.dart';
-import 'package:smart_gebere/core/config/firebase_client_options.dart';
 import 'package:smart_gebere/core/services/connectivity_service.dart';
 import 'package:smart_gebere/core/services/offline_storage.dart';
+import 'package:smart_gebere/firebase_options.dart';
 import 'package:smart_gebere/l10n/app_localizations.dart';
 import 'package:smart_gebere/l10n/fallback_localizations.dart';
 import 'package:smart_gebere/settings/app_settings.dart';
@@ -16,21 +16,25 @@ import 'package:smart_gebere/utils/theme/app_theme.dart';
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
-  final firebaseOptions =
-      FirebaseClientOptions.fromEnvironment.forPlatform(defaultTargetPlatform);
-  if (firebaseOptions == null) {
-    runApp(
-      FirebaseConfigurationRequiredApp(
-        missingValues: FirebaseClientOptions.fromEnvironment
-            .missingValuesFor(defaultTargetPlatform),
-      ),
-    );
-    return;
-  }
-
   try {
+    if (!kIsWeb && defaultTargetPlatform != TargetPlatform.android) {
+      runApp(
+        UnsupportedFirebasePlatformApp(platform: defaultTargetPlatform),
+      );
+      return;
+    }
+
+    final firebaseOptions = DefaultFirebaseOptions.currentPlatform;
     await dotenv.load(fileName: '.env.example');
-    await Firebase.initializeApp(options: firebaseOptions);
+    final firebaseApp = Firebase.apps.isEmpty
+        ? await Firebase.initializeApp(options: firebaseOptions)
+        : Firebase.app();
+    if (firebaseApp.options.projectId != firebaseOptions.projectId ||
+        firebaseApp.options.appId != firebaseOptions.appId) {
+      throw StateError(
+        'An existing Firebase app does not match the configured project.',
+      );
+    }
     await OfflineStorage.init();
 
     final appSettings = await AppSettings.load();
@@ -85,25 +89,25 @@ class GreenPlanApp extends StatelessWidget {
   }
 }
 
-class FirebaseConfigurationRequiredApp extends StatelessWidget {
-  const FirebaseConfigurationRequiredApp({
-    required this.missingValues,
+class UnsupportedFirebasePlatformApp extends StatelessWidget {
+  const UnsupportedFirebasePlatformApp({
+    required this.platform,
     super.key,
   });
 
-  final List<String> missingValues;
+  final TargetPlatform platform;
 
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      title: 'GreenPlan setup required',
+      title: 'GreenPlan platform not configured',
       theme: TAppTheme.lightTheme,
       home: _StartupMessagePage(
-        title: 'Firebase setup required',
-        message: 'Configure the team-approved Firebase project to continue.',
-        details: missingValues.isEmpty
-            ? 'Firebase is not configured for this platform.'
-            : 'Missing configuration: ${missingValues.join(', ')}',
+        title: 'Platform not configured',
+        message:
+            'Firebase startup is currently configured for Android and Web.',
+        details: 'Firebase options are not configured for ${platform.name}. '
+            'Add this platform with FlutterFire before running GreenPlan.',
       ),
     );
   }

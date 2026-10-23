@@ -7,9 +7,10 @@ import 'package:smart_gebere/auth/signup/registration_service.dart';
 import 'package:smart_gebere/auth/signup/sign_up.dart';
 
 class FakeRegistrationService implements RegistrationService {
-  FakeRegistrationService({this.completer});
+  FakeRegistrationService({this.completer, this.failOnce = false});
 
   final Completer<void>? completer;
+  bool failOnce;
   final registrations = <({RegistrationProfile profile, String password})>[];
 
   @override
@@ -19,6 +20,10 @@ class FakeRegistrationService implements RegistrationService {
   }) async {
     registrations.add((profile: profile, password: password));
     if (completer != null) await completer!.future;
+    if (failOnce) {
+      failOnce = false;
+      throw StateError('profile write failed');
+    }
   }
 }
 
@@ -121,6 +126,35 @@ void main() {
       ),
       findsOneWidget,
     );
+  });
+
+  testWidgets('allows retry after a profile initialization failure',
+      (tester) async {
+    final service = FakeRegistrationService(
+      failOnce: true,
+    );
+    await tester.pumpWidget(buildSubject(service));
+    await enterValidDetails(tester);
+    await agreeToTerms(tester);
+
+    await submit(tester);
+    await tester.pumpAndSettle();
+
+    expect(
+      find.text('An unexpected error occurred. Please try again.'),
+      findsOneWidget,
+    );
+    expect(
+      tester
+          .widget<ElevatedButton>(find.byType(ElevatedButton).first)
+          .onPressed,
+      isNotNull,
+    );
+
+    await submit(tester);
+    await tester.pumpAndSettle();
+
+    expect(service.registrations, hasLength(2));
   });
 
   testWidgets('prevents duplicate submissions while registration is pending',

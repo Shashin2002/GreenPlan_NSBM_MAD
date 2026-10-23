@@ -26,6 +26,7 @@ import 'package:smart_gebere/core/services/offline_storage.dart';
 import 'package:smart_gebere/core/services/weather_service.dart';
 import 'package:smart_gebere/l10n/app_localizations.dart';
 import 'package:smart_gebere/Home/widgets/animated_hero_section.dart';
+import 'package:smart_gebere/features/personal_profile/personal_profile.dart';
 
 class Home_Screen extends StatefulWidget {
   const Home_Screen({super.key});
@@ -948,12 +949,18 @@ class _Home_ScreenState extends State<Home_Screen>
                         ),
                       ),
                       const SizedBox(height: 12),
-                      Text(
-                        user?.displayName ?? 'Farmer',
-                        style: GoogleFonts.poppins(
-                          color: Colors.white,
-                          fontSize: 22,
-                          fontWeight: FontWeight.bold,
+                      StreamBuilder<PersonalProfile?>(
+                        stream: PersonalProfileRepository().watchCurrent(),
+                        builder: (context, snapshot) => Text(
+                          snapshot.data?.displayName ??
+                              user?.displayName ??
+                              user?.email ??
+                              'Farmer',
+                          style: GoogleFonts.poppins(
+                            color: Colors.white,
+                            fontSize: 22,
+                            fontWeight: FontWeight.bold,
+                          ),
                         ),
                       ),
                       Text(

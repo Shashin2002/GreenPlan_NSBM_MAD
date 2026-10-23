@@ -173,6 +173,28 @@ not delete the Auth account or weaken Firestore rules as recovery.
 Until that contract is approved and implemented, incomplete-profile Dashboard
 navigation remains a known integration blocker.
 
+## Phase 4 registration readiness guard
+
+The canonical UI contract remains `SignupPage` → `user_data/{uid}`. The
+`users/{uid}` and `Farmers/{uid}` documents are used by the separate domain
+repository and farmer modules respectively; they were not renamed, migrated,
+or treated as interchangeable.
+
+`FirebaseRegistrationService` now marks a registration as creating before
+calling Firebase Auth. After Firebase returns a UID, the root
+`AuthSessionGate` keeps that *specific, in-memory registration* in an
+initializing state until its `user_data/{uid}` write succeeds. This closes the
+Auth-state race without imposing a speculative profile requirement on existing
+sessions, including legacy accounts that may use `users` or `Farmers`.
+
+If profile initialization fails after the Auth account exists, the app shows a
+bounded recovery screen instead of the dashboard. It offers **Retry profile
+setup**, which repeats only the documented `user_data/{uid}` write; it does not
+delete the Firebase account, log the user out, weaken rules, or create a new
+collection. The guard is process-scoped deliberately: after an app restart,
+the remaining contract decision for legacy/missing profiles must be made by
+the team before adding a universal Firestore profile gate.
+
 ## Logout and session restoration
 
 - `AuthService` uses `FirebaseAuth.authStateChanges`; Firebase Auth's persisted

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:smart_gebere/Home/Home.dart';
 import 'package:smart_gebere/splash/splash_screen.dart';
+import 'package:smart_gebere/auth/signup/registration_readiness.dart';
 
 class UserModel {
   UserModel({required this.uid, this.email, this.displayName});
@@ -51,27 +52,63 @@ class AuthSessionGate extends StatelessWidget {
     super.key,
     this.dashboardBuilder,
     this.signedOutBuilder,
+    this.readinessController,
   });
 
   final Stream<UserModel?> authState;
   final WidgetBuilder? dashboardBuilder;
   final WidgetBuilder? signedOutBuilder;
+  final RegistrationReadinessController? readinessController;
 
   @override
   Widget build(BuildContext context) {
-    return StreamBuilder<UserModel?>(
-      stream: authState,
-      builder: (context, snapshot) {
-        if (snapshot.connectionState == ConnectionState.waiting) {
-          return const Scaffold(
-            body: Center(child: CircularProgressIndicator()),
-          );
-        }
-        if (snapshot.hasData) {
-          return (dashboardBuilder ?? (_) => const Home_Screen())(context);
-        }
-        return (signedOutBuilder ?? (_) => const SplashScreen())(context);
-      },
+    final readiness = readinessController ??
+        // The singleton only protects the canonical Signup flow.
+        registrationReadiness;
+    return AnimatedBuilder(
+      animation: readiness,
+      builder: (context, _) => StreamBuilder<UserModel?>(
+        stream: authState,
+        builder: (context, snapshot) {
+          if (snapshot.connectionState == ConnectionState.waiting) {
+            return const Scaffold(
+              body: Center(child: CircularProgressIndicator()),
+            );
+          }
+          final user = snapshot.data;
+          if (user != null &&
+              (readiness.state == RegistrationReadiness.creating ||
+                  (readiness.state == RegistrationReadiness.initializing &&
+                      readiness.uid == user.uid))) {
+            return const Scaffold(
+              body: Center(child: CircularProgressIndicator()),
+            );
+          }
+          if (user != null &&
+              readiness.state == RegistrationReadiness.failed &&
+              readiness.uid == user.uid) {
+            return Scaffold(
+              body: Center(
+                child: Padding(
+                  padding: const EdgeInsets.all(24),
+                  child: Column(mainAxisSize: MainAxisSize.min, children: [
+                    Text(readiness.failureMessage ?? 'Profile setup failed.'),
+                    const SizedBox(height: 12),
+                    ElevatedButton(
+                      onPressed: readiness.retry,
+                      child: const Text('Retry profile setup'),
+                    ),
+                  ]),
+                ),
+              ),
+            );
+          }
+          if (user != null) {
+            return (dashboardBuilder ?? (_) => const Home_Screen())(context);
+          }
+          return (signedOutBuilder ?? (_) => const SplashScreen())(context);
+        },
+      ),
     );
   }
 }

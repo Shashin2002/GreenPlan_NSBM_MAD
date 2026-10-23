@@ -3,7 +3,7 @@ import 'package:smart_gebere/features/personal_profile/personal_profile.dart';
 
 class EditPersonalProfilePage extends StatefulWidget {
   const EditPersonalProfilePage({super.key, this.repository});
-  final PersonalProfileRepository? repository;
+  final PersonalProfileGateway? repository;
   @override
   State<EditPersonalProfilePage> createState() =>
       _EditPersonalProfilePageState();
@@ -15,7 +15,7 @@ class _EditPersonalProfilePageState extends State<EditPersonalProfilePage> {
   final _last = TextEditingController();
   final _phone = TextEditingController();
   final _country = TextEditingController();
-  late final PersonalProfileRepository _repository =
+  late final PersonalProfileGateway _repository =
       widget.repository ?? PersonalProfileRepository();
   bool _saving = false;
   bool _loaded = false;

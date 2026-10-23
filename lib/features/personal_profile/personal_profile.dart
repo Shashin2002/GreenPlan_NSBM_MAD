@@ -41,7 +41,16 @@ class PersonalProfile {
   }
 }
 
-class PersonalProfileRepository {
+abstract interface class PersonalProfileGateway {
+  Stream<PersonalProfile?> watchCurrent();
+  Future<void> updateCurrent(
+      {required String firstName,
+      required String lastName,
+      required String phone,
+      required String country});
+}
+
+class PersonalProfileRepository implements PersonalProfileGateway {
   PersonalProfileRepository({FirebaseFirestore? firestore, FirebaseAuth? auth})
       : _firestore = firestore ?? FirebaseFirestore.instance,
         _auth = auth ?? FirebaseAuth.instance;
@@ -78,7 +87,11 @@ class PersonalProfileRepository {
     });
     final displayName = '$firstName $lastName'.trim();
     if (displayName.isNotEmpty && user.displayName != displayName) {
-      await user.updateDisplayName(displayName);
+      try {
+        await user.updateDisplayName(displayName);
+      } on Object {
+        // Firestore is the canonical source; its successful update remains valid.
+      }
     }
   }
 }

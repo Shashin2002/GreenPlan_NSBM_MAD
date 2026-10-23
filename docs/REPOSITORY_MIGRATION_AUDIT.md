@@ -131,8 +131,8 @@ overlap, and Git's merge-tree check found no conflicts.
 
 ## E. Migration order
 
-1. Fast-forward `dev-chamoth` to the fetched target `main` and preserve its
-   farm/profile/business feature commits.
+1. **Completed:** merged fetched target `main` into `dev-chamoth` without
+   conflicts, preserving the farm/profile/business feature commits.
 2. Have the team confirm the Firebase project, supported locales, app startup
    contract, and owners for missing shared modules. Do not use the source
    project's Firebase options.
@@ -170,7 +170,12 @@ not modify application code or cloud data.
   `Home.dart` imports missing shared modules, starting with
   `lib/settings/settings_page.dart`.
 - Static analysis: **847 issues** (91 errors, 88 warnings, 668 infos). Remaining
-  errors are pre-existing missing shared imports and other project issues.
-- Web build remains blocked by the absent `lib/main.dart`; no app is available
-  for a Flutter hot restart. No production auth, Firebase, Firestore, or
-  configuration files were changed.
+  errors are existing missing shared imports and other project issues.
+- After the target `main` merge, analysis reports **951 issues** (97 errors,
+  89 warnings, 765 infos).
+- Both `flutter build web --no-pub` and `flutter build apk --debug --no-pub`
+  fail because `lib/main.dart` is absent.
+- `git diff --check origin/main...HEAD` passed. No production auth, Firebase,
+  Firestore, or configuration code was edited; the five target-main feature
+  files were merged intact.
+- No Flutter app was connected to DTD, so hot restart was unavailable.

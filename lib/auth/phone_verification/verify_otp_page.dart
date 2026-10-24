@@ -65,6 +65,9 @@ class _VerifyOtpPageState extends State<VerifyOtpPage> {
                 _beginCooldown();
               });
           },
+          onFailure: (error) {
+            if (mounted) setState(() => _error = error.message);
+          },
           onVerified: _complete);
     } on PhoneVerificationException catch (e) {
       if (mounted) setState(() => _error = e.message);

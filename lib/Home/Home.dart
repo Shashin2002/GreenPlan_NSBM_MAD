@@ -1153,11 +1153,13 @@ class _Home_ScreenState extends State<Home_Screen>
     );
   }
 
-  void _openPhoneVerification(User? user) {
+  Future<void> _openPhoneVerification(User? user) async {
     if (user == null) return;
-    final profile = _personalProfileGateway;
-    profile.watchCurrent().first.then((personal) {
-      if (!mounted) return;
+    try {
+      final personal = await _personalProfileGateway.watchCurrent().first;
+      if (!mounted || FirebaseAuth.instance.currentUser?.uid != user.uid) {
+        return;
+      }
       final phone = personal?.phone;
       if (user.phoneNumber?.isNotEmpty == true) {
         ScaffoldMessenger.of(context).showSnackBar(
@@ -1172,7 +1174,14 @@ class _Home_ScreenState extends State<Home_Screen>
       } else {
         _openDestination(VerifyOtpPage(phoneNumber: phone));
       }
-    });
+    } catch (_) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+              content: Text('Unable to load your profile. Try again.')),
+        );
+      }
+    }
   }
 
   Widget _buildProfileMenuItem({

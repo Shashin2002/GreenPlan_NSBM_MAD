@@ -47,4 +47,29 @@ void main() {
     await tester.pump();
     expect(find.textContaining('setup is required'), findsOneWidget);
   });
+
+  testWidgets(
+      'keeps the editor open and shows a retryable error on save failure',
+      (tester) async {
+    final fake = FakeProfileGateway(
+      const PersonalProfile(
+        uid: 'u',
+        firstName: 'Ada',
+        lastName: 'Lovelace',
+        email: 'ada@example.com',
+      ),
+      fail: true,
+    );
+    await tester.pumpWidget(
+      MaterialApp(home: EditPersonalProfilePage(repository: fake)),
+    );
+    await tester.pump();
+
+    await tester.tap(find.text('Save changes'));
+    await tester.pumpAndSettle();
+
+    expect(fake.updates, 1);
+    expect(find.textContaining('Could not save your profile'), findsOneWidget);
+    expect(find.byType(EditPersonalProfilePage), findsOneWidget);
+  });
 }

@@ -164,6 +164,35 @@ void main() {
     expect(find.byType(SignupPage), findsOneWidget);
   });
 
+  testWidgets('returns to the auth-gated root after a successful login',
+      (tester) async {
+    final auth = FakeLoginAuthGateway();
+    final store = FakeLoginEmailStore();
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Builder(
+          builder: (context) => ElevatedButton(
+            onPressed: () => Navigator.of(context).push(
+              MaterialPageRoute<void>(
+                builder: (_) => LoginPage(authGateway: auth, emailStore: store),
+              ),
+            ),
+            child: const Text('Auth root'),
+          ),
+        ),
+      ),
+    );
+    await tester.tap(find.text('Auth root'));
+    await tester.pumpAndSettle();
+    await enterCredentials(tester);
+
+    await tapWhenVisible(tester, find.text('Log In'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Auth root'), findsOneWidget);
+    expect(find.byType(LoginPage), findsNothing);
+  });
+
   testWidgets('can navigate back', (tester) async {
     final auth = FakeLoginAuthGateway();
     final store = FakeLoginEmailStore();

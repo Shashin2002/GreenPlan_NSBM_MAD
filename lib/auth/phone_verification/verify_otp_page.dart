@@ -43,8 +43,12 @@ class _VerifyOtpPageState extends State<VerifyOtpPage> {
   }
 
   String get _code => _controllers.map((c) => c.text).join();
-  String get _masked =>
-      '${widget.phoneNumber.substring(0, 3)}••••${widget.phoneNumber.substring(widget.phoneNumber.length - 3)}';
+  String get _masked {
+    final value = widget.phoneNumber.trim();
+    if (value.length < 7) return 'your mobile number';
+    return '${value.substring(0, 3)}••••${value.substring(value.length - 3)}';
+  }
+
   Future<void> _start() async {
     setState(() {
       _error = null;

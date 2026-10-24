@@ -22,6 +22,7 @@ class _VerifyOtpPageState extends State<VerifyOtpPage> {
   Timer? _cooldown;
   int _remaining = 0;
   bool _sent = false, _verifying = false;
+  bool _completed = false;
   String? _error;
   @override
   void initState() {
@@ -100,7 +101,8 @@ class _VerifyOtpPageState extends State<VerifyOtpPage> {
   }
 
   void _complete() {
-    if (!mounted) return;
+    if (!mounted || _completed) return;
+    _completed = true;
     widget.onVerified?.call();
     Navigator.of(context).pop(true);
   }

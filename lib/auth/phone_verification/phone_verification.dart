@@ -41,6 +41,7 @@ abstract interface class PhoneVerificationGateway {
     required String phoneNumber,
     required void Function() onCodeSent,
     required void Function() onVerified,
+    required void Function(PhoneVerificationException error) onFailure,
   });
   Future<void> verifyCode(String code);
   void cancel();
@@ -62,6 +63,7 @@ class FirebasePhoneVerificationGateway implements PhoneVerificationGateway {
     required String phoneNumber,
     required void Function() onCodeSent,
     required void Function() onVerified,
+    required void Function(PhoneVerificationException error) onFailure,
   }) async {
     if (kIsWeb) {
       throw const PhoneVerificationException(
@@ -91,9 +93,10 @@ class FirebasePhoneVerificationGateway implements PhoneVerificationGateway {
         }
       },
       verificationFailed: (error) {
-        // Firebase invokes this asynchronously; callers receive a safe mapped
-        // failure through their next action rather than an uncaught callback.
-        if (_isCurrent(request)) _lastFailure = _map(error);
+        if (!_isCurrent(request)) return;
+        final failure = _map(error);
+        _lastFailure = failure;
+        onFailure(failure);
       },
       codeSent: (verificationId, _) {
         if (!_isCurrent(request)) return;

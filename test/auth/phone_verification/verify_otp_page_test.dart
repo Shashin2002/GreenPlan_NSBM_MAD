@@ -7,14 +7,21 @@ class FakePhoneGateway implements PhoneVerificationGateway {
   int starts = 0;
   int verifies = 0;
   PhoneVerificationException? error;
+  PhoneVerificationException? startError;
   @override
   void cancel() {}
   @override
   Future<void> start(
       {required String phoneNumber,
       required void Function() onCodeSent,
-      required void Function() onVerified}) async {
+      required void Function() onVerified,
+      required void Function(PhoneVerificationException error)
+          onFailure}) async {
     starts++;
+    if (startError != null) {
+      onFailure(startError!);
+      return;
+    }
     onCodeSent();
   }
 
@@ -64,5 +71,18 @@ void main() {
     await tester.tap(find.text('Verify'));
     await tester.pumpAndSettle();
     expect(find.text('That code is not valid. Try again.'), findsOneWidget);
+  });
+
+  testWidgets('shows provider failures immediately without a false success',
+      (tester) async {
+    final gateway = FakePhoneGateway()
+      ..startError = const PhoneVerificationException(
+          PhoneVerificationFailure.network,
+          'Check your connection and try again.');
+    await tester.pumpWidget(MaterialApp(
+        home: VerifyOtpPage(phoneNumber: '0771234567', gateway: gateway)));
+    await tester.pump();
+    expect(find.text('Check your connection and try again.'), findsOneWidget);
+    expect(find.text('Verify'), findsOneWidget);
   });
 }

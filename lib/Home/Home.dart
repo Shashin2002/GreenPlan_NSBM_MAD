@@ -10,7 +10,6 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:smart_gebere/Home/created_task.dart';
 import 'package:smart_gebere/Home/expected_event.dart';
 import 'package:smart_gebere/Home/task_creation.dart';
-import 'package:smart_gebere/auth/login/login.dart';
 import 'package:smart_gebere/settings/settings_page.dart';
 import 'package:smart_gebere/features/farm_profile/farm_profile_page.dart';
 import 'package:smart_gebere/features/market_prices/market_prices_page.dart';
@@ -51,6 +50,7 @@ class _Home_ScreenState extends State<Home_Screen>
   String? _activeUserId;
   int _dashboardRequest = 0;
   bool _hasHandledAuthState = false;
+  bool _isOpeningDestination = false;
   late final StreamSubscription<User?> _authSubscription;
   final DashboardGateway _dashboardGateway = FirestoreDashboardGateway();
   final PersonalProfileGateway _personalProfileGateway =
@@ -69,7 +69,8 @@ class _Home_ScreenState extends State<Home_Screen>
       CurvedAnimation(parent: _animationController, curve: Curves.easeIn),
     );
     _animationController.forward();
-    _authSubscription = FirebaseAuth.instance.userChanges().listen(_onAuthChanged);
+    _authSubscription =
+        FirebaseAuth.instance.userChanges().listen(_onAuthChanged);
   }
 
   @override
@@ -134,7 +135,8 @@ class _Home_ScreenState extends State<Home_Screen>
       if (!_isCurrentDashboardRequest(userId, request)) return;
       debugPrint('[Home] Error loading dashboard data: $error');
       setState(() {
-        _dashboardError = 'Dashboard data could not be loaded. Check your connection and try again.';
+        _dashboardError =
+            'Dashboard data could not be loaded. Check your connection and try again.';
         _isLoading = false;
       });
     }
@@ -152,6 +154,17 @@ class _Home_ScreenState extends State<Home_Screen>
       _isLoading = true;
     });
     _loadDashboardData(userId, request);
+  }
+
+  /// Prevents a double tap from placing the same protected page on the stack.
+  Future<void> _openDestination(Widget page) async {
+    if (_isOpeningDestination || !mounted) return;
+    setState(() => _isOpeningDestination = true);
+    try {
+      await Navigator.of(context).push(MaterialPageRoute(builder: (_) => page));
+    } finally {
+      if (mounted) setState(() => _isOpeningDestination = false);
+    }
   }
 
   Future<void> _fetchWeatherData() async {
@@ -206,10 +219,7 @@ class _Home_ScreenState extends State<Home_Screen>
       bottomNavigationBar: _buildBottomNav(l10n),
       floatingActionButton: _selectedIndex == 0
           ? FloatingActionButton.extended(
-              onPressed: () => Navigator.push(
-                context,
-                MaterialPageRoute(builder: (_) => AgriculturePage()),
-              ),
+              onPressed: () => _openDestination(AgriculturePage()),
               backgroundColor: const Color(0xFF2E7D32),
               icon: const Icon(Icons.add, color: Colors.white),
               label: Text(
@@ -268,7 +278,8 @@ class _Home_ScreenState extends State<Home_Screen>
           stream: _personalProfileStream,
           builder: (context, snapshot) => AnimatedHeroSection(
             weatherData: _weatherData,
-            displayName: snapshot.data?.displayName ?? user?.displayName ?? user?.email,
+            displayName:
+                snapshot.data?.displayName ?? user?.displayName ?? user?.email,
             getGreeting: _getGreeting,
             getWeatherTemperature: _getWeatherTemperature,
             connectivity: connectivity,
@@ -403,10 +414,12 @@ class _Home_ScreenState extends State<Home_Screen>
               Expanded(
                 child: Text(
                   _dashboardError!,
-                  style: GoogleFonts.poppins(fontSize: 12, color: Colors.red.shade900),
+                  style: GoogleFonts.poppins(
+                      fontSize: 12, color: Colors.red.shade900),
                 ),
               ),
-              TextButton(onPressed: _retryDashboard, child: const Text('Retry')),
+              TextButton(
+                  onPressed: _retryDashboard, child: const Text('Retry')),
             ],
           ),
         ),
@@ -481,10 +494,7 @@ class _Home_ScreenState extends State<Home_Screen>
             icon: Icons.add_circle_outline,
             label: l10n.createTask,
             color: const Color(0xFF4CAF50),
-            onTap: () => Navigator.push(
-              context,
-              MaterialPageRoute(builder: (_) => AgriculturePage()),
-            ),
+            onTap: () => _openDestination(AgriculturePage()),
           ),
           _buildEnhancedQuickAction(
             icon: Icons.document_scanner,
@@ -560,57 +570,61 @@ class _Home_ScreenState extends State<Home_Screen>
     required Color color,
     required VoidCallback onTap,
   }) {
-    return GestureDetector(
-      onTap: onTap,
-      child: Container(
-        width: 90,
-        margin: const EdgeInsets.only(right: 12),
-        decoration: BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.circular(20),
-          boxShadow: [
-            BoxShadow(
-              color: color.withOpacity(0.15),
-              blurRadius: 12,
-              offset: const Offset(0, 4),
-            ),
-          ],
-        ),
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Container(
-              padding: const EdgeInsets.all(12),
-              decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  colors: [color.withOpacity(0.8), color],
-                  begin: Alignment.topLeft,
-                  end: Alignment.bottomRight,
-                ),
-                shape: BoxShape.circle,
-                boxShadow: [
-                  BoxShadow(
-                    color: color.withOpacity(0.4),
-                    blurRadius: 8,
-                    offset: const Offset(0, 3),
+    return Semantics(
+      button: true,
+      label: label,
+      child: GestureDetector(
+        onTap: onTap,
+        child: Container(
+          width: 90,
+          margin: const EdgeInsets.only(right: 12),
+          decoration: BoxDecoration(
+            color: Colors.white,
+            borderRadius: BorderRadius.circular(20),
+            boxShadow: [
+              BoxShadow(
+                color: color.withOpacity(0.15),
+                blurRadius: 12,
+                offset: const Offset(0, 4),
+              ),
+            ],
+          ),
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Container(
+                padding: const EdgeInsets.all(12),
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    colors: [color.withOpacity(0.8), color],
+                    begin: Alignment.topLeft,
+                    end: Alignment.bottomRight,
                   ),
-                ],
+                  shape: BoxShape.circle,
+                  boxShadow: [
+                    BoxShadow(
+                      color: color.withOpacity(0.4),
+                      blurRadius: 8,
+                      offset: const Offset(0, 3),
+                    ),
+                  ],
+                ),
+                child: Icon(icon, color: Colors.white, size: 22),
               ),
-              child: Icon(icon, color: Colors.white, size: 22),
-            ),
-            const SizedBox(height: 8),
-            Text(
-              label,
-              style: GoogleFonts.poppins(
-                fontSize: 10,
-                fontWeight: FontWeight.w600,
-                color: Colors.grey[700],
+              const SizedBox(height: 8),
+              Text(
+                label,
+                style: GoogleFonts.poppins(
+                  fontSize: 10,
+                  fontWeight: FontWeight.w600,
+                  color: Colors.grey[700],
+                ),
+                textAlign: TextAlign.center,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
               ),
-              textAlign: TextAlign.center,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );
@@ -1269,29 +1283,28 @@ class _Home_ScreenState extends State<Home_Screen>
     final isSelected = _selectedIndex == index;
 
     if (isSpecial) {
-      return GestureDetector(
-        onTap: () {
-          Navigator.push(
-            context,
-            MaterialPageRoute(builder: (_) => AgriculturePage()),
-          );
-        },
-        child: Container(
-          padding: const EdgeInsets.all(14),
-          decoration: BoxDecoration(
-            gradient: const LinearGradient(
-              colors: [Color(0xFF4CAF50), Color(0xFF2E7D32)],
-            ),
-            shape: BoxShape.circle,
-            boxShadow: [
-              BoxShadow(
-                color: const Color(0xFF4CAF50).withOpacity(0.4),
-                blurRadius: 12,
-                offset: const Offset(0, 4),
+      return Semantics(
+        button: true,
+        label: 'Create task',
+        child: GestureDetector(
+          onTap: () => _openDestination(AgriculturePage()),
+          child: Container(
+            padding: const EdgeInsets.all(14),
+            decoration: BoxDecoration(
+              gradient: const LinearGradient(
+                colors: [Color(0xFF4CAF50), Color(0xFF2E7D32)],
               ),
-            ],
+              shape: BoxShape.circle,
+              boxShadow: [
+                BoxShadow(
+                  color: const Color(0xFF4CAF50).withOpacity(0.4),
+                  blurRadius: 12,
+                  offset: const Offset(0, 4),
+                ),
+              ],
+            ),
+            child: Icon(icon, color: Colors.white, size: 28),
           ),
-          child: Icon(icon, color: Colors.white, size: 28),
         ),
       );
     }
@@ -1594,10 +1607,9 @@ class _Home_ScreenState extends State<Home_Screen>
     if (confirmed == true) {
       await FirebaseAuth.instance.signOut();
       if (mounted) {
-        Navigator.of(context).pushAndRemoveUntil(
-          MaterialPageRoute(builder: (context) => const LoginPage()),
-          (route) => false,
-        );
+        // The root AuthSessionGate owns signed-out routing. Removing all
+        // pushed feature pages prevents a back gesture reaching protected UI.
+        Navigator.of(context).popUntil((route) => route.isFirst);
       }
     }
   }

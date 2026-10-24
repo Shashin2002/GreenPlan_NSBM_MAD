@@ -986,10 +986,9 @@ class _SettingsPageState extends State<SettingsPage>
               await FirebaseAuth.instance.signOut();
               if (mounted) {
                 Navigator.pop(context);
-                Navigator.of(context).pushNamedAndRemoveUntil(
-                  '/',
-                  (route) => false,
-                );
+                // AuthSessionGate owns the signed-out screen. Pop the
+                // protected Settings route instead of adding an ad-hoc route.
+                Navigator.of(context).popUntil((route) => route.isFirst);
               }
             },
             style: ElevatedButton.styleFrom(

@@ -51,6 +51,21 @@ void main() {
     expect(find.text('splash'), findsNothing);
   });
 
+  testWidgets('removes the protected dashboard after logout', (tester) async {
+    final controller = StreamController<UserModel?>();
+    addTearDown(controller.close);
+    await tester.pumpWidget(buildGate(controller.stream));
+
+    controller.add(UserModel(uid: 'farmer-1'));
+    await tester.pump();
+    expect(find.text('dashboard'), findsOneWidget);
+
+    controller.add(null);
+    await tester.pump();
+    expect(find.text('splash'), findsOneWidget);
+    expect(find.text('dashboard'), findsNothing);
+  });
+
   testWidgets('holds a newly created user until profile setup completes',
       (tester) async {
     final readiness = RegistrationReadinessController()

@@ -52,3 +52,18 @@ verification remains pending.
 **IMPLEMENTED — LIVE PROVIDER VERIFICATION PENDING.** Integrate a product-owned
 optional entry point after Firebase Console prerequisites and Android verification
 are approved; do not make OTP a compulsory signup gate by assumption.
+
+## Phase 6.1 Profile integration
+
+The authenticated Profile now exposes **Verify phone** when Firebase Auth has
+no linked phone number and **Phone verified** only when `FirebaseAuth.currentUser.phoneNumber`
+is present. It reads the existing `user_data/{uid}` contact phone solely as an
+editable verification target; it never writes a client-asserted verification
+boolean or changes `users`, `Farmers`, or `farmers`. Missing contact numbers
+direct users to Edit Profile. The page invokes the same UID-scoped linking
+gateway and retains the existing Web unavailable state.
+
+The repository cannot verify Firebase Console Phone-provider, SMS-region, SHA,
+or fictional-number configuration. Manual Android validation must use an
+authorized fictional test number, record the UID before/after `linkWithCredential`,
+and never use a production number without explicit authorization.

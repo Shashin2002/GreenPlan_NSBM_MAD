@@ -29,6 +29,7 @@ import 'package:smart_gebere/l10n/app_localizations.dart';
 import 'package:smart_gebere/Home/widgets/animated_hero_section.dart';
 import 'package:smart_gebere/features/personal_profile/personal_profile.dart';
 import 'package:smart_gebere/Home/dashboard_summary.dart';
+import 'package:smart_gebere/auth/phone_verification/verify_otp_page.dart';
 
 class Home_Screen extends StatefulWidget {
   const Home_Screen({super.key});
@@ -1095,6 +1096,13 @@ class _Home_ScreenState extends State<Home_Screen>
               child: Column(
                 children: [
                   _buildProfileMenuItem(
+                    icon: Icons.verified_user_outlined,
+                    title: user?.phoneNumber?.isNotEmpty == true
+                        ? 'Phone verified'
+                        : 'Verify phone',
+                    onTap: () => _openPhoneVerification(user),
+                  ),
+                  _buildProfileMenuItem(
                     icon: Icons.person_outline,
                     title: l10n.farmProfile,
                     onTap: () => Navigator.push(
@@ -1143,6 +1151,28 @@ class _Home_ScreenState extends State<Home_Screen>
         ],
       ),
     );
+  }
+
+  void _openPhoneVerification(User? user) {
+    if (user == null) return;
+    final profile = _personalProfileGateway;
+    profile.watchCurrent().first.then((personal) {
+      if (!mounted) return;
+      final phone = personal?.phone;
+      if (user.phoneNumber?.isNotEmpty == true) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Your phone number is verified.')),
+        );
+      } else if (phone == null || phone.isEmpty) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+              content: Text(
+                  'Add a Sri Lankan mobile number in Edit Profile first.')),
+        );
+      } else {
+        _openDestination(VerifyOtpPage(phoneNumber: phone));
+      }
+    });
   }
 
   Widget _buildProfileMenuItem({

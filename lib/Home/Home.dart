@@ -1,5 +1,7 @@
 // ignore_for_file: camel_case_types
 
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
@@ -8,7 +10,6 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:smart_gebere/Home/created_task.dart';
 import 'package:smart_gebere/Home/expected_event.dart';
 import 'package:smart_gebere/Home/task_creation.dart';
-import 'package:smart_gebere/auth/login/login.dart';
 import 'package:smart_gebere/settings/settings_page.dart';
 import 'package:smart_gebere/features/farm_profile/farm_profile_page.dart';
 import 'package:smart_gebere/features/market_prices/market_prices_page.dart';
@@ -26,6 +27,9 @@ import 'package:smart_gebere/core/services/offline_storage.dart';
 import 'package:smart_gebere/core/services/weather_service.dart';
 import 'package:smart_gebere/l10n/app_localizations.dart';
 import 'package:smart_gebere/Home/widgets/animated_hero_section.dart';
+import 'package:smart_gebere/features/personal_profile/personal_profile.dart';
+import 'package:smart_gebere/Home/dashboard_summary.dart';
+import 'package:smart_gebere/auth/phone_verification/verify_otp_page.dart';
 
 class Home_Screen extends StatefulWidget {
   const Home_Screen({super.key});
@@ -43,6 +47,17 @@ class _Home_ScreenState extends State<Home_Screen>
   int _taskCount = 0;
   int _cropCount = 0;
   bool _isLoading = true;
+  String? _dashboardError;
+  String? _activeUserId;
+  int _dashboardRequest = 0;
+  bool _hasHandledAuthState = false;
+  bool _isOpeningDestination = false;
+  late final StreamSubscription<User?> _authSubscription;
+  final DashboardGateway _dashboardGateway = FirestoreDashboardGateway();
+  final PersonalProfileGateway _personalProfileGateway =
+      PersonalProfileRepository();
+  Stream<PersonalProfile?> _personalProfileStream =
+      Stream<PersonalProfile?>.value(null);
 
   @override
   void initState() {
@@ -55,16 +70,43 @@ class _Home_ScreenState extends State<Home_Screen>
       CurvedAnimation(parent: _animationController, curve: Curves.easeIn),
     );
     _animationController.forward();
-    _loadDashboardData();
+    _authSubscription =
+        FirebaseAuth.instance.userChanges().listen(_onAuthChanged);
   }
 
   @override
   void dispose() {
+    _authSubscription.cancel();
     _animationController.dispose();
     super.dispose();
   }
 
-  Future<void> _loadDashboardData() async {
+  void _onAuthChanged(User? user) {
+    final userId = user?.uid;
+    if (_hasHandledAuthState && _activeUserId == userId) return;
+    _hasHandledAuthState = true;
+    _dashboardRequest++;
+    if (mounted) {
+      setState(() {
+        _activeUserId = userId;
+        _personalProfileStream = userId == null
+            ? Stream<PersonalProfile?>.value(null)
+            : _personalProfileGateway.watchCurrent();
+        _cropCount = 0;
+        _taskCount = 0;
+        _dashboardError = null;
+        _isLoading = userId != null;
+      });
+    } else {
+      _activeUserId = userId;
+      _personalProfileStream = userId == null
+          ? Stream<PersonalProfile?>.value(null)
+          : _personalProfileGateway.watchCurrent();
+    }
+    if (userId != null) _loadDashboardData(userId, _dashboardRequest);
+  }
+
+  Future<void> _loadDashboardData(String userId, int request) async {
     // Load cached weather first for instant display
     final cachedWeather = OfflineStorage.getCachedWeather('current');
     if (cachedWeather != null && mounted) {
@@ -74,40 +116,55 @@ class _Home_ScreenState extends State<Home_Screen>
     // Fetch fresh weather in background
     _fetchWeatherData();
 
-    // Load task count from Firestore
-    final userId = FirebaseAuth.instance.currentUser?.uid;
-    if (userId != null) {
-      try {
-        final userDoc = await FirebaseFirestore.instance
-            .collection('Farmers')
-            .doc(userId)
-            .get();
+    try {
+      final summary = await _dashboardGateway.loadSummary(userId);
+      if (!_isCurrentDashboardRequest(userId, request)) return;
+      setState(() {
+        _cropCount = summary.cropCount;
+        _taskCount = summary.taskCount;
+        _isLoading = false;
+      });
+    } on FirebaseException catch (error) {
+      if (!_isCurrentDashboardRequest(userId, request)) return;
+      setState(() {
+        _dashboardError = error.code == 'permission-denied'
+            ? 'You do not have permission to view dashboard data.'
+            : 'Dashboard data could not be loaded. Check your connection and try again.';
+        _isLoading = false;
+      });
+    } catch (error) {
+      if (!_isCurrentDashboardRequest(userId, request)) return;
+      debugPrint('[Home] Error loading dashboard data: $error');
+      setState(() {
+        _dashboardError =
+            'Dashboard data could not be loaded. Check your connection and try again.';
+        _isLoading = false;
+      });
+    }
+  }
 
-        if (userDoc.exists && mounted) {
-          final crops = userDoc.data()?['crops'] as List<dynamic>? ?? [];
-          var totalTasks = 0;
-          for (final crop in crops) {
-            final weeks = crop['weeks'] as List<dynamic>? ?? [];
-            for (final week in weeks) {
-              final tasks = week['tasks'] as List<dynamic>? ?? [];
-              totalTasks += tasks.length;
-            }
-          }
+  bool _isCurrentDashboardRequest(String userId, int request) =>
+      mounted && _activeUserId == userId && _dashboardRequest == request;
 
-          setState(() {
-            _cropCount = crops.length;
-            _taskCount = totalTasks;
-            _isLoading = false;
-          });
-        } else {
-          setState(() => _isLoading = false);
-        }
-      } catch (e) {
-        debugPrint('[Home] Error loading dashboard data: $e');
-        setState(() => _isLoading = false);
-      }
-    } else {
-      setState(() => _isLoading = false);
+  void _retryDashboard() {
+    final userId = _activeUserId;
+    if (userId == null) return;
+    final request = ++_dashboardRequest;
+    setState(() {
+      _dashboardError = null;
+      _isLoading = true;
+    });
+    _loadDashboardData(userId, request);
+  }
+
+  /// Prevents a double tap from placing the same protected page on the stack.
+  Future<void> _openDestination(Widget page) async {
+    if (_isOpeningDestination || !mounted) return;
+    setState(() => _isOpeningDestination = true);
+    try {
+      await Navigator.of(context).push(MaterialPageRoute(builder: (_) => page));
+    } finally {
+      if (mounted) setState(() => _isOpeningDestination = false);
     }
   }
 
@@ -163,10 +220,7 @@ class _Home_ScreenState extends State<Home_Screen>
       bottomNavigationBar: _buildBottomNav(l10n),
       floatingActionButton: _selectedIndex == 0
           ? FloatingActionButton.extended(
-              onPressed: () => Navigator.push(
-                context,
-                MaterialPageRoute(builder: (_) => AgriculturePage()),
-              ),
+              onPressed: () => _openDestination(AgriculturePage()),
               backgroundColor: const Color(0xFF2E7D32),
               icon: const Icon(Icons.add, color: Colors.white),
               label: Text(
@@ -221,11 +275,16 @@ class _Home_ScreenState extends State<Home_Screen>
         // ═══════════════════════════════════════════════════════════════
         // Stunning Animated Hero Section
         // ═══════════════════════════════════════════════════════════════
-        AnimatedHeroSection(
-          weatherData: _weatherData,
-          getGreeting: _getGreeting,
-          getWeatherTemperature: _getWeatherTemperature,
-          connectivity: connectivity,
+        StreamBuilder<PersonalProfile?>(
+          stream: _personalProfileStream,
+          builder: (context, snapshot) => AnimatedHeroSection(
+            weatherData: _weatherData,
+            displayName:
+                snapshot.data?.displayName ?? user?.displayName ?? user?.email,
+            getGreeting: _getGreeting,
+            getWeatherTemperature: _getWeatherTemperature,
+            connectivity: connectivity,
+          ),
         ),
 
         // Dashboard Content
@@ -237,6 +296,10 @@ class _Home_ScreenState extends State<Home_Screen>
               children: [
                 // Quick Stats Row
                 _buildStatsRow(),
+                if (_dashboardError != null) ...[
+                  const SizedBox(height: 12),
+                  _buildDashboardError(),
+                ],
                 const SizedBox(height: 24),
 
                 // Quick Actions
@@ -337,6 +400,34 @@ class _Home_ScreenState extends State<Home_Screen>
     );
   }
 
+  Widget _buildDashboardError() {
+    return Semantics(
+      label: 'Dashboard data error. Retry dashboard data loading.',
+      child: Material(
+        color: Colors.red.shade50,
+        borderRadius: BorderRadius.circular(12),
+        child: Padding(
+          padding: const EdgeInsets.all(12),
+          child: Row(
+            children: [
+              const Icon(Icons.error_outline, color: Colors.red),
+              const SizedBox(width: 10),
+              Expanded(
+                child: Text(
+                  _dashboardError!,
+                  style: GoogleFonts.poppins(
+                      fontSize: 12, color: Colors.red.shade900),
+                ),
+              ),
+              TextButton(
+                  onPressed: _retryDashboard, child: const Text('Retry')),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
   Widget _buildEnhancedStatCard({
     required IconData icon,
     required String label,
@@ -404,10 +495,7 @@ class _Home_ScreenState extends State<Home_Screen>
             icon: Icons.add_circle_outline,
             label: l10n.createTask,
             color: const Color(0xFF4CAF50),
-            onTap: () => Navigator.push(
-              context,
-              MaterialPageRoute(builder: (_) => AgriculturePage()),
-            ),
+            onTap: () => _openDestination(AgriculturePage()),
           ),
           _buildEnhancedQuickAction(
             icon: Icons.document_scanner,
@@ -483,57 +571,61 @@ class _Home_ScreenState extends State<Home_Screen>
     required Color color,
     required VoidCallback onTap,
   }) {
-    return GestureDetector(
-      onTap: onTap,
-      child: Container(
-        width: 90,
-        margin: const EdgeInsets.only(right: 12),
-        decoration: BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.circular(20),
-          boxShadow: [
-            BoxShadow(
-              color: color.withOpacity(0.15),
-              blurRadius: 12,
-              offset: const Offset(0, 4),
-            ),
-          ],
-        ),
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Container(
-              padding: const EdgeInsets.all(12),
-              decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  colors: [color.withOpacity(0.8), color],
-                  begin: Alignment.topLeft,
-                  end: Alignment.bottomRight,
-                ),
-                shape: BoxShape.circle,
-                boxShadow: [
-                  BoxShadow(
-                    color: color.withOpacity(0.4),
-                    blurRadius: 8,
-                    offset: const Offset(0, 3),
+    return Semantics(
+      button: true,
+      label: label,
+      child: GestureDetector(
+        onTap: onTap,
+        child: Container(
+          width: 90,
+          margin: const EdgeInsets.only(right: 12),
+          decoration: BoxDecoration(
+            color: Colors.white,
+            borderRadius: BorderRadius.circular(20),
+            boxShadow: [
+              BoxShadow(
+                color: color.withOpacity(0.15),
+                blurRadius: 12,
+                offset: const Offset(0, 4),
+              ),
+            ],
+          ),
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Container(
+                padding: const EdgeInsets.all(12),
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    colors: [color.withOpacity(0.8), color],
+                    begin: Alignment.topLeft,
+                    end: Alignment.bottomRight,
                   ),
-                ],
+                  shape: BoxShape.circle,
+                  boxShadow: [
+                    BoxShadow(
+                      color: color.withOpacity(0.4),
+                      blurRadius: 8,
+                      offset: const Offset(0, 3),
+                    ),
+                  ],
+                ),
+                child: Icon(icon, color: Colors.white, size: 22),
               ),
-              child: Icon(icon, color: Colors.white, size: 22),
-            ),
-            const SizedBox(height: 8),
-            Text(
-              label,
-              style: GoogleFonts.poppins(
-                fontSize: 10,
-                fontWeight: FontWeight.w600,
-                color: Colors.grey[700],
+              const SizedBox(height: 8),
+              Text(
+                label,
+                style: GoogleFonts.poppins(
+                  fontSize: 10,
+                  fontWeight: FontWeight.w600,
+                  color: Colors.grey[700],
+                ),
+                textAlign: TextAlign.center,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
               ),
-              textAlign: TextAlign.center,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );
@@ -632,6 +724,16 @@ class _Home_ScreenState extends State<Home_Screen>
 
   // ===================== CROPS PAGE =====================
   Widget _buildCropsPage(AppLocalizations l10n) {
+    final userId = _activeUserId;
+    if (userId == null) {
+      return _buildEmptyState(
+        icon: Icons.grass,
+        title: 'No Crops Yet',
+        subtitle: 'Sign in to view your crop plans.',
+        buttonText: 'Back to Home',
+        onPressed: () => setState(() => _selectedIndex = 0),
+      );
+    }
     return Scaffold(
       backgroundColor: const Color(0xFFF5F7FA),
       appBar: AppBar(
@@ -641,14 +743,24 @@ class _Home_ScreenState extends State<Home_Screen>
         foregroundColor: Colors.white,
         elevation: 0,
       ),
-      body: StreamBuilder<DocumentSnapshot>(
+      body: StreamBuilder<DocumentSnapshot<Map<String, dynamic>>>(
         stream: FirebaseFirestore.instance
             .collection('Farmers')
-            .doc(FirebaseAuth.instance.currentUser?.uid)
+            .doc(userId)
             .snapshots(),
         builder: (context, snapshot) {
           if (snapshot.connectionState == ConnectionState.waiting) {
             return const Center(child: CircularProgressIndicator());
+          }
+
+          if (snapshot.hasError) {
+            return _buildEmptyState(
+              icon: Icons.error_outline,
+              title: 'Unable to load crops',
+              subtitle: 'Check your connection and try again.',
+              buttonText: 'Retry',
+              onPressed: () => setState(() {}),
+            );
           }
 
           if (!snapshot.hasData || !snapshot.data!.exists) {
@@ -664,8 +776,12 @@ class _Home_ScreenState extends State<Home_Screen>
             );
           }
 
-          final crops = snapshot.data!.data() as Map<String, dynamic>?;
-          final cropList = crops?['crops'] as List<dynamic>? ?? [];
+          final crops = snapshot.data!.data();
+          final cropList = (crops?['crops'] as List?)
+                  ?.whereType<Map>()
+                  .map((crop) => Map<String, dynamic>.from(crop))
+                  .toList() ??
+              const <Map<String, dynamic>>[];
 
           if (cropList.isEmpty) {
             return _buildEmptyState(
@@ -684,8 +800,7 @@ class _Home_ScreenState extends State<Home_Screen>
             padding: const EdgeInsets.all(16),
             itemCount: cropList.length,
             itemBuilder: (context, index) {
-              final crop = cropList[index] as Map<String, dynamic>;
-              return _buildCropCard(crop);
+              return _buildCropCard(cropList[index]);
             },
           );
         },
@@ -948,12 +1063,18 @@ class _Home_ScreenState extends State<Home_Screen>
                         ),
                       ),
                       const SizedBox(height: 12),
-                      Text(
-                        user?.displayName ?? 'Farmer',
-                        style: GoogleFonts.poppins(
-                          color: Colors.white,
-                          fontSize: 22,
-                          fontWeight: FontWeight.bold,
+                      StreamBuilder<PersonalProfile?>(
+                        stream: PersonalProfileRepository().watchCurrent(),
+                        builder: (context, snapshot) => Text(
+                          snapshot.data?.displayName ??
+                              user?.displayName ??
+                              user?.email ??
+                              'Farmer',
+                          style: GoogleFonts.poppins(
+                            color: Colors.white,
+                            fontSize: 22,
+                            fontWeight: FontWeight.bold,
+                          ),
                         ),
                       ),
                       Text(
@@ -974,6 +1095,13 @@ class _Home_ScreenState extends State<Home_Screen>
               padding: const EdgeInsets.all(16),
               child: Column(
                 children: [
+                  _buildProfileMenuItem(
+                    icon: Icons.verified_user_outlined,
+                    title: user?.phoneNumber?.isNotEmpty == true
+                        ? 'Phone verified'
+                        : 'Verify phone',
+                    onTap: () => _openPhoneVerification(user),
+                  ),
                   _buildProfileMenuItem(
                     icon: Icons.person_outline,
                     title: l10n.farmProfile,
@@ -1023,6 +1151,37 @@ class _Home_ScreenState extends State<Home_Screen>
         ],
       ),
     );
+  }
+
+  Future<void> _openPhoneVerification(User? user) async {
+    if (user == null) return;
+    try {
+      final personal = await _personalProfileGateway.watchCurrent().first;
+      if (!mounted || FirebaseAuth.instance.currentUser?.uid != user.uid) {
+        return;
+      }
+      final phone = personal?.phone;
+      if (user.phoneNumber?.isNotEmpty == true) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Your phone number is verified.')),
+        );
+      } else if (phone == null || phone.isEmpty) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+              content: Text(
+                  'Add a Sri Lankan mobile number in Edit Profile first.')),
+        );
+      } else {
+        _openDestination(VerifyOtpPage(phoneNumber: phone));
+      }
+    } catch (_) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+              content: Text('Unable to load your profile. Try again.')),
+        );
+      }
+    }
   }
 
   Widget _buildProfileMenuItem({
@@ -1163,29 +1322,28 @@ class _Home_ScreenState extends State<Home_Screen>
     final isSelected = _selectedIndex == index;
 
     if (isSpecial) {
-      return GestureDetector(
-        onTap: () {
-          Navigator.push(
-            context,
-            MaterialPageRoute(builder: (_) => AgriculturePage()),
-          );
-        },
-        child: Container(
-          padding: const EdgeInsets.all(14),
-          decoration: BoxDecoration(
-            gradient: const LinearGradient(
-              colors: [Color(0xFF4CAF50), Color(0xFF2E7D32)],
-            ),
-            shape: BoxShape.circle,
-            boxShadow: [
-              BoxShadow(
-                color: const Color(0xFF4CAF50).withOpacity(0.4),
-                blurRadius: 12,
-                offset: const Offset(0, 4),
+      return Semantics(
+        button: true,
+        label: 'Create task',
+        child: GestureDetector(
+          onTap: () => _openDestination(AgriculturePage()),
+          child: Container(
+            padding: const EdgeInsets.all(14),
+            decoration: BoxDecoration(
+              gradient: const LinearGradient(
+                colors: [Color(0xFF4CAF50), Color(0xFF2E7D32)],
               ),
-            ],
+              shape: BoxShape.circle,
+              boxShadow: [
+                BoxShadow(
+                  color: const Color(0xFF4CAF50).withOpacity(0.4),
+                  blurRadius: 12,
+                  offset: const Offset(0, 4),
+                ),
+              ],
+            ),
+            child: Icon(icon, color: Colors.white, size: 28),
           ),
-          child: Icon(icon, color: Colors.white, size: 28),
         ),
       );
     }
@@ -1488,10 +1646,9 @@ class _Home_ScreenState extends State<Home_Screen>
     if (confirmed == true) {
       await FirebaseAuth.instance.signOut();
       if (mounted) {
-        Navigator.of(context).pushAndRemoveUntil(
-          MaterialPageRoute(builder: (context) => const LoginPage()),
-          (route) => false,
-        );
+        // The root AuthSessionGate owns signed-out routing. Removing all
+        // pushed feature pages prevents a back gesture reaching protected UI.
+        Navigator.of(context).popUntil((route) => route.isFirst);
       }
     }
   }

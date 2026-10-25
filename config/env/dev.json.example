@@ -1,0 +1,8 @@
+{
+  "DEV_FIREBASE_API_KEY": "replace-with-approved-development-client-key",
+  "DEV_FIREBASE_APP_ID": "replace-with-approved-development-android-app-id",
+  "DEV_FIREBASE_MESSAGING_SENDER_ID": "replace-with-approved-development-sender-id",
+  "DEV_FIREBASE_PROJECT_ID": "replace-with-approved-development-project-id",
+  "DEV_FIREBASE_STORAGE_BUCKET": "replace-with-approved-development-storage-bucket",
+  "DEV_API_BASE_URL": ""
+}

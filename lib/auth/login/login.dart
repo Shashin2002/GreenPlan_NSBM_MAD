@@ -120,7 +120,12 @@ class _LoginPageState extends State<LoginPage> {
       );
       await _emailStore
           .write(_rememberEmail ? _emailController.text.trim() : '');
-      // AuthSessionGate owns the authenticated destination.
+      if (mounted) {
+        // AuthSessionGate owns the authenticated destination. The Login page
+        // is pushed above that root, so leaving it on the stack could keep the
+        // form visible after the auth stream has already selected Home.
+        Navigator.of(context).popUntil((route) => route.isFirst);
+      }
     } on FirebaseAuthException catch (error) {
       _showError(_firebaseError(error.code));
     } catch (_) {

@@ -1,7 +1,6 @@
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:firebase_auth/firebase_auth.dart';
 import 'package:smart_gebere/features/weather_advisor/weather_advisor_page.dart';
 import 'package:smart_gebere/settings/settings_page.dart';
 import 'package:smart_gebere/core/services/connectivity_service.dart';
@@ -11,11 +10,13 @@ class AnimatedHeroSection extends StatefulWidget {
   const AnimatedHeroSection({
     super.key,
     required this.weatherData,
+    required this.displayName,
     required this.getGreeting,
     required this.getWeatherTemperature,
     required this.connectivity,
   });
   final Map<String, dynamic>? weatherData;
+  final String? displayName;
   final String Function() getGreeting;
   final String Function() getWeatherTemperature;
   final ConnectivityService connectivity;
@@ -72,8 +73,6 @@ class _AnimatedHeroSectionState extends State<AnimatedHeroSection>
 
   @override
   Widget build(BuildContext context) {
-    final user = FirebaseAuth.instance.currentUser;
-
     return SliverAppBar(
       expandedHeight: 260,
       floating: false,
@@ -165,7 +164,7 @@ class _AnimatedHeroSectionState extends State<AnimatedHeroSection>
             ),
 
             // Layer 7: User content
-            _buildUserContent(user),
+            _buildUserContent(),
           ],
         ),
       ),
@@ -358,7 +357,7 @@ class _AnimatedHeroSectionState extends State<AnimatedHeroSection>
     );
   }
 
-  Widget _buildUserContent(User? user) {
+  Widget _buildUserContent() {
     return SafeArea(
       child: Padding(
         padding: const EdgeInsets.all(20),
@@ -393,8 +392,8 @@ class _AnimatedHeroSectionState extends State<AnimatedHeroSection>
                           radius: 28,
                           backgroundColor: Colors.white.withAlpha(50),
                           child: Text(
-                            (user?.displayName?.isNotEmpty ?? false)
-                                ? user!.displayName![0].toUpperCase()
+                            (widget.displayName?.isNotEmpty ?? false)
+                                ? widget.displayName![0].toUpperCase()
                                 : '🌾',
                             style: GoogleFonts.poppins(
                               fontSize: 24,
@@ -430,7 +429,7 @@ class _AnimatedHeroSectionState extends State<AnimatedHeroSection>
                             ),
                             const SizedBox(height: 2),
                             Text(
-                              user?.displayName ?? 'Farmer',
+                              widget.displayName ?? 'Farmer',
                               style: GoogleFonts.poppins(
                                 color: Colors.white,
                                 fontSize: 24,

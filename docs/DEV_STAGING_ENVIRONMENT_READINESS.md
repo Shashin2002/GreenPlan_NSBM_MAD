@@ -14,3 +14,6 @@
 | Runtime/co-install test | Not run | Not run | No device/emulator session | Device and isolated backends unavailable | Install both verified APKs |
 | Automated isolation tests | Added | Added | `test/core/config/app_environment_test.dart` | Pending execution | Run Flutter test suite |
 | Bug tracking | Ready | Ready | `docs/bug_tracking/` | None | Log only observed defects |
+| Firebase project designation | Pending | Pending | Authenticated CLI inventory has no approved GreenPlan Dev/Staging mapping | Owner designation/authorization absent | Provide exact two project IDs or authorize creation |
+| Android wrapper | Pending repair | Pending repair | Only `gradle-wrapper.properties` is tracked; scripts/JAR are absent | No trusted local wrapper source | Restore with approved Gradle/Flutter tooling |
+| Android device | Pending | Pending | Flutter found only Windows/web targets | No Android device or `adb` | Connect approved emulator/device for co-installation testing |

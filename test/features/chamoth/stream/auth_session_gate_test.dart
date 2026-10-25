@@ -3,14 +3,19 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:smart_gebere/stream/stream_provider.dart';
+import 'package:smart_gebere/auth/signup/registration_readiness.dart';
 
 void main() {
-  Widget buildGate(Stream<UserModel?> stream) {
+  Widget buildGate(
+    Stream<UserModel?> stream, {
+    RegistrationReadinessController? readiness,
+  }) {
     return MaterialApp(
       home: AuthSessionGate(
         authState: stream,
         dashboardBuilder: (_) => const Text('dashboard'),
         signedOutBuilder: (_) => const Text('splash'),
+        readinessController: readiness,
       ),
     );
   }
@@ -44,5 +49,71 @@ void main() {
 
     expect(find.text('dashboard'), findsOneWidget);
     expect(find.text('splash'), findsNothing);
+  });
+
+  testWidgets('removes the protected dashboard after logout', (tester) async {
+    final controller = StreamController<UserModel?>();
+    addTearDown(controller.close);
+    await tester.pumpWidget(buildGate(controller.stream));
+
+    controller.add(UserModel(uid: 'farmer-1'));
+    await tester.pump();
+    expect(find.text('dashboard'), findsOneWidget);
+
+    controller.add(null);
+    await tester.pump();
+    expect(find.text('splash'), findsOneWidget);
+    expect(find.text('dashboard'), findsNothing);
+  });
+
+  testWidgets('holds a newly created user until profile setup completes',
+      (tester) async {
+    final readiness = RegistrationReadinessController()
+      ..begin(email: 'farmer@example.com');
+    readiness.attachUser('farmer-1');
+    await tester.pumpWidget(
+      buildGate(
+          Stream<UserModel?>.value(
+              UserModel(uid: 'farmer-1', email: 'farmer@example.com')),
+          readiness: readiness),
+    );
+    await tester.pump();
+
+    expect(find.byType(CircularProgressIndicator), findsOneWidget);
+    expect(find.text('dashboard'), findsNothing);
+
+    readiness.complete();
+    await tester.pump();
+    expect(find.text('dashboard'), findsOneWidget);
+  });
+
+  testWidgets('offers profile setup retry instead of opening dashboard',
+      (tester) async {
+    var retries = 0;
+    final readiness = RegistrationReadinessController()
+      ..begin(email: 'farmer@example.com');
+    readiness.attachUser('farmer-1');
+    readiness.fail(
+      message: 'Profile setup failed.',
+      retry: () async {
+        retries++;
+        readiness.complete();
+      },
+    );
+    await tester.pumpWidget(
+      buildGate(
+          Stream<UserModel?>.value(
+              UserModel(uid: 'farmer-1', email: 'farmer@example.com')),
+          readiness: readiness),
+    );
+    await tester.pump();
+
+    expect(find.text('Profile setup failed.'), findsOneWidget);
+    expect(find.text('dashboard'), findsNothing);
+    await tester.tap(find.text('Retry profile setup'));
+    await tester.pump();
+
+    expect(retries, 1);
+    expect(find.text('dashboard'), findsOneWidget);
   });
 }

@@ -6,6 +6,7 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:smart_gebere/settings/app_settings.dart';
 import 'package:smart_gebere/l10n/app_localizations.dart';
 import 'package:smart_gebere/core/services/offline_storage.dart';
+import 'package:smart_gebere/features/personal_profile/edit_personal_profile_page.dart';
 
 class SettingsPage extends StatefulWidget {
   const SettingsPage({super.key});
@@ -198,7 +199,12 @@ class _SettingsPageState extends State<SettingsPage>
                         icon: Icons.person_outline,
                         title: 'Edit Profile',
                         subtitle: 'Update your personal information',
-                        onTap: () => _showComingSoon('Edit Profile'),
+                        onTap: () => Navigator.push(
+                          context,
+                          MaterialPageRoute<void>(
+                            builder: (_) => const EditPersonalProfilePage(),
+                          ),
+                        ),
                       ),
                       _buildDivider(),
                       _buildNavigationTile(
@@ -980,10 +986,9 @@ class _SettingsPageState extends State<SettingsPage>
               await FirebaseAuth.instance.signOut();
               if (mounted) {
                 Navigator.pop(context);
-                Navigator.of(context).pushNamedAndRemoveUntil(
-                  '/',
-                  (route) => false,
-                );
+                // AuthSessionGate owns the signed-out screen. Pop the
+                // protected Settings route instead of adding an ad-hoc route.
+                Navigator.of(context).popUntil((route) => route.isFirst);
               }
             },
             style: ElevatedButton.styleFrom(

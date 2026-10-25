@@ -101,3 +101,30 @@ Common blockers are missing flavor-specific Google Services files, incomplete
 dart-defines, Firebase console registration, unavailable signing credentials,
 and absence of a device. None should be bypassed with copied or invented
 Firebase values.
+
+## Phase 10 Firebase-console checklist
+
+The authenticated local Firebase CLI did not identify an approved GreenPlan
+Development or Staging project. An authorized project owner must first name the
+two exact existing projects (or explicitly authorize creation), neither of
+which may be `smart-gebere-d230e`. For each approved project:
+
+1. Register exactly one Android app using its matching package ID:
+   `com.example.smart_gebere.dev` or
+   `com.example.smart_gebere.staging`.
+2. Enable the required Firebase Authentication providers and create only
+   dedicated test accounts/test phone numbers; do not use production users or
+   real SMS verification during setup.
+3. Confirm Firestore is enabled with environment-appropriate rules and test
+   data. Preserve the existing collection contracts.
+4. Download that app's real `google-services.json` to the matching ignored
+   flavor path and create the corresponding ignored `config/env/*.json` from
+   its checked-in example. Every Dart define must refer to the same project and
+   Android app.
+5. Have the owner review the project ID, Firebase app ID, package ID, sender
+   ID, and storage bucket before building. Do not copy or relabel the current
+   `smart-gebere-d230e` values.
+
+After the Firebase prerequisites are supplied, restore the project-approved
+Gradle wrapper scripts/JAR from a trusted Gradle/Flutter toolchain source, run
+the supplied build scripts, and verify their APK checksums on an Android device.

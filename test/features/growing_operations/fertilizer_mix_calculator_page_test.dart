@@ -46,8 +46,12 @@ void main() {
     expect(find.text('250 ml'), findsOneWidget);
     expect(find.textContaining('0 additional refill'), findsOneWidget);
 
-    await tester.tap(find.byKey(const Key('fertilizer-option-calciumNitrate')));
-    await tester.pump();
+    final calciumNitrateOption =
+        find.byKey(const Key('fertilizer-option-calciumNitrate'));
+    await tester.ensureVisible(calciumNitrateOption);
+    await tester.pumpAndSettle();
+    await tester.tap(calciumNitrateOption);
+    await tester.pumpAndSettle();
     await tester.ensureVisible(find.byKey(const Key('save-recipe-button')));
     await tester.tap(find.byKey(const Key('save-recipe-button')));
     await tester.pumpAndSettle();

@@ -4,13 +4,9 @@ import 'package:smart_gebere/auth/signup/registration_readiness.dart';
 
 class RegistrationProfile {
   const RegistrationProfile(
-      {required this.fullName,
-      required this.phone,
-      required this.country,
-      required this.email});
+      {required this.fullName, required this.phone, required this.email});
   final String fullName;
   final String phone;
-  final String country;
   final String email;
 }
 
@@ -76,7 +72,7 @@ class FirebaseRegistrationService implements RegistrationService {
       'lastName': names.skip(1).join(' '),
       'email': profile.email,
       'phone': profile.phone,
-      'country': profile.country,
+      'country': 'Sri Lanka',
       'uid': user.uid,
       'createdAt': Timestamp.now(),
     });

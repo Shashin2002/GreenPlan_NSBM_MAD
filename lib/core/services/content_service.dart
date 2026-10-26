@@ -43,7 +43,7 @@ class ContentService {
   }
 
   /// Get AI model name from config
-  String get aiModelName => getConfig('aiModel', 'gemini-1.5-flash');
+  String get aiModelName => getConfig('aiModel', 'gemini-3.1-flash-lite');
 
   /// Get supported languages
   List<String> get supportedLanguages =>

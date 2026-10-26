@@ -32,7 +32,17 @@ void main() {
         home: SignupPage(registrationService: service),
       );
 
+  Future<void> selectCountry(WidgetTester tester, String country) async {
+    await tester.tap(find.byKey(const Key('country-selector')));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField).last, country);
+    await tester.pumpAndSettle();
+    await tester.tap(find.textContaining(country).last);
+    await tester.pumpAndSettle();
+  }
+
   Future<void> enterValidDetails(WidgetTester tester) async {
+    await selectCountry(tester, 'Sri Lanka');
     const values = [
       '  Chamoth Peshan  ',
       '0771234567',
@@ -68,7 +78,8 @@ void main() {
     await submit(tester);
 
     expect(find.text('Full name is required'), findsOneWidget);
-    expect(find.text('Phone number is required'), findsOneWidget);
+    expect(find.text('Select the country for your phone number'), findsOneWidget);
+    expect(find.text('Select a country first'), findsWidgets);
     expect(find.text('Email is required'), findsOneWidget);
     expect(find.text('Password is required'), findsOneWidget);
     expect(find.text('Please confirm your password'), findsOneWidget);
@@ -102,7 +113,8 @@ void main() {
     expect(service.registrations, hasLength(1));
     final registration = service.registrations.single;
     expect(registration.profile.fullName, 'Chamoth Peshan');
-    expect(registration.profile.phone, '0771234567');
+    expect(registration.profile.phone, '+94771234567');
+    expect(registration.profile.country, 'Sri Lanka');
     expect(registration.profile.email, 'grower@example.com');
     expect(registration.password, 'Strong#123');
   });

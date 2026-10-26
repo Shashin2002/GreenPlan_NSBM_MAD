@@ -1,5 +1,6 @@
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
+import 'package:google_fonts/google_fonts.dart';
 import 'package:smart_gebere/auth/login/login.dart';
 import 'package:smart_gebere/auth/phone_verification/verify_otp_page.dart';
 import 'package:smart_gebere/auth/signup/registration_readiness.dart';
@@ -140,52 +141,195 @@ class _SignupVerificationPageState extends State<SignupVerificationPage> {
 
   @override
   Widget build(BuildContext context) => GreenPlanAuthScaffold(
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            const SizedBox(height: 32),
-            const Icon(Icons.verified_user_outlined,
-                size: 52, color: Color(0xFF1F5D3B)),
-            const SizedBox(height: 16),
-            Text('Choose verification method',
-                textAlign: TextAlign.center,
-                style: Theme.of(context).textTheme.headlineSmall),
-            const SizedBox(height: 8),
-            const Text('Verify your account before signing in.',
-                textAlign: TextAlign.center),
-            const SizedBox(height: 24),
-            OutlinedButton.icon(
-              onPressed: _loading ? null : _sendEmail,
-              icon: const Icon(Icons.email_outlined),
-              label: Text('Email verification\n$_maskedEmail'),
-            ),
-            if (_emailSent) ...[
-              const SizedBox(height: 12),
-              const Text(
-                  'Open the verification link in your email, then return here.'),
-              TextButton(
-                onPressed: _loading ? null : _confirmEmail,
-                child: const Text('I verified my email'),
+        child: LayoutBuilder(
+          builder: (context, constraints) => Center(
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 480),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  const SizedBox(height: 20),
+                  Center(
+                    child: Container(
+                      width: 76,
+                      height: 76,
+                      decoration: BoxDecoration(
+                        color: const Color(0xFFE4F2E8),
+                        shape: BoxShape.circle,
+                        border: Border.all(color: const Color(0xFFC5DEC9)),
+                      ),
+                      child: const Icon(Icons.verified_user_outlined,
+                          size: 38, color: Color(0xFF1F5D3B)),
+                    ),
+                  ),
+                  const SizedBox(height: 22),
+                  Text('STEP 2 OF 2 — ACCOUNT VERIFICATION',
+                      textAlign: TextAlign.center,
+                      style: GoogleFonts.poppins(
+                        color: const Color(0xFF527762),
+                        fontWeight: FontWeight.w700,
+                        fontSize: 11,
+                        letterSpacing: 1.1,
+                      )),
+                  const SizedBox(height: 10),
+                  Text('Verify your account',
+                      textAlign: TextAlign.center,
+                      style: GoogleFonts.poppins(
+                        color: const Color(0xFF17452D),
+                        fontSize: 27,
+                        fontWeight: FontWeight.w700,
+                      )),
+                  const SizedBox(height: 9),
+                  Text(
+                    "Choose how you'd like to verify your identity and secure your GreenPlan account.",
+                    textAlign: TextAlign.center,
+                    style: GoogleFonts.poppins(
+                        color: const Color(0xFF66776B),
+                        fontSize: 14,
+                        height: 1.45),
+                  ),
+                  const SizedBox(height: 28),
+                  _VerificationCard(
+                    key: const Key('email-verification-card'),
+                    semanticLabel: 'Verify with email at $_maskedEmail',
+                    icon: Icons.email_outlined,
+                    title: 'Verify with Email',
+                    description:
+                        "We'll send a secure verification link to your email address.",
+                    destination: _maskedEmail,
+                    enabled: !_loading,
+                    onTap: _sendEmail,
+                  ),
+                  if (_emailSent) ...[
+                    const SizedBox(height: 12),
+                    Container(
+                      padding: const EdgeInsets.all(14),
+                      decoration: BoxDecoration(
+                        color: const Color(0xFFF1F8F3),
+                        borderRadius: BorderRadius.circular(14),
+                      ),
+                      child: Column(children: [
+                        const Text(
+                            'Open the verification link in your email, then return here.',
+                            textAlign: TextAlign.center),
+                        TextButton(
+                          onPressed: _loading ? null : _confirmEmail,
+                          child: const Text('I verified my email'),
+                        ),
+                      ]),
+                    ),
+                  ],
+                  const SizedBox(height: 14),
+                  _VerificationCard(
+                    key: const Key('sms-verification-card'),
+                    semanticLabel: 'Verify with SMS at $_maskedPhone',
+                    icon: Icons.sms_outlined,
+                    title: 'Verify with SMS',
+                    description:
+                        'Receive a verification code on your registered mobile number.',
+                    destination: _maskedPhone,
+                    enabled: !_loading,
+                    onTap: _openPhoneVerification,
+                  ),
+                  if (_message != null) ...[
+                    const SizedBox(height: 16),
+                    Text(_message!,
+                        textAlign: TextAlign.center,
+                        style: const TextStyle(color: Colors.red)),
+                  ],
+                  if (_loading)
+                    const Center(
+                        child: Padding(
+                            padding: EdgeInsets.all(16),
+                            child: CircularProgressIndicator())),
+                  const SizedBox(height: 24),
+                  const Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Icon(Icons.lock_outline,
+                            size: 16, color: Color(0xFF718278)),
+                        SizedBox(width: 7),
+                        Flexible(
+                            child: Text(
+                                'Your account must be verified before you can sign in.',
+                                textAlign: TextAlign.center,
+                                style: TextStyle(
+                                    color: Color(0xFF718278), fontSize: 12))),
+                      ]),
+                  const SizedBox(height: 12),
+                ],
               ),
-            ],
-            const SizedBox(height: 12),
-            OutlinedButton.icon(
-              onPressed: _loading ? null : _openPhoneVerification,
-              icon: const Icon(Icons.sms_outlined),
-              label: Text('Phone SMS verification\n$_maskedPhone'),
             ),
-            if (_message != null) ...[
-              const SizedBox(height: 16),
-              Text(_message!,
-                  textAlign: TextAlign.center,
-                  style: const TextStyle(color: Colors.red)),
-            ],
-            if (_loading)
-              const Center(
-                  child: Padding(
-                      padding: EdgeInsets.all(16),
-                      child: CircularProgressIndicator())),
-          ],
+          ),
+        ),
+      );
+}
+
+class _VerificationCard extends StatelessWidget {
+  const _VerificationCard(
+      {super.key,
+      required this.semanticLabel,
+      required this.icon,
+      required this.title,
+      required this.description,
+      required this.destination,
+      required this.enabled,
+      required this.onTap});
+  final String semanticLabel, title, description, destination;
+  final IconData icon;
+  final bool enabled;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) => Semantics(
+        button: true,
+        enabled: enabled,
+        label: semanticLabel,
+        child: Material(
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(18),
+          child: InkWell(
+            onTap: enabled ? onTap : null,
+            borderRadius: BorderRadius.circular(18),
+            child: Ink(
+              padding: const EdgeInsets.all(18),
+              decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(18),
+                  border: Border.all(color: const Color(0xFFD5E6D9))),
+              child: Row(children: [
+                Container(
+                    width: 48,
+                    height: 48,
+                    decoration: BoxDecoration(
+                        color: const Color(0xFFE7F3EA),
+                        borderRadius: BorderRadius.circular(14)),
+                    child: Icon(icon, color: const Color(0xFF1F5D3B))),
+                const SizedBox(width: 14),
+                Expanded(
+                    child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                      Text(title,
+                          style: const TextStyle(
+                              fontWeight: FontWeight.w700,
+                              color: Color(0xFF17452D))),
+                      const SizedBox(height: 3),
+                      Text(description,
+                          style: const TextStyle(
+                              fontSize: 12, color: Color(0xFF66776B))),
+                      const SizedBox(height: 7),
+                      Text(destination,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(
+                              fontWeight: FontWeight.w600,
+                              color: Color(0xFF1F5D3B))),
+                    ])),
+                const SizedBox(width: 8),
+                const Icon(Icons.chevron_right, color: Color(0xFF527762)),
+              ]),
+            ),
+          ),
         ),
       );
 }

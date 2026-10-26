@@ -1,11 +1,22 @@
+import 'dart:typed_data';
+
 import 'package:country_picker/country_picker.dart';
 import 'package:flutter/material.dart';
+import 'package:image_picker/image_picker.dart';
 import 'package:smart_gebere/features/phone/country_phone.dart';
 import 'package:smart_gebere/features/personal_profile/personal_profile.dart';
+import 'package:smart_gebere/features/personal_profile/profile_photo.dart';
 
 class EditPersonalProfilePage extends StatefulWidget {
-  const EditPersonalProfilePage({super.key, this.repository});
+  const EditPersonalProfilePage({
+    super.key,
+    this.repository,
+    this.photoGateway,
+    this.pickPhoto,
+  });
   final PersonalProfileGateway? repository;
+  final ProfilePhotoGateway? photoGateway;
+  final Future<ProfilePhotoSelection?> Function()? pickPhoto;
 
   @override
   State<EditPersonalProfilePage> createState() =>
@@ -20,11 +31,17 @@ class _EditPersonalProfilePageState extends State<EditPersonalProfilePage> {
   final _phone = TextEditingController();
   late final PersonalProfileGateway _repository =
       widget.repository ?? PersonalProfileRepository();
+  late final ProfilePhotoGateway _photoGateway =
+      widget.photoGateway ?? FirebaseProfilePhotoRepository();
   Country? _country;
   String? _originalPhone;
   String? _originalCountry;
   String _initialEditablePhone = '';
   bool _saving = false;
+  bool _photoBusy = false;
+  bool _removePhoto = false;
+  Uint8List? _selectedPhotoBytes;
+  String? _selectedPhotoType;
   bool _loaded = false;
   String? _error;
 
@@ -77,7 +94,50 @@ class _EditPersonalProfilePageState extends State<EditPersonalProfilePage> {
     }
   }
 
-  Future<void> _save() async {
+  Future<ProfilePhotoSelection?> _pickFromGallery() async {
+    final picked = await ImagePicker().pickImage(
+      source: ImageSource.gallery,
+      maxWidth: 1024,
+      maxHeight: 1024,
+      imageQuality: 85,
+    );
+    if (picked == null) return null;
+    final bytes = await picked.readAsBytes();
+    final type = ProfilePhotoValidator.inferContentType(bytes);
+    if (type == null) {
+      throw const ProfilePhotoException(
+          'Choose a valid JPEG, PNG, or WebP image.');
+    }
+    return ProfilePhotoSelection(bytes: bytes, contentType: type);
+  }
+
+  Future<void> _choosePhoto() async {
+    if (_saving || _photoBusy) return;
+    setState(() {
+      _photoBusy = true;
+      _error = null;
+    });
+    try {
+      final photo = await (widget.pickPhoto ?? _pickFromGallery)();
+      if (photo == null) return;
+      ProfilePhotoValidator.validate(photo);
+      if (mounted)
+        setState(() {
+          _selectedPhotoBytes = photo.bytes;
+          _selectedPhotoType = photo.contentType;
+          _removePhoto = false;
+        });
+    } on ProfilePhotoException catch (error) {
+      if (mounted) setState(() => _error = error.message);
+    } on Object {
+      if (mounted)
+        setState(() => _error = 'Could not read that image. Try another file.');
+    } finally {
+      if (mounted) setState(() => _photoBusy = false);
+    }
+  }
+
+  Future<void> _save(PersonalProfile profile) async {
     if (_saving || !(_formKey.currentState?.validate() ?? false)) return;
     final country = _country;
     if (country == null) return;
@@ -95,6 +155,23 @@ class _EditPersonalProfilePageState extends State<EditPersonalProfilePage> {
         phone: phone,
         country: country.name,
       );
+      final photo = _selectedPhotoBytes == null || _selectedPhotoType == null
+          ? null
+          : ProfilePhotoSelection(
+              bytes: _selectedPhotoBytes!, contentType: _selectedPhotoType!);
+      if (photo != null) {
+        await _photoGateway.replaceCurrent(
+            photo: photo, previousPhotoPath: profile.photoPath);
+      } else if (_removePhoto && profile.photoPath != null) {
+        final cleaned =
+            await _photoGateway.removeCurrent(photoPath: profile.photoPath!);
+        if (!cleaned && mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+            content: Text(
+                'Photo removed. Storage cleanup will be retried safely later.'),
+          ));
+        }
+      }
       if (mounted) Navigator.pop(context, true);
     } on CountryPhoneValidationException catch (error) {
       if (mounted) setState(() => _error = error.message);
@@ -248,11 +325,13 @@ class _EditPersonalProfilePageState extends State<EditPersonalProfilePage> {
                           ),
                         const SizedBox(height: 24),
                         ElevatedButton(
-                          onPressed: _saving ? null : _save,
+                          onPressed: _saving ? null : () => _save(profile),
                           child: _saving
                               ? const CircularProgressIndicator()
                               : const Text('Save changes'),
                         ),
+                        const SizedBox(height: 24),
+                        _buildPhotoEditor(profile),
                       ],
                     ),
                   ),
@@ -262,4 +341,63 @@ class _EditPersonalProfilePageState extends State<EditPersonalProfilePage> {
           },
         ),
       );
+
+  Widget _buildPhotoEditor(PersonalProfile profile) {
+    final preview = _selectedPhotoBytes;
+    final stored = profile.photoPath != null && !_removePhoto;
+    return Column(
+      children: [
+        preview == null
+            ? ProfilePhotoAvatar(
+                photoPath: stored ? profile.photoPath : null,
+                initials: profile.displayName,
+                radius: 52,
+              )
+            : CircleAvatar(radius: 52, backgroundImage: MemoryImage(preview)),
+        const SizedBox(height: 12),
+        Wrap(
+          spacing: 12,
+          runSpacing: 8,
+          alignment: WrapAlignment.center,
+          children: [
+            OutlinedButton.icon(
+              key: const Key('change-profile-photo'),
+              onPressed: _saving || _photoBusy ? null : _choosePhoto,
+              icon: _photoBusy
+                  ? const SizedBox(
+                      width: 16,
+                      height: 16,
+                      child: CircularProgressIndicator(strokeWidth: 2))
+                  : const Icon(Icons.photo_library_outlined),
+              label: const Text('Change Photo'),
+            ),
+            if (preview != null)
+              TextButton(
+                key: const Key('cancel-profile-photo-selection'),
+                onPressed: _saving
+                    ? null
+                    : () => setState(() {
+                          _selectedPhotoBytes = null;
+                          _selectedPhotoType = null;
+                        }),
+                child: const Text('Cancel selection'),
+              ),
+            if (stored)
+              TextButton.icon(
+                key: const Key('remove-profile-photo'),
+                onPressed: _saving
+                    ? null
+                    : () => setState(() {
+                          _removePhoto = true;
+                          _selectedPhotoBytes = null;
+                          _selectedPhotoType = null;
+                        }),
+                icon: const Icon(Icons.delete_outline),
+                label: const Text('Remove Photo'),
+              ),
+          ],
+        ),
+      ],
+    );
+  }
 }

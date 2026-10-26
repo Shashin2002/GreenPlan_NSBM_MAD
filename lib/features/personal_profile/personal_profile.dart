@@ -9,6 +9,7 @@ class PersonalProfile {
     required this.email,
     this.phone,
     this.country,
+    this.photoPath,
     this.createdAt,
   });
 
@@ -18,6 +19,9 @@ class PersonalProfile {
   final String email;
   final String? phone;
   final String? country;
+
+  /// Authenticated Firebase Storage object path; never a user supplied URL.
+  final String? photoPath;
   final Timestamp? createdAt;
 
   String get displayName => '$firstName $lastName'.trim().isEmpty
@@ -34,6 +38,7 @@ class PersonalProfile {
       email: text('email'),
       phone: text('phone').isEmpty ? null : text('phone'),
       country: text('country').isEmpty ? null : text('country'),
+      photoPath: text('photoPath').isEmpty ? null : text('photoPath'),
       createdAt: data['createdAt'] is Timestamp
           ? data['createdAt'] as Timestamp
           : null,

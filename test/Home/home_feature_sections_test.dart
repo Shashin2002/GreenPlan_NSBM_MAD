@@ -55,6 +55,8 @@ void main() {
 
     expect(find.text('Create Task'), findsOneWidget);
     expect(find.text('Weather'), findsOneWidget);
+    expect(find.text('Prices'), findsNothing);
+    expect(find.text('Market Prices'), findsNothing);
     expect(find.text('Mix Calculator'), findsOneWidget);
     expect(find.text('Income Tracker'), findsOneWidget);
     expect(find.text('Cost Analysis'), findsOneWidget);
@@ -62,9 +64,16 @@ void main() {
     expect(find.text('Show all'), findsOneWidget);
 
     await tester.tap(find.text('Create Task'));
+    await tester.tap(find.text('Weather'));
     await tester.tap(find.text('Mix Calculator'));
-    expect(existingOpened, ['Create Task']);
-    expect(opened, [HomeFeatureDestination.mixCalculator]);
+    await tester.tap(find.text('Income Tracker'));
+    await tester.tap(find.text('Cost Analysis'));
+    expect(existingOpened, ['Create Task', 'Weather']);
+    expect(opened, [
+      HomeFeatureDestination.mixCalculator,
+      HomeFeatureDestination.incomeTracker,
+      HomeFeatureDestination.costAnalysis,
+    ]);
   });
 
   testWidgets('show all reveals disabled accessible cards and show less hides',

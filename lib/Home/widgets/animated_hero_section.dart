@@ -8,18 +8,22 @@ import 'package:smart_gebere/core/services/connectivity_service.dart';
 /// A stunning animated hero section for the Smart Gebere dashboard
 class AnimatedHeroSection extends StatefulWidget {
   const AnimatedHeroSection({
-    super.key,
     required this.weatherData,
     required this.displayName,
     required this.getGreeting,
     required this.getWeatherTemperature,
     required this.connectivity,
+    required this.onProfileTap,
+    required this.onNotificationsTap,
+    super.key,
   });
   final Map<String, dynamic>? weatherData;
   final String? displayName;
   final String Function() getGreeting;
   final String Function() getWeatherTemperature;
   final ConnectivityService connectivity;
+  final VoidCallback onProfileTap;
+  final VoidCallback onNotificationsTap;
 
   @override
   State<AnimatedHeroSection> createState() => _AnimatedHeroSectionState();
@@ -193,7 +197,8 @@ class _AnimatedHeroSectionState extends State<AnimatedHeroSection>
         ),
       IconButton(
         icon: const Icon(Icons.notifications_outlined, color: Colors.white),
-        onPressed: () {},
+        tooltip: 'Notifications unavailable',
+        onPressed: widget.onNotificationsTap,
       ),
       IconButton(
         icon: const Icon(Icons.settings_outlined, color: Colors.white),
@@ -368,43 +373,51 @@ class _AnimatedHeroSectionState extends State<AnimatedHeroSection>
             Row(
               children: [
                 // Pulsing avatar
-                AnimatedBuilder(
-                  animation: _pulseController,
-                  builder: (context, child) {
-                    final scale = 1.0 + (_pulseController.value * 0.05);
+                Semantics(
+                  button: true,
+                  label: 'Open profile',
+                  child: InkWell(
+                    customBorder: const CircleBorder(),
+                    onTap: widget.onProfileTap,
+                    child: AnimatedBuilder(
+                      animation: _pulseController,
+                      builder: (context, child) {
+                        final scale = 1.0 + (_pulseController.value * 0.05);
 
-                    return Transform.scale(
-                      scale: scale,
-                      child: Container(
-                        padding: const EdgeInsets.all(3),
-                        decoration: BoxDecoration(
-                          shape: BoxShape.circle,
-                          border: Border.all(color: Colors.white, width: 2),
-                          boxShadow: [
-                            BoxShadow(
-                              color: Colors.white.withAlpha(40),
-                              blurRadius: 12 * scale,
-                              spreadRadius: 2,
+                        return Transform.scale(
+                          scale: scale,
+                          child: Container(
+                            padding: const EdgeInsets.all(3),
+                            decoration: BoxDecoration(
+                              shape: BoxShape.circle,
+                              border: Border.all(color: Colors.white, width: 2),
+                              boxShadow: [
+                                BoxShadow(
+                                  color: Colors.white.withAlpha(40),
+                                  blurRadius: 12 * scale,
+                                  spreadRadius: 2,
+                                ),
+                              ],
                             ),
-                          ],
-                        ),
-                        child: CircleAvatar(
-                          radius: 28,
-                          backgroundColor: Colors.white.withAlpha(50),
-                          child: Text(
-                            (widget.displayName?.isNotEmpty ?? false)
-                                ? widget.displayName![0].toUpperCase()
-                                : '🌾',
-                            style: GoogleFonts.poppins(
-                              fontSize: 24,
-                              fontWeight: FontWeight.bold,
-                              color: Colors.white,
+                            child: CircleAvatar(
+                              radius: 28,
+                              backgroundColor: Colors.white.withAlpha(50),
+                              child: Text(
+                                (widget.displayName?.isNotEmpty ?? false)
+                                    ? widget.displayName![0].toUpperCase()
+                                    : '🌾',
+                                style: GoogleFonts.poppins(
+                                  fontSize: 24,
+                                  fontWeight: FontWeight.bold,
+                                  color: Colors.white,
+                                ),
+                              ),
                             ),
                           ),
-                        ),
-                      ),
-                    );
-                  },
+                        );
+                      },
+                    ),
+                  ),
                 ),
                 const SizedBox(width: 16),
                 // Greeting and name
@@ -461,7 +474,8 @@ class _AnimatedHeroSectionState extends State<AnimatedHeroSection>
   }
 
   Widget _buildWeatherCard() {
-    return GestureDetector(
+    return InkWell(
+      borderRadius: BorderRadius.circular(20),
       onTap: () => Navigator.push(
         context,
         MaterialPageRoute<void>(builder: (_) => const WeatherAdvisorPage()),

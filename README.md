@@ -1,6 +1,6 @@
 # GreenPlan
 
-GreenPlan is a Flutter agriculture assistant adapted from the Smart Gebere codebase. It combines crop recommendations, schedules, disease diagnosis, weather advice, field mapping, yield estimates, farm records, market information and a knowledge library. Features require configured services and data; this repository does not claim that every remote collection is populated or every workflow has been production validated.
+GreenPlan is a Flutter agriculture assistant adapted from the Smart Gebere codebase. It combines crop recommendations, schedules, disease diagnosis, weather advice, field mapping, yield estimates, farm records and a knowledge library. Features require configured services and data; this repository does not claim that every remote collection is populated or every workflow has been production validated.
 
 Repository: https://github.com/Shashin2002/GreenPlan_NSBM_MAD
 
@@ -48,7 +48,7 @@ After reviewing the rules, the authorized project administrator may deploy them:
 firebase deploy --only firestore:rules --project YOUR_APPROVED_PROJECT_ID
 ```
 
-Current collections include `user_data`, `users`, `Farmers`, `farmers`, and nested records/disease results. Capitalization matters. Existing rules cover user documents but do not grant nested-record or knowledge/market/config access. Agree on and test the required rules before using those features; do not replace them with unrestricted access. New projects start without the old users/content.
+Current collections include `user_data`, `users`, `Farmers`, `farmers`, and nested records/disease results. Capitalization matters. Existing rules cover user documents but do not grant nested-record or knowledge/config access. Agree on and test the required rules before using those features; do not replace them with unrestricted access. New projects start without the old users/content.
 
 ## Run and validate
 

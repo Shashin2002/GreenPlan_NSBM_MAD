@@ -1,12 +1,21 @@
 import 'package:flutter/material.dart';
-import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:smart_gebere/Home/cropdetailpage.dart';
+import 'package:smart_gebere/Home/home_dashboard_repository.dart';
 import 'package:smart_gebere/l10n/app_localizations.dart';
 
 class SlideableCreatedTasks extends StatefulWidget {
-  const SlideableCreatedTasks({super.key});
+  const SlideableCreatedTasks({
+    super.key,
+    this.onDataChanged,
+    this.userId,
+    this.dataSource,
+  });
+
+  final VoidCallback? onDataChanged;
+  final String? userId;
+  final HomeDashboardDataSource? dataSource;
 
   @override
   State<SlideableCreatedTasks> createState() => _SlideableCreatedTasksState();
@@ -17,6 +26,9 @@ class _SlideableCreatedTasksState extends State<SlideableCreatedTasks> {
   int _currentPage = 0;
   List<Map<String, dynamic>> cropsData = [];
   bool _isLoading = true;
+  String? _loadError;
+  late final HomeDashboardDataSource _repository =
+      widget.dataSource ?? HomeDashboardRepository();
 
   @override
   void initState() {
@@ -31,91 +43,36 @@ class _SlideableCreatedTasksState extends State<SlideableCreatedTasks> {
   }
 
   Future<void> _fetchCropsData() async {
+    final userId = widget.userId ?? FirebaseAuth.instance.currentUser?.uid;
+    setState(() {
+      _isLoading = true;
+      _loadError = null;
+    });
     try {
-      var user = FirebaseAuth.instance.currentUser;
-      if (user == null) {
-        setState(() => _isLoading = false);
-        return;
-      }
-
-      final String uid = user.uid;
-      var firestore = FirebaseFirestore.instance;
-      var userDocRef = firestore.collection('Farmers').doc(uid);
-
-      final docSnapshot = await userDocRef.get();
-      if (docSnapshot.exists) {
-        final data = docSnapshot.data() as Map<String, dynamic>?;
-        final crops = data?['crops'] as List<dynamic>? ?? [];
-
-        setState(() {
-          cropsData = crops
-              .map((crop) {
-                final firstWeek =
-                    crop['weeks'] != null && (crop['weeks'] as List).isNotEmpty
-                        ? crop['weeks'][0]
-                        : null;
-
-                final firstDate = firstWeek != null &&
-                        firstWeek['date_range'] != null &&
-                        (firstWeek['date_range'] as List).isNotEmpty
-                    ? DateTime.tryParse(firstWeek['date_range'][0].toString())
-                    : null;
-
-                var differenceInDays = 0;
-                var progressPercentage = 0;
-                if (firstDate != null) {
-                  differenceInDays =
-                      DateTime.now().difference(firstDate).inDays.abs();
-                  progressPercentage = _calculateProgressPercentage(
-                    crop['weeks'] as List<dynamic>? ?? [],
-                    differenceInDays,
-                  );
-                }
-
-                return {
-                  'cropName': crop['name']?.toString() ?? 'Unknown Crop',
-                  'id': crop['id']?.toString() ?? '',
-                  'firstWeekDateRange':
-                      firstWeek != null ? firstWeek['date_range'] : [],
-                  'weeks': crop['weeks'] != null
-                      ? (crop['weeks'] as List)
-                          .map(
-                            (week) => {
-                              'week': week['week'],
-                              'dateRange': week['date_range'],
-                              'tasks': week['tasks'],
-                              'stage': week['stage'],
-                            },
-                          )
-                          .toList()
-                      : [],
-                  'daysSinceFirstPlanting': differenceInDays,
-                  'progressPercentage': progressPercentage,
-                };
-              })
-              .toList()
-              .reversed
-              .toList();
-          _isLoading = false;
-        });
-      } else {
-        setState(() {
-          cropsData = [];
-          _isLoading = false;
-        });
-      }
-    } catch (e) {
+      final crops = userId == null
+          ? <Map<String, dynamic>>[]
+          : await _repository.loadCreatedCrops(userId);
+      if (!_isCurrentUser(userId)) return;
+      setState(() {
+        cropsData = crops;
+        _isLoading = false;
+      });
+    } on Object catch (e) {
       debugPrint('[CreatedTasks] Error fetching crops: $e');
-      setState(() => _isLoading = false);
+      if (!_isCurrentUser(userId)) return;
+      setState(() {
+        _loadError =
+            'Created tasks could not be loaded. Check your connection and try again.';
+        _isLoading = false;
+      });
     }
   }
 
-  int _calculateProgressPercentage(List<dynamic> weeks, int differenceDate) {
-    if (weeks.isEmpty) return 0;
-    final totalDays = weeks.length * 7;
-    final percentage = (differenceDate / totalDays) * 100;
-    return percentage.clamp(0, 100).toInt();
-  }
+  bool _isCurrentUser(String? userId) =>
+      mounted &&
+      (widget.userId != null
+          ? widget.userId == userId
+          : FirebaseAuth.instance.currentUser?.uid == userId);
 
   Color _getProgressColor(int progress) {
     if (progress < 30) return const Color(0xFF4CAF50);
@@ -128,6 +85,22 @@ class _SlideableCreatedTasksState extends State<SlideableCreatedTasks> {
     if (_isLoading) {
       return const Center(
         child: CircularProgressIndicator(color: Color(0xFF4CAF50)),
+      );
+    }
+
+    if (_loadError != null) {
+      return Center(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(_loadError!, textAlign: TextAlign.center),
+            TextButton.icon(
+              onPressed: _fetchCropsData,
+              icon: const Icon(Icons.refresh),
+              label: const Text('Retry'),
+            ),
+          ],
+        ),
       );
     }
 
@@ -227,14 +200,23 @@ class _SlideableCreatedTasksState extends State<SlideableCreatedTasks> {
     final weeks = crop['weeks'] as List? ?? [];
     final currentStage = _getCurrentStage(weeks);
 
-    return GestureDetector(
-      onTap: () {
-        Navigator.push(
+    return InkWell(
+      borderRadius: BorderRadius.circular(24),
+      onTap: () async {
+        final changed = await Navigator.push<bool>(
           context,
           MaterialPageRoute(
             builder: (context) => CropDetailPage(event: crop),
           ),
         );
+        if (mounted) {
+          widget.onDataChanged?.call();
+        }
+        if (mounted && (changed ?? false)) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(content: Text('Crop deleted.')),
+          );
+        }
       },
       child: Container(
         margin: const EdgeInsets.symmetric(horizontal: 6, vertical: 8),

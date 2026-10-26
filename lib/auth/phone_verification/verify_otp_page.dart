@@ -57,7 +57,11 @@ class _VerifyOtpPageState extends State<VerifyOtpPage> {
     });
     try {
       await _gateway.start(
-          phoneNumber: normalizeSriLankanPhone(widget.phoneNumber),
+          // Signup/Profile now pass an already validated E.164 value. Keep
+          // legacy Sri Lankan local input support for the existing profile UI.
+          phoneNumber: widget.phoneNumber.trim().startsWith('+')
+              ? widget.phoneNumber.trim()
+              : normalizeSriLankanPhone(widget.phoneNumber),
           onCodeSent: () {
             if (mounted)
               setState(() {

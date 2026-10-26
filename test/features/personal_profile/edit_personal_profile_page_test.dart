@@ -9,6 +9,8 @@ class FakeProfileGateway implements PersonalProfileGateway {
   final PersonalProfile? profile;
   final bool fail;
   int updates = 0;
+  final saved =
+      <({String firstName, String lastName, String phone, String country})>[];
   @override
   Stream<PersonalProfile?> watchCurrent() => Stream.value(profile);
   @override
@@ -18,6 +20,12 @@ class FakeProfileGateway implements PersonalProfileGateway {
       required String phone,
       required String country}) async {
     updates++;
+    saved.add((
+      firstName: firstName,
+      lastName: lastName,
+      phone: phone,
+      country: country,
+    ));
     if (fail) throw StateError('offline');
   }
 }
@@ -39,6 +47,43 @@ void main() {
     await tester.tap(find.text('Save changes'));
     await tester.pump();
     expect(fake.updates, 1);
+    expect(fake.saved.single.phone, '0771234567');
+    expect(fake.saved.single.country, 'Sri Lanka');
+  });
+
+  testWidgets(
+      'preserves an existing international phone during country-only update',
+      (tester) async {
+    final fake = FakeProfileGateway(
+      const PersonalProfile(
+        uid: 'u',
+        firstName: 'Ada',
+        lastName: 'Lovelace',
+        email: 'ada@example.com',
+        phone: '+94771234567',
+        country: 'Sri Lanka',
+      ),
+    );
+    await tester.pumpWidget(
+      MaterialApp(home: EditPersonalProfilePage(repository: fake)),
+    );
+    await tester.pump();
+
+    await tester.tap(find.byKey(const Key('profile-country-selector')));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField).last, 'Ethiopia');
+    await tester.pumpAndSettle();
+    await tester.tap(find.textContaining('Ethiopia').last);
+    await tester.pumpAndSettle();
+    expect(
+      find.textContaining('existing international number is preserved'),
+      findsOneWidget,
+    );
+
+    await tester.tap(find.text('Save changes'));
+    await tester.pump();
+    expect(fake.saved.single.country, 'Ethiopia');
+    expect(fake.saved.single.phone, '+94771234567');
   });
   testWidgets('shows read-only legacy state for a missing document',
       (tester) async {
@@ -57,6 +102,7 @@ void main() {
         firstName: 'Ada',
         lastName: 'Lovelace',
         email: 'ada@example.com',
+        country: 'Sri Lanka',
       ),
       fail: true,
     );

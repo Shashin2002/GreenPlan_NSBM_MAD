@@ -1,4 +1,3 @@
-import 'package:smart_gebere/core/services/ai_client.dart';
 import 'package:flutter/material.dart';
 import 'package:fl_chart/fl_chart.dart';
 import 'package:provider/provider.dart';
@@ -50,9 +49,8 @@ class _MarketPricesPageState extends State<MarketPricesPage> {
   Future<void> _initializeModel() async {
     final apiKey = dotenv.env['GEMINI_API_KEY'];
     if (apiKey != null && apiKey.isNotEmpty) {
-      final modelName = dotenv.env['GEMINI_MODEL'] ?? 'gemini-3.1-flash-lite';
-      _model = GenerativeModel(
-          httpClient: AIClient(), model: modelName, apiKey: apiKey);
+      final modelName = dotenv.env['GEMINI_MODEL'] ?? 'gemini-1.5-flash';
+      _model = GenerativeModel(model: modelName, apiKey: apiKey);
     }
   }
 
@@ -244,10 +242,6 @@ Return ONLY the JSON object.
                   child: ListView(
                     padding: const EdgeInsets.all(16),
                     children: [
-                      const Text(
-                        'Prices and chart trends are illustrative estimates, not a live market feed. Verify prices locally before selling.',
-                      ),
-                      const SizedBox(height: 16),
                       // Price Chart
                       _buildPriceChart(),
                       const SizedBox(height: 24),

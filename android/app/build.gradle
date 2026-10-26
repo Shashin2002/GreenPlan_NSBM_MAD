@@ -34,25 +34,6 @@ android {
         versionName = project.flutter.versionName
     }
 
-    // Non-production variants are independently installable. Their Firebase
-    // configuration is deliberately supplied per flavor, never inherited from
-    // the checked-in base application configuration.
-    flavorDimensions += "environment"
-    productFlavors {
-        dev {
-            dimension "environment"
-            applicationIdSuffix ".dev"
-            resValue "string", "app_name", "GreenPlan Dev"
-            resValue "string", "greenplan_environment", "dev"
-        }
-        staging {
-            dimension "environment"
-            applicationIdSuffix ".staging"
-            resValue "string", "app_name", "GreenPlan Staging"
-            resValue "string", "greenplan_environment", "staging"
-        }
-    }
-
     buildTypes {
         release {
             signingConfig = signingConfigs.debug

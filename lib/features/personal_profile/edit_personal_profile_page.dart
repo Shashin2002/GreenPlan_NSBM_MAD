@@ -229,6 +229,8 @@ class _EditPersonalProfilePageState extends State<EditPersonalProfilePage> {
                     child: ListView(
                       padding: const EdgeInsets.all(20),
                       children: [
+                        _buildPhotoEditor(profile),
+                        const SizedBox(height: 24),
                         TextFormField(
                           controller: _first,
                           decoration:
@@ -330,8 +332,6 @@ class _EditPersonalProfilePageState extends State<EditPersonalProfilePage> {
                               ? const CircularProgressIndicator()
                               : const Text('Save changes'),
                         ),
-                        const SizedBox(height: 24),
-                        _buildPhotoEditor(profile),
                       ],
                     ),
                   ),

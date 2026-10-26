@@ -44,7 +44,10 @@ void main() {
         MaterialApp(home: EditPersonalProfilePage(repository: fake)));
     await tester.pump();
     expect(find.text('ada@example.com'), findsOneWidget);
-    await tester.tap(find.text('Save changes'));
+    final save = find.text('Save changes', skipOffstage: false);
+    await tester.ensureVisible(save);
+    await tester.pumpAndSettle();
+    await tester.tap(save);
     await tester.pump();
     expect(fake.updates, 1);
     expect(fake.saved.single.phone, '0771234567');
@@ -75,12 +78,12 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.textContaining('Ethiopia').last);
     await tester.pumpAndSettle();
-    expect(
-      find.textContaining('existing international number is preserved'),
-      findsOneWidget,
-    );
+    expect(find.textContaining('existing international number is preserved', skipOffstage: false), findsOneWidget);
 
-    await tester.tap(find.text('Save changes'));
+    final save = find.text('Save changes', skipOffstage: false);
+    await tester.ensureVisible(save);
+    await tester.pumpAndSettle();
+    await tester.tap(save);
     await tester.pump();
     expect(fake.saved.single.country, 'Ethiopia');
     expect(fake.saved.single.phone, '+94771234567');
@@ -111,11 +114,17 @@ void main() {
     );
     await tester.pump();
 
-    await tester.tap(find.text('Save changes'));
+    final save = find.text('Save changes', skipOffstage: false);
+    await tester.ensureVisible(save);
+    await tester.pumpAndSettle();
+    await tester.tap(save);
     await tester.pumpAndSettle();
 
     expect(fake.updates, 1);
-    expect(find.textContaining('Could not save your profile'), findsOneWidget);
+    expect(
+      find.textContaining('Could not save your profile', skipOffstage: false),
+      findsOneWidget,
+    );
     expect(find.byType(EditPersonalProfilePage), findsOneWidget);
   });
 }

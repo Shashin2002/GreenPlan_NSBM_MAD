@@ -1,3 +1,4 @@
+import 'package:smart_gebere/core/services/ai_client.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
@@ -93,7 +94,8 @@ class _YieldPredictionPageState extends State<YieldPredictionPage>
       }
 
       final model = GenerativeModel(
-        model: dotenv.env['GEMINI_MODEL'] ?? 'gemini-1.5-flash',
+        httpClient: AIClient(),
+        model: dotenv.env['GEMINI_MODEL'] ?? 'gemini-3.1-flash-lite',
         apiKey: apiKey,
       );
 

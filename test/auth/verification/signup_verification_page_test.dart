@@ -38,7 +38,10 @@ void main() {
 
     expect(find.textContaining('f***@example.com'), findsOneWidget);
     expect(find.textContaining('+94••••567'), findsOneWidget);
-    await tester.tap(find.textContaining('Email verification'));
+    expect(find.text('Verify your account'), findsOneWidget);
+    expect(find.byKey(const Key('email-verification-card')), findsOneWidget);
+    expect(find.byKey(const Key('sms-verification-card')), findsOneWidget);
+    await tester.tap(find.byKey(const Key('email-verification-card')));
     await tester.pump();
 
     expect(gateway.sent, 1);
@@ -49,7 +52,7 @@ void main() {
       (tester) async {
     final gateway = FakeVerificationGateway();
     await tester.pumpWidget(subject(gateway));
-    await tester.tap(find.textContaining('Email verification'));
+    await tester.tap(find.byKey(const Key('email-verification-card')));
     await tester.pump();
     await tester.tap(find.text('I verified my email'));
     await tester.pump();

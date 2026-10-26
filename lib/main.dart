@@ -25,7 +25,31 @@ Future<void> main() async {
     }
 
     final firebaseOptions = DefaultFirebaseOptions.currentPlatform;
-    await dotenv.load(fileName: '.env.example');
+    await dotenv.load(
+      fileName: '.env.example',
+      mergeWith: {
+        'API_KEY': const String.fromEnvironment('API_KEY'),
+        'GEMINI_API_KEY': const String.fromEnvironment('GEMINI_API_KEY'),
+        'GOOGLE_API_KEY': const String.fromEnvironment('GOOGLE_API_KEY'),
+        'OPENWEATHER_API_KEY':
+            const String.fromEnvironment('OPENWEATHER_API_KEY'),
+        'GEMINI_MODEL': const String.fromEnvironment('GEMINI_MODEL'),
+        'apiKeyW': const String.fromEnvironment('apiKeyW'),
+      },
+    );
+    final aiKey = [
+      dotenv.env['GEMINI_API_KEY'],
+      dotenv.env['API_KEY'],
+      dotenv.env['GOOGLE_API_KEY'],
+    ].whereType<String>().map((value) => value.trim()).firstWhere(
+          (value) => value.isNotEmpty,
+          orElse: () => '',
+        );
+    dotenv.env['API_KEY'] = aiKey;
+    dotenv.env['GEMINI_API_KEY'] = aiKey;
+    if ((dotenv.env['GEMINI_MODEL'] ?? '').trim().isEmpty) {
+      dotenv.env['GEMINI_MODEL'] = 'gemini-3.1-flash-lite';
+    }
     final firebaseApp = Firebase.apps.isEmpty
         ? await Firebase.initializeApp(options: firebaseOptions)
         : Firebase.app();

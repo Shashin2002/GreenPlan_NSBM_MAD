@@ -24,38 +24,23 @@ Install Flutter, Git, and the Android SDK for Android development. iOS builds re
 ```powershell
 git clone https://github.com/Shashin2002/GreenPlan_NSBM_MAD.git
 cd GreenPlan_NSBM_MAD
-git checkout dev
+git checkout dev-chamoth
 flutter pub get
-Copy-Item .env.example .env
 ```
 
-On macOS/Linux use `cp .env.example .env`. The commands assume main/dev have been seeded and the complete source integrated. During source handover, dev is intentionally incomplete; follow COMMIT_PLAN.md before expecting a runnable checkout.
+For the Firebase configuration required to use authenticated features, follow
+[docs/SETUP.md](docs/SETUP.md). Without approved platform-specific Firebase
+options, the app displays a setup screen rather than connecting to a guessed
+project.
 
-Populate your local `.env` without committing it:
+The app loads the tracked, blank `.env.example` template. It deliberately does
+not bundle the ignored local `.env`; client-side environment values cannot be
+kept secret in a distributed Flutter app.
 
-```dotenv
-API_KEY=
-GEMINI_API_KEY=
-OPENWEATHER_API_KEY=
-GEMINI_MODEL=
-apiKeyW=
-```
-
-`API_KEY` is read by legacy recommendations/scheduling/diagnosis. `GEMINI_API_KEY` is used by newer advice/market/yield screens; configure both with your approved Gemini key where needed. Choose a model supported by your account; the code has differing historical fallback model names. `OPENWEATHER_API_KEY` supports OpenWeather calls. `apiKeyW` is an optional legacy value read by the Open-Meteo wrapper; leave it blank unless that integration requires it. The app loads `.env` with flutter_dotenv; the template's blank values allow build validation, not successful remote AI calls.
-
-Never put service-account credentials into Flutter. `.env` is bundled as an asset: real API values are visible to users of a built client. Use a controlled backend for privileged calls and apply appropriate key restrictions.
-
-## Firebase setup
-
-Use a team-approved Firebase project. The inherited `firebase.json` references `smart-gebere-d230e`; review/regenerate it before publication or deployment. Existing client configuration is ignored locally and must be regenerated for each fresh setup.
-
-```powershell
-firebase login
-dart pub global activate flutterfire_cli
-flutterfire configure --project=YOUR_APPROVED_PROJECT_ID
-```
-
-Select the platforms being used. Verify `lib/firebase_options.dart` and Android client config are generated for that project. Enable Email/Password authentication and create Firestore. Project ownership is managed by Firebase/Google Cloud permissions, not Git branches.
+AI and weather integrations still expect API keys in client-side code; no
+trusted backend replacement is available yet. Do not put real keys in tracked
+assets or client build arguments. Those integrations remain blocked until a
+secure backend/key-management approach is approved.
 
 After reviewing the rules, the authorized project administrator may deploy them:
 
@@ -94,7 +79,6 @@ These are validation instructions, not a claim that this new handover has passed
 | Sachintha Dilshan | dilshan24142 / dilshans626@gmail.com | Dashboard and privacy |
 | Sudeesha Ravisara | sudeesharavisara2-sys / sudeesharavisara2@gmail.com | Crop management |
 | Madushi Wijesekara | Madushi200310 / wijesekarahansi85@gmail.com | Scheduling |
-| Member 6 (details missing) | All details pending | Crop health |
 | Kavishka Dewduni | kavishka608 / kavishkadewduni@gmail.com | Weather, mapping and yield |
 | Member 8 | All details pending | Farm business |
 | Member 9 | All details pending | Settings and knowledge |
@@ -104,5 +88,3 @@ Assignments are proposed maintenance/publication responsibilities, not evidence 
 Generate source-only packages with `python tools/prepare_handover.py`. Download ZIPs from local `handover/packages/`; they are ignored by Git. A member package is applied to a clean clone and is not independently runnable.
 
 ## Acknowledgements and license
-
-This work contains pre-existing Smart Gebere source. The retained [MIT license](LICENSE) credits **Liben Adugna, copyright 2025**. Preserve that license and copyright in all substantial copies. The previous local Git remote was [chamodyha123/GreenHouse_mobile_app](https://github.com/chamodyha123/GreenHouse_mobile_app), an immediate source location; the exact upstream URL for Liben Adugna's original project has not been established here. Confirm and add it when known. Do not describe this nine-person publication plan as the original development history or replace the original copyright.

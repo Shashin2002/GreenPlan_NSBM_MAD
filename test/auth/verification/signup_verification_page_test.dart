@@ -1,0 +1,60 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:smart_gebere/auth/verification/signup_verification_page.dart';
+
+class FakeVerificationGateway implements SignupVerificationGateway {
+  FakeVerificationGateway({this.verified = false, this.failSend = false});
+  bool verified;
+  bool failSend;
+  int sent = 0;
+  int signedOut = 0;
+
+  @override
+  Future<bool> reloadAndCheckEmailVerified() async => verified;
+
+  @override
+  Future<void> sendEmailVerification() async {
+    sent++;
+    if (failSend) throw StateError('offline');
+  }
+
+  @override
+  Future<void> signOut() async => signedOut++;
+}
+
+void main() {
+  Widget subject(FakeVerificationGateway gateway) => MaterialApp(
+        home: SignupVerificationPage(
+          email: 'farmer@example.com',
+          phoneNumber: '+94771234567',
+          gateway: gateway,
+        ),
+      );
+
+  testWidgets('masks destinations and sends a real email verification request',
+      (tester) async {
+    final gateway = FakeVerificationGateway();
+    await tester.pumpWidget(subject(gateway));
+
+    expect(find.textContaining('f***@example.com'), findsOneWidget);
+    expect(find.textContaining('+94••••567'), findsOneWidget);
+    await tester.tap(find.textContaining('Email verification'));
+    await tester.pump();
+
+    expect(gateway.sent, 1);
+    expect(find.text('I verified my email'), findsOneWidget);
+  });
+
+  testWidgets('does not accept navigation as email verification',
+      (tester) async {
+    final gateway = FakeVerificationGateway();
+    await tester.pumpWidget(subject(gateway));
+    await tester.tap(find.textContaining('Email verification'));
+    await tester.pump();
+    await tester.tap(find.text('I verified my email'));
+    await tester.pump();
+
+    expect(gateway.signedOut, 0);
+    expect(find.textContaining('not complete yet'), findsOneWidget);
+  });
+}

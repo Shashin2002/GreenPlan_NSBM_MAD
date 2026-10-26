@@ -10,7 +10,9 @@ import '../../core/services/connectivity_service.dart';
 import '../../l10n/app_localizations.dart';
 
 class FarmRecordsPage extends StatefulWidget {
-  const FarmRecordsPage({super.key});
+  const FarmRecordsPage({super.key, this.initialTab = FarmRecordsTab.records});
+
+  final FarmRecordsTab initialTab;
 
   @override
   State<FarmRecordsPage> createState() => _FarmRecordsPageState();
@@ -26,7 +28,11 @@ class _FarmRecordsPageState extends State<FarmRecordsPage>
   @override
   void initState() {
     super.initState();
-    _tabController = TabController(length: 3, vsync: this);
+    _tabController = TabController(
+      length: 3,
+      vsync: this,
+      initialIndex: widget.initialTab.index,
+    );
     _loadRecords();
   }
 
@@ -596,6 +602,8 @@ class _FarmRecordsPageState extends State<FarmRecordsPage>
     }
   }
 }
+
+enum FarmRecordsTab { records, analytics, summary }
 
 // Add Record Page
 class AddRecordPage extends StatefulWidget {

@@ -1,3 +1,4 @@
+import 'package:smart_gebere/core/services/ai_client.dart';
 import 'dart:convert';
 import 'dart:io';
 import 'package:flutter/foundation.dart';
@@ -165,7 +166,7 @@ class ImageAnalyzerState extends State<ImageAnalyzer>
 
   void _initializeModel() {
     final String apiKey = dotenv.env['API_KEY'] ?? 'No API Key Found';
-    final preferredModel = dotenv.env['GEMINI_MODEL'] ?? 'gemini-2.5-flash';
+    final preferredModel = dotenv.env['GEMINI_MODEL'] ?? 'gemini-3.1-flash-lite';
     _debugLog('API key present: ${apiKey.isNotEmpty}');
     if (apiKey.isEmpty) {
       setState(() {
@@ -175,6 +176,7 @@ class ImageAnalyzerState extends State<ImageAnalyzer>
     }
 
     _model = GenerativeModel(
+      httpClient: AIClient(),
       model: preferredModel,
       apiKey: apiKey,
       safetySettings: [
@@ -384,11 +386,12 @@ class ImageAnalyzerState extends State<ImageAnalyzer>
         final msg = e.toString();
         if (msg.contains('is not found') || msg.contains('not supported')) {
           _debugLog(
-            'Preferred model unavailable; falling back to gemini-1.5-flash',
+            'Preferred model unavailable; falling back to gemini-3.1-flash-lite',
           );
           final apiKey = dotenv.env['API_KEY'] ?? '';
           _model = GenerativeModel(
-            model: 'gemini-1.5-flash',
+            httpClient: AIClient(),
+            model: 'gemini-3.1-flash-lite',
             apiKey: apiKey,
             safetySettings: [
               SafetySetting(HarmCategory.harassment, HarmBlockThreshold.high),

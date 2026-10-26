@@ -60,7 +60,8 @@ class _CropRecommendationPageState extends State<CropRecommendationPage> {
     final crops = <_Recommendation>[
       const _Recommendation('Tomato', '\u{1F345}', 28, 30, 'ideal 28-30 C'),
       const _Recommendation('Cucumber', '\u{1F952}', 26, 29, 'ideal 26-29 C'),
-      const _Recommendation('Bell Pepper', '\u{1FAD1}', 24, 28, 'ideal 24-28 C'),
+      const _Recommendation(
+          'Bell Pepper', '\u{1FAD1}', 24, 28, 'ideal 24-28 C'),
       const _Recommendation('Lettuce', '\u{1F96C}', 15, 22, 'ideal 15-22 C'),
     ];
     crops.sort((a, b) => b
@@ -76,9 +77,14 @@ class _CropRecommendationPageState extends State<CropRecommendationPage> {
       backgroundColor: _pale,
       bottomNavigationBar: _bottomNavigationBar(),
       body: SafeArea(
-        child: Center(
+        child: Align(
+          alignment: Alignment.topCenter,
           child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 560),
+            constraints: BoxConstraints(
+              maxWidth: MediaQuery.sizeOf(context).width >= 1000
+                  ? 1600
+                  : double.infinity,
+            ),
             child: RefreshIndicator(
               onRefresh: _loadWeather,
               color: _green,
@@ -111,10 +117,7 @@ class _CropRecommendationPageState extends State<CropRecommendationPage> {
                                 color: _green, fontWeight: FontWeight.w800))),
                   ]),
                   const SizedBox(height: 10),
-                  for (final crop in recommended) ...[
-                    _recommendationCard(crop),
-                    const SizedBox(height: 12),
-                  ],
+                  _recommendationGrid(recommended),
                   _companionNotice(),
                   const SizedBox(height: 14),
                   _locationCard(),
@@ -279,6 +282,26 @@ class _CropRecommendationPageState extends State<CropRecommendationPage> {
       ),
     );
   }
+
+  Widget _recommendationGrid(List<_Recommendation> crops) => LayoutBuilder(
+        builder: (context, constraints) {
+          final columns = constraints.maxWidth >= 1100
+              ? 3
+              : constraints.maxWidth >= 700
+                  ? 2
+                  : 1;
+          final cardWidth =
+              (constraints.maxWidth - (columns - 1) * 16) / columns;
+          return Wrap(
+            spacing: 16,
+            runSpacing: 16,
+            children: [
+              for (final crop in crops)
+                SizedBox(width: cardWidth, child: _recommendationCard(crop)),
+            ],
+          );
+        },
+      );
 
   Widget _companionNotice() => Container(
         padding: const EdgeInsets.all(20),
@@ -486,13 +509,15 @@ class _NavItem extends StatelessWidget {
       Icon(icon, color: color, size: 29),
       const SizedBox(height: 5),
       Text(label,
-          style: TextStyle(color: color, fontSize: 12, fontWeight: FontWeight.w700)),
+          style: TextStyle(
+              color: color, fontSize: 12, fontWeight: FontWeight.w700)),
       const SizedBox(height: 7),
       if (selected)
         Container(
             width: 6,
             height: 6,
-            decoration: const BoxDecoration(color: Color(0xFF2E7D32), shape: BoxShape.circle))
+            decoration: const BoxDecoration(
+                color: Color(0xFF2E7D32), shape: BoxShape.circle))
       else
         const SizedBox(height: 6),
     ]);

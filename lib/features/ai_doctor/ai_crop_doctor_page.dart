@@ -1,4 +1,3 @@
-import 'package:smart_gebere/core/services/ai_client.dart';
 import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter/foundation.dart' show kIsWeb;
@@ -149,10 +148,9 @@ How can I help you today?''',
       }
 
       // Prefer the latest model for best performance
-      final modelName = dotenv.env['GEMINI_MODEL'] ?? 'gemini-3.1-flash-lite';
+      final modelName = dotenv.env['GEMINI_MODEL'] ?? 'gemini-1.5-flash';
 
       _model = GenerativeModel(
-        httpClient: AIClient(),
         model: modelName,
         apiKey: apiKey,
         generationConfig: GenerationConfig(
@@ -172,7 +170,6 @@ How can I help you today?''',
       );
 
       _chatSession = _model!.startChat();
-      if (mounted) setState(() {});
       debugPrint(
           '[AICropDoctor] AI initialized successfully with model: $modelName');
     } catch (e) {
@@ -183,24 +180,22 @@ How can I help you today?''',
 
   void _showError(String message) {
     if (!mounted) return;
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(message),
-          backgroundColor: Colors.red[700],
-          behavior: SnackBarBehavior.floating,
-        ),
-      );
-    });
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(message),
+        backgroundColor: Colors.red[700],
+        behavior: SnackBarBehavior.floating,
+      ),
+    );
   }
 
   Future<void> _sendMessage(String text, {XFile? image}) async {
     if (text.trim().isEmpty && image == null) return;
     if (_isLoading) return;
     if (_model == null) {
+      _showError('AI service is not ready. Please wait...');
       await _initializeAI();
-      if (_model == null || !mounted) return;
+      return;
     }
 
     final settings = Provider.of<AppSettings>(context, listen: false);
@@ -306,18 +301,7 @@ Please respond in **$language**.
       var errorMessage = 'Sorry, I encountered an error.';
       final errorStr = e.toString().toLowerCase();
 
-      if (errorStr.contains('503') ||
-          errorStr.contains('high demand') ||
-          errorStr.contains('unavailable')) {
-        errorMessage =
-            'The AI provider is busy. Retries were unsuccessful. Please try again shortly.';
-      } else if (errorStr.contains('api key') ||
-          errorStr.contains('permission') ||
-          errorStr.contains('403')) {
-        errorMessage =
-            'AI access was rejected. Check the API key and its project permissions.';
-      } else if (errorStr.contains('network') ||
-          errorStr.contains('connection')) {
+      if (errorStr.contains('network') || errorStr.contains('connection')) {
         errorMessage =
             '📶 No internet connection. Please check your network and try again.';
       } else if (errorStr.contains('quota') || errorStr.contains('limit')) {
@@ -355,8 +339,7 @@ Please respond in **$language**.
           dotenv.env['GEMINI_API_KEY'] ?? dotenv.env['API_KEY'] ?? '';
 
       _model = GenerativeModel(
-        httpClient: AIClient(),
-        model: 'gemini-3.1-flash-lite',
+        model: 'gemini-1.5-flash',
         apiKey: apiKey,
         generationConfig: GenerationConfig(
           temperature: 0.7,
@@ -572,7 +555,7 @@ Please respond in **$language**.
                       ),
                       const SizedBox(width: 6),
                       Text(
-                        _model != null ? 'Ready' : 'Not configured',
+                        _model != null ? 'Online' : 'Connecting...',
                         style: GoogleFonts.poppins(
                           fontSize: 11,
                           color: Colors.white70,

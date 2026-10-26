@@ -94,3 +94,4 @@ firebase-debug.log*
 # Firebase client configuration for the approved Android and Web apps is
 # versioned with the application. Never commit service-account credentials.
 **/GoogleService-Info.plist
+GreenPlan-madushi/

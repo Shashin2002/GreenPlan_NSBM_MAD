@@ -182,14 +182,19 @@ class _LoginPageState extends State<LoginPage> {
                 Navigator.pop(dialogContext);
                 if (mounted) {
                   ScaffoldMessenger.of(context).showSnackBar(
-                    const SnackBar(content: Text('Password reset email sent.')),
+                    const SnackBar(
+                      content: Text(
+                        'If an account uses this address, a password reset link has been sent.',
+                      ),
+                    ),
                   );
                 }
               } catch (_) {
                 if (dialogContext.mounted) {
                   ScaffoldMessenger.of(dialogContext).showSnackBar(
                     const SnackBar(
-                        content: Text('Unable to send reset email.')),
+                        content: Text(
+                            'If an account uses this address, a password reset link has been sent.')),
                   );
                 }
               }

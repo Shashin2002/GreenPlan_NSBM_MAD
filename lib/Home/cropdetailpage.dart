@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:smart_gebere/Home/Home.dart';
 import 'package:smart_gebere/Home/weeklydetailpage.dart';
 
 class CropDetailPage extends StatefulWidget {
@@ -797,13 +796,8 @@ class _CropDetailPageState extends State<CropDetailPage>
 
       await userDocRef.update({'crops': crops});
 
-      _showSnackbar(context, 'Crop deleted successfully!');
-
       if (mounted) {
-        Navigator.of(context).pushAndRemoveUntil(
-          MaterialPageRoute(builder: (context) => const Home_Screen()),
-          (route) => false,
-        );
+        Navigator.of(context).pop(true);
       }
     } catch (e) {
       _showSnackbar(context, 'Failed to delete crop: $e', isError: true);

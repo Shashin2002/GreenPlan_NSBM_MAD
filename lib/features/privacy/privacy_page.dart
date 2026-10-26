@@ -301,7 +301,6 @@ class _PrivacyPageState extends State<PrivacyPage> {
       await OfflineStorage.clearBox(OfflineStorage.cropSuggestionsBox);
       await OfflineStorage.clearBox(OfflineStorage.diseaseResultsBox);
       await OfflineStorage.clearBox(OfflineStorage.weatherCacheBox);
-      await OfflineStorage.clearBox(OfflineStorage.marketPricesBox);
       await OfflineStorage.clearBox(OfflineStorage.knowledgeBaseBox);
 
       if (mounted) {

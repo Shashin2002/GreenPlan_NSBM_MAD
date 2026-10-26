@@ -132,20 +132,6 @@ class AIReliability {
     };
   }
 
-  /// Validates market price data
-  static Map<String, dynamic> validateMarketPrice(Map<String, dynamic> raw) {
-    return {
-      'crop': _asString(raw['crop'], 'Unknown'),
-      'price': _asDouble(raw['price'], 0),
-      'unit': _asString(raw['unit'], 'kg'),
-      'currency': _asString(raw['currency'], 'ETB'),
-      'market': _asString(raw['market'], 'Local'),
-      'trend': _asString(raw['trend'], 'stable'), // up, down, stable
-      'lastUpdated':
-          _asString(raw['lastUpdated'], DateTime.now().toIso8601String()),
-    };
-  }
-
   // ─────────────────────────────────────────────────────────────────────────
   // Confidence Scoring
   // ─────────────────────────────────────────────────────────────────────────
@@ -254,52 +240,6 @@ class AIReliability {
       'severity': 'Unknown',
       'is_healthy': false,
     };
-  }
-
-  /// Returns fallback market prices
-  static List<Map<String, dynamic>> fallbackMarketPrices() {
-    return [
-      {
-        'crop': 'Teff',
-        'price': 65.0,
-        'unit': 'kg',
-        'currency': 'ETB',
-        'market': 'Addis Ababa',
-        'trend': 'stable'
-      },
-      {
-        'crop': 'Wheat',
-        'price': 40.0,
-        'unit': 'kg',
-        'currency': 'ETB',
-        'market': 'Addis Ababa',
-        'trend': 'up'
-      },
-      {
-        'crop': 'Maize',
-        'price': 30.0,
-        'unit': 'kg',
-        'currency': 'ETB',
-        'market': 'Addis Ababa',
-        'trend': 'down'
-      },
-      {
-        'crop': 'Sorghum',
-        'price': 35.0,
-        'unit': 'kg',
-        'currency': 'ETB',
-        'market': 'Addis Ababa',
-        'trend': 'stable'
-      },
-      {
-        'crop': 'Coffee (Grade 1)',
-        'price': 350.0,
-        'unit': 'kg',
-        'currency': 'ETB',
-        'market': 'Addis Ababa',
-        'trend': 'up'
-      },
-    ];
   }
 
   // ─────────────────────────────────────────────────────────────────────────

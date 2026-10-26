@@ -9,7 +9,6 @@ class OfflineStorage {
   static const String _diseaseResultsBox = 'disease_results';
   static const String _weatherCacheBox = 'weather_cache';
   static const String _farmProfileBox = 'farm_profile';
-  static const String _marketPricesBox = 'market_prices';
   static const String _farmRecordsBox = 'farm_records';
   static const String _knowledgeBaseBox = 'knowledge_base';
   static const String _syncQueueBox = 'sync_queue';
@@ -28,7 +27,6 @@ class OfflineStorage {
       Hive.openBox<String>(_diseaseResultsBox),
       Hive.openBox<String>(_weatherCacheBox),
       Hive.openBox<String>(_farmProfileBox),
-      Hive.openBox<String>(_marketPricesBox),
       Hive.openBox<String>(_farmRecordsBox),
       Hive.openBox<String>(_knowledgeBaseBox),
       Hive.openBox<String>(_syncQueueBox),
@@ -164,31 +162,6 @@ class OfflineStorage {
   }
 
   // ─────────────────────────────────────────────────────────────────────────
-  // Market Prices
-  // ─────────────────────────────────────────────────────────────────────────
-
-  static Future<void> cacheMarketPrices(
-      String region, List<Map<String, dynamic>> prices) async {
-    await save(_marketPricesBox, region, {
-      'prices': prices,
-      'cachedAt': DateTime.now().toIso8601String(),
-    });
-  }
-
-  static List<Map<String, dynamic>>? getCachedMarketPrices(String region,
-      {Duration maxAge = const Duration(hours: 12)}) {
-    final data = get(_marketPricesBox, region);
-    if (data == null) return null;
-
-    final cachedAt = DateTime.tryParse(data['cachedAt'] as String? ?? '');
-    if (cachedAt == null || DateTime.now().difference(cachedAt) > maxAge) {
-      return null;
-    }
-
-    return (data['prices'] as List?)?.cast<Map<String, dynamic>>();
-  }
-
-  // ─────────────────────────────────────────────────────────────────────────
   // Farm Records
   // ─────────────────────────────────────────────────────────────────────────
 
@@ -265,7 +238,6 @@ class OfflineStorage {
   static String get diseaseResultsBox => _diseaseResultsBox;
   static String get weatherCacheBox => _weatherCacheBox;
   static String get farmProfileBox => _farmProfileBox;
-  static String get marketPricesBox => _marketPricesBox;
   static String get farmRecordsBox => _farmRecordsBox;
   static String get knowledgeBaseBox => _knowledgeBaseBox;
   static String get syncQueueBox => _syncQueueBox;

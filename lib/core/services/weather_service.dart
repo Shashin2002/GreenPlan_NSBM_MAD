@@ -29,18 +29,8 @@ class WeatherService {
       final position = await _getCurrentPosition();
 
       // Fetch weather from Open-Meteo (free, no API key needed)
-      Map<String, dynamic> weather;
-      try {
-        weather = await _fetchFromOpenMeteo(
-          position.latitude,
-          position.longitude,
-        );
-      } catch (_) {
-        weather = await _fetchFromOpenWeatherMap(
-          position.latitude,
-          position.longitude,
-        );
-      }
+      final weather =
+          await _fetchFromOpenMeteo(position.latitude, position.longitude);
 
       // Cache the result
       await OfflineStorage.cacheWeather('current', weather);
@@ -211,7 +201,7 @@ class WeatherService {
         'current': {
           'temperature_2m': main['temp'] ?? 0,
           'humidity': main['humidity'] ?? 0,
-          'wind_speed': ((data['wind']?['speed'] as num?) ?? 0) * 3.6,
+          'wind_speed': data['wind']?['speed'] ?? 0,
         },
         'condition': weather['main'] ?? 'Unknown',
         'description': weather['description'] ?? '',

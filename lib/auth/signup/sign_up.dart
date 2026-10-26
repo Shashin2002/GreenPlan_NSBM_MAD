@@ -1,12 +1,10 @@
 import 'package:firebase_auth/firebase_auth.dart';
-import 'package:country_picker/country_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:smart_gebere/auth/login/login.dart';
 import 'package:smart_gebere/auth/signup/registration_service.dart';
 import 'package:smart_gebere/auth/verification/signup_verification_page.dart';
-import 'package:smart_gebere/features/phone/country_phone.dart';
 import 'package:smart_gebere/features/chamoth/presentation/widgets/green_plan_auth_scaffold.dart';
 import 'package:smart_gebere/features/chamoth/presentation/widgets/green_plan_logo.dart';
 
@@ -28,9 +26,6 @@ class _SignupPageState extends State<SignupPage> {
   final _emailController = TextEditingController();
   final _passwordController = TextEditingController();
   final _confirmPasswordController = TextEditingController();
-  final _countryFieldKey = GlobalKey<FormFieldState<Country>>();
-
-  Country? _country;
 
   bool _isPasswordVisible = false;
   bool _isConfirmPasswordVisible = false;
@@ -155,75 +150,20 @@ class _SignupPageState extends State<SignupPage> {
                   },
                 ),
                 const SizedBox(height: 18),
-                FormField<Country>(
-                  key: _countryFieldKey,
-                  validator: (value) => value == null
-                      ? 'Select the country for your phone number'
-                      : null,
-                  builder: (field) => Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        'Country',
-                        style: GoogleFonts.poppins(
-                          color: const Color(0xFF35473B),
-                          fontSize: 13,
-                          fontWeight: FontWeight.w600,
-                        ),
-                      ),
-                      const SizedBox(height: 7),
-                      Semantics(
-                        button: true,
-                        label: _country == null
-                            ? 'Select country'
-                            : 'Country ${_country!.name}, plus ${_country!.phoneCode}',
-                        child: InkWell(
-                          key: const Key('country-selector'),
-                          borderRadius: BorderRadius.circular(14),
-                          onTap: _isLoading ? null : _showCountryPicker,
-                          child: InputDecorator(
-                            decoration: InputDecoration(
-                              prefixIcon: const Icon(Icons.public_outlined),
-                              errorText: field.errorText,
-                              filled: true,
-                              fillColor: Colors.white,
-                              border: OutlineInputBorder(
-                                borderRadius: BorderRadius.circular(14),
-                              ),
-                            ),
-                            child: Text(
-                              _country == null
-                                  ? 'Select country'
-                                  : '${_country!.flagEmoji} ${_country!.name} (+${_country!.phoneCode})',
-                              style: GoogleFonts.poppins(fontSize: 14),
-                            ),
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-                const SizedBox(height: 18),
                 _buildTextField(
                   controller: _phoneController,
-                  label: 'Phone Number',
-                  hint: _country == null
-                      ? 'Select a country first'
-                      : _country!.example,
+                  label: 'Sri Lankan Phone Number (+94)',
+                  hint: '+94 7X XXX XXXX',
                   icon: Icons.phone_outlined,
                   keyboardType: TextInputType.phone,
-                  prefixText:
-                      _country == null ? null : '+${_country!.phoneCode} ',
                   validator: (value) {
-                    final country = _country;
-                    if (country == null) return 'Select a country first';
-                    try {
-                      CountryPhone.normalize(
-                          country: country, input: value ?? '');
-                      return null;
-                    } on CountryPhoneValidationException catch (error) {
-                      return error.message;
+                    final number =
+                        value?.replaceAll(RegExp(r'[\s-]'), '') ?? '';
+                    if (number.isEmpty) return 'Phone number is required';
+                    if (!RegExp(r'^(\+94|0)?7\d{8}$').hasMatch(number)) {
+                      return 'Enter a valid Sri Lankan mobile number';
                     }
+                    return null;
                   },
                 ),
                 const SizedBox(height: 18),
@@ -493,7 +433,6 @@ class _SignupPageState extends State<SignupPage> {
     required IconData icon,
     required String? Function(String?) validator,
     TextInputType? keyboardType,
-    String? prefixText,
     TextCapitalization textCapitalization = TextCapitalization.none,
     bool obscureText = false,
     VoidCallback? onToggleVisibility,
@@ -532,7 +471,6 @@ class _SignupPageState extends State<SignupPage> {
               color: const Color(0xFF527762),
               size: 21,
             ),
-            prefixText: prefixText,
             suffixIcon: onToggleVisibility == null
                 ? null
                 : IconButton(
@@ -635,6 +573,15 @@ class _SignupPageState extends State<SignupPage> {
     );
   }
 
+  // Compatibility fallback for the legacy Sri Lankan signup field.
+  // Replace with the dev branch's country-aware normalizer during merge review.
+  String _normalizedSriLankanPhone(String raw) {
+    final number = raw.replaceAll(RegExp(r'[\s-]'), '');
+    if (number.startsWith('+94')) return number;
+    if (number.startsWith('0')) return '+94${number.substring(1)}';
+    return '+94$number';
+  }
+
   Future<void> _handleSignup() async {
     if (_isLoading) return;
     if (!(_formKey.currentState?.validate() ?? false)) {
@@ -653,17 +600,10 @@ class _SignupPageState extends State<SignupPage> {
     });
 
     try {
-      final country = _country;
-      if (country == null) return;
-      final phone = CountryPhone.normalize(
-        country: country,
-        input: _phoneController.text,
-      );
       await _registrationService.register(
         profile: RegistrationProfile(
           fullName: _fullNameController.text.trim(),
-          phone: phone.e164,
-          country: country.name,
+          phone: _phoneController.text.trim(),
           email: _emailController.text.trim(),
         ),
         password: _passwordController.text,
@@ -674,7 +614,7 @@ class _SignupPageState extends State<SignupPage> {
           MaterialPageRoute<void>(
             builder: (_) => SignupVerificationPage(
               email: _emailController.text.trim(),
-              phoneNumber: phone.e164,
+              phoneNumber: _normalizedSriLankanPhone(_phoneController.text),
             ),
           ),
         );
@@ -691,32 +631,6 @@ class _SignupPageState extends State<SignupPage> {
     } finally {
       if (mounted) setState(() => _isLoading = false);
     }
-  }
-
-  void _showCountryPicker() {
-    showCountryPicker(
-      context: context,
-      showPhoneCode: true,
-      searchAutofocus: true,
-      onSelect: (country) {
-        final previous = _country;
-        final existingPhone = _phoneController.text.trim();
-        setState(() {
-          _country = country;
-          // A national number has no country identity. Clearing it is safer
-          // than silently interpreting the same digits under another plan.
-          if (previous != null &&
-              previous.countryCode != country.countryCode &&
-              existingPhone.isNotEmpty &&
-              !existingPhone.startsWith('+')) {
-            _phoneController.clear();
-            _errorMessage =
-                'Phone number cleared after changing country. Enter a number for ${country.name}.';
-          }
-        });
-        _countryFieldKey.currentState?.didChange(country);
-      },
-    );
   }
 
   String _getErrorMessage(String code) {

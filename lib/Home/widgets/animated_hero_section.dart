@@ -182,11 +182,11 @@ class _AnimatedHeroSectionState extends State<AnimatedHeroSection>
             color: Colors.orange.withAlpha(51),
             borderRadius: BorderRadius.circular(12),
           ),
-          child: const Row(
+          child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Icon(Icons.cloud_off, color: Colors.orange, size: 16),
-              SizedBox(width: 4),
+              const Icon(Icons.cloud_off, color: Colors.orange, size: 16),
+              const SizedBox(width: 4),
               Text(AppLocalizations.of(context).text('offline'),
                   style: TextStyle(color: Colors.orange, fontSize: 12)),
             ],

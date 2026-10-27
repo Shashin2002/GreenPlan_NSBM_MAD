@@ -758,7 +758,7 @@ class _Home_ScreenState extends State<Home_Screen>
               icon: Icons.error_outline,
               title: l10n.text('unableToLoadCrops'),
               subtitle: l10n.text('checkConnectionRetry'),
-              buttonText: l10n.retry,
+              buttonText: l10n.text('retry'),
               onPressed: () => setState(() {}),
             );
           }
@@ -800,7 +800,7 @@ class _Home_ScreenState extends State<Home_Screen>
             padding: const EdgeInsets.all(16),
             itemCount: cropList.length,
             itemBuilder: (context, index) {
-              return _buildCropCard(cropList[index]);
+              return _buildCropCard(cropList[index], l10n);
             },
           );
         },
@@ -808,7 +808,7 @@ class _Home_ScreenState extends State<Home_Screen>
     );
   }
 
-  Widget _buildCropCard(Map<String, dynamic> crop) {
+  Widget _buildCropCard(Map<String, dynamic> crop, AppLocalizations l10n) {
     final weeks = crop['weeks'] as List<dynamic>? ?? [];
     final progress = _calculateCropProgress(weeks);
 

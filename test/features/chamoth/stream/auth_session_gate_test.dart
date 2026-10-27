@@ -116,4 +116,25 @@ void main() {
     expect(retries, 1);
     expect(find.text('dashboard'), findsOneWidget);
   });
+
+  testWidgets('holds a new account while verification is pending',
+      (tester) async {
+    final readiness = RegistrationReadinessController()
+      ..begin(email: 'farmer@example.com');
+    readiness.attachUser('farmer-1');
+    readiness.requireVerification();
+    await tester.pumpWidget(
+      buildGate(
+        Stream<UserModel?>.value(
+          UserModel(uid: 'farmer-1', email: 'farmer@example.com'),
+        ),
+        readiness: readiness,
+      ),
+    );
+    await tester.pump();
+
+    expect(
+        find.text('Finish account verification to continue.'), findsOneWidget);
+    expect(find.text('dashboard'), findsNothing);
+  });
 }

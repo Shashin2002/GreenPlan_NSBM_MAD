@@ -33,21 +33,14 @@ For the Firebase configuration required to use authenticated features, follow
 options, the app displays a setup screen rather than connecting to a guessed
 project.
 
-The app loads `.env.example` defaults and overrides them with build-time settings.
-Populate the ignored root `.env` with `GEMINI_API_KEY`, `OPENWEATHER_API_KEY`,
-and `GEMINI_MODEL=gemini-3.1-flash-lite`, then run with
-`--dart-define-from-file=.env`. `API_KEY` and `GEMINI_API_KEY` are aliases so
-legacy and newer AI features use the same configured key. The file under
-`windows/runner/` is not used by this startup path.
+The app loads the tracked, blank `.env.example` template. It deliberately does
+not bundle the ignored local `.env`; client-side environment values cannot be
+kept secret in a distributed Flutter app.
 
-Client build settings are visible in distributed apps. Keep real keys out of
-tracked files; use a backend for production secrets.
-
-All Gemini features retry temporary server errors and use
-`gemini-3-flash-preview` as a fallback. Authentication and quota failures are
-returned without repeated requests. Run `powershell -File tools/check_apis.ps1`
-to check configured AI, weather, and elevation endpoints without printing keys.
-Market prices and chart trends are illustrative estimates, not a live feed.
+AI and weather integrations still expect API keys in client-side code; no
+trusted backend replacement is available yet. Do not put real keys in tracked
+assets or client build arguments. Those integrations remain blocked until a
+secure backend/key-management approach is approved.
 
 After reviewing the rules, the authorized project administrator may deploy them:
 
@@ -61,9 +54,9 @@ Current collections include `user_data`, `users`, `Farmers`, `farmers`, and nest
 
 ```powershell
 flutter devices
-flutter run -d chrome --dart-define-from-file=.env
+flutter run -d chrome
 # Or select a connected Android device/emulator:
-flutter run -d DEVICE_ID --dart-define-from-file=.env
+flutter run -d DEVICE_ID
 ```
 
 If the Flutter command is missing, add your installation's bin folder to PATH. First builds can take several minutes. Android requires compatible Java/Gradle/SDK tooling. Native iOS/macOS builds cannot run on Windows.

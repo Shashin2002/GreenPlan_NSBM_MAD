@@ -1,3 +1,4 @@
+import 'package:smart_gebere/core/services/ai_guidance.dart';
 import 'package:smart_gebere/core/services/ai_client.dart';
 import 'dart:convert';
 import 'package:flutter/material.dart';
@@ -41,7 +42,10 @@ class _WeatherAdvisorPageState extends State<WeatherAdvisorPage> {
     if (apiKey != null && apiKey.isNotEmpty) {
       final modelName = dotenv.env['GEMINI_MODEL'] ?? 'gemini-3.1-flash-lite';
       _model = GenerativeModel(
-          httpClient: AIClient(), model: modelName, apiKey: apiKey);
+          systemInstruction: Content.text(agriculturalAIGuidance),
+          httpClient: AIClient(),
+          model: modelName,
+          apiKey: apiKey);
     }
   }
 

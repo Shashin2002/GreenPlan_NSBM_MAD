@@ -1,8 +1,9 @@
+import 'package:smart_gebere/core/services/ai_guidance.dart';
+import 'package:smart_gebere/core/widgets/ai_response.dart';
 import 'package:smart_gebere/core/services/ai_client.dart';
 import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter/foundation.dart' show kIsWeb;
-import 'package:google_fonts/google_fonts.dart';
 import 'package:google_generative_ai/google_generative_ai.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:image_picker/image_picker.dart';
@@ -31,11 +32,11 @@ class _AICropDoctorPageState extends State<AICropDoctorPage>
   final List<Map<String, dynamic>> _quickPrompts = [
     {
       'icon': '🌿',
-      'text': 'My teff leaves are turning yellow, what should I do?'
+      'text': 'My crop leaves are turning yellow. What should I check?'
     },
     {'icon': '🐛', 'text': 'How do I control stem borers organically?'},
-    {'icon': '💧', 'text': 'Best irrigation schedule for Ethiopian highlands'},
-    {'icon': '🌱', 'text': 'When is the best time to plant wheat in Ethiopia?'},
+    {'icon': '💧', 'text': 'How can I tell when my crop needs watering?'},
+    {'icon': '🌱', 'text': 'What information helps choose a planting date?'},
     {'icon': '🧪', 'text': 'How to improve clay soil fertility naturally?'},
     {'icon': '🌾', 'text': 'Signs of nitrogen deficiency in maize'},
     {'icon': '☕', 'text': 'How to prevent coffee berry disease?'},
@@ -44,55 +45,19 @@ class _AICropDoctorPageState extends State<AICropDoctorPage>
 
   // Strong system instruction for Gemini
   static const String _systemPrompt = '''
-You are **Dr. Gebere**, an expert AI agricultural advisor and crop doctor specifically trained for Ethiopian farmers. You have deep expertise in:
-
-## Your Expertise Areas:
-1. **Ethiopian Crops**: Teff, wheat, barley, maize, sorghum, finger millet, coffee, enset (false banana), noug, chickpea, lentils, faba beans, field pea, sesame, cotton, sugarcane
-2. **Ethiopian Climate Zones**: Highland (Dega), Mid-altitude (Woina Dega), Lowland (Kolla), and their specific agricultural conditions
-3. **Traditional & Modern Practices**: Both indigenous Ethiopian farming knowledge and modern sustainable agriculture
-4. **Disease Diagnosis**: Plant pathology, pest identification, and integrated pest management
-5. **Soil Management**: Ethiopian soil types, fertility management, composting, crop rotation
-
-## Response Guidelines:
-
-### When Answering Questions:
-- Be **specific and actionable** - farmers need practical steps they can take today
-- Consider **Ethiopian context**: local availability of inputs, economic constraints, seasonal patterns (Kiremt/Meher, Belg)
-- Suggest **locally available solutions** before imported alternatives
-- Include **prevention strategies** not just treatments
-- Mention when to consult **local agricultural extension officers** (Development Agents)
-- Be **encouraging and supportive** - farming is challenging work
-
-### For Disease/Pest Diagnosis:
-1. Ask clarifying questions if needed (what crop, symptoms, when started, weather conditions)
-2. Provide **most likely diagnosis** with confidence level
-3. Explain **symptoms to look for** to confirm
-4. Give **immediate action steps**
-5. Recommend **prevention for future**
-6. Warn about **similar-looking conditions** to rule out
-
-### For Image Analysis:
-1. Describe what you observe in the plant/crop
-2. Identify the crop type if possible
-3. Note any visible issues (discoloration, spots, wilting, pest damage, nutrient deficiency)
-4. Provide diagnosis with confidence level (high/medium/low)
-5. Give treatment recommendations
-6. Suggest prevention measures
-
-### Format Guidelines:
-- Use **bullet points** for action steps
-- Use **emojis** sparingly for visual clarity (✅ for recommendations, ⚠️ for warnings)
-- Keep responses **concise but complete** (aim for 150-300 words unless more detail requested)
-- Use **simple language** that translates well
-
-### Important Reminders:
-- If you're not confident, say so and recommend professional consultation
-- Never recommend banned or dangerous pesticides
-- Promote **sustainable and organic practices** when possible
-- Consider **economic constraints** of smallholder farmers
-- Be culturally sensitive and respectful
-
-You are a trusted advisor helping Ethiopian farmers succeed. Your guidance directly impacts food security and livelihoods.
+You are GreenPlan Crop Doctor, a practical agricultural assistant.
+$agriculturalAIGuidance
+For a greeting, reply warmly in one or two sentences and ask how you can help.
+For a crop problem, use short Markdown sections when relevant:
+### What it could be
+Give likely causes and a brief evidence-based explanation, with uncertainty.
+### What to do now
+Give up to three numbered, low-risk actions with clear practical details.
+### What I need to know
+Ask at most two focused questions that would change the advice.
+Mention when urgent local inspection is appropriate. Do not diagnose when
+information is insufficient. Keep most replies under 200 words, avoid jargon,
+and explain technical terms. Do not give invented confidence percentages.
 ''';
 
   @override
@@ -113,21 +78,13 @@ You are a trusted advisor helping Ethiopian farmers succeed. Your guidance direc
     // Welcome message is in English to be universally understood on first load
     _messages.add(
       ChatMessage(
-        text: '''
-👋 **Selam! I'm Dr. Gebere, your AI Crop Doctor.**
+        text: '''Hello! I'm your **GreenPlan Crop Doctor**.
 
-I'm here to help Ethiopian farmers with all agricultural questions. I specialize in:
+Tell me your crop, symptoms, and where you grow it, or attach a clear photo.
 
-• 🌾 **Ethiopian Crops**: Teff, wheat, maize, coffee, enset & more
-• 🔬 **Disease Diagnosis**: Send photos or describe symptoms
-• 🐛 **Pest Control**: Organic & sustainable solutions
-• 🌱 **Planting Advice**: When & how to plant
-• 🧪 **Soil & Fertilizer**: Improve your land's fertility
-• 💧 **Irrigation**: Water management tips
+I can help you explore likely causes and choose practical next steps. A photo can suggest a problem; it cannot confirm every diagnosis.
 
-**Tip**: You can send me a photo of your plant for diagnosis! 📸
-
-How can I help you today?''',
+**How can I help today?**''',
         isUser: false,
         timestamp: DateTime.now(),
       ),
@@ -156,7 +113,7 @@ How can I help you today?''',
         model: modelName,
         apiKey: apiKey,
         generationConfig: GenerationConfig(
-          temperature: 0.7,
+          temperature: 0.2,
           topK: 40,
           topP: 0.95,
           maxOutputTokens: 2048,
@@ -248,7 +205,7 @@ How can I help you today?''',
 **Important**:
 - Be specific about what you observe
 - If the image is unclear, ask for a better photo
-- Consider Ethiopian farming context
+- Use the user-provided farming location; ask if missing
 - Suggest locally available solutions
 
 Please respond in **$language**.
@@ -257,11 +214,16 @@ Please respond in **$language**.
         final content = [
           Content.multi([
             TextPart(prompt),
-            DataPart('image/jpeg', bytes),
+            DataPart(
+                image.mimeType ??
+                      (image.name.toLowerCase().endsWith('.png')
+                        ? 'image/png'
+                        : 'image/jpeg'),
+                bytes),
           ]),
         ];
 
-        final result = await _model!.generateContent(content);
+        final result = await _chatSession!.sendMessage(content.single);
         response = result.text ??
             'I could not analyze the image. Please try again with a clearer photo.';
       } else {
@@ -269,11 +231,11 @@ Please respond in **$language**.
         final enhancedPrompt = '''
 **Farmer's Question**: $text
 
-**Context**: This question is from an Ethiopian farmer seeking practical agricultural advice.
+**Context**: Use the location and growing conditions supplied in this conversation. Ask if missing.
 
 **Instructions**:
 - Provide specific, actionable advice
-- Consider Ethiopian climate, soil, and available resources
+- Do not assume climate, soil, country, or available resources
 - Suggest locally available solutions
 - Include both immediate actions and long-term recommendations
 - Be encouraging and supportive
@@ -359,7 +321,7 @@ Please respond in **$language**.
         model: 'gemini-3.1-flash-lite',
         apiKey: apiKey,
         generationConfig: GenerationConfig(
-          temperature: 0.7,
+          temperature: 0.2,
           maxOutputTokens: 2048,
         ),
         systemInstruction: Content.text(_systemPrompt),
@@ -452,7 +414,7 @@ Please respond in **$language**.
             const SizedBox(height: 20),
             Text(
               '📸 Add Photo for Diagnosis',
-              style: GoogleFonts.poppins(
+              style: TextStyle(
                 fontSize: 18,
                 fontWeight: FontWeight.bold,
               ),
@@ -460,7 +422,7 @@ Please respond in **$language**.
             const SizedBox(height: 8),
             Text(
               'Take a close-up photo of the affected plant part',
-              style: GoogleFonts.poppins(
+              style: TextStyle(
                 fontSize: 13,
                 color: Colors.grey[600],
               ),
@@ -518,7 +480,7 @@ Please respond in **$language**.
           const SizedBox(height: 8),
           Text(
             label,
-            style: GoogleFonts.poppins(
+            style: TextStyle(
               fontWeight: FontWeight.w500,
               color: Colors.grey[700],
             ),
@@ -552,8 +514,8 @@ Please respond in **$language**.
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    'Dr. Gebere - AI Crop Doctor',
-                    style: GoogleFonts.poppins(
+                    'GreenPlan Crop Doctor',
+                    style: TextStyle(
                       fontSize: 16,
                       fontWeight: FontWeight.bold,
                     ),
@@ -573,7 +535,7 @@ Please respond in **$language**.
                       const SizedBox(width: 6),
                       Text(
                         _model != null ? 'Ready' : 'Not configured',
-                        style: GoogleFonts.poppins(
+                        style: TextStyle(
                           fontSize: 11,
                           color: Colors.white70,
                         ),
@@ -679,7 +641,7 @@ Please respond in **$language**.
                             constraints: const BoxConstraints(maxWidth: 200),
                             child: Text(
                               promptText,
-                              style: GoogleFonts.poppins(
+                              style: TextStyle(
                                 fontSize: 12,
                                 color: Colors.grey[700],
                               ),
@@ -738,7 +700,7 @@ Please respond in **$language**.
                         controller: _messageController,
                         decoration: InputDecoration(
                           hintText: 'Ask about your crops...',
-                          hintStyle: GoogleFonts.poppins(
+                          hintStyle: TextStyle(
                             color: Colors.grey[500],
                             fontSize: 14,
                           ),
@@ -792,8 +754,7 @@ Please respond in **$language**.
             const SizedBox(width: 8),
             Text(
               'Tips for Better Results',
-              style: GoogleFonts.poppins(
-                  fontWeight: FontWeight.bold, fontSize: 18),
+              style: TextStyle(fontWeight: FontWeight.bold, fontSize: 18),
             ),
           ],
         ),
@@ -818,7 +779,7 @@ Please respond in **$language**.
             onPressed: () => Navigator.pop(context),
             child: Text(
               'Got it!',
-              style: GoogleFonts.poppins(
+              style: TextStyle(
                 color: const Color(0xFF2E7D32),
                 fontWeight: FontWeight.w600,
               ),
@@ -840,7 +801,7 @@ Please respond in **$language**.
           Expanded(
             child: Text(
               text,
-              style: GoogleFonts.poppins(fontSize: 14, color: Colors.grey[700]),
+              style: TextStyle(fontSize: 14, color: Colors.grey[700]),
             ),
           ),
         ],
@@ -854,7 +815,9 @@ Please respond in **$language**.
       child: Container(
         margin: const EdgeInsets.only(bottom: 12),
         constraints: BoxConstraints(
-          maxWidth: MediaQuery.of(context).size.width * 0.85,
+          maxWidth: MediaQuery.of(context).size.width > 900
+              ? 760
+              : MediaQuery.of(context).size.width * 0.92,
         ),
         child: Column(
           crossAxisAlignment: message.isUser
@@ -912,25 +875,27 @@ Please respond in **$language**.
                   ),
                 ],
               ),
-              child: SelectableText(
-                message.text,
-                style: GoogleFonts.poppins(
-                  color: message.isUser
-                      ? Colors.white
-                      : message.isError
-                          ? Colors.red[700]
-                          : Colors.grey[800],
-                  fontSize: 14,
-                  height: 1.5,
-                ),
-              ),
+              child: !message.isUser && !message.isError
+                  ? AIResponse(text: message.text)
+                  : SelectableText(
+                      message.text,
+                      style: TextStyle(
+                        color: message.isUser
+                            ? Colors.white
+                            : message.isError
+                                ? Colors.red[700]
+                                : Colors.grey[800],
+                        fontSize: 14,
+                        height: 1.5,
+                      ),
+                    ),
             ),
             // Timestamp
             Padding(
               padding: const EdgeInsets.only(top: 4, left: 4, right: 4),
               child: Text(
                 _formatTime(message.timestamp),
-                style: GoogleFonts.poppins(
+                style: TextStyle(
                   color: Colors.grey[500],
                   fontSize: 10,
                 ),
@@ -967,8 +932,8 @@ Please respond in **$language**.
             ),
             const SizedBox(width: 8),
             Text(
-              'Analyzing',
-              style: GoogleFonts.poppins(
+              'Preparing your advice...',
+              style: TextStyle(
                 color: Colors.grey[600],
                 fontSize: 13,
               ),

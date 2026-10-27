@@ -175,7 +175,7 @@ class _FarmProfilePageState extends State<FarmProfilePage> {
     final userId = FirebaseAuth.instance.currentUser?.uid;
     if (userId == null) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Please login first')),
+        SnackBar(content: Text(AppLocalizations.of(context).text('pleaseLoginFirst'))),
       );
       setState(() => _isSaving = false);
       return;

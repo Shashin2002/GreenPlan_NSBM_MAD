@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:smart_gebere/geo_Location/location.dart';
+import 'package:smart_gebere/l10n/app_localizations.dart';
 import 'package:smart_gebere/task_management/list_suggestion.dart';
 
 class AgriculturePage extends StatefulWidget {
@@ -14,8 +15,8 @@ class _AgriculturePageState extends State<AgriculturePage> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text(
-          'GreenPlan',
+        title: Text(
+          AppLocalizations.of(context).appName,
           style: TextStyle(
             fontWeight: FontWeight.bold,
             fontSize: 22,
@@ -95,8 +96,8 @@ class _AgriculturePageState extends State<AgriculturePage> {
               ),
             ),
             const SizedBox(height: 20),
-            const Text(
-              "Let's Innovate Our Agriculture!",
+            Text(
+              AppLocalizations.of(context).text('innovateAgriculture'),
               style: TextStyle(
                 fontSize: 26,
                 fontWeight: FontWeight.bold,
@@ -105,8 +106,8 @@ class _AgriculturePageState extends State<AgriculturePage> {
               textAlign: TextAlign.center,
             ),
             const SizedBox(height: 10),
-            const Text(
-              'Embrace modern farming techniques and improve productivity.',
+            Text(
+              AppLocalizations.of(context).text('modernFarmingDescription'),
               style: TextStyle(
                 fontSize: 16,
                 color: Colors.black87,
@@ -133,8 +134,8 @@ class _AgriculturePageState extends State<AgriculturePage> {
                       builder: (context) => CropListPage()), // CropListPage
                 );
               },
-              child: const Text(
-                'Continue',
+              child: Text(
+                AppLocalizations.of(context).text('continue'),
                 style: TextStyle(fontSize: 18),
               ),
             ),
@@ -154,24 +155,24 @@ class _AgriculturePageState extends State<AgriculturePage> {
                   context: context,
                   builder: (BuildContext context) {
                     return AlertDialog(
-                      title: const Text('Detailed Information'),
-                      content: const Text(
-                        'Discover the benefits of precision farming, crop rotation, and sustainable practices for better yields.',
+                      title: Text(AppLocalizations.of(context).text('detailedInformation')),
+                      content: Text(
+                        AppLocalizations.of(context).text('precisionFarmingBenefits'),
                       ),
                       actions: <Widget>[
                         TextButton(
                           onPressed: () {
                             Navigator.of(context).pop();
                           },
-                          child: const Text('Close'),
+                          child: Text(AppLocalizations.of(context).close),
                         ),
                       ],
                     );
                   },
                 );
               },
-              child: const Text(
-                'Detailed Info',
+              child: Text(
+                AppLocalizations.of(context).text('detailedInfo'),
                 style: TextStyle(
                   fontSize: 18,
                   color: Colors.green,

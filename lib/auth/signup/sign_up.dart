@@ -6,6 +6,7 @@ import 'package:smart_gebere/auth/login/login.dart';
 import 'package:smart_gebere/auth/signup/registration_service.dart';
 import 'package:smart_gebere/features/chamoth/presentation/widgets/green_plan_auth_scaffold.dart';
 import 'package:smart_gebere/features/chamoth/presentation/widgets/green_plan_logo.dart';
+import 'package:smart_gebere/l10n/app_localizations.dart';
 
 class SignupPage extends StatefulWidget {
   const SignupPage({super.key, this.registrationService});
@@ -126,7 +127,7 @@ class _SignupPageState extends State<SignupPage> {
                 ),
                 const SizedBox(height: 8),
                 Text(
-                  'Join GreenPlan and make planning your growing season easier.',
+                  AppLocalizations.of(context).text('joinGreenPlan'),
                   textAlign: TextAlign.center,
                   style: GoogleFonts.poppins(
                     color: const Color(0xFF66776B),

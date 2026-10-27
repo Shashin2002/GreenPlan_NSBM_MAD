@@ -1,9 +1,11 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:smart_gebere/auth/login/login.dart';
 import 'package:smart_gebere/auth/signup/sign_up.dart';
+import 'package:smart_gebere/l10n/app_localizations.dart';
 
 class FakeLoginAuthGateway implements LoginAuthGateway {
   FakeLoginAuthGateway(
@@ -51,6 +53,13 @@ void main() {
     FakeLoginEmailStore? store,
   }) =>
       MaterialApp(
+        supportedLocales: AppLocalizations.supportedLocales,
+        localizationsDelegates: const [
+          AppLocalizations.delegate,
+          GlobalMaterialLocalizations.delegate,
+          GlobalWidgetsLocalizations.delegate,
+          GlobalCupertinoLocalizations.delegate,
+        ],
         home: LoginPage(
           authGateway: auth ?? FakeLoginAuthGateway(),
           emailStore: store ?? FakeLoginEmailStore(),
@@ -170,6 +179,13 @@ void main() {
     final store = FakeLoginEmailStore();
     await tester.pumpWidget(
       MaterialApp(
+        supportedLocales: AppLocalizations.supportedLocales,
+        localizationsDelegates: const [
+          AppLocalizations.delegate,
+          GlobalMaterialLocalizations.delegate,
+          GlobalWidgetsLocalizations.delegate,
+          GlobalCupertinoLocalizations.delegate,
+        ],
         home: Builder(
           builder: (context) => ElevatedButton(
             onPressed: () => Navigator.of(context).push(
@@ -197,6 +213,13 @@ void main() {
     final auth = FakeLoginAuthGateway();
     final store = FakeLoginEmailStore();
     await tester.pumpWidget(MaterialApp(
+      supportedLocales: AppLocalizations.supportedLocales,
+      localizationsDelegates: const [
+        AppLocalizations.delegate,
+        GlobalMaterialLocalizations.delegate,
+        GlobalWidgetsLocalizations.delegate,
+        GlobalCupertinoLocalizations.delegate,
+      ],
       home: Builder(
         builder: (context) => ElevatedButton(
           onPressed: () => Navigator.of(context).push(MaterialPageRoute<void>(

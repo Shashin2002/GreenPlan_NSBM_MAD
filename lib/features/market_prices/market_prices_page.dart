@@ -309,7 +309,7 @@ Return ONLY the JSON object.
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            '$_selectedCrop ${loc.priceHistory}',
+          loc.text('cropPriceHistory').replaceAll('{crop}', _selectedCrop).replaceAll('{history}', loc.priceHistory),
             style: const TextStyle(fontWeight: FontWeight.bold),
           ),
           const SizedBox(height: 8),
@@ -441,7 +441,7 @@ Return ONLY the JSON object.
               ),
               const SizedBox(width: 8),
               Text(
-                '${loc.sellRecommendation}: $_selectedCrop',
+                loc.text('sellRecommendationFor').replaceAll('{label}', loc.sellRecommendation).replaceAll('{crop}', _selectedCrop),
                 style: const TextStyle(fontWeight: FontWeight.bold),
               ),
             ],

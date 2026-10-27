@@ -212,7 +212,7 @@ class _WeekDetailPageState extends State<WeekDetailPage>
                                 borderRadius: BorderRadius.circular(20),
                               ),
                               child: Text(
-                                'Week $weekNum',
+                                AppLocalizations.of(context).text('weekNumber').replaceAll('{n}', '$weekNum'),
                                 style: GoogleFonts.poppins(
                                   color: Colors.white,
                                   fontWeight: FontWeight.bold,
@@ -265,11 +265,11 @@ class _WeekDetailPageState extends State<WeekDetailPage>
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     // Weather Section
-                    _buildWeatherSection(stageColor),
+                    _buildWeatherSection(context, stageColor),
                     const SizedBox(height: 24),
 
                     // Tasks Section
-                    _buildTasksSection(tasks, stageColor),
+                    _buildTasksSection(context, tasks, stageColor),
                     const SizedBox(height: 24),
 
                     // Tips Section
@@ -285,7 +285,7 @@ class _WeekDetailPageState extends State<WeekDetailPage>
     );
   }
 
-  Widget _buildWeatherSection(Color accentColor) {
+  Widget _buildWeatherSection(BuildContext context, Color accentColor) {
     return Container(
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
@@ -314,7 +314,7 @@ class _WeekDetailPageState extends State<WeekDetailPage>
               ),
               const SizedBox(width: 12),
               Text(
-                'Weather Forecast',
+                AppLocalizations.of(context).text('weatherForecast'),
                 style: GoogleFonts.poppins(
                   fontSize: 18,
                   fontWeight: FontWeight.bold,
@@ -340,7 +340,7 @@ class _WeekDetailPageState extends State<WeekDetailPage>
                     Icon(Icons.cloud_off, size: 48, color: Colors.grey[400]),
                     const SizedBox(height: 12),
                     Text(
-                      'Weather data unavailable',
+                      AppLocalizations.of(context).text('weatherDataUnavailable'),
                       style: GoogleFonts.poppins(color: Colors.grey[600]),
                     ),
                   ],
@@ -430,7 +430,7 @@ class _WeekDetailPageState extends State<WeekDetailPage>
     );
   }
 
-  Widget _buildTasksSection(List<dynamic> tasks, Color accentColor) {
+  Widget _buildTasksSection(BuildContext context, List<dynamic> tasks, Color accentColor) {
     final completedCount = _completedTasks.length;
     final totalCount = tasks.length;
     final progress = totalCount > 0 ? completedCount / totalCount : 0.0;
@@ -467,7 +467,7 @@ class _WeekDetailPageState extends State<WeekDetailPage>
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      'Tasks for This Week',
+                      AppLocalizations.of(context).text('tasksForThisWeek'),
                       style: GoogleFonts.poppins(
                         fontSize: 18,
                         fontWeight: FontWeight.bold,
@@ -475,7 +475,7 @@ class _WeekDetailPageState extends State<WeekDetailPage>
                       ),
                     ),
                     Text(
-                      '$completedCount of $totalCount completed',
+                      AppLocalizations.of(context).text('completedOfTotal').replaceAll('{a}', '$completedCount').replaceAll('{b}', '$totalCount'),
                       style: GoogleFonts.poppins(
                         fontSize: 12,
                         color: Colors.grey[500],
@@ -640,7 +640,7 @@ class _WeekDetailPageState extends State<WeekDetailPage>
               ),
               const SizedBox(width: 12),
               Text(
-                'Farming Tips',
+                AppLocalizations.of(context).text('farmingTips'),
                 style: GoogleFonts.poppins(
                   fontSize: 18,
                   fontWeight: FontWeight.bold,

@@ -1,10 +1,12 @@
 import 'dart:io';
 
 import 'package:flutter/material.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hive/hive.dart';
 import 'package:smart_gebere/auth/login/login.dart';
 import 'package:smart_gebere/auth/signup/sign_up.dart';
+import 'package:smart_gebere/l10n/app_localizations.dart';
 import 'package:smart_gebere/splash/splash_screen.dart';
 
 void main() {
@@ -23,6 +25,13 @@ void main() {
 
   Widget buildSubject({VoidCallback? onGetStarted, VoidCallback? onLogIn}) {
     return MaterialApp(
+      supportedLocales: AppLocalizations.supportedLocales,
+      localizationsDelegates: const [
+        AppLocalizations.delegate,
+        GlobalMaterialLocalizations.delegate,
+        GlobalWidgetsLocalizations.delegate,
+        GlobalCupertinoLocalizations.delegate,
+      ],
       home: SplashScreen(
         onGetStarted: onGetStarted,
         onLogIn: onLogIn,
@@ -47,7 +56,7 @@ void main() {
     );
     expect(find.text('BOM & Layout'), findsOneWidget);
     expect(find.text('Disease Scan'), findsOneWidget);
-    expect(find.text('Your Language'), findsOneWidget);
+    expect(find.text('Language'), findsOneWidget);
   });
 
   testWidgets('runs the supplied Get Started action', (tester) async {
@@ -86,36 +95,10 @@ void main() {
     expect(find.byType(LoginPage), findsOneWidget);
   });
 
-  testWidgets('shows unsupported local languages as unavailable',
-      (tester) async {
+  testWidgets('shows Sinhala as a supported language', (tester) async {
     await tester.pumpWidget(buildSubject());
-    expect(
-      find.text('\u{0DC3}\u{0DD2}\u{0D82}\u{0DC4} · Soon'),
-      findsOneWidget,
-    );
-    expect(
-      find.text('\u{0BA4}\u{0BAE}\u{0BBF}\u{0BB4}\u{0BCD} · Soon'),
-      findsOneWidget,
-    );
-    for (final language in [
-      '\u{0DC3}\u{0DD2}\u{0D82}\u{0DC4}',
-      '\u{0BA4}\u{0BAE}\u{0BBF}\u{0BB4}\u{0BCD}',
-    ]) {
-      final unavailableLanguage = find.bySemanticsLabel(
-        RegExp('$language language, coming soon'),
-      );
-
-      expect(unavailableLanguage, findsOneWidget);
-      expect(
-        tester.getSemantics(unavailableLanguage),
-        isSemantics(
-          isButton: true,
-          hasEnabledState: true,
-          isEnabled: false,
-          hasTapAction: false,
-        ),
-      );
-    }
+    const sinhala = 'Sinhala';
+    expect(find.text(sinhala), findsOneWidget);
   });
 
   testWidgets('does not overflow across supported viewport sizes',

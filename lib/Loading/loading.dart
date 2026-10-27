@@ -1,5 +1,6 @@
 
 import 'package:flutter/material.dart';
+import 'package:smart_gebere/l10n/app_localizations.dart';
 //This is loading page
 class LoadingPage extends StatelessWidget {
   @override
@@ -17,8 +18,8 @@ class LoadingPage extends StatelessWidget {
 
               const SizedBox(height: 30),
 
-              const Text(
-                'We are processing your request...',
+              Text(
+                AppLocalizations.of(context).text('processingRequest'),
                 style: TextStyle(
                   color: Colors.white,
                   fontSize: 18,

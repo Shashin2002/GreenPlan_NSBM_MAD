@@ -161,7 +161,7 @@ class _SettingsPageState extends State<SettingsPage>
                                   ),
                                 ),
                                 Text(
-                                  'Customize your experience',
+                                  l10n.text('customizeExperience'),
                                   style: GoogleFonts.poppins(
                                     fontSize: 14,
                                     color: Colors.white70,
@@ -191,14 +191,15 @@ class _SettingsPageState extends State<SettingsPage>
                     // ═══════════════════════════════════════════════════════
                     // Account Section
                     // ═══════════════════════════════════════════════════════
-                    _buildSectionHeader('👤', 'Account', 'Manage your profile'),
+                    _buildSectionHeader('👤', l10n.text('account'),
+                        l10n.text('manageYourProfile')),
                     _buildSettingsCard([
                       _buildAccountTile(user),
                       _buildDivider(),
                       _buildNavigationTile(
                         icon: Icons.person_outline,
-                        title: 'Edit Profile',
-                        subtitle: 'Update your personal information',
+                        title: l10n.text('editProfile'),
+                        subtitle: l10n.text('updatePersonalInformation'),
                         onTap: () => Navigator.push(
                           context,
                           MaterialPageRoute<void>(
@@ -209,8 +210,8 @@ class _SettingsPageState extends State<SettingsPage>
                       _buildDivider(),
                       _buildNavigationTile(
                         icon: Icons.lock_outline,
-                        title: 'Change Password',
-                        subtitle: 'Update your security credentials',
+                        title: l10n.text('changePassword'),
+                        subtitle: l10n.text('updateSecurityCredentials'),
                         onTap: _showChangePasswordDialog,
                       ),
                     ]),
@@ -220,23 +221,24 @@ class _SettingsPageState extends State<SettingsPage>
                     // ═══════════════════════════════════════════════════════
                     // Language & Region
                     // ═══════════════════════════════════════════════════════
-                    _buildSectionHeader(
-                        '🌍', 'Language & Region', 'Localization settings'),
+                    _buildSectionHeader('🌍', l10n.text('languageRegion'),
+                        l10n.text('localizationSettings')),
                     _buildSettingsCard([
                       _buildLanguageSelector(settings, l10n),
                       _buildDivider(),
                       _buildDropdownTile(
                         icon: Icons.straighten,
-                        title: 'Measurement Unit',
-                        subtitle: 'For field sizes',
+                        title: l10n.text('measurementUnit'),
+                        subtitle: l10n.text('forFieldSizes'),
                         value: _measurementUnit,
-                        items: const [
+                        items: [
                           DropdownMenuItem(
-                              value: 'hectares', child: Text('Hectares')),
+                              value: 'hectares',
+                              child: Text(l10n.text('hectares'))),
                           DropdownMenuItem(
-                              value: 'acres', child: Text('Acres')),
+                              value: 'acres', child: Text(l10n.text('acres'))),
                           DropdownMenuItem(
-                              value: 'timad', child: Text('Timad (Ethiopian)')),
+                              value: 'timad', child: Text(l10n.text('timad'))),
                         ],
                         onChanged: (value) async {
                           setState(() => _measurementUnit = value!);
@@ -246,15 +248,15 @@ class _SettingsPageState extends State<SettingsPage>
                       _buildDivider(),
                       _buildDropdownTile(
                         icon: Icons.thermostat,
-                        title: 'Temperature Unit',
-                        subtitle: 'For weather display',
+                        title: l10n.text('temperatureUnit'),
+                        subtitle: l10n.text('forWeatherDisplay'),
                         value: _temperatureUnit,
-                        items: const [
+                        items: [
                           DropdownMenuItem(
-                              value: 'celsius', child: Text('Celsius (°C)')),
+                              value: 'celsius', child: Text(l10n.text('celsius'))),
                           DropdownMenuItem(
                               value: 'fahrenheit',
-                              child: Text('Fahrenheit (°F)')),
+                              child: Text(l10n.text('fahrenheit'))),
                         ],
                         onChanged: (value) async {
                           setState(() => _temperatureUnit = value!);
@@ -268,13 +270,13 @@ class _SettingsPageState extends State<SettingsPage>
                     // ═══════════════════════════════════════════════════════
                     // Notifications
                     // ═══════════════════════════════════════════════════════
-                    _buildSectionHeader(
-                        '🔔', 'Notifications', 'Alert preferences'),
+                    _buildSectionHeader('🔔', l10n.text('notifications'),
+                        l10n.text('alertPreferences')),
                     _buildSettingsCard([
                       _buildSwitchTile(
                         icon: Icons.notifications_active,
-                        title: 'Push Notifications',
-                        subtitle: 'Receive task reminders',
+                        title: l10n.text('pushNotifications'),
+                        subtitle: l10n.text('receiveTaskReminders'),
                         value: _notificationsEnabled,
                         onChanged: (value) async {
                           setState(() => _notificationsEnabled = value);
@@ -285,8 +287,8 @@ class _SettingsPageState extends State<SettingsPage>
                         _buildDivider(),
                         _buildNavigationTile(
                           icon: Icons.schedule,
-                          title: 'Reminder Time',
-                          subtitle: 'Set when to receive daily reminders',
+                          title: l10n.text('reminderTime'),
+                          subtitle: l10n.text('setDailyReminderTime'),
                           trailing: Text(
                             '8:00 AM',
                             style: GoogleFonts.poppins(
@@ -294,14 +296,16 @@ class _SettingsPageState extends State<SettingsPage>
                               fontWeight: FontWeight.w600,
                             ),
                           ),
-                          onTap: () => _showComingSoon('Reminder Time'),
+                          onTap: () =>
+                              _showComingSoon(l10n.text('reminderTime')),
                         ),
                         _buildDivider(),
                         _buildNavigationTile(
                           icon: Icons.wb_sunny,
-                          title: 'Weather Alerts',
-                          subtitle: 'Get notified about weather changes',
-                          onTap: () => _showComingSoon('Weather Alerts'),
+                          title: l10n.text('weatherAlertsSetting'),
+                          subtitle: l10n.text('weatherChangesNotification'),
+                          onTap: () => _showComingSoon(
+                              l10n.text('weatherAlertsSetting')),
                         ),
                       ],
                     ]),
@@ -311,13 +315,13 @@ class _SettingsPageState extends State<SettingsPage>
                     // ═══════════════════════════════════════════════════════
                     // Data & Storage
                     // ═══════════════════════════════════════════════════════
-                    _buildSectionHeader(
-                        '💾', 'Data & Storage', 'Manage app data'),
+                    _buildSectionHeader('💾', l10n.text('dataStorage'),
+                        l10n.text('manageAppData')),
                     _buildSettingsCard([
                       _buildSwitchTile(
                         icon: Icons.wifi_off,
-                        title: 'Offline Mode',
-                        subtitle: 'Download data for offline use',
+                        title: l10n.offlineMode,
+                        subtitle: l10n.text('downloadForOfflineUse'),
                         value: _offlineModeEnabled,
                         onChanged: (value) async {
                           setState(() => _offlineModeEnabled = value);
@@ -327,8 +331,8 @@ class _SettingsPageState extends State<SettingsPage>
                       _buildDivider(),
                       _buildSwitchTile(
                         icon: Icons.sync,
-                        title: 'Auto Sync',
-                        subtitle: 'Automatically sync when online',
+                        title: l10n.text('autoSync'),
+                        subtitle: l10n.text('automaticallySyncWhenOnline'),
                         value: _autoSync,
                         onChanged: (value) async {
                           setState(() => _autoSync = value);
@@ -338,12 +342,13 @@ class _SettingsPageState extends State<SettingsPage>
                       _buildDivider(),
                       _buildNavigationTile(
                         icon: Icons.storage,
-                        title: 'Cache Size',
-                        subtitle: '${_cacheSize.toStringAsFixed(1)} MB used',
+                        title: l10n.text('cacheSize'),
+                        subtitle: l10n.text('cacheSizeUsed').replaceFirst(
+                            '{size}', _cacheSize.toStringAsFixed(1)),
                         trailing: TextButton(
                           onPressed: _clearCache,
                           child: Text(
-                            'Clear',
+                            l10n.clear,
                             style: GoogleFonts.poppins(
                               color: Colors.red,
                               fontWeight: FontWeight.w600,
@@ -355,9 +360,10 @@ class _SettingsPageState extends State<SettingsPage>
                       _buildDivider(),
                       _buildNavigationTile(
                         icon: Icons.download,
-                        title: 'Export Data',
-                        subtitle: 'Download your farm data',
-                        onTap: () => _showComingSoon('Export Data'),
+                        title: l10n.text('exportDataTitle'),
+                        subtitle: l10n.text('downloadFarmData'),
+                        onTap: () =>
+                            _showComingSoon(l10n.text('exportDataTitle')),
                       ),
                     ]),
 
@@ -371,8 +377,8 @@ class _SettingsPageState extends State<SettingsPage>
                     _buildSettingsCard([
                       _buildSwitchTile(
                         icon: Icons.location_on,
-                        title: 'Location Services',
-                        subtitle: 'Allow access to your location',
+                        title: l10n.text('locationServices'),
+                        subtitle: l10n.text('allowLocationAccess'),
                         value: _locationEnabled,
                         onChanged: (value) async {
                           setState(() => _locationEnabled = value);
@@ -382,8 +388,8 @@ class _SettingsPageState extends State<SettingsPage>
                       _buildDivider(),
                       _buildSwitchTile(
                         icon: Icons.analytics,
-                        title: 'Analytics',
-                        subtitle: 'Help improve the app',
+                        title: l10n.text('analytics'),
+                        subtitle: l10n.text('helpImproveApp'),
                         value: _analyticsEnabled,
                         onChanged: (value) async {
                           setState(() => _analyticsEnabled = value);
@@ -393,16 +399,16 @@ class _SettingsPageState extends State<SettingsPage>
                       _buildDivider(),
                       _buildNavigationTile(
                         icon: Icons.policy,
-                        title: 'Privacy Policy',
-                        subtitle: 'Read our privacy policy',
-                        onTap: () => _showComingSoon('Privacy Policy'),
+                        title: l10n.text('privacyPolicy'),
+                        subtitle: l10n.text('readPrivacyPolicy'),
+                        onTap: () => _showComingSoon(l10n.text('privacyPolicy')),
                       ),
                       _buildDivider(),
                       _buildNavigationTile(
                         icon: Icons.description,
-                        title: 'Terms of Service',
-                        subtitle: 'Read our terms',
-                        onTap: () => _showComingSoon('Terms of Service'),
+                        title: l10n.text('termsOfService'),
+                        subtitle: l10n.text('readTerms'),
+                        onTap: () => _showComingSoon(l10n.text('termsOfService')),
                       ),
                     ]),
 
@@ -411,13 +417,13 @@ class _SettingsPageState extends State<SettingsPage>
                     // ═══════════════════════════════════════════════════════
                     // AI Settings
                     // ═══════════════════════════════════════════════════════
-                    _buildSectionHeader(
-                        '🤖', 'AI Assistant', 'Configure AI features'),
+                    _buildSectionHeader('🤖', l10n.text('aiAssistant'),
+                        l10n.text('configureAiFeatures')),
                     _buildSettingsCard([
                       _buildNavigationTile(
                         icon: Icons.psychology,
-                        title: 'AI Language',
-                        subtitle: 'Language for AI responses',
+                        title: l10n.text('aiLanguage'),
+                        subtitle: l10n.text('languageForAiResponses'),
                         trailing: Text(
                           settings.aiLanguageName(),
                           style: GoogleFonts.poppins(
@@ -430,16 +436,17 @@ class _SettingsPageState extends State<SettingsPage>
                       _buildDivider(),
                       _buildNavigationTile(
                         icon: Icons.history,
-                        title: 'Chat History',
-                        subtitle: 'Clear AI conversation history',
+                        title: l10n.text('chatHistory'),
+                        subtitle: l10n.text('clearAiConversationHistory'),
                         onTap: _clearAIHistory,
                       ),
                       _buildDivider(),
                       _buildNavigationTile(
                         icon: Icons.bug_report,
-                        title: 'Report AI Issue',
-                        subtitle: 'Help us improve AI accuracy',
-                        onTap: () => _showComingSoon('Report AI Issue'),
+                        title: l10n.text('reportAiIssue'),
+                        subtitle: l10n.text('helpImproveAiAccuracy'),
+                        onTap: () =>
+                            _showComingSoon(l10n.text('reportAiIssue')),
                       ),
                     ]),
 
@@ -448,34 +455,35 @@ class _SettingsPageState extends State<SettingsPage>
                     // ═══════════════════════════════════════════════════════
                     // About
                     // ═══════════════════════════════════════════════════════
-                    _buildSectionHeader('ℹ️', 'About', 'App information'),
+                    _buildSectionHeader(
+                        'ℹ️', l10n.text('about'), l10n.text('appInformation')),
                     _buildSettingsCard([
                       _buildNavigationTile(
                         icon: Icons.info_outline,
-                        title: 'App Version',
-                        subtitle: 'Smart Gebere v2.0.0',
+                        title: l10n.text('appVersion'),
+                        subtitle: l10n.text('appVersionSubtitle'),
                         onTap: () {},
                       ),
                       _buildDivider(),
                       _buildNavigationTile(
                         icon: Icons.star_outline,
-                        title: 'Rate App',
-                        subtitle: 'Share your feedback',
-                        onTap: () => _showComingSoon('Rate App'),
+                        title: l10n.text('rateApp'),
+                        subtitle: l10n.text('shareFeedback'),
+                        onTap: () => _showComingSoon(l10n.text('rateApp')),
                       ),
                       _buildDivider(),
                       _buildNavigationTile(
                         icon: Icons.share,
-                        title: 'Share App',
-                        subtitle: 'Invite other farmers',
-                        onTap: () => _showComingSoon('Share App'),
+                        title: l10n.text('shareApp'),
+                        subtitle: l10n.text('inviteFarmers'),
+                        onTap: () => _showComingSoon(l10n.text('shareApp')),
                       ),
                       _buildDivider(),
                       _buildNavigationTile(
                         icon: Icons.help_outline,
-                        title: 'Help & Support',
-                        subtitle: 'Get help with the app',
-                        onTap: () => _showComingSoon('Help & Support'),
+                        title: l10n.text('helpSupport'),
+                        subtitle: l10n.text('getHelpWithApp'),
+                        onTap: () => _showComingSoon(l10n.text('helpSupport')),
                       ),
                     ]),
 
@@ -596,7 +604,7 @@ class _SettingsPageState extends State<SettingsPage>
           borderRadius: BorderRadius.circular(12),
         ),
         child: Text(
-          'Active',
+          AppLocalizations.of(context).text('active'),
           style: GoogleFonts.poppins(
             color: const Color(0xFF2E7D32),
             fontSize: 12,
@@ -624,7 +632,7 @@ class _SettingsPageState extends State<SettingsPage>
         style: GoogleFonts.poppins(fontWeight: FontWeight.w500),
       ),
       subtitle: Text(
-        'Choose app language',
+        l10n.languageDescription,
         style: GoogleFonts.poppins(fontSize: 12, color: Colors.grey[500]),
       ),
       trailing: Container(
@@ -664,10 +672,21 @@ class _SettingsPageState extends State<SettingsPage>
                   ],
                 ),
               ),
+              DropdownMenuItem(
+                value: 'si',
+                child: Row(
+                  children: [
+                    const Text('🇱🇰 '),
+                    Text(l10n.languageSinhala),
+                  ],
+                ),
+              ),
             ],
             onChanged: (code) async {
               if (code == null) return;
-              await context.read<AppSettings>().setLocale(Locale(code));
+              await context.read<AppSettings>().setLocale(
+                    code == 'si' ? const Locale('si', 'LK') : Locale(code),
+                  );
               HapticFeedback.selectionClick();
             },
           ),
@@ -802,7 +821,7 @@ class _SettingsPageState extends State<SettingsPage>
             const Icon(Icons.logout, color: Colors.red),
             const SizedBox(width: 12),
             Text(
-              'Sign Out',
+              AppLocalizations.of(context).text('signOut'),
               style: GoogleFonts.poppins(
                 color: Colors.red,
                 fontWeight: FontWeight.w600,
@@ -822,7 +841,9 @@ class _SettingsPageState extends State<SettingsPage>
   void _showComingSoon(String feature) {
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
-        content: Text('$feature - Coming Soon!'),
+        content: Text(AppLocalizations.of(context)
+            .text('comingSoon')
+            .replaceFirst('{feature}', feature)),
         backgroundColor: const Color(0xFF2E7D32),
         behavior: SnackBarBehavior.floating,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
@@ -835,14 +856,13 @@ class _SettingsPageState extends State<SettingsPage>
       context: context,
       builder: (context) => AlertDialog(
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-        title: const Text('Clear Cache?'),
-        content: const Text(
-          "This will remove cached data. You'll need internet to reload data.",
-        ),
+        title: Text(AppLocalizations.of(context).text('clearCacheQuestion')),
+        content:
+            Text(AppLocalizations.of(context).text('clearCacheConfirmation')),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context),
-            child: const Text('Cancel'),
+            child: Text(AppLocalizations.of(context).cancel),
           ),
           ElevatedButton(
             onPressed: () async {
@@ -853,7 +873,8 @@ class _SettingsPageState extends State<SettingsPage>
                 setState(() => _cacheSize = 0.0);
                 ScaffoldMessenger.of(context).showSnackBar(
                   SnackBar(
-                    content: const Text('Cache cleared successfully'),
+                    content:
+                        Text(AppLocalizations.of(context).text('cacheCleared')),
                     backgroundColor: const Color(0xFF2E7D32),
                     behavior: SnackBarBehavior.floating,
                     shape: RoundedRectangleBorder(
@@ -866,7 +887,7 @@ class _SettingsPageState extends State<SettingsPage>
             style: ElevatedButton.styleFrom(
               backgroundColor: Colors.red,
             ),
-            child: const Text('Clear'),
+            child: Text(AppLocalizations.of(context).clear),
           ),
         ],
       ),
@@ -878,21 +899,22 @@ class _SettingsPageState extends State<SettingsPage>
       context: context,
       builder: (context) => AlertDialog(
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-        title: const Text('Clear AI History?'),
-        content: const Text(
-          'This will clear all AI conversation history. This action cannot be undone.',
-        ),
+        title:
+            Text(AppLocalizations.of(context).text('clearAiHistoryQuestion')),
+        content: Text(
+            AppLocalizations.of(context).text('clearAiHistoryConfirmation')),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context),
-            child: const Text('Cancel'),
+            child: Text(AppLocalizations.of(context).cancel),
           ),
           ElevatedButton(
             onPressed: () {
               Navigator.pop(context);
               ScaffoldMessenger.of(context).showSnackBar(
                 SnackBar(
-                  content: const Text('AI history cleared'),
+                  content: Text(
+                      AppLocalizations.of(context).text('aiHistoryCleared')),
                   backgroundColor: const Color(0xFF2E7D32),
                   behavior: SnackBarBehavior.floating,
                   shape: RoundedRectangleBorder(
@@ -904,7 +926,7 @@ class _SettingsPageState extends State<SettingsPage>
             style: ElevatedButton.styleFrom(
               backgroundColor: const Color(0xFF2E7D32),
             ),
-            child: const Text('Clear'),
+            child: Text(AppLocalizations.of(context).clear),
           ),
         ],
       ),
@@ -916,14 +938,13 @@ class _SettingsPageState extends State<SettingsPage>
       context: context,
       builder: (context) => AlertDialog(
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-        title: const Text('Change Password'),
-        content: const Text(
-          "We'll send you an email to reset your password. Do you want to continue?",
-        ),
+        title: Text(AppLocalizations.of(context).text('changePassword')),
+        content: Text(
+            AppLocalizations.of(context).text('passwordResetConfirmation')),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context),
-            child: const Text('Cancel'),
+            child: Text(AppLocalizations.of(context).cancel),
           ),
           ElevatedButton(
             onPressed: () async {
@@ -936,7 +957,8 @@ class _SettingsPageState extends State<SettingsPage>
                 Navigator.pop(context);
                 ScaffoldMessenger.of(context).showSnackBar(
                   SnackBar(
-                    content: const Text('Password reset email sent'),
+                    content: Text(AppLocalizations.of(context)
+                        .text('passwordResetEmailSent')),
                     backgroundColor: const Color(0xFF2E7D32),
                     behavior: SnackBarBehavior.floating,
                     shape: RoundedRectangleBorder(
@@ -949,7 +971,7 @@ class _SettingsPageState extends State<SettingsPage>
             style: ElevatedButton.styleFrom(
               backgroundColor: const Color(0xFF2E7D32),
             ),
-            child: const Text('Send Email'),
+            child: Text(AppLocalizations.of(context).text('sendEmail')),
           ),
         ],
       ),
@@ -972,14 +994,14 @@ class _SettingsPageState extends State<SettingsPage>
               child: const Icon(Icons.logout, color: Colors.red),
             ),
             const SizedBox(width: 12),
-            const Text('Sign Out'),
+            Text(AppLocalizations.of(context).text('signOut')),
           ],
         ),
-        content: const Text('Are you sure you want to sign out?'),
+        content: Text(AppLocalizations.of(context).text('confirmSignOut')),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context),
-            child: const Text('Cancel'),
+            child: Text(AppLocalizations.of(context).cancel),
           ),
           ElevatedButton(
             onPressed: () async {
@@ -994,7 +1016,7 @@ class _SettingsPageState extends State<SettingsPage>
             style: ElevatedButton.styleFrom(
               backgroundColor: Colors.red,
             ),
-            child: const Text('Sign Out'),
+            child: Text(AppLocalizations.of(context).text('signOut')),
           ),
         ],
       ),

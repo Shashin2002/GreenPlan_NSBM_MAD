@@ -11,7 +11,9 @@ class AppSettings extends ChangeNotifier {
     try {
       final store = getLocaleStore();
       final code = normalizeLocaleCode(await store.readLocaleCode());
-      return AppSettings(initialLocale: Locale(code));
+      return AppSettings(
+        initialLocale: code == 'si' ? const Locale('si', 'LK') : Locale(code),
+      );
     } catch (_) {
       // If storage fails for any reason, default to English.
       return AppSettings(initialLocale: const Locale('en'));
@@ -37,6 +39,8 @@ class AppSettings extends ChangeNotifier {
         return 'Amharic';
       case 'om':
         return 'Afaan Oromo';
+      case 'si':
+        return 'Sinhala';
       default:
         return 'English';
     }

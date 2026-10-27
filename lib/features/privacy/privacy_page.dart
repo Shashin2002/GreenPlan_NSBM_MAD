@@ -381,7 +381,7 @@ class _PrivacyPageState extends State<PrivacyPage> {
           children: [
             CircularProgressIndicator(),
             SizedBox(width: 16),
-            Text('Deleting account...'),
+            Text(loc.text('deletingAccount')),
           ],
         ),
       ),

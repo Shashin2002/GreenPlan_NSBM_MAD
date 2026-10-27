@@ -181,10 +181,10 @@ class _Home_ScreenState extends State<Home_Screen>
   }
 
   String _getWeatherTemperature() {
-    if (_weatherData == null) return '--°C';
+    if (_weatherData == null) return '--Â°C';
     final temp = _weatherData!['current']?['temperature_2m'];
-    if (temp == null) return '--°C';
-    return '${temp.toStringAsFixed(0)}°C';
+    if (temp == null) return '--Â°C';
+    return '${temp.toStringAsFixed(0)}Â°C';
   }
 
   IconData _getWeatherIcon() {
@@ -272,9 +272,9 @@ class _Home_ScreenState extends State<Home_Screen>
     return CustomScrollView(
       physics: const BouncingScrollPhysics(),
       slivers: [
-        // ═══════════════════════════════════════════════════════════════
+        // â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
         // Stunning Animated Hero Section
-        // ═══════════════════════════════════════════════════════════════
+        // â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
         StreamBuilder<PersonalProfile?>(
           stream: _personalProfileStream,
           builder: (context, snapshot) => AnimatedHeroSection(
@@ -304,7 +304,7 @@ class _Home_ScreenState extends State<Home_Screen>
 
                 // Quick Actions
                 Text(
-                  'Quick Actions',
+                  l10n.text('quickActions'),
                   style: GoogleFonts.poppins(
                     fontSize: 18,
                     fontWeight: FontWeight.bold,
@@ -318,7 +318,7 @@ class _Home_ScreenState extends State<Home_Screen>
                 // Create Task Section
                 _buildEnhancedSectionCard(
                   title: l10n.createTask,
-                  subtitle: 'Start your farming journey',
+                  subtitle: l10n.text('startFarmingJourney'),
                   icon: Icons.add_task,
                   color: const Color(0xFF4CAF50),
                   child: const EnhancedTaskCreationSection(),
@@ -328,7 +328,7 @@ class _Home_ScreenState extends State<Home_Screen>
                 // Created Tasks Section
                 _buildEnhancedSectionCard(
                   title: l10n.createdTasks,
-                  subtitle: 'Track your crop progress',
+                  subtitle: l10n.text('trackCropProgress'),
                   icon: Icons.checklist,
                   color: const Color(0xFF2196F3),
                   child: SizedBox(
@@ -341,7 +341,7 @@ class _Home_ScreenState extends State<Home_Screen>
                 // Expected Events Section
                 _buildEnhancedSectionCard(
                   title: l10n.expectedEvents,
-                  subtitle: 'Upcoming farming activities',
+                  subtitle: l10n.text('upcomingFarmingActivities'),
                   icon: Icons.event,
                   color: const Color(0xFFF57C00),
                   child: const SizedBox(
@@ -420,7 +420,7 @@ class _Home_ScreenState extends State<Home_Screen>
                 ),
               ),
               TextButton(
-                  onPressed: _retryDashboard, child: const Text('Retry')),
+                  onPressed: _retryDashboard, child: Text(AppLocalizations.of(context).text('tryAgain'))),
             ],
           ),
         ),
@@ -728,16 +728,16 @@ class _Home_ScreenState extends State<Home_Screen>
     if (userId == null) {
       return _buildEmptyState(
         icon: Icons.grass,
-        title: 'No Crops Yet',
-        subtitle: 'Sign in to view your crop plans.',
-        buttonText: 'Back to Home',
+        title: l10n.text('noCropsYet'),
+        subtitle: l10n.text('signInToViewCropPlans'),
+        buttonText: l10n.text('backToHome'),
         onPressed: () => setState(() => _selectedIndex = 0),
       );
     }
     return Scaffold(
       backgroundColor: const Color(0xFFF5F7FA),
       appBar: AppBar(
-        title: Text('My Crops',
+        title: Text(l10n.text('myCrops'),
             style: GoogleFonts.poppins(fontWeight: FontWeight.bold)),
         backgroundColor: const Color(0xFF2E7D32),
         foregroundColor: Colors.white,
@@ -756,9 +756,9 @@ class _Home_ScreenState extends State<Home_Screen>
           if (snapshot.hasError) {
             return _buildEmptyState(
               icon: Icons.error_outline,
-              title: 'Unable to load crops',
-              subtitle: 'Check your connection and try again.',
-              buttonText: 'Retry',
+              title: l10n.text('unableToLoadCrops'),
+              subtitle: l10n.text('checkConnectionRetry'),
+              buttonText: l10n.retry,
               onPressed: () => setState(() {}),
             );
           }
@@ -766,8 +766,8 @@ class _Home_ScreenState extends State<Home_Screen>
           if (!snapshot.hasData || !snapshot.data!.exists) {
             return _buildEmptyState(
               icon: Icons.grass,
-              title: 'No Crops Yet',
-              subtitle: 'Start by creating your first crop plan',
+              title: l10n.text('noCropsYet'),
+              subtitle: l10n.text('createFirstCropPlan'),
               buttonText: l10n.createTask,
               onPressed: () => Navigator.push(
                 context,
@@ -786,8 +786,8 @@ class _Home_ScreenState extends State<Home_Screen>
           if (cropList.isEmpty) {
             return _buildEmptyState(
               icon: Icons.grass,
-              title: 'No Crops Yet',
-              subtitle: 'Start by creating your first crop plan',
+              title: l10n.text('noCropsYet'),
+              subtitle: l10n.text('createFirstCropPlan'),
               buttonText: l10n.createTask,
               onPressed: () => Navigator.push(
                 context,
@@ -858,7 +858,7 @@ class _Home_ScreenState extends State<Home_Screen>
                   ),
                   const SizedBox(height: 4),
                   Text(
-                    '${weeks.length} weeks planned',
+                    l10n.text('weeksPlanned').replaceAll('{n}', '${weeks.length}'),
                     style: GoogleFonts.poppins(
                       color: Colors.white70,
                       fontSize: 13,
@@ -919,7 +919,7 @@ class _Home_ScreenState extends State<Home_Screen>
     return Scaffold(
       backgroundColor: const Color(0xFFF5F7FA),
       appBar: AppBar(
-        title: Text('Analytics',
+        title: Text(l10n.analytics,
             style: GoogleFonts.poppins(fontWeight: FontWeight.bold)),
         backgroundColor: const Color(0xFF2E7D32),
         foregroundColor: Colors.white,
@@ -1054,7 +1054,7 @@ class _Home_ScreenState extends State<Home_Screen>
                           child: Text(
                             (user?.displayName?.isNotEmpty == true)
                                 ? user!.displayName![0].toUpperCase()
-                                : '👨‍🌾',
+                                : 'ðŸ‘¨â€ðŸŒ¾',
                             style: GoogleFonts.poppins(
                               fontSize: 36,
                               color: Colors.white,
@@ -1163,13 +1163,13 @@ class _Home_ScreenState extends State<Home_Screen>
       final phone = personal?.phone;
       if (user.phoneNumber?.isNotEmpty == true) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Your phone number is verified.')),
+          SnackBar(content: Text(AppLocalizations.of(context).text('phoneVerified'))),
         );
       } else if (phone == null || phone.isEmpty) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
+          SnackBar(
               content: Text(
-                  'Add a Sri Lankan mobile number in Edit Profile first.')),
+                  AppLocalizations.of(context).text('addSriLankanPhone'))),
         );
       } else {
         _openDestination(VerifyOtpPage(phoneNumber: phone));
@@ -1177,8 +1177,7 @@ class _Home_ScreenState extends State<Home_Screen>
     } catch (_) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-              content: Text('Unable to load your profile. Try again.')),
+          SnackBar(content: Text(AppLocalizations.of(context).text('profileLoadFailed'))),
         );
       }
     }
@@ -1277,9 +1276,9 @@ class _Home_ScreenState extends State<Home_Screen>
 
   String _getGreeting() {
     final hour = DateTime.now().hour;
-    if (hour < 12) return 'Good Morning ☀️';
-    if (hour < 17) return 'Good Afternoon 🌤️';
-    return 'Good Evening 🌙';
+    if (hour < 12) return 'Good Morning â˜€ï¸';
+    if (hour < 17) return 'Good Afternoon ðŸŒ¤ï¸';
+    return 'Good Evening ðŸŒ™';
   }
 
   Widget _buildBottomNav(AppLocalizations l10n) {
@@ -1495,21 +1494,21 @@ class _Home_ScreenState extends State<Home_Screen>
                   _buildDrawerItem(
                     context,
                     icon: Icons.medical_services,
-                    title: 'AI Crop Doctor',
+                    title: l10n.text('aiCropDoctor'),
                     color: const Color(0xFF9C27B0),
                     page: const AICropDoctorPage(),
                   ),
                   _buildDrawerItem(
                     context,
                     icon: Icons.auto_graph,
-                    title: 'Yield Prediction',
+                    title: l10n.text('yieldPrediction'),
                     color: const Color(0xFF3F51B5),
                     page: const YieldPredictionPage(),
                   ),
                   _buildDrawerItem(
                     context,
                     icon: Icons.map,
-                    title: 'Field Mapping',
+                    title: l10n.text('fieldMapping'),
                     color: const Color(0xFF795548),
                     page: const FieldMappingPage(),
                   ),
@@ -1668,7 +1667,7 @@ class EnhancedTaskCreationSection extends StatelessWidget {
           child: _buildEnhancedTaskCard(
             context: context,
             title: l10n.createTask,
-            subtitle: 'AI-Powered Guidance',
+            subtitle: l10n.text('aiPoweredGuidance'),
             icon: Icons.agriculture,
             gradientColors: [const Color(0xFF43A047), const Color(0xFF66BB6A)],
             onTap: () => Navigator.push(
@@ -1681,8 +1680,8 @@ class EnhancedTaskCreationSection extends StatelessWidget {
         Expanded(
           child: _buildEnhancedTaskCard(
             context: context,
-            title: 'Detect Disease',
-            subtitle: 'Scan Plant Leaves',
+            title: l10n.text('detectDisease'),
+            subtitle: l10n.text('scanPlantLeaves'),
             icon: Icons.document_scanner,
             gradientColors: [const Color(0xFFE91E63), const Color(0xFFF06292)],
             onTap: () => Navigator.push(

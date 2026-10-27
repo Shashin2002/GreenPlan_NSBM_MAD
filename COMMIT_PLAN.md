@@ -89,7 +89,7 @@ Messages describe publication of existing feature source, not fictional authorsh
 
 ### M1: Shashin Sandeepa — `feature/shashin-foundation`
 
-170 files; 2,949 Dart lines including existing tests; 6 logical commits.
+170 files; 2,951 Dart lines including existing tests; 6 logical commits.
 
 - [ ] 1. `docs: document source attribution and team handover`.
   - `CHANGELOG.md`
@@ -300,7 +300,7 @@ Messages describe publication of existing feature source, not fictional authorsh
 
 ### M3: Sachintha Dilshan — `feature/sachintha-dashboard`
 
-7 files; 3,260 Dart lines including existing tests; 5 logical commits.
+7 files; 3,332 Dart lines including existing tests; 5 logical commits.
 
 - [ ] 1. `feat: add dashboard brand assets`.
   - `assets/image_1.jpg`
@@ -317,7 +317,7 @@ Messages describe publication of existing feature source, not fictional authorsh
 
 ### M4: Sudeesha Ravisara — `feature/sudeesha-crop-management`
 
-13 files; 3,133 Dart lines including existing tests; 6 logical commits.
+13 files; 3,138 Dart lines including existing tests; 6 logical commits.
 
 - [ ] 1. `feat: add farmer crop field and week entities`.
   - `lib/features/farmer/domain/entities/crop_entity.dart`
@@ -341,7 +341,7 @@ Messages describe publication of existing feature source, not fictional authorsh
 
 ### M5: Madushi Wijesekara — `feature/madushi-scheduling`
 
-5 files; 3,495 Dart lines including existing tests; 5 logical commits.
+5 files; 3,497 Dart lines including existing tests; 5 logical commits.
 
 - [ ] 1. `feat: generate crop schedules with Gemini`.
   - `lib/scheduling/schedule.dart`
@@ -356,7 +356,7 @@ Messages describe publication of existing feature source, not fictional authorsh
 
 ### M6: Member 6 (details missing) — `feature/member6-crop-health`
 
-4 files; 2,893 Dart lines including existing tests; 4 logical commits.
+4 files; 2,894 Dart lines including existing tests; 4 logical commits.
 
 - [ ] 1. `feat: add crop diagnosis history model`.
   - `lib/core/models/detection_history.dart`
@@ -369,7 +369,7 @@ Messages describe publication of existing feature source, not fictional authorsh
 
 ### M7: Kavishka Dewduni — `feature/kavishka-weather-yield-mapping`
 
-6 files; 3,332 Dart lines including existing tests; 4 logical commits.
+6 files; 3,386 Dart lines including existing tests; 4 logical commits.
 
 - [ ] 1. `feat: add location and weather data services`.
   - `lib/core/services/weather_service.dart`
@@ -399,7 +399,7 @@ Messages describe publication of existing feature source, not fictional authorsh
 
 ### M9: Member 9 (details missing) — `feature/member9-settings-knowledge`
 
-12 files; 2,752 Dart lines including existing tests; 5 logical commits.
+12 files; 2,753 Dart lines including existing tests; 5 logical commits.
 
 - [ ] 1. `feat: add locale persistence across platforms`.
   - `lib/settings/locale_store.dart`
@@ -1029,14 +1029,14 @@ The current package assignment balances Dart source and complexity, not generate
 
 | Member | Files | Dart lines (including tests) | Planned commits |
 |---|---:|---:|---:|
-| M1 shashin | 170 | 2,949 | 6 |
+| M1 shashin | 170 | 2,951 | 6 |
 | M2 chamoth | 19 | 2,562 | 6 |
-| M3 sachintha | 7 | 3,260 | 5 |
-| M4 sudeesha | 13 | 3,133 | 6 |
-| M5 madushi | 5 | 3,495 | 5 |
-| M6 member6 | 4 | 2,893 | 4 |
-| M7 kavishka | 6 | 3,332 | 4 |
+| M3 sachintha | 7 | 3,332 | 5 |
+| M4 sudeesha | 13 | 3,138 | 6 |
+| M5 madushi | 5 | 3,497 | 5 |
+| M6 member6 | 4 | 2,894 | 4 |
+| M7 kavishka | 6 | 3,386 | 4 |
 | M8 member8 | 5 | 2,712 | 5 |
-| M9 member9 | 12 | 2,752 | 5 |
+| M9 member9 | 12 | 2,753 | 5 |
 
 M1 commits 1–5 can be created locally now; commit 6 is deferred. The source itself has not been refactored to remove cyclic imports. Unknown team identities and Firebase project approval remain human prerequisites. No member is assigned another person's original authorship.

@@ -4,7 +4,14 @@ import 'package:flutter/foundation.dart';
 /// persistence of the canonical Signup profile. It intentionally tracks only
 /// the in-progress registration, not every authenticated user: legacy users
 /// can legitimately have profiles in the other established collections.
-enum RegistrationReadiness { idle, creating, initializing, failed, ready }
+enum RegistrationReadiness {
+  idle,
+  creating,
+  initializing,
+  verificationPending,
+  failed,
+  ready,
+}
 
 class RegistrationReadinessController extends ChangeNotifier {
   RegistrationReadiness get state => _state;
@@ -38,6 +45,13 @@ class RegistrationReadinessController extends ChangeNotifier {
 
   void complete() {
     _state = RegistrationReadiness.ready;
+    _failureMessage = null;
+    _retry = null;
+    notifyListeners();
+  }
+
+  void requireVerification() {
+    _state = RegistrationReadiness.verificationPending;
     _failureMessage = null;
     _retry = null;
     notifyListeners();

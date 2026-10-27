@@ -15,13 +15,25 @@ void main() {
     expect(profile.phone, '+94771234567');
   });
 
+  test('keeps an optional user-owned photo path without changing legacy fields',
+      () {
+    final profile = PersonalProfile.fromMap('uid-1', {
+      'firstName': 'Ada',
+      'lastName': 'Lovelace',
+      'email': 'ada@example.com',
+      'photoPath': 'users/uid-1/profile/avatar.jpg',
+    });
+    expect(profile.photoPath, 'users/uid-1/profile/avatar.jpg');
+    expect(profile.displayName, 'Ada Lovelace');
+  });
+
   test('handles malformed or optional profile fields safely', () {
     final profile = PersonalProfile.fromMap('uid-2', {
       'firstName': 12,
       'lastName': null,
       'email': 'legacy@example.com',
       'phone': false,
-      'country': [],
+      'country': const <Object>[],
     });
     expect(profile.uid, 'uid-2');
     expect(profile.displayName, 'legacy@example.com');

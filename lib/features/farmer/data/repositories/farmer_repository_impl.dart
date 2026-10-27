@@ -5,8 +5,8 @@ import 'package:firebase_auth/firebase_auth.dart';
 import '../../../../core/errors/failures.dart';
 import '../../../../core/network/network_info.dart';
 import '../../../../core/services/logger_service.dart';
-import '../../domain/entities/farmer_entity.dart';
 import '../../domain/entities/crop_entity.dart';
+import '../../domain/entities/farmer_entity.dart';
 import '../../domain/entities/field_entity.dart';
 import '../../domain/entities/week_entity.dart';
 import '../../domain/repositories/farmer_repository.dart';
@@ -50,8 +50,8 @@ class FarmerRepositoryImpl implements FarmerRepository {
       final doc = await _farmersCollection.doc(id).get();
 
       if (!doc.exists) {
-        return Left(
-          const NotFoundFailure(
+        return const Left(
+          NotFoundFailure(
             message: 'Farmer profile not found.',
           ),
         );
@@ -107,7 +107,8 @@ class FarmerRepositoryImpl implements FarmerRepository {
 
   @override
   Future<Either<Failure, FarmerEntity>> updateFarmer(
-      FarmerEntity farmer) async {
+    FarmerEntity farmer,
+  ) async {
     try {
       await _farmersCollection.doc(farmer.id).update({
         'name': farmer.name,
@@ -195,7 +196,8 @@ class FarmerRepositoryImpl implements FarmerRepository {
             ? cropsData
                 .whereType<Map>()
                 .map(
-                    (crop) => _mapToCropEntity(Map<String, dynamic>.from(crop)))
+                  (crop) => _mapToCropEntity(Map<String, dynamic>.from(crop)),
+                )
                 .toList()
             : <CropEntity>[];
         return Right<Failure, List<CropEntity>>(crops);
@@ -215,7 +217,7 @@ class FarmerRepositoryImpl implements FarmerRepository {
   Future<Either<Failure, CropEntity>> getCrop(String cropId) async {
     final cropsResult = await getCrops();
     return cropsResult.fold(
-      (failure) => Left<Failure, CropEntity>(failure),
+      Left<Failure, CropEntity>.new,
       (crops) {
         final crop = crops.firstWhere(
           (c) => c.id == cropId,
@@ -353,7 +355,8 @@ class FarmerRepositoryImpl implements FarmerRepository {
           final crop = crops[cropIndex];
           if (weekIndex >= crop.weeks.length) {
             return const Left(
-                ValidationFailure(message: 'Invalid week index.'));
+              ValidationFailure(message: 'Invalid week index.'),
+            );
           }
 
           final week = crop.weeks[weekIndex];
@@ -387,8 +390,11 @@ class FarmerRepositoryImpl implements FarmerRepository {
         },
       );
     } catch (e, stack) {
-      _logger.error('Error updating task completion',
-          error: e, stackTrace: stack);
+      _logger.error(
+        'Error updating task completion',
+        error: e,
+        stackTrace: stack,
+      );
       return Left(
         DatabaseFailure(
           message: 'Failed to update task.',
@@ -403,8 +409,9 @@ class FarmerRepositoryImpl implements FarmerRepository {
   // ═══════════════════════════════════════════════════════════════════════════
 
   @override
-  Future<Either<Failure, List<FieldEntity>>> getFields(
-      [String? farmerId]) async {
+  Future<Either<Failure, List<FieldEntity>>> getFields([
+    String? farmerId,
+  ]) async {
     try {
       final id = farmerId ?? _currentUserId;
       if (id == null) {
@@ -511,7 +518,7 @@ class FarmerRepositoryImpl implements FarmerRepository {
   // ═══════════════════════════════════════════════════════════════════════════
 
   FarmerEntity _mapDocToFarmer(DocumentSnapshot doc) {
-    final data = doc.data() as Map<String, dynamic>;
+    final data = doc.data()! as Map<String, dynamic>;
 
     final cropsData = data['crops'] as List<dynamic>? ?? [];
     final fieldsData = data['fields'] as List<dynamic>? ?? [];
@@ -534,10 +541,7 @@ class FarmerRepositoryImpl implements FarmerRepository {
 
   List<Map<String, dynamic>> _mapsFromList(Object? value) {
     if (value is! List) return <Map<String, dynamic>>[];
-    return value
-        .whereType<Map>()
-        .map((item) => Map<String, dynamic>.from(item))
-        .toList();
+    return value.whereType<Map>().map(Map<String, dynamic>.from).toList();
   }
 
   CropEntity _mapToCropEntity(Map<String, dynamic> data) {

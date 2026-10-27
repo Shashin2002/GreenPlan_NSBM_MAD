@@ -1,8 +1,9 @@
 import 'package:flutter/material.dart';
-import 'package:smart_gebere/geo_Location/location.dart';
 import 'package:smart_gebere/task_management/list_suggestion.dart';
 
 class AgriculturePage extends StatefulWidget {
+  const AgriculturePage({super.key});
+
   @override
   _AgriculturePageState createState() => _AgriculturePageState();
 }
@@ -34,10 +35,8 @@ class _AgriculturePageState extends State<AgriculturePage> {
         elevation: 5,
       ),
       body: Padding(
-        padding: const EdgeInsets.all(16.0),
+        padding: const EdgeInsets.all(16),
         child: Column(
-          mainAxisAlignment: MainAxisAlignment.start,
-          crossAxisAlignment: CrossAxisAlignment.center,
           children: <Widget>[
             const SizedBox(height: 20),
             MouseRegion(
@@ -63,7 +62,7 @@ class _AgriculturePageState extends State<AgriculturePage> {
                     boxShadow: _isHovered
                         ? [
                             BoxShadow(
-                              color: Colors.green.withOpacity(0.4),
+                              color: Colors.green.withValues(alpha: 0.4),
                               blurRadius: 20,
                               offset: const Offset(0, 10),
                             ),
@@ -130,7 +129,8 @@ class _AgriculturePageState extends State<AgriculturePage> {
                 Navigator.push(
                   context,
                   MaterialPageRoute(
-                      builder: (context) => CropListPage()), // CropListPage
+                    builder: (context) => const CropListPage(),
+                  ), // CropListPage
                 );
               },
               child: const Text(

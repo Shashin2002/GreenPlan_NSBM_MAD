@@ -1,6 +1,6 @@
-import 'package:flutter/material.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:smart_gebere/Home/cropdetailpage.dart';
 import 'package:smart_gebere/l10n/app_localizations.dart';
@@ -32,19 +32,19 @@ class _SlideableCreatedTasksState extends State<SlideableCreatedTasks> {
 
   Future<void> _fetchCropsData() async {
     try {
-      var user = FirebaseAuth.instance.currentUser;
+      final user = FirebaseAuth.instance.currentUser;
       if (user == null) {
         setState(() => _isLoading = false);
         return;
       }
 
-      final String uid = user.uid;
-      var firestore = FirebaseFirestore.instance;
-      var userDocRef = firestore.collection('Farmers').doc(uid);
+      final uid = user.uid;
+      final firestore = FirebaseFirestore.instance;
+      final userDocRef = firestore.collection('Farmers').doc(uid);
 
       final docSnapshot = await userDocRef.get();
       if (docSnapshot.exists) {
-        final data = docSnapshot.data() as Map<String, dynamic>?;
+        final data = docSnapshot.data();
         final crops = data?['crops'] as List<dynamic>? ?? [];
 
         setState(() {
@@ -195,7 +195,7 @@ class _SlideableCreatedTasksState extends State<SlideableCreatedTasks> {
           Container(
             padding: const EdgeInsets.all(16),
             decoration: BoxDecoration(
-              color: const Color(0xFF4CAF50).withOpacity(0.1),
+              color: const Color(0xFF4CAF50).withValues(alpha: 0.1),
               shape: BoxShape.circle,
             ),
             child: const Icon(
@@ -239,21 +239,20 @@ class _SlideableCreatedTasksState extends State<SlideableCreatedTasks> {
       child: Container(
         margin: const EdgeInsets.symmetric(horizontal: 6, vertical: 8),
         decoration: BoxDecoration(
-          gradient: LinearGradient(
+          gradient: const LinearGradient(
             begin: Alignment.topLeft,
             end: Alignment.bottomRight,
             colors: [
-              const Color(0xFF1B5E20),
-              const Color(0xFF43A047),
+              Color(0xFF1B5E20),
+              Color(0xFF43A047),
             ],
           ),
           borderRadius: BorderRadius.circular(24),
           boxShadow: [
             BoxShadow(
-              color: const Color(0xFF1B5E20).withOpacity(0.35),
+              color: const Color(0xFF1B5E20).withValues(alpha: 0.35),
               offset: const Offset(0, 8),
               blurRadius: 16,
-              spreadRadius: 0,
             ),
           ],
         ),
@@ -266,7 +265,7 @@ class _SlideableCreatedTasksState extends State<SlideableCreatedTasks> {
               child: Icon(
                 Icons.eco,
                 size: 140,
-                color: Colors.white.withOpacity(0.08),
+                color: Colors.white.withValues(alpha: 0.08),
               ),
             ),
             // Content
@@ -301,7 +300,7 @@ class _SlideableCreatedTasksState extends State<SlideableCreatedTasks> {
                               vertical: 6,
                             ),
                             decoration: BoxDecoration(
-                              color: Colors.white.withOpacity(0.2),
+                              color: Colors.white.withValues(alpha: 0.2),
                               borderRadius: BorderRadius.circular(20),
                             ),
                             child: Text(
@@ -329,7 +328,7 @@ class _SlideableCreatedTasksState extends State<SlideableCreatedTasks> {
                                 borderRadius: BorderRadius.circular(12),
                                 boxShadow: [
                                   BoxShadow(
-                                    color: Colors.black.withOpacity(0.1),
+                                    color: Colors.black.withValues(alpha: 0.1),
                                     blurRadius: 4,
                                     offset: const Offset(0, 2),
                                   ),
@@ -338,10 +337,10 @@ class _SlideableCreatedTasksState extends State<SlideableCreatedTasks> {
                               child: Row(
                                 mainAxisSize: MainAxisSize.min,
                                 children: [
-                                  Icon(
+                                  const Icon(
                                     Icons.calendar_today,
                                     size: 14,
-                                    color: const Color(0xFF2E7D32),
+                                    color: Color(0xFF2E7D32),
                                   ),
                                   const SizedBox(width: 6),
                                   Text(
@@ -375,7 +374,7 @@ class _SlideableCreatedTasksState extends State<SlideableCreatedTasks> {
                               shape: BoxShape.circle,
                               boxShadow: [
                                 BoxShadow(
-                                  color: progressColor.withOpacity(0.3),
+                                  color: progressColor.withValues(alpha: 0.3),
                                   blurRadius: 20,
                                   spreadRadius: 2,
                                 ),
@@ -387,8 +386,9 @@ class _SlideableCreatedTasksState extends State<SlideableCreatedTasks> {
                             width: 80,
                             height: 80,
                             child: CircularProgressIndicator(
-                              value: 1.0,
-                              backgroundColor: Colors.white.withOpacity(0.2),
+                              value: 1,
+                              backgroundColor:
+                                  Colors.white.withValues(alpha: 0.2),
                               strokeWidth: 8,
                             ),
                           ),
@@ -399,8 +399,8 @@ class _SlideableCreatedTasksState extends State<SlideableCreatedTasks> {
                             child: CircularProgressIndicator(
                               value: progressPercentage / 100,
                               backgroundColor: Colors.transparent,
-                              valueColor:
-                                  AlwaysStoppedAnimation<Color>(Colors.white),
+                              valueColor: const AlwaysStoppedAnimation<Color>(
+                                  Colors.white),
                               strokeWidth: 8,
                               strokeCap: StrokeCap.round,
                             ),
@@ -440,7 +440,7 @@ class _SlideableCreatedTasksState extends State<SlideableCreatedTasks> {
               child: Container(
                 padding: const EdgeInsets.all(6),
                 decoration: BoxDecoration(
-                  color: Colors.white.withOpacity(0.2),
+                  color: Colors.white.withValues(alpha: 0.2),
                   borderRadius: BorderRadius.circular(8),
                 ),
                 child: const Icon(

@@ -896,7 +896,7 @@ class RecordDetailsSheet extends StatelessWidget {
               '${record.date.day}/${record.date.month}/${record.date.year}'),
           if (record.notes?.isNotEmpty ?? false) ...[
             const SizedBox(height: 16),
-            const Text('Notes', style: TextStyle(fontWeight: FontWeight.bold)),
+            Text(AppLocalizations.of(context).text('notes'), style: const TextStyle(fontWeight: FontWeight.bold)),
             const SizedBox(height: 4),
             Text(record.notes!),
           ],

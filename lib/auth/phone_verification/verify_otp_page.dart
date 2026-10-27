@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:smart_gebere/auth/phone_verification/phone_verification.dart';
+import 'package:smart_gebere/l10n/app_localizations.dart';
 import 'package:smart_gebere/features/chamoth/presentation/widgets/green_plan_auth_scaffold.dart';
 import 'package:smart_gebere/features/chamoth/presentation/widgets/green_plan_primary_button.dart';
 
@@ -118,20 +119,20 @@ class _VerifyOtpPageState extends State<VerifyOtpPage> {
             Align(
                 alignment: Alignment.centerLeft,
                 child: IconButton(
-                    tooltip: 'Back',
+                    tooltip: AppLocalizations.of(context).text('back'),
                     onPressed: () => Navigator.maybePop(context),
                     icon: const Icon(Icons.arrow_back_rounded))),
             const SizedBox(height: 16),
             const Icon(Icons.sms_outlined, size: 48, color: Color(0xFF1F5D3B)),
             const SizedBox(height: 16),
-            Text('Verify your phone',
+            Text(AppLocalizations.of(context).text('verifyYourPhone'),
                 textAlign: TextAlign.center,
                 style: Theme.of(context).textTheme.headlineSmall?.copyWith(
                     color: const Color(0xFF163625),
                     fontWeight: FontWeight.w700)),
             const SizedBox(height: 8),
-            const Text(
-                'Enter the verification code sent to your mobile number.',
+            Text(
+                AppLocalizations.of(context).text('verificationCodeSent'),
                 textAlign: TextAlign.center),
             const SizedBox(height: 8),
             Text(_masked,
@@ -139,7 +140,7 @@ class _VerifyOtpPageState extends State<VerifyOtpPage> {
                 style: const TextStyle(fontWeight: FontWeight.w700)),
             const SizedBox(height: 28),
             Semantics(
-              label: 'Six digit verification code',
+              label: AppLocalizations.of(context).text('sixDigitCode'),
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: List.generate(
@@ -170,17 +171,19 @@ class _VerifyOtpPageState extends State<VerifyOtpPage> {
                   textAlign: TextAlign.center,
                   style: const TextStyle(color: Colors.red)),
             GreenPlanPrimaryButton(
-                label: _verifying ? 'Verifying…' : 'Verify',
+                label: _verifying
+                    ? AppLocalizations.of(context).text('verifying')
+                    : AppLocalizations.of(context).text('verify'),
                 onPressed:
                     _sent && _code.length == 6 && !_verifying ? _verify : null),
             const SizedBox(height: 12),
             TextButton(
                 onPressed: _remaining == 0 && !_verifying ? _start : null,
                 child: Text(_remaining == 0
-                    ? 'Resend code'
-                    : 'Resend code in $_remaining s')),
+                    ? AppLocalizations.of(context).text('resendCode')
+                    : AppLocalizations.of(context).text('resendCodeIn').replaceFirst('{seconds}', '$_remaining'))),
             const SizedBox(height: 12),
-            const Text('For your security, never share this code with anyone.',
+            Text(AppLocalizations.of(context).text('otpSecurityNotice'),
                 textAlign: TextAlign.center),
           ],
         ),

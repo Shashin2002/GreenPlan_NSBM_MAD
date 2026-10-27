@@ -491,7 +491,7 @@ class ArticleDetailPage extends StatelessWidget {
                       const Spacer(),
                       Icon(Icons.visibility, size: 16, color: Colors.grey[400]),
                       const SizedBox(width: 4),
-                      Text('${article.viewCount} views'),
+                      Text(AppLocalizations.of(context).text('views').replaceFirst('{count}', '${article.viewCount}')),
                     ],
                   ),
                   const SizedBox(height: 16),
@@ -548,7 +548,7 @@ class ArticleDetailPage extends StatelessWidget {
                         // Open video URL
                       },
                       icon: const Icon(Icons.play_circle_outline),
-                      label: const Text('Watch Video Guide'),
+                      label: Text(AppLocalizations.of(context).text('watchVideoGuide')),
                       style: OutlinedButton.styleFrom(
                         foregroundColor: const Color(0xFF00695C),
                       ),

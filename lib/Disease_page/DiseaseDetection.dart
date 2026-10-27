@@ -507,7 +507,7 @@ class ImageAnalyzerState extends State<ImageAnalyzer>
       final l10n = AppLocalizations.of(context);
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text('${l10n.shareResults} - Copied to clipboard'),
+          content: Text(l10n.text('copiedToClipboard').replaceAll('{label}', l10n.shareResults)),
           backgroundColor: Colors.green,
         ),
       );

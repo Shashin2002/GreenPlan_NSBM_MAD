@@ -2,6 +2,7 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:smart_gebere/auth/signup/sign_up.dart';
+import 'package:smart_gebere/l10n/app_localizations.dart';
 
 import 'package:smart_gebere/auth/login/login.dart';
 import 'package:smart_gebere/features/chamoth/presentation/widgets/green_plan_auth_scaffold.dart';
@@ -21,6 +22,7 @@ class SplashScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     return GreenPlanAuthScaffold(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -38,14 +40,14 @@ class SplashScreen extends StatelessWidget {
           ),
           const SizedBox(height: 4),
           Text(
-            'Your greenhouse companion',
+            l10n.text('yourGreenhouseCompanion'),
             textAlign: TextAlign.center,
             style: GoogleFonts.poppins(
                 color: const Color(0xFF607568), fontSize: 13),
           ),
           const SizedBox(height: 28),
           Text(
-            'Plan, grow and harvest with confidence \u{1F331}',
+            l10n.text('planGrowHarvest'),
             textAlign: TextAlign.center,
             style: GoogleFonts.poppins(
               color: const Color(0xFF163625),
@@ -56,7 +58,7 @@ class SplashScreen extends StatelessWidget {
           ),
           const SizedBox(height: 12),
           Text(
-            'GreenPlan supports greenhouse planning, crop care and harvest decisions for Sri Lankan growers.',
+            l10n.text('greenPlanDescription'),
             textAlign: TextAlign.center,
             style: GoogleFonts.poppins(
               color: const Color(0xFF607568),
@@ -65,58 +67,54 @@ class SplashScreen extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 28),
-          const GreenPlanBenefitCard(
+          GreenPlanBenefitCard(
             icon: Icons.grid_view_rounded,
-            title: 'BOM & Layout',
-            subtitle: 'Materials list and greenhouse planning in seconds.',
+            title: l10n.text('bomLayout'),
+            subtitle: l10n.text('materialsGreenhousePlanning'),
           ),
           const SizedBox(height: 12),
-          const GreenPlanBenefitCard(
+          GreenPlanBenefitCard(
             icon: Icons.document_scanner_outlined,
-            title: 'Disease Scan',
-            subtitle: 'Capture a leaf photo and receive guidance.',
+            title: l10n.text('diseaseScan'),
+            subtitle: l10n.text('leafPhotoGuidance'),
           ),
           const SizedBox(height: 12),
-          const GreenPlanBenefitCard(
+          GreenPlanBenefitCard(
             icon: Icons.language_rounded,
-            title: 'Your Language',
-            subtitle: 'Agricultural support designed for local growers.',
+            title: l10n.language,
+            subtitle: l10n.text('localGrowerSupport'),
           ),
           const SizedBox(height: 28),
           Semantics(
             label:
-                'Language selection. English is available; Sinhala and Tamil are coming soon.',
+                '${l10n.language}: ${l10n.languageEnglish}, ${l10n.languageAmharic}, ${l10n.languageAfanOromo}, ${l10n.languageSinhala}',
             child: Wrap(
               alignment: WrapAlignment.center,
               spacing: 8,
               runSpacing: 8,
-              children: const [
-                _LanguagePill(label: 'English', selected: true),
-                _LanguagePill(
-                  label: '\u{0DC3}\u{0DD2}\u{0D82}\u{0DC4}',
-                  available: false,
-                ),
-                _LanguagePill(
-                  label: '\u{0BA4}\u{0BAE}\u{0BBF}\u{0BB4}\u{0BCD}',
-                  available: false,
-                ),
+              children: [
+                _LanguagePill(label: l10n.languageEnglish, selected: true),
+                _LanguagePill(label: l10n.languageAmharic),
+                _LanguagePill(label: l10n.languageAfanOromo),
+                _LanguagePill(label: l10n.languageSinhala),
               ],
             ),
           ),
           const SizedBox(height: 28),
           GreenPlanPrimaryButton(
-              label: 'Get Started', onPressed: () => _openSignup(context)),
+              label: l10n.text('getStarted'),
+              onPressed: () => _openSignup(context)),
           const SizedBox(height: 16),
           Wrap(
             alignment: WrapAlignment.center,
             crossAxisAlignment: WrapCrossAlignment.center,
             children: [
-              Text('Already have an account? ',
+              Text('${l10n.alreadyHaveAccount} ',
                   style: GoogleFonts.poppins(
                       fontSize: 13, color: const Color(0xFF607568))),
               TextButton(
                 onPressed: () => _openLogin(context),
-                child: Text('Log In',
+                child: Text(l10n.text('logIn'),
                     style: GoogleFonts.poppins(
                         color: const Color(0xFF1F5D3B),
                         fontSize: 13,
@@ -149,20 +147,18 @@ class SplashScreen extends StatelessWidget {
 }
 
 class _LanguagePill extends StatelessWidget {
-  const _LanguagePill(
-      {required this.label, this.selected = false, this.available = true});
+  const _LanguagePill({required this.label, this.selected = false});
 
   final String label;
   final bool selected;
-  final bool available;
 
   @override
   Widget build(BuildContext context) {
     return Semantics(
       button: true,
-      enabled: available,
+      enabled: true,
       selected: selected,
-      label: available ? '$label language' : '$label language, coming soon',
+      label: '$label language',
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 8),
         decoration: BoxDecoration(
@@ -173,7 +169,7 @@ class _LanguagePill extends StatelessWidget {
                   selected ? const Color(0xFF1F5D3B) : const Color(0xFFB8D5C0)),
         ),
         child: Text(
-          available ? label : '$label · Soon',
+          label,
           style: GoogleFonts.poppins(
             color: selected ? Colors.white : const Color(0xFF607568),
             fontSize: 12,

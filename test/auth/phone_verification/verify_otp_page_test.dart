@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:smart_gebere/auth/phone_verification/phone_verification.dart';
 import 'package:smart_gebere/auth/phone_verification/verify_otp_page.dart';
+import 'package:smart_gebere/l10n/app_localizations.dart';
 
 class FakePhoneGateway implements PhoneVerificationGateway {
   int starts = 0;
@@ -38,6 +40,13 @@ void main() {
     final gateway = FakePhoneGateway();
     var verified = false;
     await tester.pumpWidget(MaterialApp(
+        localizationsDelegates: const [
+          GlobalMaterialLocalizations.delegate,
+          GlobalWidgetsLocalizations.delegate,
+          GlobalCupertinoLocalizations.delegate,
+          AppLocalizations.delegate,
+        ],
+        supportedLocales: AppLocalizations.supportedLocales,
         home: VerifyOtpPage(
             phoneNumber: '0771234567',
             gateway: gateway,
@@ -62,6 +71,13 @@ void main() {
           PhoneVerificationFailure.invalidCode,
           'That code is not valid. Try again.');
     await tester.pumpWidget(MaterialApp(
+        localizationsDelegates: const [
+          GlobalMaterialLocalizations.delegate,
+          GlobalWidgetsLocalizations.delegate,
+          GlobalCupertinoLocalizations.delegate,
+          AppLocalizations.delegate,
+        ],
+        supportedLocales: AppLocalizations.supportedLocales,
         home: VerifyOtpPage(phoneNumber: '0771234567', gateway: gateway)));
     await tester.pump();
     for (var i = 0; i < 6; i++) {
@@ -80,6 +96,13 @@ void main() {
           PhoneVerificationFailure.network,
           'Check your connection and try again.');
     await tester.pumpWidget(MaterialApp(
+        localizationsDelegates: const [
+          GlobalMaterialLocalizations.delegate,
+          GlobalWidgetsLocalizations.delegate,
+          GlobalCupertinoLocalizations.delegate,
+          AppLocalizations.delegate,
+        ],
+        supportedLocales: AppLocalizations.supportedLocales,
         home: VerifyOtpPage(phoneNumber: '0771234567', gateway: gateway)));
     await tester.pump();
     expect(find.text('Check your connection and try again.'), findsOneWidget);

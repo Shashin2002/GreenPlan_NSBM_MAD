@@ -19,7 +19,7 @@ class TaskCreationSection extends StatelessWidget {
             child: _buildTaskCard(
               context: context,
               title: l10n.createTask,
-              subtitle: 'AI-Powered',
+              subtitle: l10n.text('aiPowered'),
               icon: Icons.agriculture,
               gradientColors: [
                 const Color(0xFF43A047),
@@ -35,8 +35,8 @@ class TaskCreationSection extends StatelessWidget {
           Expanded(
             child: _buildTaskCard(
               context: context,
-              title: 'Detect Disease',
-              subtitle: 'Scan Leaves',
+              title: l10n.text('detectDisease'),
+              subtitle: l10n.text('scanLeaves'),
               icon: Icons.document_scanner,
               gradientColors: [
                 const Color(0xFFE91E63),

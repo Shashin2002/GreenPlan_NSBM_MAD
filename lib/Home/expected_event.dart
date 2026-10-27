@@ -103,7 +103,7 @@ class _SlideableExpectedEventsState extends State<SlideableExpectedEvents> {
               'start_date': dateFormat.format(startDate),
               'end_date': dateFormat.format(endDate),
               'daysLeft': endDate.difference(today).inDays,
-              'isOngoing': today.isAfter(startDate) && today.isBefore(endDate),
+              '?? ${AppLocalizations.of(context).inProgress}': today.isAfter(startDate) && today.isBefore(endDate),
             });
           }
         }
@@ -139,7 +139,7 @@ class _SlideableExpectedEventsState extends State<SlideableExpectedEvents> {
         if (snapshot.hasError) {
           return Center(
             child: Text(
-              'Error loading events',
+              AppLocalizations.of(context).text('errorLoadingEvents'),
               style: GoogleFonts.poppins(color: Colors.grey[600]),
             ),
           );
@@ -209,7 +209,7 @@ class _SlideableExpectedEventsState extends State<SlideableExpectedEvents> {
           ),
           const SizedBox(height: 12),
           Text(
-            'No upcoming events',
+            AppLocalizations.of(context).text('noUpcomingEvents'),
             style: GoogleFonts.poppins(
               fontSize: 14,
               color: Colors.grey[600],
@@ -224,7 +224,7 @@ class _SlideableExpectedEventsState extends State<SlideableExpectedEvents> {
   Widget _buildEventCard(Map<String, dynamic> event, int index) {
     final gradient = _gradients[index % _gradients.length];
     final daysLeft = event['daysLeft'] as int? ?? 0;
-    final isOngoing = event['isOngoing'] as bool? ?? false;
+    final isOngoing = event['?? ${AppLocalizations.of(context).inProgress}'] as bool? ?? false;
     final tasks = event['tasks'] as List<dynamic>? ?? [];
     final completedTasks = event['completedTasks'] as Set<int>? ?? <int>{};
     final completedCount = completedTasks.length;
@@ -300,10 +300,10 @@ class _SlideableExpectedEventsState extends State<SlideableExpectedEvents> {
                               ),
                               child: Text(
                                 isOngoing
-                                    ? '🔥 Ongoing'
+                                    ? '?? ${AppLocalizations.of(context).inProgress}'
                                     : daysLeft > 0
-                                        ? '📅 In $daysLeft days'
-                                        : '✅ Completed',
+                                            ? '📅 ${AppLocalizations.of(context).text('daysUntil').replaceAll('{n}', '$daysLeft')}'
+                                        : '? ${AppLocalizations.of(context).completed}',
                                 style: GoogleFonts.poppins(
                                   fontSize: 11,
                                   color: Colors.white,
@@ -342,7 +342,7 @@ class _SlideableExpectedEventsState extends State<SlideableExpectedEvents> {
                                   ),
                                 ),
                                 Text(
-                                  'done',
+                                  AppLocalizations.of(context).text('done'),
                                   style: GoogleFonts.poppins(
                                     fontSize: 8,
                                     color: Colors.white70,
@@ -384,7 +384,7 @@ class _SlideableExpectedEventsState extends State<SlideableExpectedEvents> {
                         const SizedBox(width: 8),
                         Expanded(
                           child: Text(
-                            'Tap to manage tasks',
+                            AppLocalizations.of(context).text('tapToManageTasks'),
                             style: GoogleFonts.poppins(
                               fontSize: 13,
                               fontWeight: FontWeight.w600,
@@ -700,7 +700,7 @@ class _SlideableExpectedEventsState extends State<SlideableExpectedEvents> {
                             ),
                           ),
                           child: Text(
-                            'Complete All',
+                            AppLocalizations.of(context).text('completeAll'),
                             style: GoogleFonts.poppins(
                               color: gradient[0],
                               fontWeight: FontWeight.w600,
@@ -720,7 +720,7 @@ class _SlideableExpectedEventsState extends State<SlideableExpectedEvents> {
                             ),
                           ),
                           child: Text(
-                            'Done',
+                            AppLocalizations.of(context).text('done'),
                             style: GoogleFonts.poppins(
                               color: Colors.white,
                               fontWeight: FontWeight.w600,

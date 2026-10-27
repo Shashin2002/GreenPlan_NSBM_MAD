@@ -434,7 +434,7 @@ Please respond in **$language**.
             ),
             const SizedBox(height: 20),
             Text(
-              '📸 Add Photo for Diagnosis',
+              AppLocalizations.of(context).text('addPhotoDiagnosis'),
               style: GoogleFonts.poppins(
                 fontSize: 18,
                 fontWeight: FontWeight.bold,
@@ -442,7 +442,7 @@ Please respond in **$language**.
             ),
             const SizedBox(height: 8),
             Text(
-              'Take a close-up photo of the affected plant part',
+              AppLocalizations.of(context).text('closeupPhotoGuidance'),
               style: GoogleFonts.poppins(
                 fontSize: 13,
                 color: Colors.grey[600],
@@ -535,7 +535,7 @@ Please respond in **$language**.
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    'Dr. Gebere - AI Crop Doctor',
+                    AppLocalizations.of(context).text('aiCropDoctorTitle'),
                     style: GoogleFonts.poppins(
                       fontSize: 16,
                       fontWeight: FontWeight.bold,
@@ -571,7 +571,7 @@ Please respond in **$language**.
         actions: [
           IconButton(
             icon: const Icon(Icons.refresh),
-            tooltip: 'New Conversation',
+            tooltip: AppLocalizations.of(context).text('newConversation'),
             onPressed: () {
               setState(() {
                 _messages.clear();
@@ -588,13 +588,13 @@ Please respond in **$language**.
               }
             },
             itemBuilder: (context) => [
-              const PopupMenuItem(
+              PopupMenuItem(
                 value: 'tips',
                 child: Row(
                   children: [
                     Icon(Icons.lightbulb_outline, color: Colors.amber),
                     SizedBox(width: 8),
-                    Text('Tips for Better Diagnosis'),
+                    Text(AppLocalizations.of(context).text('tipsForDiagnosis')),
                   ],
                 ),
               ),
@@ -612,7 +612,7 @@ Please respond in **$language**.
               itemCount: _messages.length + (_isLoading ? 1 : 0),
               itemBuilder: (context, index) {
                 if (index == _messages.length && _isLoading) {
-                  return _buildTypingIndicator();
+                  return _buildTypingIndicator(context);
                 }
                 return _buildMessageBubble(_messages[index]);
               },
@@ -720,7 +720,7 @@ Please respond in **$language**.
                       child: TextField(
                         controller: _messageController,
                         decoration: InputDecoration(
-                          hintText: 'Ask about your crops...',
+                          hintText: AppLocalizations.of(context).text('askAboutCrops'),
                           hintStyle: GoogleFonts.poppins(
                             color: Colors.grey[500],
                             fontSize: 14,
@@ -774,7 +774,7 @@ Please respond in **$language**.
             const Text('💡', style: TextStyle(fontSize: 24)),
             const SizedBox(width: 8),
             Text(
-              'Tips for Better Results',
+              AppLocalizations.of(context).text('tipsBetterResults'),
               style: GoogleFonts.poppins(
                   fontWeight: FontWeight.bold, fontSize: 18),
             ),
@@ -786,13 +786,13 @@ Please respond in **$language**.
             mainAxisSize: MainAxisSize.min,
             children: [
               _buildTip(
-                  '📸', 'For photos, take close-up shots of affected areas'),
-              _buildTip('🌡️', 'Mention your location and current weather'),
-              _buildTip('📅', 'Tell me when the problem started'),
-              _buildTip('🌱', 'Specify the crop type and growth stage'),
-              _buildTip('💊', "List any treatments you've already tried"),
+                  '📸', AppLocalizations.of(context).text('tipPhotoCloseup')),
+              _buildTip('🌡️', AppLocalizations.of(context).text('tipMentionLocationWeather')),
+              _buildTip('📅', AppLocalizations.of(context).text('tipProblemStarted')),
+              _buildTip('🌱', AppLocalizations.of(context).text('tipCropStage')),
+              _buildTip('💊', AppLocalizations.of(context).text('tipTreatmentsTried')),
               _buildTip(
-                  '📍', 'Describe if the problem is widespread or localized'),
+                  '📍', AppLocalizations.of(context).text('tipWidespread')),
             ],
           ),
         ),
@@ -800,7 +800,7 @@ Please respond in **$language**.
           TextButton(
             onPressed: () => Navigator.pop(context),
             child: Text(
-              'Got it!',
+              AppLocalizations.of(context).text('gotIt'),
               style: GoogleFonts.poppins(
                 color: const Color(0xFF2E7D32),
                 fontWeight: FontWeight.w600,
@@ -925,7 +925,7 @@ Please respond in **$language**.
     );
   }
 
-  Widget _buildTypingIndicator() {
+  Widget _buildTypingIndicator(BuildContext context) {
     return Align(
       alignment: Alignment.centerLeft,
       child: Container(
@@ -950,7 +950,7 @@ Please respond in **$language**.
             ),
             const SizedBox(width: 8),
             Text(
-              'Analyzing',
+              AppLocalizations.of(context).text('analyzing'),
               style: GoogleFonts.poppins(
                 color: Colors.grey[600],
                 fontSize: 13,

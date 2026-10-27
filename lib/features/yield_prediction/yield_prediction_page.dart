@@ -7,6 +7,7 @@ import 'package:google_generative_ai/google_generative_ai.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:provider/provider.dart';
 import 'package:smart_gebere/settings/app_settings.dart';
+import 'package:smart_gebere/l10n/app_localizations.dart';
 
 class YieldPredictionPage extends StatefulWidget {
   const YieldPredictionPage({super.key});
@@ -228,7 +229,7 @@ Respond ONLY with valid JSON, no additional text.
       setState(() => _isPredicting = false);
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Error generating prediction: $e')),
+          SnackBar(content: Text(AppLocalizations.of(context).text('errorGeneratingPrediction').replaceFirst('{error}', '$e'))),
         );
       }
     }
@@ -263,7 +264,7 @@ Respond ONLY with valid JSON, no additional text.
             ),
             const SizedBox(width: 12),
             Text(
-              'Yield Prediction',
+              AppLocalizations.of(context).text('yieldPrediction'),
               style: GoogleFonts.poppins(
                 fontSize: 18,
                 fontWeight: FontWeight.bold,
@@ -276,10 +277,10 @@ Respond ONLY with valid JSON, no additional text.
           indicatorColor: Colors.white,
           indicatorWeight: 3,
           labelStyle: GoogleFonts.poppins(fontWeight: FontWeight.w600),
-          tabs: const [
-            Tab(text: 'Predict'),
-            Tab(text: 'Analytics'),
-            Tab(text: 'History'),
+          tabs: [
+            Tab(text: AppLocalizations.of(context).text('predictTab')),
+            Tab(text: AppLocalizations.of(context).text('analyticsTab')),
+            Tab(text: AppLocalizations.of(context).text('historyTab')),
           ],
         ),
       ),
@@ -306,7 +307,7 @@ Respond ONLY with valid JSON, no additional text.
         children: [
           // Crop Selection
           _buildSectionCard(
-            title: 'Select Crop',
+            title: AppLocalizations.of(context).text('selectCrop'),
             icon: Icons.grass,
             color: const Color(0xFF4CAF50),
             child: _crops.isEmpty
@@ -314,7 +315,7 @@ Respond ONLY with valid JSON, no additional text.
                     child: Padding(
                       padding: const EdgeInsets.all(20),
                       child: Text(
-                        'No crops found. Create a crop plan first.',
+                        AppLocalizations.of(context).text('noCropPlanPrediction'),
                         style: GoogleFonts.poppins(color: Colors.grey[600]),
                       ),
                     ),
@@ -375,7 +376,7 @@ Respond ONLY with valid JSON, no additional text.
 
           // Land Size Input
           _buildSectionCard(
-            title: 'Farm Details',
+            title: AppLocalizations.of(context).text('farmDetailsTitle'),
             icon: Icons.terrain,
             color: const Color(0xFF795548),
             child: Column(
@@ -388,7 +389,7 @@ Respond ONLY with valid JSON, no additional text.
                         controller: _landSizeController,
                         keyboardType: TextInputType.number,
                         decoration: InputDecoration(
-                          labelText: 'Land Size',
+                          labelText: AppLocalizations.of(context).text('landSize'),
                           labelStyle: GoogleFonts.poppins(),
                           border: OutlineInputBorder(
                             borderRadius: BorderRadius.circular(12),
@@ -418,7 +419,7 @@ Respond ONLY with valid JSON, no additional text.
                 TextField(
                   controller: _seedAmountController,
                   decoration: InputDecoration(
-                    labelText: 'Seed Amount (kg) - Optional',
+                    labelText: AppLocalizations.of(context).text('seedAmountOptional'),
                     labelStyle: GoogleFonts.poppins(),
                     border: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(12),
@@ -429,7 +430,7 @@ Respond ONLY with valid JSON, no additional text.
                 TextField(
                   controller: _fertilizerController,
                   decoration: InputDecoration(
-                    labelText: 'Fertilizer Used - Optional',
+                    labelText: AppLocalizations.of(context).text('fertilizerUsedOptional'),
                     labelStyle: GoogleFonts.poppins(),
                     border: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(12),
@@ -458,7 +459,9 @@ Respond ONLY with valid JSON, no additional text.
                     )
                   : const Icon(Icons.auto_graph),
               label: Text(
-                _isPredicting ? 'Analyzing...' : 'Generate Prediction',
+                _isPredicting
+                    ? AppLocalizations.of(context).text('analyzing')
+                    : AppLocalizations.of(context).text('generatePrediction'),
                 style: GoogleFonts.poppins(fontWeight: FontWeight.w600),
               ),
               style: ElevatedButton.styleFrom(
@@ -549,14 +552,14 @@ Respond ONLY with valid JSON, no additional text.
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          'Predicted Yield',
+                          AppLocalizations.of(context).text('predictedYield'),
                           style: GoogleFonts.poppins(
                             color: Colors.white70,
                             fontSize: 14,
                           ),
                         ),
                         Text(
-                          '${_formatNumber(yieldMin)} - ${_formatNumber(yieldMax)} kg',
+            AppLocalizations.of(context).text('yieldKgRange').replaceAll('{min}', _formatNumber(yieldMin)).replaceAll('{max}', _formatNumber(yieldMax)),
                           style: GoogleFonts.poppins(
                             color: Colors.white,
                             fontSize: 24,
@@ -573,7 +576,7 @@ Respond ONLY with valid JSON, no additional text.
                 children: [
                   Expanded(
                     child: _buildResultStat(
-                      label: 'Market Value',
+                      label: AppLocalizations.of(context).text('marketValue'),
                       value:
                           '${_formatNumber(valueMin)} - ${_formatNumber(valueMax)} ETB',
                       icon: Icons.monetization_on,
@@ -590,7 +593,7 @@ Respond ONLY with valid JSON, no additional text.
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
                       Text(
-                        'Prediction Confidence',
+                        AppLocalizations.of(context).text('predictionConfidence'),
                         style: GoogleFonts.poppins(
                           color: Colors.white70,
                           fontSize: 12,
@@ -651,7 +654,7 @@ Respond ONLY with valid JSON, no additional text.
                     ),
                     const SizedBox(height: 8),
                     Text(
-                      'Quality',
+                      AppLocalizations.of(context).text('quality'),
                       style: GoogleFonts.poppins(
                           color: Colors.grey[600], fontSize: 12),
                     ),
@@ -690,7 +693,7 @@ Respond ONLY with valid JSON, no additional text.
                             color: Colors.orange[700], size: 20),
                         const SizedBox(width: 8),
                         Text(
-                          'Optimal Harvest',
+                          AppLocalizations.of(context).text('optimalHarvest'),
                           style: GoogleFonts.poppins(
                             color: Colors.grey[600],
                             fontSize: 12,
@@ -719,7 +722,7 @@ Respond ONLY with valid JSON, no additional text.
         // Factors
         if (factors.isNotEmpty)
           _buildSectionCard(
-            title: 'Factors Affecting Yield',
+            title: AppLocalizations.of(context).text('factorsAffectingYield'),
             icon: Icons.info_outline,
             color: const Color(0xFF9C27B0),
             child: Column(
@@ -750,7 +753,7 @@ Respond ONLY with valid JSON, no additional text.
         // Recommendations
         if (recommendations.isNotEmpty)
           _buildSectionCard(
-            title: 'Recommendations',
+            title: AppLocalizations.of(context).text('recommendations'),
             icon: Icons.lightbulb_outline,
             color: const Color(0xFFFF9800),
             child: Column(
@@ -839,7 +842,7 @@ Respond ONLY with valid JSON, no additional text.
             Icon(Icons.analytics, size: 64, color: Colors.grey[400]),
             const SizedBox(height: 16),
             Text(
-              'No crop data available',
+              AppLocalizations.of(context).text('noCropData'),
               style: GoogleFonts.poppins(color: Colors.grey[600]),
             ),
           ],
@@ -853,7 +856,7 @@ Respond ONLY with valid JSON, no additional text.
         children: [
           // Crop progress chart
           _buildSectionCard(
-            title: 'Crop Progress Overview',
+            title: AppLocalizations.of(context).text('cropProgressOverview'),
             icon: Icons.pie_chart,
             color: const Color(0xFF4CAF50),
             child: SizedBox(
@@ -932,7 +935,7 @@ Respond ONLY with valid JSON, no additional text.
                               ),
                             ),
                             Text(
-                              '${weeks.length} weeks planned',
+                              AppLocalizations.of(context).text('weeksPlanned').replaceAll('{n}', '${weeks.length}'),
                               style: GoogleFonts.poppins(
                                 color: Colors.grey[600],
                                 fontSize: 12,
@@ -979,7 +982,7 @@ Respond ONLY with valid JSON, no additional text.
           Icon(Icons.history, size: 64, color: Colors.grey[400]),
           const SizedBox(height: 16),
           Text(
-            'Prediction History',
+            AppLocalizations.of(context).text('predictionHistory'),
             style: GoogleFonts.poppins(
               fontSize: 18,
               fontWeight: FontWeight.bold,
@@ -988,14 +991,14 @@ Respond ONLY with valid JSON, no additional text.
           ),
           const SizedBox(height: 8),
           Text(
-            'Your past predictions will appear here',
+            AppLocalizations.of(context).text('pastPredictionsEmpty'),
             style: GoogleFonts.poppins(color: Colors.grey[600]),
           ),
           const SizedBox(height: 24),
           ElevatedButton.icon(
             onPressed: () => _tabController.animateTo(0),
             icon: const Icon(Icons.add),
-            label: const Text('Make First Prediction'),
+            label: Text(AppLocalizations.of(context).text('makeFirstPrediction')),
             style: ElevatedButton.styleFrom(
               backgroundColor: const Color(0xFF1565C0),
               foregroundColor: Colors.white,

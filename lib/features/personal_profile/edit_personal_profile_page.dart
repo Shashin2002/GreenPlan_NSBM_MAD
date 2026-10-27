@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:smart_gebere/features/personal_profile/personal_profile.dart';
+import 'package:smart_gebere/l10n/app_localizations.dart';
 
 class EditPersonalProfilePage extends StatefulWidget {
   const EditPersonalProfilePage({super.key, this.repository});
@@ -50,8 +51,7 @@ class _EditPersonalProfilePageState extends State<EditPersonalProfilePage> {
       if (mounted) Navigator.pop(context, true);
     } on Object {
       if (mounted)
-        setState(() => _error =
-            'Could not save your profile. Check your connection and try again.');
+        setState(() => _error = AppLocalizations.of(context).text('profileSaveError'));
     } finally {
       if (mounted) setState(() => _saving = false);
     }
@@ -59,7 +59,7 @@ class _EditPersonalProfilePageState extends State<EditPersonalProfilePage> {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-      appBar: AppBar(title: const Text('Edit Profile')),
+      appBar: AppBar(title: Text(AppLocalizations.of(context).text('editProfile'))),
       body: StreamBuilder<PersonalProfile?>(
           stream: _repository.watchCurrent(),
           builder: (context, snapshot) {
@@ -67,11 +67,10 @@ class _EditPersonalProfilePageState extends State<EditPersonalProfilePage> {
               return const Center(child: CircularProgressIndicator());
             final profile = snapshot.data;
             if (profile == null)
-              return const Center(
+              return Center(
                   child: Padding(
                       padding: EdgeInsets.all(24),
-                      child: Text(
-                          'Personal profile setup is required before editing.')));
+                      child: Text(AppLocalizations.of(context).text('profileSetupRequiredToEdit'))));
             _prefill(profile);
             return SafeArea(
                 child: Form(
@@ -81,35 +80,35 @@ class _EditPersonalProfilePageState extends State<EditPersonalProfilePage> {
                       TextFormField(
                           controller: _first,
                           decoration:
-                              const InputDecoration(labelText: 'First name'),
+                              InputDecoration(labelText: AppLocalizations.of(context).text('firstNameLabel')),
                           validator: (v) => v == null || v.trim().isEmpty
-                              ? 'First name is required'
+                              ? AppLocalizations.of(context).text('firstNameRequired')
                               : null),
                       TextFormField(
                           controller: _last,
                           decoration:
-                              const InputDecoration(labelText: 'Last name'),
+                              InputDecoration(labelText: AppLocalizations.of(context).text('lastNameLabel')),
                           validator: (v) => v == null || v.trim().isEmpty
-                              ? 'Last name is required'
+                              ? AppLocalizations.of(context).text('lastNameRequired')
                               : null),
                       TextFormField(
                           initialValue: profile.email,
                           readOnly: true,
                           decoration:
-                              const InputDecoration(labelText: 'Email')),
+                              InputDecoration(labelText: AppLocalizations.of(context).text('emailLabel'))),
                       TextFormField(
                           controller: _phone,
                           keyboardType: TextInputType.phone,
-                          decoration: const InputDecoration(labelText: 'Phone'),
+                          decoration: InputDecoration(labelText: AppLocalizations.of(context).text('phoneLabel')),
                           validator: (v) => v != null &&
                                   v.isNotEmpty &&
                                   !RegExp(r'^[+0-9 ()-]{7,}$').hasMatch(v)
-                              ? 'Enter a valid phone number'
+                              ? AppLocalizations.of(context).text('validPhoneRequired')
                               : null),
                       TextFormField(
                           controller: _country,
                           decoration:
-                              const InputDecoration(labelText: 'Country')),
+                              InputDecoration(labelText: AppLocalizations.of(context).text('countryLabel'))),
                       if (_error != null)
                         Padding(
                             padding: const EdgeInsets.only(top: 12),
@@ -120,7 +119,7 @@ class _EditPersonalProfilePageState extends State<EditPersonalProfilePage> {
                           onPressed: _saving ? null : _save,
                           child: _saving
                               ? const CircularProgressIndicator()
-                              : const Text('Save changes'))
+                              : Text(AppLocalizations.of(context).text('saveChanges')))
                     ])));
           }));
 }

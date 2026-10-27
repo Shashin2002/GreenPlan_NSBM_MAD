@@ -8,11 +8,6 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 class DashboardSummary {
   const DashboardSummary({required this.cropCount, required this.taskCount});
 
-  const DashboardSummary.empty() : cropCount = 0, taskCount = 0;
-
-  final int cropCount;
-  final int taskCount;
-
   factory DashboardSummary.fromFarmerData(Object? value) {
     if (value is! Map) return const DashboardSummary.empty();
     final crops = value['crops'];
@@ -35,6 +30,13 @@ class DashboardSummary {
     }
     return DashboardSummary(cropCount: cropCount, taskCount: taskCount);
   }
+
+  const DashboardSummary.empty()
+      : cropCount = 0,
+        taskCount = 0;
+
+  final int cropCount;
+  final int taskCount;
 }
 
 abstract interface class DashboardGateway {

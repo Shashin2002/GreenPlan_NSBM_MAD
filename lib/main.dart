@@ -6,6 +6,7 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:provider/provider.dart';
 import 'package:smart_gebere/core/config/app_environment.dart';
 import 'package:smart_gebere/core/config/environment_configs.dart';
+import 'package:smart_gebere/core/config/service_environment.dart';
 import 'package:smart_gebere/core/services/connectivity_service.dart';
 import 'package:smart_gebere/core/services/offline_storage.dart';
 import 'package:smart_gebere/l10n/app_localizations.dart';
@@ -31,7 +32,19 @@ Future<void> initializeGreenPlan(EnvironmentConfig config) async {
 
     config.validate();
     final firebaseOptions = config.firebase.options;
-    await dotenv.load(fileName: '.env.example');
+    await dotenv.load(
+      fileName: '.env.example',
+      mergeWith: serviceEnvironment(
+        const {
+          'GEMINI_API_KEY': String.fromEnvironment('GEMINI_API_KEY'),
+          'API_KEY': String.fromEnvironment('API_KEY'),
+          'GOOGLE_API_KEY': String.fromEnvironment('GOOGLE_API_KEY'),
+          'GEMINI_MODEL': String.fromEnvironment('GEMINI_MODEL'),
+          'OPENWEATHER_API_KEY': String.fromEnvironment('OPENWEATHER_API_KEY'),
+          'apiKeyW': String.fromEnvironment('apiKeyW'),
+        },
+      ),
+    );
     final firebaseApp = Firebase.apps.isEmpty
         ? await Firebase.initializeApp(options: firebaseOptions)
         : Firebase.app();

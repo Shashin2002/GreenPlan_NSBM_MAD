@@ -9,11 +9,6 @@ class LoggerService {
   LoggerService._internal() {
     _logger = Logger(
       printer: PrettyPrinter(
-        methodCount: 2,
-        errorMethodCount: 8,
-        lineLength: 120,
-        colors: true,
-        printEmojis: true,
         dateTimeFormat: DateTimeFormat.onlyTimeAndSinceStart,
       ),
       level: kDebugMode ? Level.debug : Level.warning,
@@ -126,8 +121,10 @@ class LoggerService {
     if (isSuccess) {
       debug('$emoji AI $feature$modelInfo: ${durationMs}ms$tokens', tag: 'AI');
     } else {
-      warning('$emoji AI $feature failed$modelInfo: ${durationMs}ms',
-          tag: 'AI');
+      warning(
+        '$emoji AI $feature failed$modelInfo: ${durationMs}ms',
+        tag: 'AI',
+      );
     }
   }
 
@@ -167,7 +164,11 @@ extension LoggerExtension on Object {
   }
 
   void logError(String message, {dynamic error, StackTrace? stackTrace}) {
-    logger.error(message,
-        tag: runtimeType.toString(), error: error, stackTrace: stackTrace);
+    logger.error(
+      message,
+      tag: runtimeType.toString(),
+      error: error,
+      stackTrace: stackTrace,
+    );
   }
 }

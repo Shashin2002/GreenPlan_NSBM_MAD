@@ -215,7 +215,6 @@ enum RecordType {
   income('Income'),
   input('Input'),
   harvest('Harvest'),
-  loss('Crop loss'),
   labor('Labor'),
   observation('Observation');
 
@@ -310,7 +309,6 @@ class FarmAnalytics {
                 (expensesByCategory['Labor'] ?? 0) + amount;
           }
           break;
-        case RecordType.loss:
         case RecordType.observation:
           // No financial impact
           break;

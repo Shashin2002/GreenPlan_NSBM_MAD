@@ -1,6 +1,3 @@
-import 'package:smart_gebere/core/services/ai_guidance.dart';
-import 'package:smart_gebere/core/services/ai_reliability.dart';
-import 'package:smart_gebere/core/services/ai_client.dart';
 import 'dart:convert';
 import 'package:flutter/foundation.dart';
 import 'package:google_generative_ai/google_generative_ai.dart';
@@ -112,16 +109,13 @@ class LocationService {
 
   void initializeModel() {
     final String apiKey = dotenv.env['API_KEY'] ?? '';
-    final preferredModel =
-        dotenv.env['GEMINI_MODEL'] ?? 'gemini-3.1-flash-lite';
+    final preferredModel = dotenv.env['GEMINI_MODEL'] ?? 'gemini-2.5-flash';
 
     if (apiKey.isEmpty) {
       throw Exception('API Key is missing. Please set it in the .env file.');
     }
 
     _model = GenerativeModel(
-      systemInstruction: Content.text(agriculturalAIGuidance),
-      httpClient: AIClient(),
       // Prefer the newest model if available; can be overridden via .env (GEMINI_MODEL).
       model: preferredModel,
       apiKey: apiKey,
@@ -231,12 +225,10 @@ ${'Respond in $language.'}
         final msg = e.toString();
         if (msg.contains('is not found') || msg.contains('not supported')) {
           debugPrint(
-              '[CropSuggestions] Preferred model unavailable; falling back to gemini-3.1-flash-lite. Error: $e');
+              '[CropSuggestions] Preferred model unavailable; falling back to gemini-1.5-flash. Error: $e');
           final apiKey = dotenv.env['API_KEY'] ?? '';
           _model = GenerativeModel(
-            systemInstruction: Content.text(agriculturalAIGuidance),
-            httpClient: AIClient(),
-            model: 'gemini-3.1-flash-lite',
+            model: 'gemini-1.5-flash',
             apiKey: apiKey,
             safetySettings: [
               SafetySetting(HarmCategory.harassment, HarmBlockThreshold.high),
@@ -252,11 +244,11 @@ ${'Respond in $language.'}
       final String? responseText = response.text;
       _debugPrintAiResponse('CropSuggestions', responseText);
 
-      if (responseText == null || responseText.trim().isEmpty) {
+      if (responseText!.isEmpty) {
         throw Exception('No response generated.');
       }
 
-      final decoded = AIReliability.extractJsonArray(responseText);
+      final decoded = jsonDecode(responseText);
       if (decoded is! List) {
         throw const FormatException('AI response must contain a list.');
       }

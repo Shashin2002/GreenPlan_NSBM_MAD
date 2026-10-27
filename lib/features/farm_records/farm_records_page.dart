@@ -24,13 +24,6 @@ class _FarmRecordsPageState extends State<FarmRecordsPage>
   List<FarmRecord> _records = [];
   bool _isLoading = true;
   FarmAnalytics? _analytics;
-  String _analyticsCurrency = 'LKR';
-
-  void _calculateAnalytics() {
-    _analytics = FarmAnalytics.fromRecords(_records
-        .where((record) => record.currency == _analyticsCurrency)
-        .toList());
-  }
 
   @override
   void initState() {
@@ -61,11 +54,8 @@ class _FarmRecordsPageState extends State<FarmRecordsPage>
     // Load from local storage first
     final localRecords = OfflineStorage.getAllFarmRecords();
     if (localRecords.isNotEmpty) {
-      _records = localRecords
-          .map(FarmRecord.fromJson)
-          .where((record) => record.userId == userId)
-          .toList();
-      _calculateAnalytics();
+      _records = localRecords.map(FarmRecord.fromJson).toList();
+      _analytics = FarmAnalytics.fromRecords(_records);
       setState(() {});
     }
 
@@ -81,27 +71,16 @@ class _FarmRecordsPageState extends State<FarmRecordsPage>
             .orderBy('date', descending: true)
             .get();
 
-        final pending = _records.where((record) => !record.isSynced).toList();
-        final merged = {
-          for (final doc in snapshot.docs)
-            doc.id: FarmRecord.fromJson(
-                {...doc.data(), 'id': doc.id, 'userId': userId}),
-        };
-        for (final record in pending) {
-          final remote = merged[record.id];
-          if (remote == null || record.updatedAt.isAfter(remote.updatedAt)) {
-            merged[record.id] = record;
-          }
-        }
-        _records = merged.values.toList()
-          ..sort((a, b) => b.date.compareTo(a.date));
+        _records = snapshot.docs
+            .map((doc) => FarmRecord.fromJson(doc.data()))
+            .toList();
 
         // Update local cache
         for (final record in _records) {
           await OfflineStorage.saveFarmRecord(record.id, record.toJson());
         }
 
-        _calculateAnalytics();
+        _analytics = FarmAnalytics.fromRecords(_records);
       } catch (e) {
         debugPrint('[FarmRecords] Error loading from Firestore: $e');
       }
@@ -162,24 +141,6 @@ class _FarmRecordsPageState extends State<FarmRecordsPage>
         backgroundColor: const Color(0xFF6A1B9A),
         foregroundColor: Colors.white,
         actions: [
-          PopupMenuButton<String>(
-            tooltip: 'Analytics currency',
-            initialValue: _analyticsCurrency,
-            icon: const Icon(Icons.currency_exchange),
-            itemBuilder: (_) => {
-              ..._records.map((record) => record.currency).whereType<String>(),
-              'LKR',
-              'ETB',
-              'USD'
-            }
-                .map((currency) =>
-                    PopupMenuItem(value: currency, child: Text(currency)))
-                .toList(),
-            onSelected: (currency) => setState(() {
-              _analyticsCurrency = currency;
-              _calculateAnalytics();
-            }),
-          ),
           if (!connectivity.isOnline)
             const Padding(
               padding: EdgeInsets.only(right: 8),
@@ -319,7 +280,7 @@ class _FarmRecordsPageState extends State<FarmRecordsPage>
   }
 
   void _showRecordDetails(FarmRecord record) {
-    showModalBottomSheet<void>(
+    showModalBottomSheet(
       context: context,
       isScrollControlled: true,
       shape: const RoundedRectangleBorder(
@@ -347,7 +308,7 @@ class _FarmRecordsPageState extends State<FarmRecordsPage>
             Expanded(
               child: _buildSummaryCard(
                 loc.totalExpenses,
-                '${_analytics!.totalExpenses.toStringAsFixed(0)} $_analyticsCurrency',
+                '${_analytics!.totalExpenses.toStringAsFixed(0)} ETB',
                 Colors.red,
                 Icons.arrow_downward,
               ),
@@ -356,7 +317,7 @@ class _FarmRecordsPageState extends State<FarmRecordsPage>
             Expanded(
               child: _buildSummaryCard(
                 loc.totalIncome,
-                '${_analytics!.totalIncome.toStringAsFixed(0)} $_analyticsCurrency',
+                '${_analytics!.totalIncome.toStringAsFixed(0)} ETB',
                 Colors.green,
                 Icons.arrow_upward,
               ),
@@ -369,7 +330,7 @@ class _FarmRecordsPageState extends State<FarmRecordsPage>
             Expanded(
               child: _buildSummaryCard(
                 loc.netProfit,
-                '${_analytics!.netProfit.toStringAsFixed(0)} $_analyticsCurrency',
+                '${_analytics!.netProfit.toStringAsFixed(0)} ETB',
                 _analytics!.netProfit >= 0 ? Colors.green : Colors.red,
                 _analytics!.netProfit >= 0
                     ? Icons.trending_up
@@ -584,7 +545,7 @@ class _FarmRecordsPageState extends State<FarmRecordsPage>
                   children: [
                     Text(entry.key),
                     Text(
-                      '${entry.value.toStringAsFixed(0)} $_analyticsCurrency (${percent.toStringAsFixed(1)}%)',
+                      '${entry.value.toStringAsFixed(0)} ETB (${percent.toStringAsFixed(1)}%)',
                       style: const TextStyle(fontWeight: FontWeight.bold),
                     ),
                   ],
@@ -619,7 +580,6 @@ class _FarmRecordsPageState extends State<FarmRecordsPage>
         return Colors.blue;
       case RecordType.labor:
         return Colors.purple;
-      case RecordType.loss:
       case RecordType.observation:
         return Colors.grey;
     }
@@ -637,7 +597,6 @@ class _FarmRecordsPageState extends State<FarmRecordsPage>
         return Icons.grass;
       case RecordType.labor:
         return Icons.people;
-      case RecordType.loss:
       case RecordType.observation:
         return Icons.visibility;
     }
@@ -665,14 +624,8 @@ class _AddRecordPageState extends State<AddRecordPage> {
   String _selectedCrop = 'Teff';
   ExpenseCategory _selectedCategory = ExpenseCategory.other;
   DateTime _selectedDate = DateTime.now();
-  String _currency = 'LKR';
-  double? _qualityRating;
 
   final List<String> _crops = [
-    'Tomato',
-    'Cucumber',
-    'Bell Pepper',
-    'Rice',
     'Teff',
     'Wheat',
     'Maize',
@@ -764,32 +717,14 @@ class _AddRecordPageState extends State<AddRecordPage> {
 
             // Amount
             if (_selectedType != RecordType.observation) ...[
-              DropdownButtonFormField<String>(
-                value: _currency,
-                decoration: const InputDecoration(labelText: 'Currency'),
-                items: const ['LKR', 'ETB', 'USD']
-                    .map((currency) => DropdownMenuItem(
-                        value: currency, child: Text(currency)))
-                    .toList(),
-                onChanged: (value) =>
-                    setState(() => _currency = value ?? _currency),
-              ),
-              const SizedBox(height: 16),
               TextFormField(
                 controller: _amountController,
                 keyboardType: TextInputType.number,
                 decoration: InputDecoration(
-                  labelText: '${loc.amount} ($_currency)',
+                  labelText: '${loc.amount} (ETB)',
                   border: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(12)),
                 ),
-                validator: (value) {
-                  if (value == null || value.trim().isEmpty) return null;
-                  final amount = double.tryParse(value);
-                  return amount == null || !amount.isFinite || amount < 0
-                      ? 'Enter a valid non-negative amount'
-                      : null;
-                },
               ),
               const SizedBox(height: 16),
             ],
@@ -816,16 +751,9 @@ class _AddRecordPageState extends State<AddRecordPage> {
 
             // Quantity (for harvest/input)
             if (_selectedType == RecordType.harvest ||
-                _selectedType == RecordType.loss ||
                 _selectedType == RecordType.input) ...[
               TextFormField(
                 controller: _quantityController,
-                validator: (value) {
-                  final quantity = double.tryParse(value ?? '');
-                  return quantity == null || !quantity.isFinite || quantity <= 0
-                      ? 'Enter a quantity greater than zero'
-                      : null;
-                },
                 keyboardType: TextInputType.number,
                 decoration: InputDecoration(
                   labelText: '${loc.quantity} (kg)',
@@ -837,20 +765,6 @@ class _AddRecordPageState extends State<AddRecordPage> {
             ],
 
             // Date
-            if (_selectedType == RecordType.harvest) ...[
-              DropdownButtonFormField<double>(
-                value: _qualityRating,
-                decoration: const InputDecoration(
-                    labelText: 'Harvest quality (optional)'),
-                items: List.generate(
-                    5,
-                    (index) => DropdownMenuItem(
-                        value: (index + 1).toDouble(),
-                        child: Text('${index + 1} / 5'))),
-                onChanged: (value) => setState(() => _qualityRating = value),
-              ),
-              const SizedBox(height: 16),
-            ],
             ListTile(
               contentPadding: EdgeInsets.zero,
               leading: const Icon(Icons.calendar_today),
@@ -920,14 +834,10 @@ class _AddRecordPageState extends State<AddRecordPage> {
       date: _selectedDate,
       description: _descriptionController.text.trim(),
       amount: double.tryParse(_amountController.text),
-      currency: _currency,
-      qualityRating:
-          _selectedType == RecordType.harvest ? _qualityRating : null,
       expenseCategory: _selectedCategory,
       quantity: double.tryParse(_quantityController.text),
       unit: 'kg',
-      harvestQuantity: (_selectedType == RecordType.harvest ||
-              _selectedType == RecordType.loss)
+      harvestQuantity: _selectedType == RecordType.harvest
           ? double.tryParse(_quantityController.text)
           : null,
       harvestUnit: 'kg',
@@ -1029,7 +939,6 @@ class RecordDetailsSheet extends StatelessWidget {
         return Colors.blue;
       case RecordType.labor:
         return Colors.purple;
-      case RecordType.loss:
       case RecordType.observation:
         return Colors.grey;
     }
@@ -1047,7 +956,6 @@ class RecordDetailsSheet extends StatelessWidget {
         return Icons.grass;
       case RecordType.labor:
         return Icons.people;
-      case RecordType.loss:
       case RecordType.observation:
         return Icons.visibility;
     }

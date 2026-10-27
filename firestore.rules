@@ -25,13 +25,6 @@ service cloud.firestore {
     }
     match /farmers/{uid} {
       allow read, write: if isOwner(uid);
-
-      match /records/{recordId} {
-        allow read, delete: if isOwner(uid);
-        allow create, update: if isOwner(uid)
-          && request.resource.data.userId == uid
-          && request.resource.data.id == recordId;
-      }
     }
 
     // Default deny

@@ -1,3 +1,4 @@
+import 'package:smart_gebere/core/services/ai_guidance.dart';
 import 'package:smart_gebere/core/services/ai_client.dart';
 import 'dart:convert';
 import 'dart:io';
@@ -166,7 +167,8 @@ class ImageAnalyzerState extends State<ImageAnalyzer>
 
   void _initializeModel() {
     final String apiKey = dotenv.env['API_KEY'] ?? 'No API Key Found';
-    final preferredModel = dotenv.env['GEMINI_MODEL'] ?? 'gemini-3.1-flash-lite';
+    final preferredModel =
+        dotenv.env['GEMINI_MODEL'] ?? 'gemini-3.1-flash-lite';
     _debugLog('API key present: ${apiKey.isNotEmpty}');
     if (apiKey.isEmpty) {
       setState(() {
@@ -176,6 +178,7 @@ class ImageAnalyzerState extends State<ImageAnalyzer>
     }
 
     _model = GenerativeModel(
+      systemInstruction: Content.text(agriculturalAIGuidance),
       httpClient: AIClient(),
       model: preferredModel,
       apiKey: apiKey,
@@ -390,6 +393,7 @@ class ImageAnalyzerState extends State<ImageAnalyzer>
           );
           final apiKey = dotenv.env['API_KEY'] ?? '';
           _model = GenerativeModel(
+            systemInstruction: Content.text(agriculturalAIGuidance),
             httpClient: AIClient(),
             model: 'gemini-3.1-flash-lite',
             apiKey: apiKey,

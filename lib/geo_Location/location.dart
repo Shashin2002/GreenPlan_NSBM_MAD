@@ -1,3 +1,4 @@
+import 'package:smart_gebere/core/services/ai_guidance.dart';
 import 'package:smart_gebere/core/services/ai_reliability.dart';
 import 'package:smart_gebere/core/services/ai_client.dart';
 import 'dart:convert';
@@ -119,6 +120,7 @@ class LocationService {
     }
 
     _model = GenerativeModel(
+      systemInstruction: Content.text(agriculturalAIGuidance),
       httpClient: AIClient(),
       // Prefer the newest model if available; can be overridden via .env (GEMINI_MODEL).
       model: preferredModel,
@@ -232,6 +234,7 @@ ${'Respond in $language.'}
               '[CropSuggestions] Preferred model unavailable; falling back to gemini-3.1-flash-lite. Error: $e');
           final apiKey = dotenv.env['API_KEY'] ?? '';
           _model = GenerativeModel(
+            systemInstruction: Content.text(agriculturalAIGuidance),
             httpClient: AIClient(),
             model: 'gemini-3.1-flash-lite',
             apiKey: apiKey,

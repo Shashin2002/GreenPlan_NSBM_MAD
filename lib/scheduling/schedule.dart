@@ -1,3 +1,4 @@
+import 'package:smart_gebere/core/services/ai_guidance.dart';
 import 'package:smart_gebere/core/services/ai_reliability.dart';
 import 'package:smart_gebere/core/services/ai_client.dart';
 import 'dart:convert';
@@ -145,6 +146,7 @@ class _CropPlantingScreenState extends State<CropPlantingScreen>
     }
 
     model = GenerativeModel(
+      systemInstruction: Content.text(agriculturalAIGuidance),
       httpClient: AIClient(),
       model: preferredModel,
       apiKey: apiKey,
@@ -273,6 +275,7 @@ Respond in $language.
               '[CropPlan] Preferred model unavailable; falling back to gemini-3.1-flash-lite. Error: $e');
           final apiKey = dotenv.env['API_KEY'] ?? '';
           model = GenerativeModel(
+            systemInstruction: Content.text(agriculturalAIGuidance),
             httpClient: AIClient(),
             model: 'gemini-3.1-flash-lite',
             apiKey: apiKey,

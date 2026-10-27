@@ -1,6 +1,3 @@
-import 'package:smart_gebere/core/services/ai_guidance.dart';
-import 'package:smart_gebere/core/services/ai_reliability.dart';
-import 'package:smart_gebere/core/services/ai_client.dart';
 import 'dart:convert';
 
 import 'package:cloud_firestore/cloud_firestore.dart';
@@ -138,16 +135,13 @@ class _CropPlantingScreenState extends State<CropPlantingScreen>
 
   void initializeModel() {
     final String apiKey = dotenv.env['API_KEY'] ?? '';
-    final preferredModel =
-        dotenv.env['GEMINI_MODEL'] ?? 'gemini-3.1-flash-lite';
+    final preferredModel = dotenv.env['GEMINI_MODEL'] ?? 'gemini-2.5-flash';
 
     if (apiKey.isEmpty) {
       throw Exception('API Key is missing. Please set it in the .env file.');
     }
 
     model = GenerativeModel(
-      systemInstruction: Content.text(agriculturalAIGuidance),
-      httpClient: AIClient(),
       model: preferredModel,
       apiKey: apiKey,
       safetySettings: [
@@ -272,12 +266,10 @@ Respond in $language.
         final msg = e.toString();
         if (msg.contains('is not found') || msg.contains('not supported')) {
           debugPrint(
-              '[CropPlan] Preferred model unavailable; falling back to gemini-3.1-flash-lite. Error: $e');
+              '[CropPlan] Preferred model unavailable; falling back to gemini-1.5-flash. Error: $e');
           final apiKey = dotenv.env['API_KEY'] ?? '';
           model = GenerativeModel(
-            systemInstruction: Content.text(agriculturalAIGuidance),
-            httpClient: AIClient(),
-            model: 'gemini-3.1-flash-lite',
+            model: 'gemini-1.5-flash',
             apiKey: apiKey,
             safetySettings: [
               SafetySetting(HarmCategory.harassment, HarmBlockThreshold.high),
@@ -292,11 +284,8 @@ Respond in $language.
       _debugPrintAiResponse('CropPlan', response.text);
 
       if (response.text != null) {
-        final data = AIReliability.extractJsonArray(response.text!);
-        if (data == null || data.isEmpty) {
-          throw const FormatException(
-              'AI returned an invalid or empty crop schedule.');
-        }
+        final decoded = jsonDecode(response.text!);
+        final data = decoded is List ? decoded : <dynamic>[];
         if (!mounted) return;
         setState(() {
           weekTasks = data

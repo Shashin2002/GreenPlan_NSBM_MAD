@@ -11,7 +11,7 @@ plugins {
 
 android {
     namespace = "com.example.smart_gebere"
-    compileSdk = flutter.compileSdkVersion
+    compileSdk = 34
     ndkVersion = project.flutter.ndkVersion
 
     compileOptions {
@@ -39,11 +39,6 @@ android {
     // the checked-in base application configuration.
     flavorDimensions += "environment"
     productFlavors {
-        production {
-            dimension "environment"
-            resValue "string", "app_name", "GreenPlan"
-            resValue "string", "greenplan_environment", "production"
-        }
         dev {
             dimension "environment"
             applicationIdSuffix ".dev"

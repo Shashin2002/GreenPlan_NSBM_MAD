@@ -1,4 +1,4 @@
-import 'dart:ui' show SemanticsFlag;
+import 'dart:ui' show Tristate;
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -29,10 +29,12 @@ void main() {
       expect(find.text(label), findsOneWidget);
     }
     expect(
-        tester
-            .getSemantics(find.byKey(const Key('greenPlanNav0')))
-            .hasFlag(SemanticsFlag.isSelected),
-        isTrue);
+      tester
+          .getSemantics(find.byKey(const Key('greenPlanNav0')))
+          .flagsCollection
+          .isSelected,
+      Tristate.isTrue,
+    );
   });
 
   testWidgets('reports taps, including repeated taps, to its host',
@@ -55,9 +57,11 @@ void main() {
     await tester.pumpWidget(subject(currentIndex: 3));
 
     expect(
-        tester
-            .getSemantics(find.byKey(const Key('greenPlanNav3')))
-            .hasFlag(SemanticsFlag.isSelected),
-        isTrue);
+      tester
+          .getSemantics(find.byKey(const Key('greenPlanNav3')))
+          .flagsCollection
+          .isSelected,
+      Tristate.isTrue,
+    );
   });
 }

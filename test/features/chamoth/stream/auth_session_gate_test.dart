@@ -2,8 +2,8 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:smart_gebere/auth/signup/registration_readiness.dart';
 import 'package:smart_gebere/stream/stream_provider.dart';
+import 'package:smart_gebere/auth/signup/registration_readiness.dart';
 
 void main() {
   Widget buildGate(
@@ -73,11 +73,9 @@ void main() {
     readiness.attachUser('farmer-1');
     await tester.pumpWidget(
       buildGate(
-        Stream<UserModel?>.value(
-          UserModel(uid: 'farmer-1', email: 'farmer@example.com'),
-        ),
-        readiness: readiness,
-      ),
+          Stream<UserModel?>.value(
+              UserModel(uid: 'farmer-1', email: 'farmer@example.com')),
+          readiness: readiness),
     );
     await tester.pump();
 
@@ -104,11 +102,9 @@ void main() {
     );
     await tester.pumpWidget(
       buildGate(
-        Stream<UserModel?>.value(
-          UserModel(uid: 'farmer-1', email: 'farmer@example.com'),
-        ),
-        readiness: readiness,
-      ),
+          Stream<UserModel?>.value(
+              UserModel(uid: 'farmer-1', email: 'farmer@example.com')),
+          readiness: readiness),
     );
     await tester.pump();
 
@@ -119,5 +115,26 @@ void main() {
 
     expect(retries, 1);
     expect(find.text('dashboard'), findsOneWidget);
+  });
+
+  testWidgets('holds a new account while verification is pending',
+      (tester) async {
+    final readiness = RegistrationReadinessController()
+      ..begin(email: 'farmer@example.com');
+    readiness.attachUser('farmer-1');
+    readiness.requireVerification();
+    await tester.pumpWidget(
+      buildGate(
+        Stream<UserModel?>.value(
+          UserModel(uid: 'farmer-1', email: 'farmer@example.com'),
+        ),
+        readiness: readiness,
+      ),
+    );
+    await tester.pump();
+
+    expect(
+        find.text('Finish account verification to continue.'), findsOneWidget);
+    expect(find.text('dashboard'), findsNothing);
   });
 }

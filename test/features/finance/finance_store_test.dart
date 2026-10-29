@@ -10,28 +10,21 @@ void main() {
   Future<FinanceStore> ledger() async {
     final store = FinanceStore('farmer-a');
     await store.load();
-    await store.commit(
-      newBuyers: [
-        {'id': 'b', 'name': 'Market'},
-      ],
-      newHarvests: [
-        {
-          'id': 'h',
-          'crop': 'Tomato',
-          'weight': 20.0,
-          'date': '2026-10-01T00:00:00',
-        }
-      ],
-    );
+    await store.commit(newBuyers: [
+      {'id': 'b', 'name': 'Market'}
+    ], newHarvests: [
+      {
+        'id': 'h',
+        'crop': 'Tomato',
+        'weight': 20.0,
+        'date': '2026-10-01T00:00:00'
+      }
+    ]);
     return store;
   }
 
-  FinanceRow sale(
-    String id,
-    double weight, {
-    bool draft = false,
-    String status = 'Paid now',
-  }) =>
+  FinanceRow sale(String id, double weight,
+          {bool draft = false, String status = 'Paid now'}) =>
       {
         'id': id,
         'harvestId': 'h',
@@ -43,7 +36,7 @@ void main() {
         'draft': draft,
         'status': status,
         'method': 'Cash',
-        'notes': '',
+        'notes': ''
       };
 
   test('ledger survives reload and is isolated by account', () async {
@@ -78,11 +71,10 @@ void main() {
     final store = await ledger();
     await store.saveSale(sale('s', 10, status: 'Pending'));
     expect(
-      store
-          .between(DateTime(2026, 10, 4), DateTime(2026, 10, 5))
-          .single['status'],
-      'Pending',
-    );
+        store
+            .between(DateTime(2026, 10, 4), DateTime(2026, 10, 5))
+            .single['status'],
+        'Pending');
     expect(store.between(DateTime(2026, 10, 5), DateTime(2026, 11)), isEmpty);
     await store.saveSale(sale('s', 10));
     expect(store.sales.single['status'], 'Paid now');

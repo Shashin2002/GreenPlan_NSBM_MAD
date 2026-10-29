@@ -1,12 +1,12 @@
+import 'package:flutter/material.dart';
+import 'package:google_fonts/google_fonts.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:fl_chart/fl_chart.dart';
-import 'package:flutter/material.dart';
-import 'package:flutter_dotenv/flutter_dotenv.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:google_generative_ai/google_generative_ai.dart';
-import 'package:smart_gebere/core/services/ai_client.dart';
-import 'package:smart_gebere/core/services/ai_guidance.dart';
+import 'package:flutter_dotenv/flutter_dotenv.dart';
+import 'package:provider/provider.dart';
+import 'package:smart_gebere/settings/app_settings.dart';
 
 class YieldPredictionPage extends StatefulWidget {
   const YieldPredictionPage({super.key});
@@ -64,7 +64,10 @@ class _YieldPredictionPageState extends State<YieldPredictionPage>
         final crops = data?['crops'];
         setState(() {
           _crops = crops is List
-              ? crops.whereType<Map>().map(Map<String, dynamic>.from).toList()
+              ? crops
+                  .whereType<Map>()
+                  .map((crop) => Map<String, dynamic>.from(crop))
+                  .toList()
               : <Map<String, dynamic>>[];
           if (_crops.isNotEmpty) _selectedCrop = _crops.first;
           _isLoading = false;
@@ -90,9 +93,7 @@ class _YieldPredictionPageState extends State<YieldPredictionPage>
       }
 
       final model = GenerativeModel(
-        systemInstruction: Content.text(agriculturalAIGuidance),
-        httpClient: AIClient(),
-        model: dotenv.env['GEMINI_MODEL'] ?? 'gemini-3.1-flash-lite',
+        model: dotenv.env['GEMINI_MODEL'] ?? 'gemini-1.5-flash',
         apiKey: apiKey,
       );
 
@@ -255,7 +256,7 @@ Respond ONLY with valid JSON, no additional text.
             Container(
               padding: const EdgeInsets.all(8),
               decoration: BoxDecoration(
-                color: Colors.white.withValues(alpha: 0.2),
+                color: Colors.white.withOpacity(0.2),
                 borderRadius: BorderRadius.circular(12),
               ),
               child: const Text('📊', style: TextStyle(fontSize: 20)),
@@ -398,16 +399,15 @@ Respond ONLY with valid JSON, no additional text.
                     const SizedBox(width: 12),
                     Expanded(
                       child: DropdownButtonFormField<String>(
-                        initialValue: _landUnit,
+                        value: _landUnit,
                         decoration: InputDecoration(
                           border: OutlineInputBorder(
                             borderRadius: BorderRadius.circular(12),
                           ),
                         ),
                         items: ['hectare', 'acre', 'timad']
-                            .map(
-                              (u) => DropdownMenuItem(value: u, child: Text(u)),
-                            )
+                            .map((u) =>
+                                DropdownMenuItem(value: u, child: Text(u)))
                             .toList(),
                         onChanged: (v) => setState(() => _landUnit = v!),
                       ),
@@ -524,7 +524,7 @@ Respond ONLY with valid JSON, no additional text.
             borderRadius: BorderRadius.circular(24),
             boxShadow: [
               BoxShadow(
-                color: const Color(0xFF1565C0).withValues(alpha: 0.4),
+                color: const Color(0xFF1565C0).withOpacity(0.4),
                 blurRadius: 20,
                 offset: const Offset(0, 10),
               ),
@@ -537,14 +537,11 @@ Respond ONLY with valid JSON, no additional text.
                   Container(
                     padding: const EdgeInsets.all(12),
                     decoration: BoxDecoration(
-                      color: Colors.white.withValues(alpha: 0.2),
+                      color: Colors.white.withOpacity(0.2),
                       borderRadius: BorderRadius.circular(14),
                     ),
-                    child: const Icon(
-                      Icons.trending_up,
-                      color: Colors.white,
-                      size: 28,
-                    ),
+                    child: const Icon(Icons.trending_up,
+                        color: Colors.white, size: 28),
                   ),
                   const SizedBox(width: 14),
                   Expanded(
@@ -614,7 +611,7 @@ Respond ONLY with valid JSON, no additional text.
                     child: LinearProgressIndicator(
                       value: (confidence as num) / 100,
                       minHeight: 10,
-                      backgroundColor: Colors.white.withValues(alpha: 0.3),
+                      backgroundColor: Colors.white.withOpacity(0.3),
                       valueColor:
                           const AlwaysStoppedAnimation<Color>(Colors.white),
                     ),
@@ -637,7 +634,7 @@ Respond ONLY with valid JSON, no additional text.
                   borderRadius: BorderRadius.circular(16),
                   boxShadow: [
                     BoxShadow(
-                      color: Colors.black.withValues(alpha: 0.05),
+                      color: Colors.black.withOpacity(0.05),
                       blurRadius: 10,
                     ),
                   ],
@@ -647,7 +644,7 @@ Respond ONLY with valid JSON, no additional text.
                     Container(
                       padding: const EdgeInsets.all(10),
                       decoration: BoxDecoration(
-                        color: qualityColor.withValues(alpha: 0.1),
+                        color: qualityColor.withOpacity(0.1),
                         shape: BoxShape.circle,
                       ),
                       child: Icon(Icons.star, color: qualityColor),
@@ -656,9 +653,7 @@ Respond ONLY with valid JSON, no additional text.
                     Text(
                       'Quality',
                       style: GoogleFonts.poppins(
-                        color: Colors.grey[600],
-                        fontSize: 12,
-                      ),
+                          color: Colors.grey[600], fontSize: 12),
                     ),
                     Text(
                       quality.toString().toUpperCase(),
@@ -681,7 +676,7 @@ Respond ONLY with valid JSON, no additional text.
                   borderRadius: BorderRadius.circular(16),
                   boxShadow: [
                     BoxShadow(
-                      color: Colors.black.withValues(alpha: 0.05),
+                      color: Colors.black.withOpacity(0.05),
                       blurRadius: 10,
                     ),
                   ],
@@ -691,11 +686,8 @@ Respond ONLY with valid JSON, no additional text.
                   children: [
                     Row(
                       children: [
-                        Icon(
-                          Icons.access_time,
-                          color: Colors.orange[700],
-                          size: 20,
-                        ),
+                        Icon(Icons.access_time,
+                            color: Colors.orange[700], size: 20),
                         const SizedBox(width: 8),
                         Text(
                           'Optimal Harvest',
@@ -737,11 +729,8 @@ Respond ONLY with valid JSON, no additional text.
                       padding: const EdgeInsets.only(bottom: 8),
                       child: Row(
                         children: [
-                          Icon(
-                            Icons.circle,
-                            size: 8,
-                            color: Colors.purple[300],
-                          ),
+                          Icon(Icons.circle,
+                              size: 8, color: Colors.purple[300]),
                           const SizedBox(width: 12),
                           Expanded(
                             child: Text(
@@ -770,17 +759,16 @@ Respond ONLY with valid JSON, no additional text.
                   margin: const EdgeInsets.only(bottom: 10),
                   padding: const EdgeInsets.all(12),
                   decoration: BoxDecoration(
-                    color: Colors.orange.withValues(alpha: 0.05),
+                    color: Colors.orange.withOpacity(0.05),
                     borderRadius: BorderRadius.circular(12),
-                    border:
-                        Border.all(color: Colors.orange.withValues(alpha: 0.2)),
+                    border: Border.all(color: Colors.orange.withOpacity(0.2)),
                   ),
                   child: Row(
                     children: [
                       Container(
                         width: 24,
                         height: 24,
-                        decoration: const BoxDecoration(
+                        decoration: BoxDecoration(
                           color: Colors.orange,
                           shape: BoxShape.circle,
                         ),
@@ -913,7 +901,7 @@ Respond ONLY with valid JSON, no additional text.
                 borderRadius: BorderRadius.circular(16),
                 boxShadow: [
                   BoxShadow(
-                    color: Colors.black.withValues(alpha: 0.05),
+                    color: Colors.black.withOpacity(0.05),
                     blurRadius: 10,
                   ),
                 ],
@@ -926,7 +914,7 @@ Respond ONLY with valid JSON, no additional text.
                       Container(
                         padding: const EdgeInsets.all(10),
                         decoration: BoxDecoration(
-                          color: const Color(0xFF4CAF50).withValues(alpha: 0.1),
+                          color: const Color(0xFF4CAF50).withOpacity(0.1),
                           borderRadius: BorderRadius.circular(12),
                         ),
                         child: const Icon(Icons.eco, color: Color(0xFF4CAF50)),
@@ -971,8 +959,7 @@ Respond ONLY with valid JSON, no additional text.
                       minHeight: 8,
                       backgroundColor: Colors.grey[200],
                       valueColor: const AlwaysStoppedAnimation<Color>(
-                        Color(0xFF4CAF50),
-                      ),
+                          Color(0xFF4CAF50)),
                     ),
                   ),
                 ],
@@ -1033,7 +1020,7 @@ Respond ONLY with valid JSON, no additional text.
         borderRadius: BorderRadius.circular(20),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withValues(alpha: 0.05),
+            color: Colors.black.withOpacity(0.05),
             blurRadius: 15,
             offset: const Offset(0, 5),
           ),
@@ -1047,7 +1034,7 @@ Respond ONLY with valid JSON, no additional text.
               Container(
                 padding: const EdgeInsets.all(10),
                 decoration: BoxDecoration(
-                  color: color.withValues(alpha: 0.1),
+                  color: color.withOpacity(0.1),
                   borderRadius: BorderRadius.circular(12),
                 ),
                 child: Icon(icon, color: color, size: 20),

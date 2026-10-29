@@ -24,7 +24,7 @@ void main() {
       'Designer',
       'AI Bot',
       'Calendar',
-      'Analytics',
+      'Analytics'
     ]) {
       expect(find.text(label), findsOneWidget);
     }

@@ -182,15 +182,19 @@ class _LoginPageState extends State<LoginPage> {
                 Navigator.pop(dialogContext);
                 if (mounted) {
                   ScaffoldMessenger.of(context).showSnackBar(
-                    const SnackBar(content: Text('Password reset email sent.')),
+                    const SnackBar(
+                      content: Text(
+                        'If an account uses this address, a password reset link has been sent.',
+                      ),
+                    ),
                   );
                 }
               } catch (_) {
                 if (dialogContext.mounted) {
                   ScaffoldMessenger.of(dialogContext).showSnackBar(
                     const SnackBar(
-                      content: Text('Unable to send reset email.'),
-                    ),
+                        content: Text(
+                            'If an account uses this address, a password reset link has been sent.')),
                   );
                 }
               }
@@ -255,9 +259,9 @@ class _LoginPageState extends State<LoginPage> {
                   tooltip: _obscurePassword ? 'Show password' : 'Hide password',
                   onPressed: () =>
                       setState(() => _obscurePassword = !_obscurePassword),
-                  icon: Icon(
-                    _obscurePassword ? Icons.visibility : Icons.visibility_off,
-                  ),
+                  icon: Icon(_obscurePassword
+                      ? Icons.visibility
+                      : Icons.visibility_off),
                 ),
               ),
             ),

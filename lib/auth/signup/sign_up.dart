@@ -1,13 +1,14 @@
-import 'package:country_picker/country_picker.dart';
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:country_picker/country_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:smart_gebere/auth/login/login.dart';
 import 'package:smart_gebere/auth/signup/registration_service.dart';
+import 'package:smart_gebere/auth/verification/signup_verification_page.dart';
+import 'package:smart_gebere/features/phone/country_phone.dart';
 import 'package:smart_gebere/features/chamoth/presentation/widgets/green_plan_auth_scaffold.dart';
 import 'package:smart_gebere/features/chamoth/presentation/widgets/green_plan_logo.dart';
-import 'package:smart_gebere/features/phone/country_phone.dart';
 
 class SignupPage extends StatefulWidget {
   const SignupPage({super.key, this.registrationService});
@@ -218,9 +219,7 @@ class _SignupPageState extends State<SignupPage> {
                     if (country == null) return 'Select a country first';
                     try {
                       CountryPhone.normalize(
-                        country: country,
-                        input: value ?? '',
-                      );
+                          country: country, input: value ?? '');
                       return null;
                     } on CountryPhoneValidationException catch (error) {
                       return error.message;
@@ -670,7 +669,16 @@ class _SignupPageState extends State<SignupPage> {
         password: _passwordController.text,
       );
 
-      if (mounted) Navigator.of(context).popUntil((route) => route.isFirst);
+      if (mounted) {
+        await Navigator.of(context).pushReplacement(
+          MaterialPageRoute<void>(
+            builder: (_) => SignupVerificationPage(
+              email: _emailController.text.trim(),
+              phoneNumber: phone.e164,
+            ),
+          ),
+        );
+      }
     } on FirebaseAuthException catch (error) {
       if (mounted) setState(() => _errorMessage = _getErrorMessage(error.code));
     } on Object catch (_) {

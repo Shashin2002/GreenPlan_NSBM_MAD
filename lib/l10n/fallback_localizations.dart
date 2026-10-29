@@ -18,14 +18,12 @@ class FallbackMaterialLocalizationsDelegate
   @override
   Future<MaterialLocalizations> load(Locale locale) {
     return SynchronousFuture<MaterialLocalizations>(
-      const DefaultMaterialLocalizations(),
-    );
+        const DefaultMaterialLocalizations());
   }
 
   @override
   bool shouldReload(
-    covariant LocalizationsDelegate<MaterialLocalizations> old,
-  ) =>
+          covariant LocalizationsDelegate<MaterialLocalizations> old) =>
       false;
 }
 
@@ -39,14 +37,12 @@ class FallbackCupertinoLocalizationsDelegate
   @override
   Future<CupertinoLocalizations> load(Locale locale) {
     return SynchronousFuture<CupertinoLocalizations>(
-      const DefaultCupertinoLocalizations(),
-    );
+        const DefaultCupertinoLocalizations());
   }
 
   @override
   bool shouldReload(
-    covariant LocalizationsDelegate<CupertinoLocalizations> old,
-  ) =>
+          covariant LocalizationsDelegate<CupertinoLocalizations> old) =>
       false;
 }
 
@@ -60,13 +56,11 @@ class FallbackWidgetsLocalizationsDelegate
   @override
   Future<WidgetsLocalizations> load(Locale locale) {
     return SynchronousFuture<WidgetsLocalizations>(
-      const DefaultWidgetsLocalizations(),
-    );
+        const DefaultWidgetsLocalizations());
   }
 
   @override
   bool shouldReload(
-    covariant LocalizationsDelegate<WidgetsLocalizations> old,
-  ) =>
+          covariant LocalizationsDelegate<WidgetsLocalizations> old) =>
       false;
 }

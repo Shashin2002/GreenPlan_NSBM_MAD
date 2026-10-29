@@ -29,9 +29,7 @@ class ProfilePhotoValidator {
     if (bytes.lengthInBytes >= 3 &&
         bytes[0] == 0xff &&
         bytes[1] == 0xd8 &&
-        bytes[2] == 0xff) {
-      return 'image/jpeg';
-    }
+        bytes[2] == 0xff) return 'image/jpeg';
     if (bytes.lengthInBytes >= 8 &&
         bytes[0] == 0x89 &&
         bytes[1] == 0x50 &&
@@ -40,9 +38,7 @@ class ProfilePhotoValidator {
         bytes[4] == 0x0d &&
         bytes[5] == 0x0a &&
         bytes[6] == 0x1a &&
-        bytes[7] == 0x0a) {
-      return 'image/png';
-    }
+        bytes[7] == 0x0a) return 'image/png';
     if (bytes.lengthInBytes >= 12 &&
         bytes[0] == 0x52 &&
         bytes[1] == 0x49 &&
@@ -51,9 +47,7 @@ class ProfilePhotoValidator {
         bytes[8] == 0x57 &&
         bytes[9] == 0x45 &&
         bytes[10] == 0x42 &&
-        bytes[11] == 0x50) {
-      return 'image/webp';
-    }
+        bytes[11] == 0x50) return 'image/webp';
     return null;
   }
 
@@ -64,8 +58,7 @@ class ProfilePhotoValidator {
     final detected = inferContentType(selection.bytes);
     if (detected == null || detected != selection.contentType) {
       throw const ProfilePhotoException(
-        'Choose a valid JPEG, PNG, or WebP image.',
-      );
+          'Choose a valid JPEG, PNG, or WebP image.');
     }
   }
 }
@@ -126,9 +119,8 @@ class FirebaseProfilePhotoRepository implements ProfilePhotoGateway {
     await reference.putData(
       photo.bytes,
       SettableMetadata(
-        contentType: photo.contentType,
-        cacheControl: 'public,max-age=31536000,immutable',
-      ),
+          contentType: photo.contentType,
+          cacheControl: 'public,max-age=31536000,immutable'),
     );
     try {
       await _firestore
@@ -160,8 +152,7 @@ class FirebaseProfilePhotoRepository implements ProfilePhotoGateway {
     final uid = _requireUserId();
     if (!_isOwnedPath(uid, photoPath)) {
       throw const ProfilePhotoException(
-        'This photo does not belong to the signed-in account.',
-      );
+          'This photo does not belong to the signed-in account.');
     }
     await _firestore.collection('user_data').doc(uid).update({
       'photoPath': FieldValue.delete(),
@@ -250,6 +241,7 @@ class _ProfilePhotoAvatarState extends State<ProfilePhotoAvatar> {
             backgroundColor: const Color(0xFFE8F5E9),
             backgroundImage: NetworkImage(url),
             onBackgroundImageError: (_, __) {},
+            child: null,
           );
         },
       );

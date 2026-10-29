@@ -1,17 +1,18 @@
-import 'package:cloud_firestore/cloud_firestore.dart';
-import 'package:firebase_auth/firebase_auth.dart';
-import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
+import 'package:firebase_auth/firebase_auth.dart';
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:provider/provider.dart';
+import 'package:fl_chart/fl_chart.dart';
 import 'package:uuid/uuid.dart';
-
 import '../../core/models/farm_record.dart';
-import '../../core/services/connectivity_service.dart';
 import '../../core/services/offline_storage.dart';
+import '../../core/services/connectivity_service.dart';
 import '../../l10n/app_localizations.dart';
 
 class FarmRecordsPage extends StatefulWidget {
-  const FarmRecordsPage({super.key});
+  const FarmRecordsPage({super.key, this.initialTab = FarmRecordsTab.records});
+
+  final FarmRecordsTab initialTab;
 
   @override
   State<FarmRecordsPage> createState() => _FarmRecordsPageState();
@@ -27,7 +28,11 @@ class _FarmRecordsPageState extends State<FarmRecordsPage>
   @override
   void initState() {
     super.initState();
-    _tabController = TabController(length: 3, vsync: this);
+    _tabController = TabController(
+      length: 3,
+      vsync: this,
+      initialIndex: widget.initialTab.index,
+    );
     _loadRecords();
   }
 
@@ -238,7 +243,7 @@ class _FarmRecordsPageState extends State<FarmRecordsPage>
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
       child: ListTile(
         leading: CircleAvatar(
-          backgroundColor: _getRecordColor(record.type).withValues(alpha: 0.1),
+          backgroundColor: _getRecordColor(record.type).withOpacity(0.1),
           child: Icon(
             _getRecordIcon(record.type),
             color: _getRecordColor(record.type),
@@ -376,17 +381,13 @@ class _FarmRecordsPageState extends State<FarmRecordsPage>
   }
 
   Widget _buildSummaryCard(
-    String title,
-    String value,
-    Color color,
-    IconData icon,
-  ) {
+      String title, String value, Color color, IconData icon) {
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: color.withValues(alpha: 0.1),
+        color: color.withOpacity(0.1),
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: color.withValues(alpha: 0.2)),
+        border: Border.all(color: color.withOpacity(0.2)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -443,6 +444,7 @@ class _FarmRecordsPageState extends State<FarmRecordsPage>
           );
         }).toList(),
         titlesData: FlTitlesData(
+          show: true,
           bottomTitles: AxisTitles(
             sideTitles: SideTitles(
               showTitles: true,
@@ -467,8 +469,10 @@ class _FarmRecordsPageState extends State<FarmRecordsPage>
               },
             ),
           ),
-          topTitles: const AxisTitles(),
-          rightTitles: const AxisTitles(),
+          topTitles:
+              const AxisTitles(sideTitles: SideTitles(showTitles: false)),
+          rightTitles:
+              const AxisTitles(sideTitles: SideTitles(showTitles: false)),
         ),
         borderData: FlBorderData(show: false),
         gridData: const FlGridData(show: false),
@@ -599,6 +603,8 @@ class _FarmRecordsPageState extends State<FarmRecordsPage>
   }
 }
 
+enum FarmRecordsTab { records, analytics, summary }
+
 // Add Record Page
 class AddRecordPage extends StatefulWidget {
   const AddRecordPage({super.key});
@@ -657,10 +663,8 @@ class _AddRecordPageState extends State<AddRecordPage> {
           padding: const EdgeInsets.all(16),
           children: [
             // Record Type
-            Text(
-              loc.recordType,
-              style: const TextStyle(fontWeight: FontWeight.bold),
-            ),
+            Text(loc.recordType,
+                style: const TextStyle(fontWeight: FontWeight.bold)),
             const SizedBox(height: 8),
             Wrap(
               spacing: 8,
@@ -684,7 +688,7 @@ class _AddRecordPageState extends State<AddRecordPage> {
 
             // Crop
             DropdownButtonFormField<String>(
-              initialValue: _selectedCrop,
+              value: _selectedCrop,
               decoration: InputDecoration(
                 labelText: loc.crop,
                 border:
@@ -707,7 +711,7 @@ class _AddRecordPageState extends State<AddRecordPage> {
                     OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
               ),
               validator: (value) =>
-                  value?.isEmpty ?? false ? loc.required : null,
+                  value?.isEmpty == true ? loc.required : null,
             ),
             const SizedBox(height: 16),
 
@@ -719,8 +723,7 @@ class _AddRecordPageState extends State<AddRecordPage> {
                 decoration: InputDecoration(
                   labelText: '${loc.amount} (ETB)',
                   border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(12),
-                  ),
+                      borderRadius: BorderRadius.circular(12)),
                 ),
               ),
               const SizedBox(height: 16),
@@ -730,22 +733,18 @@ class _AddRecordPageState extends State<AddRecordPage> {
             if (_selectedType == RecordType.expense ||
                 _selectedType == RecordType.input) ...[
               DropdownButtonFormField<ExpenseCategory>(
-                initialValue: _selectedCategory,
+                value: _selectedCategory,
                 decoration: InputDecoration(
                   labelText: loc.category,
                   border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(12),
-                  ),
+                      borderRadius: BorderRadius.circular(12)),
                 ),
                 items: ExpenseCategory.values.map((cat) {
                   return DropdownMenuItem(
-                    value: cat,
-                    child: Text(cat.displayName),
-                  );
+                      value: cat, child: Text(cat.displayName));
                 }).toList(),
                 onChanged: (value) => setState(
-                  () => _selectedCategory = value ?? _selectedCategory,
-                ),
+                    () => _selectedCategory = value ?? _selectedCategory),
               ),
               const SizedBox(height: 16),
             ],
@@ -759,8 +758,7 @@ class _AddRecordPageState extends State<AddRecordPage> {
                 decoration: InputDecoration(
                   labelText: '${loc.quantity} (kg)',
                   border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(12),
-                  ),
+                      borderRadius: BorderRadius.circular(12)),
                 ),
               ),
               const SizedBox(height: 16),
@@ -772,8 +770,7 @@ class _AddRecordPageState extends State<AddRecordPage> {
               leading: const Icon(Icons.calendar_today),
               title: Text(loc.date),
               subtitle: Text(
-                '${_selectedDate.day}/${_selectedDate.month}/${_selectedDate.year}',
-              ),
+                  '${_selectedDate.day}/${_selectedDate.month}/${_selectedDate.year}'),
               onTap: () async {
                 final date = await showDatePicker(
                   context: context,
@@ -809,16 +806,11 @@ class _AddRecordPageState extends State<AddRecordPage> {
                   backgroundColor: const Color(0xFF6A1B9A),
                   foregroundColor: Colors.white,
                   shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(12),
-                  ),
+                      borderRadius: BorderRadius.circular(12)),
                 ),
-                child: Text(
-                  loc.save,
-                  style: const TextStyle(
-                    fontSize: 16,
-                    fontWeight: FontWeight.bold,
-                  ),
-                ),
+                child: Text(loc.save,
+                    style: const TextStyle(
+                        fontSize: 16, fontWeight: FontWeight.bold)),
               ),
             ),
           ],
@@ -860,7 +852,7 @@ class _AddRecordPageState extends State<AddRecordPage> {
 
 // Record Details Sheet
 class RecordDetailsSheet extends StatelessWidget {
-  const RecordDetailsSheet({required this.record, super.key});
+  const RecordDetailsSheet({super.key, required this.record});
   final FarmRecord record;
 
   @override
@@ -901,21 +893,15 @@ class RecordDetailsSheet extends StatelessWidget {
           ),
           const Divider(height: 32),
           if (record.amount != null) ...[
-            _buildDetailRow(
-              'Amount',
-              '${record.amount!.toStringAsFixed(0)} ${record.currency}',
-            ),
+            _buildDetailRow('Amount',
+                '${record.amount!.toStringAsFixed(0)} ${record.currency}'),
           ],
           if (record.quantity != null || record.harvestQuantity != null) ...[
-            _buildDetailRow(
-              'Quantity',
-              '${record.quantity ?? record.harvestQuantity} ${record.unit ?? 'kg'}',
-            ),
+            _buildDetailRow('Quantity',
+                '${record.quantity ?? record.harvestQuantity} ${record.unit ?? 'kg'}'),
           ],
-          _buildDetailRow(
-            'Date',
-            '${record.date.day}/${record.date.month}/${record.date.year}',
-          ),
+          _buildDetailRow('Date',
+              '${record.date.day}/${record.date.month}/${record.date.year}'),
           if (record.notes?.isNotEmpty ?? false) ...[
             const SizedBox(height: 16),
             const Text('Notes', style: TextStyle(fontWeight: FontWeight.bold)),

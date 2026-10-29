@@ -17,28 +17,20 @@ void main() {
       bytes: Uint8List.fromList([1, 2, 3]),
       contentType: 'image/png',
     );
-    expect(
-      () => ProfilePhotoValidator.validate(photo),
-      throwsA(isA<ProfilePhotoException>()),
-    );
+    expect(() => ProfilePhotoValidator.validate(photo),
+        throwsA(isA<ProfilePhotoException>()));
   });
 
   test('recognizes PNG and WebP signatures without trusting a filename', () {
     expect(
-      ProfilePhotoValidator.inferContentType(
-        Uint8List.fromList(
+        ProfilePhotoValidator.inferContentType(Uint8List.fromList(
           [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a],
-        ),
-      ),
-      'image/png',
-    );
+        )),
+        'image/png');
     expect(
-      ProfilePhotoValidator.inferContentType(
-        Uint8List.fromList(
+        ProfilePhotoValidator.inferContentType(Uint8List.fromList(
           [0x52, 0x49, 0x46, 0x46, 0, 0, 0, 0, 0x57, 0x45, 0x42, 0x50],
-        ),
-      ),
-      'image/webp',
-    );
+        )),
+        'image/webp');
   });
 }

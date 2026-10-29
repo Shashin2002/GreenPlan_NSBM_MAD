@@ -19,59 +19,40 @@ void main() {
     for (final size in [
       const Size(1920, 1080),
       const Size(768, 1024),
-      const Size(360, 800),
+      const Size(360, 800)
     ]) {
       tester.view.physicalSize = size;
       for (final income in [true, false]) {
-        await tester.pumpWidget(
-          MaterialApp(
+        await tester.pumpWidget(MaterialApp(
             home: Builder(
-              builder: (context) => Scaffold(
-                body: TextButton(
-                  onPressed: () => Navigator.push<void>(
-                    context,
-                    MaterialPageRoute<void>(
-                      builder: (_) => income
-                          ? const IncomeTrackerPage()
-                          : const CostAnalysisPage(),
-                    ),
-                  ),
-                  child: const Text('Open Home shortcut'),
-                ),
-              ),
-            ),
-          ),
-        );
+                builder: (context) => Scaffold(
+                      body: TextButton(
+                          onPressed: () => Navigator.push<void>(
+                              context,
+                              MaterialPageRoute<void>(
+                                  builder: (_) => income
+                                      ? const IncomeTrackerPage()
+                                      : const CostAnalysisPage())),
+                          child: const Text('Open Home shortcut')),
+                    ))));
         await tester.tap(find.text('Open Home shortcut'));
         await tester.pumpAndSettle();
+        expect(find.text(income ? 'Income Tracker' : 'Cost Analysis'),
+            findsOneWidget);
         expect(
-          find.text(income ? 'Income Tracker' : 'Cost Analysis'),
-          findsOneWidget,
-        );
-        expect(
-          find.text(
-            income ? 'All sales & earnings' : 'Estimate plan profitability',
-          ),
-          findsOneWidget,
-        );
+            find.text(income
+                ? 'All sales & earnings'
+                : 'Estimate plan profitability'),
+            findsOneWidget);
         expect(find.text('Designer'), findsNothing);
         final export = find.text(income ? 'Export report' : 'Export PDF Plan');
-        await tester.scrollUntilVisible(
-          export,
-          400,
-          scrollable: find.byType(Scrollable).first,
-        );
-        expect(
-          tester.takeException(),
-          isNull,
-          reason: '${size.width}px ${income ? 'income' : 'costs'}',
-        );
+        await tester.scrollUntilVisible(export, 400,
+            scrollable: find.byType(Scrollable).first);
+        expect(tester.takeException(), isNull,
+            reason: '${size.width}px ${income ? 'income' : 'costs'}');
 
-        await tester.scrollUntilVisible(
-          find.byTooltip('Back'),
-          -400,
-          scrollable: find.byType(Scrollable).first,
-        );
+        await tester.scrollUntilVisible(find.byTooltip('Back'), -400,
+            scrollable: find.byType(Scrollable).first);
         await tester.tap(find.byTooltip('Back'));
         await tester.pumpAndSettle();
         expect(find.text('Open Home shortcut'), findsOneWidget);
@@ -87,41 +68,29 @@ void main() {
     for (final size in [
       const Size(1920, 1000),
       const Size(768, 1024),
-      const Size(360, 800),
+      const Size(360, 800)
     ]) {
       tester.view.physicalSize = size;
-      await tester.pumpWidget(
-        MaterialApp(
+      await tester.pumpWidget(MaterialApp(
           home: Scaffold(
-            body: const FinancePage(
-              owner: 'responsive-test',
-              embedded: true,
-              dashboardOnly: true,
-            ),
-            bottomNavigationBar: SizedBox(
-              height: 80,
-              child: Row(
-                children: [
-                  for (final label in [
-                    'Home',
-                    'Crops',
-                    'Add',
-                    'Analytics',
-                    'Profile',
-                  ])
-                    Expanded(child: Text(label)),
-                ],
-              ),
-            ),
-          ),
-        ),
-      );
+        body: const FinancePage(
+            owner: 'responsive-test', embedded: true, dashboardOnly: true),
+        bottomNavigationBar: SizedBox(
+            height: 80,
+            child: Row(children: [
+              for (final label in [
+                'Home',
+                'Crops',
+                'Add',
+                'Analytics',
+                'Profile'
+              ])
+                Expanded(child: Text(label)),
+            ])),
+      )));
       await tester.pumpAndSettle();
-      await tester.scrollUntilVisible(
-        find.text('TOTAL YIELD'),
-        200,
-        scrollable: find.byType(Scrollable).first,
-      );
+      await tester.scrollUntilVisible(find.text('TOTAL YIELD'), 200,
+          scrollable: find.byType(Scrollable).first);
       if (size.width >= 900) {
         final first = tester.getTopLeft(find.text('TOTAL YIELD'));
         final last = tester.getTopLeft(find.text('LOSSES'));
@@ -134,11 +103,8 @@ void main() {
   });
   testWidgets('dashboard addition hides the separate finance navigation',
       (tester) async {
-    await tester.pumpWidget(
-      const MaterialApp(
-        home: FinancePage(owner: 'dashboard-test', dashboardOnly: true),
-      ),
-    );
+    await tester.pumpWidget(const MaterialApp(
+        home: FinancePage(owner: 'dashboard-test', dashboardOnly: true)));
     await tester.pumpAndSettle();
     expect(find.text('Your farm performance'), findsOneWidget);
     expect(find.text('Income'), findsNothing);
@@ -157,11 +123,8 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Your farm performance'), findsOneWidget);
     for (final filter in ['This month', 'Season', 'Year', 'This week']) {
-      await tester.scrollUntilVisible(
-        find.text(filter),
-        -400,
-        scrollable: find.byType(Scrollable).first,
-      );
+      await tester.scrollUntilVisible(find.text(filter), -400,
+          scrollable: find.byType(Scrollable).first);
       await tester.tap(find.text(filter));
       await tester.pumpAndSettle();
     }
@@ -170,25 +133,16 @@ void main() {
     final store = FinanceStore('test');
     await store.load();
     await tester.pumpWidget(MaterialApp(home: BuyerForm(store: store)));
-    await tester.scrollUntilVisible(
-      find.text('Save buyer'),
-      500,
-      scrollable: find.byType(Scrollable).first,
-    );
+    await tester.scrollUntilVisible(find.text('Save buyer'), 500,
+        scrollable: find.byType(Scrollable).first);
     await tester.tap(find.text('Save buyer'));
     await tester.pumpAndSettle();
     expect(store.buyers, isEmpty);
-    await tester.scrollUntilVisible(
-      find.byType(TextFormField).first,
-      -500,
-      scrollable: find.byType(Scrollable).first,
-    );
+    await tester.scrollUntilVisible(find.byType(TextFormField).first, -500,
+        scrollable: find.byType(Scrollable).first);
     await tester.enterText(find.byType(TextFormField).first, 'Kandy Market');
-    await tester.scrollUntilVisible(
-      find.text('Save buyer'),
-      500,
-      scrollable: find.byType(Scrollable).first,
-    );
+    await tester.scrollUntilVisible(find.text('Save buyer'), 500,
+        scrollable: find.byType(Scrollable).first);
     await tester.tap(find.text('Save buyer'));
     await tester.pumpAndSettle();
     expect(store.buyers.single['name'], 'Kandy Market');

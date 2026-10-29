@@ -8,30 +8,21 @@ const financeMuted = Color(0xFF929CAF);
 
 /// Uses the parent panel's available width, including when embedded in Home.
 class FinanceResponsiveGrid extends StatelessWidget {
-  const FinanceResponsiveGrid({
-    required this.children,
-    super.key,
-    this.metrics = false,
-  });
+  const FinanceResponsiveGrid(
+      {required this.children, super.key, this.metrics = false});
   final List<Widget> children;
   final bool metrics;
   @override
-  Widget build(BuildContext context) => LayoutBuilder(
-        builder: (context, constraints) {
-          final columns = metrics
-              ? (constraints.maxWidth >= 900 ? 4 : 2)
-              : (constraints.maxWidth >= 800 ? 2 : 1);
-          final width = (constraints.maxWidth - (columns - 1) * 16) / columns;
-          return Wrap(
-            spacing: 16,
-            runSpacing: 4,
-            children: [
-              for (final child in children)
-                SizedBox(width: width, child: child),
-            ],
-          );
-        },
-      );
+  Widget build(BuildContext context) =>
+      LayoutBuilder(builder: (context, constraints) {
+        final columns = metrics
+            ? (constraints.maxWidth >= 900 ? 4 : 2)
+            : (constraints.maxWidth >= 800 ? 2 : 1);
+        final width = (constraints.maxWidth - (columns - 1) * 16) / columns;
+        return Wrap(spacing: 16, runSpacing: 4, children: [
+          for (final child in children) SizedBox(width: width, child: child),
+        ]);
+      });
 }
 
 String money(num value) => 'Rs. ${NumberFormat('#,##0.##').format(value)}';
@@ -139,14 +130,12 @@ Widget financeButton(
                     const SizedBox(width: 8),
                   ],
                   Flexible(
-                    child: FittedBox(
-                      fit: BoxFit.scaleDown,
-                      child: Text(
-                        label,
-                        style: const TextStyle(fontWeight: FontWeight.w800),
-                      ),
-                    ),
-                  ),
+                      child: FittedBox(
+                          fit: BoxFit.scaleDown,
+                          child: Text(
+                            label,
+                            style: const TextStyle(fontWeight: FontWeight.w800),
+                          ))),
                 ],
               ),
             ),
@@ -241,19 +230,17 @@ class FinanceBars extends StatelessWidget {
                         ),
                         const SizedBox(height: 10),
                         SizedBox(
-                          height: 14,
-                          width: double.infinity,
-                          child: FittedBox(
-                            fit: BoxFit.scaleDown,
-                            child: Text(
-                              labels[i],
-                              style: const TextStyle(
-                                fontSize: 10,
-                                color: financeMuted,
-                              ),
-                            ),
-                          ),
-                        ),
+                            height: 14,
+                            width: double.infinity,
+                            child: FittedBox(
+                                fit: BoxFit.scaleDown,
+                                child: Text(
+                                  labels[i],
+                                  style: const TextStyle(
+                                    fontSize: 10,
+                                    color: financeMuted,
+                                  ),
+                                ))),
                       ],
                     ),
                   ),
@@ -294,8 +281,7 @@ class FinanceFormShell extends StatelessWidget {
               minimumSize: const Size(double.infinity, 54),
               side: const BorderSide(color: Color(0xFFD1F8DD)),
               shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(18),
-              ),
+                  borderRadius: BorderRadius.circular(18)),
             ),
           ),
         ),

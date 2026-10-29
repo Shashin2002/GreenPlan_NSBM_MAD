@@ -1,19 +1,15 @@
 import 'dart:convert';
-
 import 'package:flutter/material.dart';
-import 'package:flutter_dotenv/flutter_dotenv.dart';
-import 'package:geolocator/geolocator.dart';
-import 'package:google_generative_ai/google_generative_ai.dart';
 import 'package:http/http.dart' as http;
+import 'package:geolocator/geolocator.dart';
 import 'package:provider/provider.dart';
-import 'package:smart_gebere/core/services/ai_client.dart';
-import 'package:smart_gebere/core/services/ai_guidance.dart';
-
-import '../../core/services/ai_reliability.dart';
-import '../../core/services/connectivity_service.dart';
+import 'package:google_generative_ai/google_generative_ai.dart';
+import 'package:flutter_dotenv/flutter_dotenv.dart';
 import '../../core/services/offline_storage.dart';
-import '../../l10n/app_localizations.dart';
+import '../../core/services/connectivity_service.dart';
+import '../../core/services/ai_reliability.dart';
 import '../../settings/app_settings.dart';
+import '../../l10n/app_localizations.dart';
 
 class WeatherAdvisorPage extends StatefulWidget {
   const WeatherAdvisorPage({super.key});
@@ -42,13 +38,8 @@ class _WeatherAdvisorPageState extends State<WeatherAdvisorPage> {
   Future<void> _initializeModel() async {
     final apiKey = dotenv.env['GEMINI_API_KEY'];
     if (apiKey != null && apiKey.isNotEmpty) {
-      final modelName = dotenv.env['GEMINI_MODEL'] ?? 'gemini-3.1-flash-lite';
-      _model = GenerativeModel(
-        systemInstruction: Content.text(agriculturalAIGuidance),
-        httpClient: AIClient(),
-        model: modelName,
-        apiKey: apiKey,
-      );
+      final modelName = dotenv.env['GEMINI_MODEL'] ?? 'gemini-1.5-flash';
+      _model = GenerativeModel(model: modelName, apiKey: apiKey);
     }
   }
 
@@ -93,7 +84,7 @@ class _WeatherAdvisorPageState extends State<WeatherAdvisorPage> {
 
   Future<void> _getLocation() async {
     try {
-      final serviceEnabled = await Geolocator.isLocationServiceEnabled();
+      final bool serviceEnabled = await Geolocator.isLocationServiceEnabled();
       if (!serviceEnabled) {
         throw Exception('Location services disabled');
       }
@@ -351,11 +342,9 @@ Return ONLY the JSON array.
         setState(() {
           _advice = parsed
               .whereType<Map>()
-              .map(
-                (advice) => FarmingAdvice.fromJson(
-                  Map<String, dynamic>.from(advice),
-                ),
-              )
+              .map((advice) => FarmingAdvice.fromJson(
+                    Map<String, dynamic>.from(advice),
+                  ))
               .toList();
         });
       }
@@ -438,7 +427,7 @@ Return ONLY the JSON array.
         borderRadius: BorderRadius.circular(20),
         boxShadow: [
           BoxShadow(
-            color: const Color(0xFF0277BD).withValues(alpha: 0.3),
+            color: const Color(0xFF0277BD).withOpacity(0.3),
             blurRadius: 15,
             offset: const Offset(0, 5),
           ),
@@ -485,7 +474,7 @@ Return ONLY the JSON array.
               Icon(
                 _getWeatherIcon((weatherCode as num?)?.toInt() ?? 0),
                 size: 80,
-                color: Colors.white.withValues(alpha: 0.9),
+                color: Colors.white.withOpacity(0.9),
               ),
             ],
           ),
@@ -557,9 +546,9 @@ Return ONLY the JSON array.
       margin: const EdgeInsets.only(bottom: 12),
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: alert.color.withValues(alpha: 0.1),
+        color: alert.color.withOpacity(0.1),
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: alert.color.withValues(alpha: 0.3)),
+        border: Border.all(color: alert.color.withOpacity(0.3)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -604,8 +593,7 @@ Return ONLY the JSON array.
                 children: [
                   Text('• ', style: TextStyle(color: alert.color)),
                   Expanded(
-                    child: Text(a, style: const TextStyle(fontSize: 13)),
-                  ),
+                      child: Text(a, style: const TextStyle(fontSize: 13))),
                 ],
               ),
             ),
@@ -646,7 +634,7 @@ Return ONLY the JSON array.
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
       child: ListTile(
         leading: CircleAvatar(
-          backgroundColor: const Color(0xFF4CAF50).withValues(alpha: 0.1),
+          backgroundColor: const Color(0xFF4CAF50).withOpacity(0.1),
           child: Icon(advice.iconData, color: const Color(0xFF4CAF50)),
         ),
         title: Text(
@@ -707,7 +695,7 @@ Return ONLY the JSON array.
         borderRadius: BorderRadius.circular(16),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withValues(alpha: 0.05),
+            color: Colors.black.withOpacity(0.05),
             blurRadius: 10,
           ),
         ],

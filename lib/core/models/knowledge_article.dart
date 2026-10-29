@@ -10,12 +10,12 @@ class KnowledgeArticle {
     required this.contentOm,
     required this.category,
     required this.tags,
-    required this.createdAt,
-    required this.updatedAt,
     this.imageUrl,
     this.videoUrl,
     this.viewCount = 0,
     this.isFeatured = false,
+    required this.createdAt,
+    required this.updatedAt,
   });
 
   factory KnowledgeArticle.fromJson(Map<String, dynamic> json) {

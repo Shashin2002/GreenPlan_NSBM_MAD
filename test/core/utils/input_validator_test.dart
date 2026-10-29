@@ -55,14 +55,10 @@ void main() {
       });
 
       test('should return medium for moderate passwords', () {
-        expect(
-          validator.getPasswordStrength('Password1'),
-          PasswordStrength.medium,
-        );
-        expect(
-          validator.getPasswordStrength('abcdefgh12'),
-          PasswordStrength.medium,
-        );
+        expect(validator.getPasswordStrength('Password1'),
+            PasswordStrength.medium);
+        expect(validator.getPasswordStrength('abcdefgh12'),
+            PasswordStrength.medium);
       });
 
       test('should return strong for complex passwords', () {
@@ -104,14 +100,10 @@ void main() {
       test('should return false for invalid phone numbers', () {
         expect(validator.isValidEthiopianPhone(''), isFalse);
         expect(validator.isValidEthiopianPhone('123'), isFalse);
-        expect(
-          validator.isValidEthiopianPhone('0511234567'),
-          isFalse,
-        ); // 05 not valid
-        expect(
-          validator.isValidEthiopianPhone('911234567890'),
-          isFalse,
-        ); // too long
+        expect(validator.isValidEthiopianPhone('0511234567'),
+            isFalse); // 05 not valid
+        expect(validator.isValidEthiopianPhone('911234567890'),
+            isFalse); // too long
       });
     });
 
@@ -120,9 +112,7 @@ void main() {
         expect(validator.formatEthiopianPhone('0911234567'), '+251911234567');
         expect(validator.formatEthiopianPhone('911234567'), '+251911234567');
         expect(
-          validator.formatEthiopianPhone('+251911234567'),
-          '+251911234567',
-        );
+            validator.formatEthiopianPhone('+251911234567'), '+251911234567');
       });
     });
 
@@ -156,10 +146,8 @@ void main() {
       test('should return false for coordinates outside Ethiopia', () {
         expect(validator.isInEthiopia(0, 0), isFalse);
         expect(validator.isInEthiopia(51.5, -0.12), isFalse); // London
-        expect(
-          validator.isInEthiopia(-1.28, 36.82),
-          isFalse,
-        ); // Nairobi (close but outside)
+        expect(validator.isInEthiopia(-1.28, 36.82),
+            isFalse); // Nairobi (close but outside)
       });
     });
 

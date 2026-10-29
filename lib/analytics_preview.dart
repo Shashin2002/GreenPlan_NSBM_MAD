@@ -11,12 +11,10 @@ Future<void> main() async {
     await store.seedDemo();
   }
   store.dispose();
-  runApp(
-    MaterialApp(
-      debugShowCheckedModeBanner: false,
-      title: 'GreenPlan Analytics Preview',
-      theme: ThemeData(useMaterial3: true, fontFamily: 'Arial'),
-      home: const FinancePage(owner: 'analytics-preview', dashboardOnly: true),
-    ),
-  );
+  runApp(MaterialApp(
+    debugShowCheckedModeBanner: false,
+    title: 'GreenPlan Analytics Preview',
+    theme: ThemeData(useMaterial3: true, fontFamily: 'Arial'),
+    home: const FinancePage(owner: 'analytics-preview', dashboardOnly: true),
+  ));
 }

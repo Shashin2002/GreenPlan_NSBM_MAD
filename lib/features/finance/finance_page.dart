@@ -15,20 +15,14 @@ class IncomeTrackerPage extends StatelessWidget {
   const IncomeTrackerPage({super.key});
   @override
   Widget build(BuildContext context) => const FinancePage(
-        initialView: FinanceView.income,
-        embedded: true,
-        singleView: true,
-      );
+      initialView: FinanceView.income, embedded: true, singleView: true);
 }
 
 class CostAnalysisPage extends StatelessWidget {
   const CostAnalysisPage({super.key});
   @override
   Widget build(BuildContext context) => const FinancePage(
-        initialView: FinanceView.costs,
-        embedded: true,
-        singleView: true,
-      );
+      initialView: FinanceView.costs, embedded: true, singleView: true);
 }
 
 class FinancePage extends StatefulWidget {
@@ -242,10 +236,9 @@ class _FinancePageState extends State<FinancePage> {
           child: Center(
             child: ConstrainedBox(
               constraints: BoxConstraints(
-                maxWidth: widget.dashboardOnly || widget.embedded
-                    ? double.infinity
-                    : 560,
-              ),
+                  maxWidth: widget.dashboardOnly || widget.embedded
+                      ? double.infinity
+                      : 560),
               child: loading
                   ? const Center(child: CircularProgressIndicator())
                   : error != null
@@ -274,13 +267,10 @@ class _FinancePageState extends State<FinancePage> {
                                 if (widget.embedded &&
                                     Navigator.canPop(context))
                                   IconButton(
-                                    tooltip: 'Back',
-                                    onPressed: () => Navigator.pop(context),
-                                    icon: const Icon(
-                                      Icons.arrow_back,
-                                      color: financeGreen,
-                                    ),
-                                  ),
+                                      tooltip: 'Back',
+                                      onPressed: () => Navigator.pop(context),
+                                      icon: const Icon(Icons.arrow_back,
+                                          color: financeGreen)),
                                 Container(
                                   width: 46,
                                   height: 46,
@@ -462,20 +452,16 @@ class _FinancePageState extends State<FinancePage> {
                             const SizedBox(height: 8),
                             if (!widget.dashboardOnly) management(),
                             if (widget.dashboardOnly)
-                              Wrap(
-                                alignment: WrapAlignment.center,
-                                children: [
-                                  TextButton(
+                              Wrap(alignment: WrapAlignment.center, children: [
+                                TextButton(
                                     onPressed: importRecords,
-                                    child: const Text('Import farm records'),
-                                  ),
-                                  TextButton(
+                                    child: const Text('Import farm records')),
+                                TextButton(
                                     onPressed: () =>
                                         financeEditor(context, store, 'Plan'),
-                                    child: const Text('Edit farm observations'),
-                                  ),
-                                ],
-                              ),
+                                    child:
+                                        const Text('Edit farm observations')),
+                              ]),
                           ],
                         ),
             ),
@@ -663,172 +649,142 @@ class _FinancePageState extends State<FinancePage> {
         (s) => setState(() => period = s),
       ),
       const SizedBox(height: 12),
-      FinanceResponsiveGrid(
-        metrics: true,
-        children: [
-          metric(
-            '🌾',
-            'TOTAL YIELD',
-            '${NumberFormat('0.#').format(yield)} kg',
+      FinanceResponsiveGrid(metrics: true, children: [
+        metric('🌾', 'TOTAL YIELD', '${NumberFormat('0.#').format(yield)} kg',
             trend,
-            green: true,
-          ),
-          metric(
-            'Rs',
-            'REVENUE',
-            compactMoney(earned),
-            '${sales.length} recorded sales',
-          ),
-          metric(
+            green: true),
+        metric('Rs', 'REVENUE', compactMoney(earned),
+            '${sales.length} recorded sales'),
+        metric(
             '🪴',
             'ACTIVE PLANTS',
             '${FinanceStore.number(store.plan['plants']).toInt()}',
-            'Current plan - all periods',
-          ),
-          metric(
-            'kg',
-            'LOSSES',
-            '${FinanceStore.number(store.plan['loss'])} kg',
-            'Current cycle - recorded loss',
-          ),
-        ],
-      ),
-      FinanceResponsiveGrid(
-        children: [
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
+            'Current plan - all periods'),
+        metric('kg', 'LOSSES', '${FinanceStore.number(store.plan['loss'])} kg',
+            'Current cycle - recorded loss'),
+      ]),
+      FinanceResponsiveGrid(children: [
+        Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Expanded(child: financeTitle('Yield trend')),
-                  muted(period == 'This week' ? 'Daily' : 'By period'),
-                ],
-              ),
-              FinanceBars(
-                values: values,
-                labels: labels,
-                footer: smallRow(
-                  best == 0
-                      ? 'No harvests in this period'
-                      : 'Best: ${labels[values.indexOf(best)]} • ${best.toStringAsFixed(1)} kg',
-                  'Avg: ${(values.fold<double>(0, (a, b) => a + b) / values.length).toStringAsFixed(1)} kg',
+              Expanded(child: financeTitle('Yield trend')),
+              muted(period == 'This week' ? 'Daily' : 'By period'),
+            ],
+          ),
+          FinanceBars(
+            values: values,
+            labels: labels,
+            footer: smallRow(
+              best == 0
+                  ? 'No harvests in this period'
+                  : 'Best: ${labels[values.indexOf(best)]} • ${best.toStringAsFixed(1)} kg',
+              'Avg: ${(values.fold<double>(0, (a, b) => a + b) / values.length).toStringAsFixed(1)} kg',
+            ),
+          )
+        ]),
+        Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          financeTitle('Cost vs revenue'),
+          profitCard(cost, earned)
+        ]),
+        Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          financeTitle('Top performing crops'),
+          FinanceCard(
+            padding: 0,
+            child: ranked.isEmpty
+                ? const Padding(
+                    padding: EdgeInsets.all(20),
+                    child: Text('Add harvest records to compare crops.'),
+                  )
+                : Column(
+                    children: ranked.map((e) {
+                      final cropSales =
+                          sales.where((s) => s['crop'] == e.key).toList();
+                      return dataTile(
+                        cropEmoji(e.key),
+                        e.key,
+                        '${e.value.toStringAsFixed(1)} kg • ${compactMoney(revenue(cropSales))} revenue',
+                        '${yield == 0 ? 0 : (e.value / yield * 100).round()}%',
+                        subtitleRight: 'of total',
+                      );
+                    }).toList(),
+                  ),
+          )
+        ]),
+        Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          FinanceCard(
+            color: financeGreen,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const Text(
+                  'FARM HEALTH SCORE',
+                  style: TextStyle(
+                    color: Colors.white,
+                    fontSize: 11,
+                    fontWeight: FontWeight.bold,
+                  ),
                 ),
-              ),
-            ],
-          ),
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              financeTitle('Cost vs revenue'),
-              profitCard(cost, earned),
-            ],
-          ),
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              financeTitle('Top performing crops'),
-              FinanceCard(
-                padding: 0,
-                child: ranked.isEmpty
-                    ? const Padding(
-                        padding: EdgeInsets.all(20),
-                        child: Text('Add harvest records to compare crops.'),
-                      )
-                    : Column(
-                        children: ranked.map((e) {
-                          final cropSales =
-                              sales.where((s) => s['crop'] == e.key).toList();
-                          return dataTile(
-                            cropEmoji(e.key),
-                            e.key,
-                            '${e.value.toStringAsFixed(1)} kg • ${compactMoney(revenue(cropSales))} revenue',
-                            '${yield == 0 ? 0 : (e.value / yield * 100).round()}%',
-                            subtitleRight: 'of total',
-                          );
-                        }).toList(),
-                      ),
-              ),
-            ],
-          ),
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              FinanceCard(
-                color: financeGreen,
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    const Text(
-                      'FARM HEALTH SCORE',
-                      style: TextStyle(
-                        color: Colors.white,
-                        fontSize: 11,
-                        fontWeight: FontWeight.bold,
-                      ),
-                    ),
-                    const SizedBox(height: 10),
-                    Text(
-                      store.plan['health'] == null
-                          ? '— / 10'
-                          : '${FinanceStore.number(store.plan['health']).toStringAsFixed(1)} / 10',
-                      style: const TextStyle(
-                        color: Colors.white,
-                        fontSize: 38,
-                        fontWeight: FontWeight.w800,
-                      ),
-                    ),
-                    const Text(
-                      'Observed score • edit in Farm plan. Recorded by you, not an automated diagnosis.',
-                      style: TextStyle(color: Color(0xFFD5EAD7), fontSize: 12),
-                    ),
-                    const SizedBox(height: 12),
-                    LinearProgressIndicator(
-                      value: FinanceStore.number(store.plan['health']) / 10,
-                      color: Colors.white,
-                      backgroundColor: const Color(0xFF5C9C60),
-                    ),
-                  ],
+                const SizedBox(height: 10),
+                Text(
+                  store.plan['health'] == null
+                      ? '— / 10'
+                      : '${FinanceStore.number(store.plan['health']).toStringAsFixed(1)} / 10',
+                  style: const TextStyle(
+                    color: Colors.white,
+                    fontSize: 38,
+                    fontWeight: FontWeight.w800,
+                  ),
                 ),
-              ),
-              FinanceCard(
-                color: const Color(0xFFFFFAE8),
-                child: Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    const Text('🤖'),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          const Text(
-                            'Farm insight',
-                            style: TextStyle(
-                              color: Color(0xFFAA4D12),
-                              fontWeight: FontWeight.w800,
-                            ),
-                          ),
-                          const SizedBox(height: 6),
-                          Text(
-                            ranked.isEmpty
-                                ? 'Log harvests and sales to discover your best performing crops.'
-                                : '${ranked.first.key} leads this period with ${ranked.first.value.toStringAsFixed(1)} kg harvested. ${earned >= cost ? 'Recorded revenue covers recorded costs.' : 'Recorded costs exceed revenue this period.'}',
-                            style: const TextStyle(
-                              color: Color(0xFFB76522),
-                              fontSize: 12,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ],
+                const Text(
+                  'Observed score • edit in Farm plan. Recorded by you, not an automated diagnosis.',
+                  style: TextStyle(color: Color(0xFFD5EAD7), fontSize: 12),
                 ),
-              ),
-            ],
+                const SizedBox(height: 12),
+                LinearProgressIndicator(
+                  value: FinanceStore.number(store.plan['health']) / 10,
+                  color: Colors.white,
+                  backgroundColor: const Color(0xFF5C9C60),
+                ),
+              ],
+            ),
           ),
-        ],
-      ),
+          FinanceCard(
+            color: const Color(0xFFFFFAE8),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const Text('🤖'),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      const Text(
+                        'Farm insight',
+                        style: TextStyle(
+                          color: Color(0xFFAA4D12),
+                          fontWeight: FontWeight.w800,
+                        ),
+                      ),
+                      const SizedBox(height: 6),
+                      Text(
+                        ranked.isEmpty
+                            ? 'Log harvests and sales to discover your best performing crops.'
+                            : '${ranked.first.key} leads this period with ${ranked.first.value.toStringAsFixed(1)} kg harvested. ${earned >= cost ? 'Recorded revenue covers recorded costs.' : 'Recorded costs exceed revenue this period.'}',
+                        style: const TextStyle(
+                          color: Color(0xFFB76522),
+                          fontSize: 12,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          )
+        ]),
+      ]),
     ];
   }
 
@@ -1072,229 +1028,216 @@ class _FinancePageState extends State<FinancePage> {
       (i) => DateTime(DateTime.now().year, DateTime.now().month - i),
     );
     return [
-      FinanceResponsiveGrid(
-        children: [
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              FinanceCard(
-                color: financeGreen,
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      'TOTAL EARNINGS • ${DateFormat('MMMM yyyy').format(month).toUpperCase()}',
-                      style: const TextStyle(
-                        color: Colors.white,
-                        fontSize: 11,
-                        fontWeight: FontWeight.bold,
-                      ),
+      FinanceResponsiveGrid(children: [
+        Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          FinanceCard(
+            color: financeGreen,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'TOTAL EARNINGS • ${DateFormat('MMMM yyyy').format(month).toUpperCase()}',
+                  style: const TextStyle(
+                    color: Colors.white,
+                    fontSize: 11,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+                const SizedBox(height: 14),
+                FittedBox(
+                  child: Text(
+                    money(total),
+                    style: const TextStyle(
+                      color: Colors.white,
+                      fontSize: 40,
+                      fontWeight: FontWeight.w800,
                     ),
-                    const SizedBox(height: 14),
-                    FittedBox(
-                      child: Text(
-                        money(total),
-                        style: const TextStyle(
-                          color: Colors.white,
-                          fontSize: 40,
-                          fontWeight: FontWeight.w800,
+                  ),
+                ),
+                const SizedBox(height: 10),
+                Text(
+                  prev == 0
+                      ? 'No paid income in previous month'
+                      : '${((total / prev - 1) * 100).toStringAsFixed(0)}% vs last month',
+                  style:
+                      const TextStyle(color: Color(0xFFD1EBD4), fontSize: 12),
+                ),
+                const SizedBox(height: 22),
+                Row(
+                  children: [
+                    for (final entry in {
+                      'CROPS': revenue(sales),
+                      'PENDING': pending,
+                      'COSTS': sum(expenses, 'amount'),
+                    }.entries)
+                      Expanded(
+                        child: Container(
+                          margin: const EdgeInsets.symmetric(horizontal: 3),
+                          padding: const EdgeInsets.all(10),
+                          decoration: BoxDecoration(
+                            color: Colors.white.withValues(alpha: .17),
+                            borderRadius: BorderRadius.circular(16),
+                          ),
+                          child: Column(
+                            children: [
+                              Text(
+                                entry.key,
+                                style: const TextStyle(
+                                  color: Colors.white,
+                                  fontSize: 9,
+                                ),
+                              ),
+                              const SizedBox(height: 5),
+                              FittedBox(
+                                child: Text(
+                                  compactMoney(entry.value),
+                                  style: const TextStyle(
+                                    color: Colors.white,
+                                    fontWeight: FontWeight.w800,
+                                    fontSize: 16,
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
                         ),
                       ),
-                    ),
-                    const SizedBox(height: 10),
-                    Text(
-                      prev == 0
-                          ? 'No paid income in previous month'
-                          : '${((total / prev - 1) * 100).toStringAsFixed(0)}% vs last month',
-                      style: const TextStyle(
-                          color: Color(0xFFD1EBD4), fontSize: 12),
-                    ),
-                    const SizedBox(height: 22),
-                    Row(
-                      children: [
-                        for (final entry in {
-                          'CROPS': revenue(sales),
-                          'PENDING': pending,
-                          'COSTS': sum(expenses, 'amount'),
-                        }.entries)
-                          Expanded(
-                            child: Container(
-                              margin: const EdgeInsets.symmetric(horizontal: 3),
-                              padding: const EdgeInsets.all(10),
-                              decoration: BoxDecoration(
-                                color: Colors.white.withValues(alpha: .17),
-                                borderRadius: BorderRadius.circular(16),
-                              ),
-                              child: Column(
-                                children: [
-                                  Text(
-                                    entry.key,
-                                    style: const TextStyle(
-                                      color: Colors.white,
-                                      fontSize: 9,
-                                    ),
-                                  ),
-                                  const SizedBox(height: 5),
-                                  FittedBox(
-                                    child: Text(
-                                      compactMoney(entry.value),
-                                      style: const TextStyle(
-                                        color: Colors.white,
-                                        fontWeight: FontWeight.w800,
-                                        fontSize: 16,
-                                      ),
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ),
-                          ),
-                      ],
-                    ),
                   ],
                 ),
-              ),
-              Row(
-                children: [
-                  Expanded(
-                    child: pills(
-                      months.map((m) => DateFormat('MMM').format(m)).toList(),
-                      DateFormat('MMM').format(month),
-                      (s) => setState(
-                        () => month = months.firstWhere(
-                            (m) => DateFormat('MMM').format(m) == s),
-                      ),
-                    ),
-                  ),
-                  IconButton(
-                    tooltip: 'Choose month',
-                    onPressed: () async {
-                      final d = await showDatePicker(
-                        context: context,
-                        initialDate: month,
-                        firstDate: DateTime(2000),
-                        lastDate: DateTime.now(),
-                      );
-                      if (d != null && mounted) {
-                        setState(() => month = DateTime(d.year, d.month));
-                      }
-                    },
-                    icon: const Icon(Icons.calendar_month, size: 20),
-                  ),
-                ],
-              ),
-              financeTitle('Weekly earnings'),
-              FinanceBars(
-                values: weeks,
-                labels: const ['W1', 'W2', 'W3', 'W4'],
-                footer: smallRow(
-                  best == 0
-                      ? 'No paid sales'
-                      : 'Best week: W${weeks.indexOf(best) + 1} • ${compactMoney(best)}',
-                  'Avg: ${compactMoney(total / 4)}',
-                ),
-              ),
-            ],
-          ),
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              financeTitle('Recent sales'),
-              FinanceCard(
-                padding: 0,
-                child: recent.isEmpty
-                    ? const Padding(
-                        padding: EdgeInsets.all(20),
-                        child: Text('No transactions for this month.'),
-                      )
-                    : Column(
-                        children: recent
-                            .take(showAllTransactions ? recent.length : 4)
-                            .map((r) {
-                          final sale = r['isSale'] == true;
-                          return dataTile(
-                            sale ? cropEmoji(r['crop'] as String) : '🧪',
-                            sale
-                                ? '${r['crop']} • ${r['weight']} kg'
-                                : r['description'] as String,
-                            '${DateFormat('MMM d').format(DateTime.parse(r['date'] as String))} • ${sale ? store.buyerName(r['buyerId']) : r['category']}',
-                            '${sale ? '+' : '−'}${money(sale ? FinanceStore.amount(r) : FinanceStore.number(r['amount']))}',
-                            subtitleRight: sale
-                                ? (r['status'] == 'Paid now'
-                                    ? 'PAID'
-                                    : (r['status'] as String).toUpperCase())
-                                : null,
-                            rightColor: sale ? financeGreen : Colors.redAccent,
-                            onTap: sale ? () => saleDetails(r) : null,
-                          );
-                        }).toList(),
-                      ),
-              ),
-              if (recent.length > 4)
-                TextButton(
-                  onPressed: () => setState(
-                      () => showAllTransactions = !showAllTransactions),
-                  child: Text(
-                    showAllTransactions
-                        ? 'Show recent only'
-                        : 'View all ${recent.length} transactions',
-                  ),
-                ),
-              if (drafts.isNotEmpty) ...[
-                financeTitle('Drafts'),
-                FinanceCard(
-                  padding: 0,
-                  child: Column(
-                    children: drafts
-                        .map(
-                          (s) => dataTile(
-                            cropEmoji(s['crop'] as String),
-                            '${s['crop']} • ${s['weight']} kg',
-                            'Tap to resume draft',
-                            money(FinanceStore.amount(s)),
-                            onTap: () => addSale(s),
-                          ),
-                        )
-                        .toList(),
-                  ),
-                ),
               ],
-              financeTitle('Top buyers'),
-              if (ranked.isEmpty)
-                const FinanceCard(
-                  child: Text('Buyer rankings appear after your first sale.'),
+            ),
+          ),
+          Row(
+            children: [
+              Expanded(
+                child: pills(
+                  months.map((m) => DateFormat('MMM').format(m)).toList(),
+                  DateFormat('MMM').format(month),
+                  (s) => setState(
+                    () => month = months
+                        .firstWhere((m) => DateFormat('MMM').format(m) == s),
+                  ),
                 ),
-              ...ranked.map((e) {
-                final bs = sales.where((s) => s['buyerId'] == e.key).toList();
-                final name = store.buyerName(e.key);
-                return FinanceCard(
-                  padding: 0,
-                  child: dataTile(
-                    initials(name),
-                    name,
-                    '${bs.length} purchases • ${sum(bs, 'weight').toStringAsFixed(1)} kg',
-                    compactMoney(e.value),
-                    onTap: buyers,
-                  ),
-                );
-              }),
-              Row(
-                children: [
-                  Expanded(
-                    child: financeButton(
-                      'Export report',
-                      exportIncome,
-                      outlined: true,
-                    ),
-                  ),
-                  const SizedBox(width: 10),
-                  Expanded(child: financeButton('Add sale', addSale)),
-                ],
+              ),
+              IconButton(
+                tooltip: 'Choose month',
+                onPressed: () async {
+                  final d = await showDatePicker(
+                    context: context,
+                    initialDate: month,
+                    firstDate: DateTime(2000),
+                    lastDate: DateTime.now(),
+                  );
+                  if (d != null && mounted) {
+                    setState(() => month = DateTime(d.year, d.month));
+                  }
+                },
+                icon: const Icon(Icons.calendar_month, size: 20),
               ),
             ],
           ),
-        ],
-      ),
+          financeTitle('Weekly earnings'),
+          FinanceBars(
+            values: weeks,
+            labels: const ['W1', 'W2', 'W3', 'W4'],
+            footer: smallRow(
+              best == 0
+                  ? 'No paid sales'
+                  : 'Best week: W${weeks.indexOf(best) + 1} • ${compactMoney(best)}',
+              'Avg: ${compactMoney(total / 4)}',
+            ),
+          ),
+        ]),
+        Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          financeTitle('Recent sales'),
+          FinanceCard(
+            padding: 0,
+            child: recent.isEmpty
+                ? const Padding(
+                    padding: EdgeInsets.all(20),
+                    child: Text('No transactions for this month.'),
+                  )
+                : Column(
+                    children: recent
+                        .take(showAllTransactions ? recent.length : 4)
+                        .map((r) {
+                      final sale = r['isSale'] == true;
+                      return dataTile(
+                        sale ? cropEmoji(r['crop'] as String) : '🧪',
+                        sale
+                            ? '${r['crop']} • ${r['weight']} kg'
+                            : r['description'] as String,
+                        '${DateFormat('MMM d').format(DateTime.parse(r['date'] as String))} • ${sale ? store.buyerName(r['buyerId']) : r['category']}',
+                        '${sale ? '+' : '−'}${money(sale ? FinanceStore.amount(r) : FinanceStore.number(r['amount']))}',
+                        subtitleRight: sale
+                            ? (r['status'] == 'Paid now'
+                                ? 'PAID'
+                                : (r['status'] as String).toUpperCase())
+                            : null,
+                        rightColor: sale ? financeGreen : Colors.redAccent,
+                        onTap: sale ? () => saleDetails(r) : null,
+                      );
+                    }).toList(),
+                  ),
+          ),
+          if (recent.length > 4)
+            TextButton(
+              onPressed: () =>
+                  setState(() => showAllTransactions = !showAllTransactions),
+              child: Text(showAllTransactions
+                  ? 'Show recent only'
+                  : 'View all ${recent.length} transactions'),
+            ),
+          if (drafts.isNotEmpty) ...[
+            financeTitle('Drafts'),
+            FinanceCard(
+              padding: 0,
+              child: Column(
+                children: drafts
+                    .map(
+                      (s) => dataTile(
+                        cropEmoji(s['crop'] as String),
+                        '${s['crop']} • ${s['weight']} kg',
+                        'Tap to resume draft',
+                        money(FinanceStore.amount(s)),
+                        onTap: () => addSale(s),
+                      ),
+                    )
+                    .toList(),
+              ),
+            ),
+          ],
+          financeTitle('Top buyers'),
+          if (ranked.isEmpty)
+            const FinanceCard(
+              child: Text('Buyer rankings appear after your first sale.'),
+            ),
+          ...ranked.map((e) {
+            final bs = sales.where((s) => s['buyerId'] == e.key).toList();
+            final name = store.buyerName(e.key);
+            return FinanceCard(
+              padding: 0,
+              child: dataTile(
+                initials(name),
+                name,
+                '${bs.length} purchases • ${sum(bs, 'weight').toStringAsFixed(1)} kg',
+                compactMoney(e.value),
+                onTap: buyers,
+              ),
+            );
+          }),
+          Row(
+            children: [
+              Expanded(
+                child: financeButton('Export report', exportIncome,
+                    outlined: true),
+              ),
+              const SizedBox(width: 10),
+              Expanded(child: financeButton('Add sale', addSale)),
+            ],
+          ),
+        ]),
+      ])
     ];
   }
 
@@ -1314,177 +1257,153 @@ class _FinancePageState extends State<FinancePage> {
     final forecast =
         [.12, .08, .19, .27, .34].map((p) => earned * p - cost / 5).toList();
     return [
-      FinanceResponsiveGrid(
-        children: [
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
+      FinanceResponsiveGrid(children: [
+        Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          Row(
             children: [
-              Row(
-                children: [
-                  Expanded(
-                    child: metric(
-                      'Rs',
-                      'ESTIMATED COST',
-                      compactMoney(cost),
-                      'Materials + crop inputs',
-                    ),
+              Expanded(
+                child: metric(
+                  'Rs',
+                  'ESTIMATED COST',
+                  compactMoney(cost),
+                  'Materials + crop inputs',
+                ),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: metric(
+                  '↗',
+                  'PROJECTED REVENUE',
+                  compactMoney(earned),
+                  '1 harvest cycle',
+                  green: true,
+                ),
+              ),
+            ],
+          ),
+          FinanceCard(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                smallRow(
+                  'PROJECTED PROFIT',
+                  cost == 0
+                      ? 'ROI —'
+                      : '${(profit / cost * 100).toStringAsFixed(0)}% ROI',
+                ),
+                const SizedBox(height: 10),
+                Text(
+                  money(profit),
+                  style: const TextStyle(
+                      fontSize: 32, fontWeight: FontWeight.w800),
+                ),
+                const SizedBox(height: 24),
+                smallRow('COST', 'REVENUE'),
+                const SizedBox(height: 10),
+                ClipRRect(
+                  borderRadius: BorderRadius.circular(12),
+                  child: Row(
+                    children: [
+                      Expanded(
+                        flex: cost <= 0 ? 1 : cost.round().clamp(1, 1000000000),
+                        child: Container(
+                            height: 22, color: const Color(0xFFFFBE1D)),
+                      ),
+                      Expanded(
+                        flex: earned <= 0
+                            ? 1
+                            : earned.round().clamp(1, 1000000000),
+                        child: Container(
+                            height: 22, color: const Color(0xFF49AF4E)),
+                      ),
+                    ],
                   ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: metric(
-                      '↗',
-                      'PROJECTED REVENUE',
-                      compactMoney(earned),
-                      '1 harvest cycle',
-                      green: true,
-                    ),
+                ),
+                const SizedBox(height: 10),
+                smallRow(
+                    '🟡 ${compactMoney(cost)}', '🟢 ${compactMoney(earned)}'),
+              ],
+            ),
+          ),
+        ]),
+        Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Expanded(child: financeTitle('Profit forecast')),
+              muted('Monthly'),
+            ],
+          ),
+          muted('Projected revenue distribution • 5 month cycle'),
+          const SizedBox(height: 10),
+          FinanceBars(
+            values: forecast,
+            labels: List.generate(
+              5,
+              (i) =>
+                  DateFormat('MMM').format(DateTime(base.year, base.month + i)),
+            ),
+            colors: const [
+              Color(0xFFFFD54A),
+              Color(0xFF49AF4E),
+              Color(0xFF49AF4E),
+              Color(0xFF49AF4E),
+              Color(0xFF49AF4E),
+            ],
+            footer: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                muted(
+                  'Assumption: 12%, 8%, 19%, 27%, 34% revenue; equal monthly costs.',
+                ),
+                if (forecast.any((v) => v < 0))
+                  muted(
+                    'Red bars show projected losses: ${forecast.where((v) => v < 0).map(money).join(', ')}.',
                   ),
-                ],
-              ),
-              FinanceCard(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    smallRow(
-                      'PROJECTED PROFIT',
-                      cost == 0
-                          ? 'ROI —'
-                          : '${(profit / cost * 100).toStringAsFixed(0)}% ROI',
-                    ),
-                    const SizedBox(height: 10),
-                    Text(
-                      money(profit),
-                      style: const TextStyle(
-                        fontSize: 32,
-                        fontWeight: FontWeight.w800,
-                      ),
-                    ),
-                    const SizedBox(height: 24),
-                    smallRow('COST', 'REVENUE'),
-                    const SizedBox(height: 10),
-                    ClipRRect(
-                      borderRadius: BorderRadius.circular(12),
-                      child: Row(
-                        children: [
-                          Expanded(
-                            flex: cost <= 0
-                                ? 1
-                                : cost.round().clamp(1, 1000000000),
-                            child: Container(
-                              height: 22,
-                              color: const Color(0xFFFFBE1D),
-                            ),
-                          ),
-                          Expanded(
-                            flex: earned <= 0
-                                ? 1
-                                : earned.round().clamp(1, 1000000000),
-                            child: Container(
-                              height: 22,
-                              color: const Color(0xFF49AF4E),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                    const SizedBox(height: 10),
-                    smallRow(
-                      '🟡 ${compactMoney(cost)}',
-                      '🟢 ${compactMoney(earned)}',
-                    ),
-                  ],
-                ),
-              ),
-            ],
+              ],
+            ),
           ),
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Expanded(child: financeTitle('Profit forecast')),
-                  muted('Monthly'),
-                ],
-              ),
-              muted('Projected revenue distribution • 5 month cycle'),
-              const SizedBox(height: 10),
-              FinanceBars(
-                values: forecast,
-                labels: List.generate(
-                  5,
-                  (i) => DateFormat('MMM')
-                      .format(DateTime(base.year, base.month + i)),
-                ),
-                colors: const [
-                  Color(0xFFFFD54A),
-                  Color(0xFF49AF4E),
-                  Color(0xFF49AF4E),
-                  Color(0xFF49AF4E),
-                  Color(0xFF49AF4E),
-                ],
-                footer: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    muted(
-                      'Assumption: 12%, 8%, 19%, 27%, 34% revenue; equal monthly costs.',
-                    ),
-                    if (forecast.any((v) => v < 0))
-                      muted(
-                        'Red bars show projected losses: ${forecast.where((v) => v < 0).map(money).join(', ')}.',
-                      ),
-                  ],
-                ),
-              ),
-            ],
+        ]),
+        Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          financeTitle('Cost breakdown'),
+          FinanceCard(
+            padding: 0,
+            child: Column(
+              children: [
+                for (final e in {
+                  'Structure': 'Frame, cover, shade',
+                  'Irrigation': 'Pipes + emitters',
+                  'Crop inputs': 'Seeds, substrate, fertilizer',
+                }.entries)
+                  dataTile(
+                    {
+                      'Structure': '🏗️',
+                      'Irrigation': '💧',
+                      'Crop inputs': '🌱',
+                    }[e.key]!,
+                    e.key,
+                    e.value,
+                    money(FinanceStore.number(store.plan[e.key])),
+                    onTap: () => financeEditor(context, store, 'Plan'),
+                  ),
+              ],
+            ),
           ),
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              financeTitle('Cost breakdown'),
-              FinanceCard(
-                padding: 0,
-                child: Column(
-                  children: [
-                    for (final e in {
-                      'Structure': 'Frame, cover, shade',
-                      'Irrigation': 'Pipes + emitters',
-                      'Crop inputs': 'Seeds, substrate, fertilizer',
-                    }.entries)
-                      dataTile(
-                        {
-                          'Structure': '🏗️',
-                          'Irrigation': '💧',
-                          'Crop inputs': '🌱',
-                        }[e.key]!,
-                        e.key,
-                        e.value,
-                        money(FinanceStore.number(store.plan[e.key])),
-                        onTap: () => financeEditor(context, store, 'Plan'),
-                      ),
-                  ],
-                ),
-              ),
-            ],
+        ]),
+        Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          financeButton(
+            'Export PDF Plan',
+            exportPlan,
+            icon: Icons.download_outlined,
           ),
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              financeButton(
-                'Export PDF Plan',
-                exportPlan,
-                icon: Icons.download_outlined,
-              ),
-              const SizedBox(height: 10),
-              financeButton(
-                'Edit plan assumptions',
-                () => financeEditor(context, store, 'Plan'),
-                outlined: true,
-              ),
-            ],
+          const SizedBox(height: 10),
+          financeButton(
+            'Edit plan assumptions',
+            () => financeEditor(context, store, 'Plan'),
+            outlined: true,
           ),
-        ],
-      ),
+        ]),
+      ])
     ];
   }
 

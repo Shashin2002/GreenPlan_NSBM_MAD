@@ -1,6 +1,5 @@
 /// Stub implementation for connectivity check.
 /// Used when neither io nor html libraries are available.
-library;
 
 Future<bool> checkConnectivity() async {
   // Assume online
@@ -11,3 +10,4 @@ Stream<bool> onConnectivityChanged() {
   // Return empty stream, assume always online
   return const Stream.empty();
 }
+

@@ -7,9 +7,7 @@ void main() {
     expect(CountryPhone.resolveStoredCountry('IN')?.phoneCode, '91');
     expect(CountryPhone.resolveStoredCountry('Ethiopia')?.phoneCode, '251');
     expect(
-      CountryPhone.resolveStoredCountry('United Kingdom')?.phoneCode,
-      '44',
-    );
+        CountryPhone.resolveStoredCountry('United Kingdom')?.phoneCode, '44');
   });
 
   test('normalizes a national number to E.164 for its selected country', () {

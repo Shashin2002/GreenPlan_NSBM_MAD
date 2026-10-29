@@ -1,19 +1,15 @@
 import 'dart:convert';
-
 import 'package:flutter/material.dart';
-import 'package:flutter_dotenv/flutter_dotenv.dart';
-import 'package:geolocator/geolocator.dart';
-import 'package:google_generative_ai/google_generative_ai.dart';
 import 'package:http/http.dart' as http;
+import 'package:geolocator/geolocator.dart';
 import 'package:provider/provider.dart';
-import 'package:smart_gebere/core/services/ai_client.dart';
-import 'package:smart_gebere/core/services/ai_guidance.dart';
-
-import '../../core/services/ai_reliability.dart';
-import '../../core/services/connectivity_service.dart';
+import 'package:google_generative_ai/google_generative_ai.dart';
+import 'package:flutter_dotenv/flutter_dotenv.dart';
 import '../../core/services/offline_storage.dart';
-import '../../l10n/app_localizations.dart';
+import '../../core/services/connectivity_service.dart';
+import '../../core/services/ai_reliability.dart';
 import '../../settings/app_settings.dart';
+import '../../l10n/app_localizations.dart';
 
 class WeatherAdvisorPage extends StatefulWidget {
   const WeatherAdvisorPage({super.key});
@@ -42,13 +38,8 @@ class _WeatherAdvisorPageState extends State<WeatherAdvisorPage> {
   Future<void> _initializeModel() async {
     final apiKey = dotenv.env['GEMINI_API_KEY'];
     if (apiKey != null && apiKey.isNotEmpty) {
-      final modelName = dotenv.env['GEMINI_MODEL'] ?? 'gemini-3.1-flash-lite';
-      _model = GenerativeModel(
-        systemInstruction: Content.text(agriculturalAIGuidance),
-        httpClient: AIClient(),
-        model: modelName,
-        apiKey: apiKey,
-      );
+      final modelName = dotenv.env['GEMINI_MODEL'] ?? 'gemini-1.5-flash';
+      _model = GenerativeModel(model: modelName, apiKey: apiKey);
     }
   }
 

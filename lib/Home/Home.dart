@@ -2,33 +2,38 @@
 
 import 'dart:async';
 
-import 'package:cloud_firestore/cloud_firestore.dart';
-import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
-import 'package:smart_gebere/Disease_page/DiseaseDetection.dart' as disease;
+import 'package:firebase_auth/firebase_auth.dart';
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:smart_gebere/Home/created_task.dart';
-import 'package:smart_gebere/Home/dashboard_summary.dart';
 import 'package:smart_gebere/Home/expected_event.dart';
-import 'package:smart_gebere/Home/widgets/animated_hero_section.dart';
-import 'package:smart_gebere/auth/phone_verification/verify_otp_page.dart';
+import 'package:smart_gebere/Home/task_creation.dart';
+import 'package:smart_gebere/settings/settings_page.dart';
+import 'package:smart_gebere/features/farm_profile/farm_profile_page.dart';
+import 'package:smart_gebere/features/market_prices/market_prices_page.dart';
+import 'package:smart_gebere/features/finance/finance_page.dart';
+import 'package:smart_gebere/features/weather_advisor/weather_advisor_page.dart';
+import 'package:smart_gebere/features/farm_records/farm_records_page.dart';
+import 'package:smart_gebere/features/knowledge_base/knowledge_base_page.dart';
+import 'package:smart_gebere/features/privacy/privacy_page.dart';
+import 'package:smart_gebere/features/ai_doctor/ai_crop_doctor_page.dart';
+import 'package:smart_gebere/features/yield_prediction/yield_prediction_page.dart';
+import 'package:smart_gebere/features/field_mapping/field_mapping_page.dart';
+import 'package:smart_gebere/Disease_page/DiseaseDetection.dart' as disease;
+import 'package:smart_gebere/task_management/descrition.dart';
 import 'package:smart_gebere/core/services/connectivity_service.dart';
 import 'package:smart_gebere/core/services/offline_storage.dart';
 import 'package:smart_gebere/core/services/weather_service.dart';
-import 'package:smart_gebere/features/ai_doctor/ai_crop_doctor_page.dart';
-import 'package:smart_gebere/features/farm_profile/farm_profile_page.dart';
-import 'package:smart_gebere/features/farm_records/farm_records_page.dart';
-import 'package:smart_gebere/features/field_mapping/field_mapping_page.dart';
-import 'package:smart_gebere/features/knowledge_base/knowledge_base_page.dart';
-import 'package:smart_gebere/features/market_prices/market_prices_page.dart';
-import 'package:smart_gebere/features/personal_profile/personal_profile.dart';
-import 'package:smart_gebere/features/privacy/privacy_page.dart';
-import 'package:smart_gebere/features/weather_advisor/weather_advisor_page.dart';
-import 'package:smart_gebere/features/yield_prediction/yield_prediction_page.dart';
 import 'package:smart_gebere/l10n/app_localizations.dart';
-import 'package:smart_gebere/settings/settings_page.dart';
-import 'package:smart_gebere/task_management/descrition.dart';
+import 'package:smart_gebere/Home/widgets/animated_hero_section.dart';
+import 'package:smart_gebere/Home/widgets/home_feature_sections.dart';
+import 'package:smart_gebere/features/personal_profile/personal_profile.dart';
+import 'package:smart_gebere/Home/dashboard_summary.dart';
+import 'package:smart_gebere/auth/phone_verification/verify_otp_page.dart';
+import 'package:smart_gebere/features/growing_operations/presentation/fertilizer_mix_calculator_page.dart';
+import 'package:smart_gebere/core/widgets/green_plan_bottom_navigation_bar.dart';
 
 class Home_Screen extends StatefulWidget {
   const Home_Screen({super.key});
@@ -216,7 +221,10 @@ class _Home_ScreenState extends State<Home_Screen>
         opacity: _fadeAnimation,
         child: _buildBodyContent(_selectedIndex, l10n, connectivity),
       ),
-      bottomNavigationBar: _buildBottomNav(l10n),
+      bottomNavigationBar: GreenPlanBottomNavigationBar(
+        currentIndex: _selectedIndex,
+        onDestinationSelected: _selectPrimaryDestination,
+      ),
       floatingActionButton: _selectedIndex == 0
           ? FloatingActionButton.extended(
               onPressed: () => _openDestination(const AgriculturePage()),
@@ -243,24 +251,80 @@ class _Home_ScreenState extends State<Home_Screen>
       case 0:
         return _buildHomePage(l10n, connectivity);
       case 1:
-        return _buildCropsPage(l10n);
+        return const AgriculturePage();
       case 2:
-        // Center "Add" button - navigate to create task
-        WidgetsBinding.instance.addPostFrameCallback((_) {
-          Navigator.push(
-            context,
-            MaterialPageRoute(builder: (_) => const AgriculturePage()),
-          );
-          setState(() => _selectedIndex = 0);
-        });
-        return _buildHomePage(l10n, connectivity);
+        return const AICropDoctorPage();
       case 3:
-        return _buildAnalyticsPage(l10n);
+        return _buildCalendarPage(l10n);
       case 4:
-        return _buildProfilePage(l10n);
+        return _buildAnalyticsPage(l10n);
       default:
         return _buildHomePage(l10n, connectivity);
     }
+  }
+
+  void _selectPrimaryDestination(int index) {
+    // Re-selecting an item is deliberately a no-op: it avoids duplicate
+    // routes while keeping the selected tab stable for Android back behavior.
+    if (index == _selectedIndex) return;
+    setState(() => _selectedIndex = index);
+  }
+
+  Widget _buildCalendarPage(AppLocalizations l10n) {
+    return Scaffold(
+      backgroundColor: const Color(0xFFF5F7FA),
+      appBar: AppBar(
+        title: Text(
+          'Calendar',
+          style: GoogleFonts.poppins(fontWeight: FontWeight.bold),
+        ),
+        backgroundColor: const Color(0xFF2E7D32),
+        foregroundColor: Colors.white,
+        elevation: 0,
+      ),
+      body: Center(
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 420),
+          child: Padding(
+            padding: const EdgeInsets.all(24),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                const Icon(
+                  Icons.calendar_month_rounded,
+                  size: 64,
+                  color: Color(0xFF2E7D32),
+                ),
+                const SizedBox(height: 16),
+                Text(
+                  'Crop calendar',
+                  style: GoogleFonts.poppins(
+                    fontSize: 20,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+                const SizedBox(height: 8),
+                Text(
+                  'Create or open a crop plan in Designer to view its existing planting timeline and calendar.',
+                  textAlign: TextAlign.center,
+                  style: GoogleFonts.poppins(color: Colors.grey[700]),
+                ),
+                const SizedBox(height: 20),
+                ElevatedButton.icon(
+                  onPressed: () => _selectPrimaryDestination(1),
+                  icon: const Icon(Icons.agriculture_rounded),
+                  label: Text(l10n.createTask),
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: const Color(0xFF2E7D32),
+                    foregroundColor: Colors.white,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
   }
 
   // ===================== HOME PAGE =====================
@@ -490,150 +554,107 @@ class _Home_ScreenState extends State<Home_Screen>
   }
 
   Widget _buildQuickActionsRow(AppLocalizations l10n) {
-    return SizedBox(
-      height: 100,
-      child: ListView(
-        scrollDirection: Axis.horizontal,
-        physics: const BouncingScrollPhysics(),
-        children: [
-          _buildEnhancedQuickAction(
-            icon: Icons.add_circle_outline,
-            label: l10n.createTask,
-            color: const Color(0xFF4CAF50),
-            onTap: () => _openDestination(const AgriculturePage()),
+    return HomeQuickActions(
+      onOpenFeature: _openHomeFeature,
+      existingActions: [
+        HomeQuickAction(
+          label: l10n.createTask,
+          icon: Icons.add_circle_outline,
+          color: const Color(0xFF4CAF50),
+          onTap: () => _openDestination(const AgriculturePage()),
+        ),
+        HomeQuickAction(
+          label: 'Scan Disease',
+          icon: Icons.document_scanner,
+          color: const Color(0xFFE91E63),
+          onTap: () => Navigator.push(
+            context,
+            MaterialPageRoute(builder: (_) => const disease.ImageAnalyzer()),
           ),
-          _buildEnhancedQuickAction(
-            icon: Icons.document_scanner,
-            label: 'Scan Disease',
-            color: const Color(0xFFE91E63),
-            onTap: () => Navigator.push(
-              context,
-              MaterialPageRoute(builder: (_) => const disease.ImageAnalyzer()),
-            ),
+        ),
+        HomeQuickAction(
+          label: 'Prices',
+          icon: Icons.trending_up,
+          color: const Color(0xFF1565C0),
+          onTap: () => Navigator.push(
+            context,
+            MaterialPageRoute(builder: (_) => const MarketPricesPage()),
           ),
-          _buildEnhancedQuickAction(
-            icon: Icons.trending_up,
-            label: 'Prices',
-            color: const Color(0xFF1565C0),
-            onTap: () => Navigator.push(
-              context,
-              MaterialPageRoute(builder: (_) => const MarketPricesPage()),
-            ),
+        ),
+        HomeQuickAction(
+          label: 'Weather',
+          icon: Icons.cloud,
+          color: const Color(0xFF0277BD),
+          onTap: () => Navigator.push(
+            context,
+            MaterialPageRoute(builder: (_) => const WeatherAdvisorPage()),
           ),
-          _buildEnhancedQuickAction(
-            icon: Icons.cloud,
-            label: 'Weather',
-            color: const Color(0xFF0277BD),
-            onTap: () => Navigator.push(
-              context,
-              MaterialPageRoute(builder: (_) => const WeatherAdvisorPage()),
-            ),
+        ),
+        HomeQuickAction(
+          label: 'Knowledge',
+          icon: Icons.menu_book,
+          color: const Color(0xFF00695C),
+          onTap: () => Navigator.push(
+            context,
+            MaterialPageRoute(builder: (_) => const KnowledgeBasePage()),
           ),
-          _buildEnhancedQuickAction(
-            icon: Icons.menu_book,
-            label: 'Knowledge',
-            color: const Color(0xFF00695C),
-            onTap: () => Navigator.push(
-              context,
-              MaterialPageRoute(builder: (_) => const KnowledgeBasePage()),
-            ),
+        ),
+        HomeQuickAction(
+          label: 'AI Doctor',
+          icon: Icons.medical_services,
+          color: const Color(0xFF9C27B0),
+          onTap: () => Navigator.push(
+            context,
+            MaterialPageRoute(builder: (_) => const AICropDoctorPage()),
           ),
-          _buildEnhancedQuickAction(
-            icon: Icons.medical_services,
-            label: 'AI Doctor',
-            color: const Color(0xFF9C27B0),
-            onTap: () => Navigator.push(
-              context,
-              MaterialPageRoute(builder: (_) => const AICropDoctorPage()),
-            ),
+        ),
+        HomeQuickAction(
+          label: 'Yield',
+          icon: Icons.auto_graph,
+          color: const Color(0xFF3F51B5),
+          onTap: () => Navigator.push(
+            context,
+            MaterialPageRoute(builder: (_) => const YieldPredictionPage()),
           ),
-          _buildEnhancedQuickAction(
-            icon: Icons.auto_graph,
-            label: 'Yield',
-            color: const Color(0xFF3F51B5),
-            onTap: () => Navigator.push(
-              context,
-              MaterialPageRoute(builder: (_) => const YieldPredictionPage()),
-            ),
+        ),
+        HomeQuickAction(
+          label: 'Field Map',
+          icon: Icons.map,
+          color: const Color(0xFF795548),
+          onTap: () => Navigator.push(
+            context,
+            MaterialPageRoute(builder: (_) => const FieldMappingPage()),
           ),
-          _buildEnhancedQuickAction(
-            icon: Icons.map,
-            label: 'Field Map',
-            color: const Color(0xFF795548),
-            onTap: () => Navigator.push(
-              context,
-              MaterialPageRoute(builder: (_) => const FieldMappingPage()),
-            ),
-          ),
-        ],
-      ),
+        ),
+      ],
     );
   }
 
-  Widget _buildEnhancedQuickAction({
-    required IconData icon,
-    required String label,
-    required Color color,
-    required VoidCallback onTap,
-  }) {
-    return Semantics(
-      button: true,
-      label: label,
-      child: GestureDetector(
-        onTap: onTap,
-        child: Container(
-          width: 90,
-          margin: const EdgeInsets.only(right: 12),
-          decoration: BoxDecoration(
-            color: Colors.white,
-            borderRadius: BorderRadius.circular(20),
-            boxShadow: [
-              BoxShadow(
-                color: color.withValues(alpha: 0.15),
-                blurRadius: 12,
-                offset: const Offset(0, 4),
-              ),
-            ],
-          ),
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Container(
-                padding: const EdgeInsets.all(12),
-                decoration: BoxDecoration(
-                  gradient: LinearGradient(
-                    colors: [color.withValues(alpha: 0.8), color],
-                    begin: Alignment.topLeft,
-                    end: Alignment.bottomRight,
-                  ),
-                  shape: BoxShape.circle,
-                  boxShadow: [
-                    BoxShadow(
-                      color: color.withValues(alpha: 0.4),
-                      blurRadius: 8,
-                      offset: const Offset(0, 3),
-                    ),
-                  ],
-                ),
-                child: Icon(icon, color: Colors.white, size: 22),
-              ),
-              const SizedBox(height: 8),
-              Text(
-                label,
-                style: GoogleFonts.poppins(
-                  fontSize: 10,
-                  fontWeight: FontWeight.w600,
-                  color: Colors.grey[700],
-                ),
-                textAlign: TextAlign.center,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
+  void _openHomeFeature(HomeFeatureDestination destination) {
+    final Widget page;
+    switch (destination) {
+      case HomeFeatureDestination.mixCalculator:
+        page = const FertilizerMixCalculatorPage();
+        break;
+      case HomeFeatureDestination.incomeTracker:
+        page = const IncomeTrackerPage();
+        break;
+      case HomeFeatureDestination.costAnalysis:
+        page = const CostAnalysisPage();
+        break;
+      case HomeFeatureDestination.newPlan:
+      case HomeFeatureDestination.myGreenhouses:
+      case HomeFeatureDestination.cropAdvisor:
+      case HomeFeatureDestination.cropLibrary:
+      case HomeFeatureDestination.fertilizerSchedule:
+      case HomeFeatureDestination.inventory:
+      case HomeFeatureDestination.plantingLog:
+      case HomeFeatureDestination.growthCalendar:
+      case HomeFeatureDestination.harvestCalendar:
+      case HomeFeatureDestination.logHarvest:
+        return;
+    }
+    Navigator.push(context, MaterialPageRoute<void>(builder: (_) => page));
   }
 
   Widget _buildEnhancedSectionCard({
@@ -665,7 +686,7 @@ class _Home_ScreenState extends State<Home_Screen>
               gradient: LinearGradient(
                 colors: [
                   color.withValues(alpha: 0.1),
-                  color.withValues(alpha: 0.05),
+                  color.withValues(alpha: 0.05)
                 ],
                 begin: Alignment.topLeft,
                 end: Alignment.bottomRight,
@@ -929,107 +950,7 @@ class _Home_ScreenState extends State<Home_Screen>
 
   // ===================== ANALYTICS PAGE =====================
   Widget _buildAnalyticsPage(AppLocalizations l10n) {
-    return Scaffold(
-      backgroundColor: const Color(0xFFF5F7FA),
-      appBar: AppBar(
-        title: Text(
-          'Analytics',
-          style: GoogleFonts.poppins(fontWeight: FontWeight.bold),
-        ),
-        backgroundColor: const Color(0xFF2E7D32),
-        foregroundColor: Colors.white,
-        elevation: 0,
-      ),
-      body: SingleChildScrollView(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          children: [
-            // Farm Records summary
-            _buildAnalyticsCard(
-              title: l10n.farmRecords,
-              icon: Icons.book,
-              color: const Color(0xFF6A1B9A),
-              onTap: () => Navigator.push(
-                context,
-                MaterialPageRoute(builder: (_) => const FarmRecordsPage()),
-              ),
-            ),
-            const SizedBox(height: 16),
-            // Market Prices
-            _buildAnalyticsCard(
-              title: l10n.marketPrices,
-              icon: Icons.trending_up,
-              color: const Color(0xFF1565C0),
-              onTap: () => Navigator.push(
-                context,
-                MaterialPageRoute(builder: (_) => const MarketPricesPage()),
-              ),
-            ),
-            const SizedBox(height: 16),
-            // Weather
-            _buildAnalyticsCard(
-              title: l10n.weatherAdvisor,
-              icon: Icons.cloud,
-              color: const Color(0xFF0277BD),
-              onTap: () => Navigator.push(
-                context,
-                MaterialPageRoute(builder: (_) => const WeatherAdvisorPage()),
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  Widget _buildAnalyticsCard({
-    required String title,
-    required IconData icon,
-    required Color color,
-    required VoidCallback onTap,
-  }) {
-    return GestureDetector(
-      onTap: onTap,
-      child: Container(
-        padding: const EdgeInsets.all(20),
-        decoration: BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.circular(20),
-          boxShadow: [
-            BoxShadow(
-              color: color.withValues(alpha: 0.15),
-              blurRadius: 15,
-              offset: const Offset(0, 6),
-            ),
-          ],
-        ),
-        child: Row(
-          children: [
-            Container(
-              padding: const EdgeInsets.all(14),
-              decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  colors: [color.withValues(alpha: 0.8), color],
-                ),
-                borderRadius: BorderRadius.circular(16),
-              ),
-              child: Icon(icon, color: Colors.white, size: 28),
-            ),
-            const SizedBox(width: 16),
-            Expanded(
-              child: Text(
-                title,
-                style: GoogleFonts.poppins(
-                  fontSize: 17,
-                  fontWeight: FontWeight.w600,
-                ),
-              ),
-            ),
-            Icon(Icons.arrow_forward_ios, color: Colors.grey[400]),
-          ],
-        ),
-      ),
-    );
+    return const FinancePage(embedded: true, dashboardOnly: true);
   }
 
   // ===================== PROFILE PAGE =====================
@@ -1304,106 +1225,6 @@ class _Home_ScreenState extends State<Home_Screen>
     return 'Good Evening 🌙';
   }
 
-  Widget _buildBottomNav(AppLocalizations l10n) {
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        color: Colors.white,
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.08),
-            blurRadius: 20,
-            offset: const Offset(0, -5),
-          ),
-        ],
-        borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
-      ),
-      child: SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.spaceAround,
-            children: [
-              _buildNavItem(0, Icons.home_rounded, 'Home'),
-              _buildNavItem(1, Icons.grass, 'Crops'),
-              _buildNavItem(2, Icons.add_circle, 'Add', isSpecial: true),
-              _buildNavItem(3, Icons.analytics, 'Analytics'),
-              _buildNavItem(4, Icons.person_outline, 'Profile'),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-
-  Widget _buildNavItem(
-    int index,
-    IconData icon,
-    String label, {
-    bool isSpecial = false,
-  }) {
-    final isSelected = _selectedIndex == index;
-
-    if (isSpecial) {
-      return Semantics(
-        button: true,
-        label: 'Create task',
-        child: GestureDetector(
-          onTap: () => _openDestination(const AgriculturePage()),
-          child: Container(
-            padding: const EdgeInsets.all(14),
-            decoration: BoxDecoration(
-              gradient: const LinearGradient(
-                colors: [Color(0xFF4CAF50), Color(0xFF2E7D32)],
-              ),
-              shape: BoxShape.circle,
-              boxShadow: [
-                BoxShadow(
-                  color: const Color(0xFF4CAF50).withValues(alpha: 0.4),
-                  blurRadius: 12,
-                  offset: const Offset(0, 4),
-                ),
-              ],
-            ),
-            child: Icon(icon, color: Colors.white, size: 28),
-          ),
-        ),
-      );
-    }
-
-    return GestureDetector(
-      onTap: () => setState(() => _selectedIndex = index),
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 200),
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-        decoration: BoxDecoration(
-          color: isSelected
-              ? const Color(0xFF4CAF50).withValues(alpha: 0.1)
-              : Colors.transparent,
-          borderRadius: BorderRadius.circular(16),
-        ),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(
-              icon,
-              color: isSelected ? const Color(0xFF2E7D32) : Colors.grey[400],
-              size: 26,
-            ),
-            const SizedBox(height: 4),
-            Text(
-              label,
-              style: GoogleFonts.poppins(
-                fontSize: 10,
-                fontWeight: isSelected ? FontWeight.w600 : FontWeight.normal,
-                color: isSelected ? const Color(0xFF2E7D32) : Colors.grey[400],
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
   Widget _buildDrawer(BuildContext context, AppLocalizations l10n) {
     final user = FirebaseAuth.instance.currentUser;
 
@@ -1465,7 +1286,7 @@ class _Home_ScreenState extends State<Home_Screen>
               ),
             ),
 
-            DecoratedBox(
+            Container(
               decoration: const BoxDecoration(
                 color: Colors.white,
                 borderRadius: BorderRadius.only(

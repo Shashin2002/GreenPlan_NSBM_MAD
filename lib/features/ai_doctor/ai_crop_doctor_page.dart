@@ -134,7 +134,7 @@ I can help you explore likely causes and choose practical next steps. A photo ca
       debugPrint(
         '[AICropDoctor] AI initialized successfully with model: $modelName',
       );
-    } catch (e) {
+    } on Object catch (e) {
       debugPrint('[AICropDoctor] Error initializing AI: $e');
       _showError('Failed to initialize AI. Please check your connection.');
     }
@@ -230,7 +230,7 @@ I can help you explore likely causes and choose practical next steps. A photo ca
           'This snapshot supersedes previous snapshots; never use a previous account snapshot.';
       String response;
 
-      if (image != null) {
+      if (mounted && image != null) {
         // Enhanced image-based diagnosis with strong prompt
         final bytes = await image.readAsBytes();
         final prompt = '''
@@ -334,7 +334,7 @@ $languageInstruction
         });
         _scrollToBottom();
       }
-    } catch (e) {
+    } on Object catch (e) {
       debugPrint('[AICropDoctor] Error: $e');
 
       var errorMessage = 'Sorry, I encountered an error.';
@@ -434,7 +434,7 @@ $languageInstruction
           _isLoading = false;
         });
       }
-    } catch (e) {
+    } on Object catch (e) {
       debugPrint('[AICropDoctor] Fallback failed: $e');
       if (mounted) {
         setState(() {
@@ -473,17 +473,17 @@ $languageInstruction
         imageQuality: 85,
       );
 
-      if (image != null) {
-        _sendMessage(_messageController.text, image: image);
+      if (mounted && image != null) {
+        await _sendMessage(_messageController.text, image: image);
       }
-    } catch (e) {
+    } on Object catch (e) {
       debugPrint('[AICropDoctor] Image picker error: $e');
       _showError('Could not access camera/gallery. Please check permissions.');
     }
   }
 
   void _showImageSourceDialog() {
-    showModalBottomSheet(
+    showModalBottomSheet<void>(
       context: context,
       backgroundColor: Colors.transparent,
       builder: (context) => Container(
@@ -840,7 +840,7 @@ $languageInstruction
   }
 
   void _showTipsDialog() {
-    showDialog(
+    showDialog<void>(
       context: context,
       builder: (context) => AlertDialog(
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),

@@ -1,6 +1,7 @@
 import 'dart:typed_data';
 
 import 'package:country_picker/country_picker.dart';
+import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:image_picker/image_picker.dart';
@@ -137,7 +138,9 @@ class _EditPersonalProfilePageState extends State<EditPersonalProfilePage> {
       if (mounted) setState(() => _error = error.message);
     } on Object catch (error) {
       if (kDebugMode) {
-        debugPrint('Profile photo: image selection failed (${error.runtimeType}).');
+        debugPrint(
+            'Profile photo: image selection failed (${error.runtimeType}).',
+        );
       }
       if (mounted)
         setState(() => _error = 'Could not read that image. Try another file.');
@@ -189,7 +192,8 @@ class _EditPersonalProfilePageState extends State<EditPersonalProfilePage> {
       if (mounted) setState(() => _error = error.message);
     } on Object catch (error) {
       if (kDebugMode) {
-        debugPrint('Profile photo: profile save failed (${error.runtimeType}).');
+        debugPrint(
+            'Profile photo: profile save failed (${error.runtimeType}).');
       }
       if (mounted) {
         setState(() => _error =

@@ -9,24 +9,8 @@ class PersonalProfile {
     required this.email,
     this.phone,
     this.country,
-    this.photoPath,
     this.createdAt,
   });
-
-  final String uid;
-  final String firstName;
-  final String lastName;
-  final String email;
-  final String? phone;
-  final String? country;
-
-  /// Authenticated Firebase Storage object path; never a user supplied URL.
-  final String? photoPath;
-  final Timestamp? createdAt;
-
-  String get displayName => '$firstName $lastName'.trim().isEmpty
-      ? email
-      : '$firstName $lastName'.trim();
 
   factory PersonalProfile.fromMap(String uid, Map<String, dynamic> data) {
     String text(String key) =>
@@ -38,21 +22,33 @@ class PersonalProfile {
       email: text('email'),
       phone: text('phone').isEmpty ? null : text('phone'),
       country: text('country').isEmpty ? null : text('country'),
-      photoPath: text('photoPath').isEmpty ? null : text('photoPath'),
       createdAt: data['createdAt'] is Timestamp
           ? data['createdAt'] as Timestamp
           : null,
     );
   }
+
+  final String uid;
+  final String firstName;
+  final String lastName;
+  final String email;
+  final String? phone;
+  final String? country;
+  final Timestamp? createdAt;
+
+  String get displayName => '$firstName $lastName'.trim().isEmpty
+      ? email
+      : '$firstName $lastName'.trim();
 }
 
 abstract interface class PersonalProfileGateway {
   Stream<PersonalProfile?> watchCurrent();
-  Future<void> updateCurrent(
-      {required String firstName,
-      required String lastName,
-      required String phone,
-      required String country});
+  Future<void> updateCurrent({
+    required String firstName,
+    required String lastName,
+    required String phone,
+    required String country,
+  });
 }
 
 class PersonalProfileRepository implements PersonalProfileGateway {
@@ -62,6 +58,7 @@ class PersonalProfileRepository implements PersonalProfileGateway {
   final FirebaseFirestore _firestore;
   final FirebaseAuth _auth;
 
+  @override
   Stream<PersonalProfile?> watchCurrent() {
     final user = _auth.currentUser;
     if (user == null) return Stream<PersonalProfile?>.value(null);
@@ -72,6 +69,7 @@ class PersonalProfileRepository implements PersonalProfileGateway {
         );
   }
 
+  @override
   Future<void> updateCurrent({
     required String firstName,
     required String lastName,

@@ -41,7 +41,9 @@ class SplashScreen extends StatelessWidget {
             'Your greenhouse companion',
             textAlign: TextAlign.center,
             style: GoogleFonts.poppins(
-                color: const Color(0xFF607568), fontSize: 13),
+              color: const Color(0xFF607568),
+              fontSize: 13,
+            ),
           ),
           const SizedBox(height: 28),
           Text(
@@ -86,11 +88,11 @@ class SplashScreen extends StatelessWidget {
           Semantics(
             label:
                 'Language selection. English is available; Sinhala and Tamil are coming soon.',
-            child: Wrap(
+            child: const Wrap(
               alignment: WrapAlignment.center,
               spacing: 8,
               runSpacing: 8,
-              children: const [
+              children: [
                 _LanguagePill(label: 'English', selected: true),
                 _LanguagePill(
                   label: '\u{0DC3}\u{0DD2}\u{0D82}\u{0DC4}',
@@ -105,22 +107,31 @@ class SplashScreen extends StatelessWidget {
           ),
           const SizedBox(height: 28),
           GreenPlanPrimaryButton(
-              label: 'Get Started', onPressed: () => _openSignup(context)),
+            label: 'Get Started',
+            onPressed: () => _openSignup(context),
+          ),
           const SizedBox(height: 16),
           Wrap(
             alignment: WrapAlignment.center,
             crossAxisAlignment: WrapCrossAlignment.center,
             children: [
-              Text('Already have an account? ',
-                  style: GoogleFonts.poppins(
-                      fontSize: 13, color: const Color(0xFF607568))),
+              Text(
+                'Already have an account? ',
+                style: GoogleFonts.poppins(
+                  fontSize: 13,
+                  color: const Color(0xFF607568),
+                ),
+              ),
               TextButton(
                 onPressed: () => _openLogin(context),
-                child: Text('Log In',
-                    style: GoogleFonts.poppins(
-                        color: const Color(0xFF1F5D3B),
-                        fontSize: 13,
-                        fontWeight: FontWeight.w700)),
+                child: Text(
+                  'Log In',
+                  style: GoogleFonts.poppins(
+                    color: const Color(0xFF1F5D3B),
+                    fontSize: 13,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
               ),
             ],
           ),
@@ -149,8 +160,11 @@ class SplashScreen extends StatelessWidget {
 }
 
 class _LanguagePill extends StatelessWidget {
-  const _LanguagePill(
-      {required this.label, this.selected = false, this.available = true});
+  const _LanguagePill({
+    required this.label,
+    this.selected = false,
+    this.available = true,
+  });
 
   final String label;
   final bool selected;
@@ -169,8 +183,8 @@ class _LanguagePill extends StatelessWidget {
           color: selected ? const Color(0xFF1F5D3B) : const Color(0xFFE2F1E7),
           borderRadius: BorderRadius.circular(20),
           border: Border.all(
-              color:
-                  selected ? const Color(0xFF1F5D3B) : const Color(0xFFB8D5C0)),
+            color: selected ? const Color(0xFF1F5D3B) : const Color(0xFFB8D5C0),
+          ),
         ),
         child: Text(
           available ? label : '$label · Soon',

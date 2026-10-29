@@ -187,7 +187,7 @@ class _WeekDetailPageState extends State<WeekDetailPage>
                           end: Alignment.bottomRight,
                           colors: [
                             stageColor.withValues(alpha: 0.8),
-                            stageColor
+                            stageColor,
                           ],
                         ),
                       ),

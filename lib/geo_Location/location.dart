@@ -8,7 +8,7 @@ import 'package:http/http.dart' as http;
 import 'package:smart_gebere/core/services/ai_client.dart';
 import 'package:smart_gebere/core/services/ai_guidance.dart';
 import 'package:smart_gebere/core/services/ai_reliability.dart';
-import 'package:smart_gebere/settings/locale_store.dart';
+import 'package:smart_gebere/settings/ai_language.dart';
 
 class LocationService {
   GenerativeModel? _model;
@@ -134,15 +134,7 @@ class LocationService {
   }
 
   Future<String> _aiLanguageName() async {
-    final code = normalizeLocaleCode(await getLocaleStore().readLocaleCode());
-    switch (code) {
-      case 'am':
-        return 'Amharic';
-      case 'om':
-        return 'Afaan Oromo';
-      default:
-        return 'English';
-    }
+    return AiLanguage.responseLanguage();
   }
 
   Future<List<Map<String, dynamic>>> generateCropSuggestions(

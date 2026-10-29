@@ -13,7 +13,7 @@ import 'package:smart_gebere/core/services/ai_client.dart';
 import 'package:smart_gebere/core/services/ai_guidance.dart';
 import 'package:smart_gebere/core/services/ai_reliability.dart';
 import 'package:smart_gebere/l10n/app_localizations.dart';
-import 'package:smart_gebere/settings/locale_store.dart';
+import 'package:smart_gebere/settings/ai_language.dart';
 import 'package:timeline_tile/timeline_tile.dart';
 
 class WeekTask {
@@ -158,15 +158,7 @@ class _CropPlantingScreenState extends State<CropPlantingScreen>
   }
 
   Future<String> _aiLanguageName() async {
-    final code = normalizeLocaleCode(await getLocaleStore().readLocaleCode());
-    switch (code) {
-      case 'am':
-        return 'Amharic';
-      case 'om':
-        return 'Afaan Oromo';
-      default:
-        return 'English';
-    }
+    return AiLanguage.responseLanguage();
   }
 
   Future<void> _saveTaskProgress() async {

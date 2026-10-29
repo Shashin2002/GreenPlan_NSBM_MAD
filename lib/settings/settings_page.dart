@@ -226,6 +226,25 @@ class _SettingsPageState extends State<SettingsPage>
                     ),
                     _buildSettingsCard([
                       _buildLanguageSelector(settings, l10n),
+                      ListTile(
+                        leading: const Icon(Icons.auto_awesome,
+                            color: Color(0xFF2E7D32)),
+                        title: const Text('AI response language'),
+                        subtitle: const Text('Language for new AI replies'),
+                        trailing: DropdownButton<String>(
+                          value: settings.aiLanguageCode,
+                          items: const [
+                            DropdownMenuItem(
+                                value: 'en', child: Text('English')),
+                            DropdownMenuItem(value: 'si', child: Text('සිංහල')),
+                            DropdownMenuItem(value: 'ta', child: Text('தமிழ்')),
+                          ],
+                          onChanged: (code) async {
+                            if (code != null)
+                              await settings.setAiLanguage(code);
+                          },
+                        ),
+                      ),
                       _buildDivider(),
                       _buildDropdownTile(
                         icon: Icons.straighten,
@@ -666,24 +685,6 @@ class _SettingsPageState extends State<SettingsPage>
                   children: [
                     const Text('🇬🇧 '),
                     Text(l10n.languageEnglish),
-                  ],
-                ),
-              ),
-              DropdownMenuItem(
-                value: 'am',
-                child: Row(
-                  children: [
-                    const Text('🇪🇹 '),
-                    Text(l10n.languageAmharic),
-                  ],
-                ),
-              ),
-              DropdownMenuItem(
-                value: 'om',
-                child: Row(
-                  children: [
-                    const Text('🇪🇹 '),
-                    Text(l10n.languageAfanOromo),
                   ],
                 ),
               ),

@@ -2,12 +2,7 @@ import 'package:flutter/cupertino.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
-/// Flutter's built-in GlobalMaterial/GlobalCupertino localizations don't include
-/// every language code (e.g. `om`). When the app locale is `om`, the framework
-/// still requires MaterialLocalizations/CupertinoLocalizations to exist.
-///
-/// These delegates claim support for **all** locales and return the default
-/// (English) localizations so the app doesn't crash.
+/// English framework fallbacks for locales without built-in translations.
 class FallbackMaterialLocalizationsDelegate
     extends LocalizationsDelegate<MaterialLocalizations> {
   const FallbackMaterialLocalizationsDelegate();

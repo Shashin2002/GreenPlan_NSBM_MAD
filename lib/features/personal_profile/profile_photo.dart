@@ -3,6 +3,7 @@ import 'dart:typed_data';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_storage/firebase_storage.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:uuid/uuid.dart';
 
@@ -101,6 +102,45 @@ class FirebaseProfilePhotoRepository implements ProfilePhotoGateway {
       path.startsWith(_ownedPath(uid)) &&
       !path.substring(_ownedPath(uid).length).contains('/');
 
+  void _debugLog(String message) {
+    if (kDebugMode) debugPrint('Profile photo: $message');
+  }
+
+  ProfilePhotoException _storageFailure(
+    FirebaseException error, {
+    required String operation,
+  }) {
+    _debugLog('$operation failed (${error.code}).');
+    final message = switch (error.code) {
+      'unauthenticated' => 'Please sign in again before changing your photo.',
+      'unauthorized' =>
+        'You do not have permission to update this profile photo.',
+      'bucket-not-found' || 'no-default-bucket' =>
+        'Profile photo storage is not configured for this app.',
+      'quota-exceeded' =>
+        'Profile photo storage is temporarily unavailable. Try again later.',
+      'retry-limit-exceeded' =>
+        'The upload timed out. Check your connection and try again.',
+      'object-not-found' =>
+        'The saved profile photo could not be found. Try selecting it again.',
+      _ => 'Could not $operation. Check your connection and try again.',
+    };
+    return ProfilePhotoException(message);
+  }
+
+  ProfilePhotoException _firestoreFailure(FirebaseException error) {
+    _debugLog('profile metadata update failed (${error.code}).');
+    final message = switch (error.code) {
+      'unauthenticated' => 'Please sign in again before saving your photo.',
+      'permission-denied' =>
+        'You do not have permission to update this profile.',
+      'unavailable' =>
+        'Profile saving is temporarily unavailable. Try again shortly.',
+      _ => 'Could not save your profile photo. Try again.',
+    };
+    return ProfilePhotoException(message);
+  }
+
   @override
   Future<String> replaceCurrent({
     required ProfilePhotoSelection photo,
@@ -116,17 +156,32 @@ class FirebaseProfilePhotoRepository implements ProfilePhotoGateway {
     };
     final path = '${_ownedPath(uid)}${_uuid.v4()}.$extension';
     final reference = _storage.ref(path);
-    await reference.putData(
-      photo.bytes,
-      SettableMetadata(
-          contentType: photo.contentType,
-          cacheControl: 'public,max-age=31536000,immutable'),
-    );
+    _debugLog(
+        'uploading selected ${photo.contentType} image (${photo.bytes.lengthInBytes} bytes).');
+    try {
+      await reference.putData(
+        photo.bytes,
+        SettableMetadata(
+            contentType: photo.contentType,
+            cacheControl: 'public,max-age=31536000,immutable'),
+      );
+      _debugLog('upload completed.');
+    } on FirebaseException catch (error) {
+      throw _storageFailure(error, operation: 'upload the profile photo');
+    }
     try {
       await _firestore
           .collection('user_data')
           .doc(uid)
           .update({'photoPath': path});
+      _debugLog('profile photo reference saved.');
+    } on FirebaseException catch (error) {
+      try {
+        await reference.delete();
+      } on Object {
+        // The new object is inaccessible to other users; retain it for safe cleanup.
+      }
+      throw _firestoreFailure(error);
     } on Object {
       try {
         await reference.delete();
@@ -144,6 +199,7 @@ class FirebaseProfilePhotoRepository implements ProfilePhotoGateway {
         // The newly persisted reference remains correct; cleanup can be retried later.
       }
     }
+    _debugLog('profile photo replacement completed.');
     return path;
   }
 
@@ -154,12 +210,21 @@ class FirebaseProfilePhotoRepository implements ProfilePhotoGateway {
       throw const ProfilePhotoException(
           'This photo does not belong to the signed-in account.');
     }
-    await _firestore.collection('user_data').doc(uid).update({
-      'photoPath': FieldValue.delete(),
-    });
+    try {
+      await _firestore.collection('user_data').doc(uid).update({
+        'photoPath': FieldValue.delete(),
+      });
+      _debugLog('profile photo reference removed.');
+    } on FirebaseException catch (error) {
+      throw _firestoreFailure(error);
+    }
     try {
       await _storage.ref(photoPath).delete();
+      _debugLog('stored profile photo removed.');
       return true;
+    } on FirebaseException catch (error) {
+      _debugLog('stored profile photo cleanup failed (${error.code}).');
+      return false;
     } on Object {
       return false;
     }
@@ -203,8 +268,15 @@ class _ProfilePhotoAvatarState extends State<ProfilePhotoAvatar> {
   Future<String?> _resolve() async {
     final path = widget.photoPath;
     if (path == null || path.isEmpty) return null;
-    return (widget.resolveUrl ??
-        (value) => FirebaseStorage.instance.ref(value).getDownloadURL())(path);
+    try {
+      return await (widget.resolveUrl ??
+          (value) => FirebaseStorage.instance.ref(value).getDownloadURL())(path);
+    } on FirebaseException catch (error) {
+      if (kDebugMode) {
+        debugPrint('Profile photo: saved photo could not be loaded (${error.code}).');
+      }
+      return null;
+    }
   }
 
   Widget _fallback() => CircleAvatar(

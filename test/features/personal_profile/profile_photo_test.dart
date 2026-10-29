@@ -21,6 +21,17 @@ void main() {
         throwsA(isA<ProfilePhotoException>()));
   });
 
+  test('rejects an image over the 5 MB limit', () {
+    final photo = ProfilePhotoSelection(
+      bytes: Uint8List(ProfilePhotoValidator.maxBytes + 1),
+      contentType: 'image/jpeg',
+    );
+    expect(
+      () => ProfilePhotoValidator.validate(photo),
+      throwsA(isA<ProfilePhotoException>()),
+    );
+  });
+
   test('recognizes PNG and WebP signatures without trusting a filename', () {
     expect(
         ProfilePhotoValidator.inferContentType(Uint8List.fromList(

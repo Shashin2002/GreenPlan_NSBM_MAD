@@ -123,6 +123,10 @@ class _EditPersonalProfilePageState extends State<EditPersonalProfilePage> {
       final photo = await (widget.pickPhoto ?? _pickFromGallery)();
       if (photo == null) return;
       ProfilePhotoValidator.validate(photo);
+      if (kDebugMode) {
+        debugPrint(
+            'Profile photo: image selected (${photo.contentType}, ${photo.bytes.lengthInBytes} bytes).');
+      }
       if (mounted)
         setState(() {
           _selectedPhotoBytes = photo.bytes;
@@ -131,7 +135,10 @@ class _EditPersonalProfilePageState extends State<EditPersonalProfilePage> {
         });
     } on ProfilePhotoException catch (error) {
       if (mounted) setState(() => _error = error.message);
-    } on Object {
+    } on Object catch (error) {
+      if (kDebugMode) {
+        debugPrint('Profile photo: image selection failed (${error.runtimeType}).');
+      }
       if (mounted)
         setState(() => _error = 'Could not read that image. Try another file.');
     } finally {
@@ -174,10 +181,16 @@ class _EditPersonalProfilePageState extends State<EditPersonalProfilePage> {
           ));
         }
       }
+      if (kDebugMode) debugPrint('Profile photo: profile save completed.');
       if (mounted) Navigator.pop(context, true);
     } on CountryPhoneValidationException catch (error) {
       if (mounted) setState(() => _error = error.message);
-    } on Object {
+    } on ProfilePhotoException catch (error) {
+      if (mounted) setState(() => _error = error.message);
+    } on Object catch (error) {
+      if (kDebugMode) {
+        debugPrint('Profile photo: profile save failed (${error.runtimeType}).');
+      }
       if (mounted) {
         setState(() => _error =
             'Could not save your profile. Check your connection and try again.');

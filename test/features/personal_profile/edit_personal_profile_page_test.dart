@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:smart_gebere/features/personal_profile/edit_personal_profile_page.dart';
 import 'package:smart_gebere/features/personal_profile/personal_profile.dart';
+import 'package:smart_gebere/features/personal_profile/profile_photo.dart';
 
 class FakeProfileGateway implements PersonalProfileGateway {
   FakeProfileGateway(this.profile, {this.fail = false});
@@ -29,6 +30,39 @@ class FakeProfileGateway implements PersonalProfileGateway {
     if (fail) throw StateError('offline');
   }
 }
+
+class FakePhotoGateway implements ProfilePhotoGateway {
+  FakePhotoGateway({this.failure, this.completeReplacementImmediately = true});
+
+  final Object? failure;
+  final bool completeReplacementImmediately;
+  int replacements = 0;
+  int removals = 0;
+  ProfilePhotoSelection? savedPhoto;
+  String? previousPhotoPath;
+  final replacementCompleter = Completer<String>();
+
+  @override
+  Future<String> replaceCurrent({
+    required ProfilePhotoSelection photo,
+    String? previousPhotoPath,
+  }) {
+    replacements++;
+    savedPhoto = photo;
+    this.previousPhotoPath = previousPhotoPath;
+    if (failure != null) return Future<String>.error(failure!);
+    if (completeReplacementImmediately) return Future.value('users/u/profile/new.jpg');
+    return replacementCompleter.future;
+  }
+
+  @override
+  Future<bool> removeCurrent({required String photoPath}) async {
+    removals++;
+    return true;
+  }
+}
+
+const _jpeg = <int>[0xff, 0xd8, 0xff, 0x00];
 
 void main() {
   testWidgets('prefills and saves an existing personal profile',
@@ -170,5 +204,118 @@ void main() {
         find.byType(SingleChildScrollView), const Offset(0, -500));
     await tester.pumpAndSettle();
     expect(find.byKey(const Key('save-profile-changes')), findsOneWidget);
+  });
+
+  testWidgets('selects a photo for preview then persists it on Save Changes',
+      (tester) async {
+    final profile = FakeProfileGateway(const PersonalProfile(
+      uid: 'u', firstName: 'Ada', lastName: 'Lovelace',
+      email: 'ada@example.com', country: 'Sri Lanka',
+    ));
+    final photos = FakePhotoGateway();
+    await tester.pumpWidget(MaterialApp(
+      home: EditPersonalProfilePage(
+        repository: profile,
+        photoGateway: photos,
+        pickPhoto: () async => ProfilePhotoSelection(
+          bytes: Uint8List.fromList(_jpeg), contentType: 'image/jpeg'),
+      ),
+    ));
+    await tester.pump();
+    await tester.tap(find.byKey(const Key('change-profile-photo')));
+    await tester.pump();
+    expect(find.text('New photo selected'), findsOneWidget);
+
+    final save = find.byKey(const Key('save-profile-changes'), skipOffstage: false);
+    await tester.ensureVisible(save);
+    await tester.tap(save);
+    await tester.pumpAndSettle();
+
+    expect(profile.updates, 1);
+    expect(photos.replacements, 1);
+    expect(photos.savedPhoto!.bytes, Uint8List.fromList(_jpeg));
+  });
+
+  testWidgets('keeps editor open and surfaces a photo upload failure',
+      (tester) async {
+    final photos = FakePhotoGateway(
+      failure: const ProfilePhotoException('Upload permission was denied.'),
+    );
+    await tester.pumpWidget(MaterialApp(
+      home: EditPersonalProfilePage(
+        repository: FakeProfileGateway(const PersonalProfile(
+          uid: 'u', firstName: 'Ada', lastName: 'Lovelace',
+          email: 'ada@example.com', country: 'Sri Lanka',
+        )),
+        photoGateway: photos,
+        pickPhoto: () async => ProfilePhotoSelection(
+          bytes: Uint8List.fromList(_jpeg), contentType: 'image/jpeg'),
+      ),
+    ));
+    await tester.pump();
+    await tester.tap(find.byKey(const Key('change-profile-photo')));
+    await tester.pump();
+    final save = find.byKey(const Key('save-profile-changes'), skipOffstage: false);
+    await tester.ensureVisible(save);
+    await tester.tap(save);
+    await tester.pumpAndSettle();
+
+    expect(find.text('Upload permission was denied.', skipOffstage: false), findsOneWidget);
+    expect(find.byType(EditPersonalProfilePage), findsOneWidget);
+  });
+
+  testWidgets('removes a saved profile photo through the photo gateway',
+      (tester) async {
+    final photos = FakePhotoGateway();
+    await tester.pumpWidget(MaterialApp(
+      home: EditPersonalProfilePage(
+        repository: FakeProfileGateway(const PersonalProfile(
+          uid: 'u',
+          firstName: 'Ada',
+          lastName: 'Lovelace',
+          email: 'ada@example.com',
+          country: 'Sri Lanka',
+          photoPath: 'users/u/profile/old.jpg',
+        )),
+        photoGateway: photos,
+      ),
+    ));
+    await tester.pump();
+    await tester.tap(find.byKey(const Key('remove-profile-photo')));
+    final save =
+        find.byKey(const Key('save-profile-changes'), skipOffstage: false);
+    await tester.ensureVisible(save);
+    await tester.tap(save);
+    await tester.pumpAndSettle();
+
+    expect(photos.removals, 1);
+  });
+
+  testWidgets('ignores duplicate Save Changes taps while photo upload is active',
+      (tester) async {
+    final photos = FakePhotoGateway(completeReplacementImmediately: false);
+    await tester.pumpWidget(MaterialApp(
+      home: EditPersonalProfilePage(
+        repository: FakeProfileGateway(const PersonalProfile(
+          uid: 'u', firstName: 'Ada', lastName: 'Lovelace',
+          email: 'ada@example.com', country: 'Sri Lanka',
+        )),
+        photoGateway: photos,
+        pickPhoto: () async => ProfilePhotoSelection(
+          bytes: Uint8List.fromList(_jpeg), contentType: 'image/jpeg'),
+      ),
+    ));
+    await tester.pump();
+    await tester.tap(find.byKey(const Key('change-profile-photo')));
+    await tester.pump();
+    final save = find.byKey(const Key('save-profile-changes'), skipOffstage: false);
+    await tester.ensureVisible(save);
+    await tester.tap(save);
+    await tester.tap(save);
+    await tester.pump();
+
+    expect(photos.replacements, 1);
+    photos.replacementCompleter.complete('users/u/profile/new.jpg');
+    await tester.pumpAndSettle();
   });
 }

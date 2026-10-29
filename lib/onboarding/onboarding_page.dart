@@ -84,15 +84,15 @@ class _OnboardingPageState extends State<OnboardingPage> {
     final size = MediaQuery.of(context).size;
 
     return Scaffold(
-      body: Container(
+      body: DecoratedBox(
         decoration: BoxDecoration(
           gradient: LinearGradient(
             begin: Alignment.topLeft,
             end: Alignment.bottomRight,
             colors: [
-              _items[_currentPage].color.withOpacity(0.1),
+              _items[_currentPage].color.withValues(alpha: 0.1),
               Colors.white,
-              _items[_currentPage].color.withOpacity(0.05),
+              _items[_currentPage].color.withValues(alpha: 0.05),
             ],
           ),
         ),
@@ -165,7 +165,8 @@ class _OnboardingPageState extends State<OnboardingPage> {
                       backgroundColor: _items[_currentPage].color,
                       foregroundColor: Colors.white,
                       elevation: 8,
-                      shadowColor: _items[_currentPage].color.withOpacity(0.4),
+                      shadowColor:
+                          _items[_currentPage].color.withValues(alpha: 0.4),
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(16),
                       ),
@@ -209,7 +210,7 @@ class _OnboardingPageState extends State<OnboardingPage> {
         children: [
           // Icon container with animated background
           TweenAnimationBuilder<double>(
-            tween: Tween(begin: 0.8, end: 1.0),
+            tween: Tween(begin: 0.8, end: 1),
             duration: const Duration(milliseconds: 600),
             curve: Curves.elasticOut,
             builder: (context, value, child) {
@@ -222,7 +223,7 @@ class _OnboardingPageState extends State<OnboardingPage> {
               width: 160,
               height: 160,
               decoration: BoxDecoration(
-                color: item.color.withOpacity(0.1),
+                color: item.color.withValues(alpha: 0.1),
                 shape: BoxShape.circle,
               ),
               child: Center(
@@ -230,7 +231,7 @@ class _OnboardingPageState extends State<OnboardingPage> {
                   width: 120,
                   height: 120,
                   decoration: BoxDecoration(
-                    color: item.color.withOpacity(0.2),
+                    color: item.color.withValues(alpha: 0.2),
                     shape: BoxShape.circle,
                   ),
                   child: Center(
@@ -242,7 +243,7 @@ class _OnboardingPageState extends State<OnboardingPage> {
                         shape: BoxShape.circle,
                         boxShadow: [
                           BoxShadow(
-                            color: item.color.withOpacity(0.4),
+                            color: item.color.withValues(alpha: 0.4),
                             blurRadius: 20,
                             offset: const Offset(0, 10),
                           ),

@@ -8,8 +8,12 @@ void main() {
         'crops': [
           {
             'weeks': [
-              {'tasks': ['Water', 'Weed']},
-              {'tasks': ['Harvest']},
+              {
+                'tasks': ['Water', 'Weed']
+              },
+              {
+                'tasks': ['Harvest']
+              },
             ],
           },
           {
@@ -26,8 +30,10 @@ void main() {
 
     test('returns an empty summary for missing or malformed data', () {
       expect(DashboardSummary.fromFarmerData(null).cropCount, 0);
-      expect(DashboardSummary.fromFarmerData({'crops': 'invalid'}).taskCount,
-          0);
+      expect(
+        DashboardSummary.fromFarmerData({'crops': 'invalid'}).taskCount,
+        0,
+      );
       expect(
         DashboardSummary.fromFarmerData({
           'crops': [

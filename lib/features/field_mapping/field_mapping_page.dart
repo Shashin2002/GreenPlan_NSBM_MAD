@@ -1,9 +1,10 @@
 import 'dart:math' as math;
-import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
-import 'package:geolocator/geolocator.dart';
+
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:flutter/material.dart';
+import 'package:geolocator/geolocator.dart';
+import 'package:google_fonts/google_fonts.dart';
 
 class FieldMappingPage extends StatefulWidget {
   const FieldMappingPage({super.key});
@@ -53,7 +54,7 @@ class _FieldMappingPageState extends State<FieldMappingPage>
 
   Future<void> _getCurrentLocation() async {
     try {
-      final bool serviceEnabled = await Geolocator.isLocationServiceEnabled();
+      final serviceEnabled = await Geolocator.isLocationServiceEnabled();
       if (!serviceEnabled) {
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
@@ -101,10 +102,7 @@ class _FieldMappingPageState extends State<FieldMappingPage>
         final fields = data?['fields'];
         setState(() {
           _savedFields = fields is List
-              ? fields
-                  .whereType<Map>()
-                  .map((field) => Map<String, dynamic>.from(field))
-                  .toList()
+              ? fields.whereType<Map>().map(Map<String, dynamic>.from).toList()
               : <Map<String, dynamic>>[];
           _isLoading = false;
         });
@@ -158,16 +156,16 @@ class _FieldMappingPageState extends State<FieldMappingPage>
     final n = points.length;
 
     for (var i = 0; i < n; i++) {
-      var j = (i + 1) % n;
+      final j = (i + 1) % n;
       // Convert to meters using approximate conversion
-      var x1 = points[i].longitude *
+      final x1 = points[i].longitude *
           111320 *
           math.cos(points[i].latitude * math.pi / 180);
-      var y1 = points[i].latitude * 110540;
-      var x2 = points[j].longitude *
+      final y1 = points[i].latitude * 110540;
+      final x2 = points[j].longitude *
           111320 *
           math.cos(points[j].latitude * math.pi / 180);
-      var y2 = points[j].latitude * 110540;
+      final y2 = points[j].latitude * 110540;
 
       area += x1 * y2;
       area -= x2 * y1;
@@ -180,7 +178,8 @@ class _FieldMappingPageState extends State<FieldMappingPage>
     if (_fieldPoints.length < 3) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
-            content: Text('Add at least 3 points to create a field')),
+          content: Text('Add at least 3 points to create a field'),
+        ),
       );
       return;
     }
@@ -247,7 +246,7 @@ class _FieldMappingPageState extends State<FieldMappingPage>
             Container(
               padding: const EdgeInsets.all(8),
               decoration: BoxDecoration(
-                color: Colors.white.withOpacity(0.2),
+                color: Colors.white.withValues(alpha: 0.2),
                 borderRadius: BorderRadius.circular(12),
               ),
               child: const Text('🗺️', style: TextStyle(fontSize: 20)),
@@ -315,7 +314,7 @@ class _FieldMappingPageState extends State<FieldMappingPage>
         borderRadius: BorderRadius.circular(24),
         boxShadow: [
           BoxShadow(
-            color: const Color(0xFF00695C).withOpacity(0.4),
+            color: const Color(0xFF00695C).withValues(alpha: 0.4),
             blurRadius: 20,
             offset: const Offset(0, 10),
           ),
@@ -330,11 +329,13 @@ class _FieldMappingPageState extends State<FieldMappingPage>
                 width: 60,
                 height: 60,
                 decoration: BoxDecoration(
-                  color: Colors.white.withOpacity(0.2),
+                  color: Colors.white.withValues(alpha: 0.2),
                   shape: BoxShape.circle,
                   border: Border.all(
-                    color: Colors.white.withOpacity(0.5 +
-                        0.5 * math.sin(_animController.value * 2 * math.pi)),
+                    color: Colors.white.withValues(
+                      alpha: 0.5 +
+                          0.5 * math.sin(_animController.value * 2 * math.pi),
+                    ),
                     width: 2,
                   ),
                 ),
@@ -378,7 +379,7 @@ class _FieldMappingPageState extends State<FieldMappingPage>
                   const SizedBox(height: 4),
                   Row(
                     children: [
-                      Icon(Icons.height, color: Colors.white70, size: 14),
+                      const Icon(Icons.height, color: Colors.white70, size: 14),
                       const SizedBox(width: 4),
                       Text(
                         'Altitude: ${_currentPosition!.altitude.toStringAsFixed(0)}m',
@@ -410,7 +411,7 @@ class _FieldMappingPageState extends State<FieldMappingPage>
         borderRadius: BorderRadius.circular(24),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(0.05),
+            color: Colors.black.withValues(alpha: 0.05),
             blurRadius: 20,
           ),
         ],
@@ -420,7 +421,7 @@ class _FieldMappingPageState extends State<FieldMappingPage>
           Container(
             padding: const EdgeInsets.all(20),
             decoration: BoxDecoration(
-              color: const Color(0xFF00695C).withOpacity(0.1),
+              color: const Color(0xFF00695C).withValues(alpha: 0.1),
               shape: BoxShape.circle,
             ),
             child: const Icon(
@@ -483,7 +484,7 @@ class _FieldMappingPageState extends State<FieldMappingPage>
             borderRadius: BorderRadius.circular(20),
             boxShadow: [
               BoxShadow(
-                color: Colors.black.withOpacity(0.05),
+                color: Colors.black.withValues(alpha: 0.05),
                 blurRadius: 15,
               ),
             ],
@@ -511,7 +512,7 @@ class _FieldMappingPageState extends State<FieldMappingPage>
               ),
               const SizedBox(height: 12),
               DropdownButtonFormField<String>(
-                value: _soilType,
+                initialValue: _soilType,
                 decoration: InputDecoration(
                   labelText: 'Soil Type',
                   border: OutlineInputBorder(
@@ -746,7 +747,7 @@ class _FieldMappingPageState extends State<FieldMappingPage>
         borderRadius: BorderRadius.circular(20),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(0.05),
+            color: Colors.black.withValues(alpha: 0.05),
             blurRadius: 10,
           ),
         ],
@@ -756,7 +757,7 @@ class _FieldMappingPageState extends State<FieldMappingPage>
           Container(
             padding: const EdgeInsets.all(14),
             decoration: BoxDecoration(
-              color: const Color(0xFF00695C).withOpacity(0.1),
+              color: const Color(0xFF00695C).withValues(alpha: 0.1),
               borderRadius: BorderRadius.circular(14),
             ),
             child:

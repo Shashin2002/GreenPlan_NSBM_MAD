@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:smart_gebere/Disease_page/DiseaseDetection.dart';
-import 'package:smart_gebere/task_management/descrition.dart';
 import 'package:smart_gebere/l10n/app_localizations.dart';
+import 'package:smart_gebere/task_management/descrition.dart';
 
 class TaskCreationSection extends StatelessWidget {
   const TaskCreationSection({super.key});
@@ -23,11 +23,12 @@ class TaskCreationSection extends StatelessWidget {
               icon: Icons.agriculture,
               gradientColors: [
                 const Color(0xFF43A047),
-                const Color(0xFF66BB6A)
+                const Color(0xFF66BB6A),
               ],
               onTap: () => Navigator.push(
                 context,
-                MaterialPageRoute(builder: (context) => AgriculturePage()),
+                MaterialPageRoute(
+                    builder: (context) => const AgriculturePage()),
               ),
             ),
           ),
@@ -40,7 +41,7 @@ class TaskCreationSection extends StatelessWidget {
               icon: Icons.document_scanner,
               gradientColors: [
                 const Color(0xFFE91E63),
-                const Color(0xFFF06292)
+                const Color(0xFFF06292),
               ],
               onTap: () => Navigator.push(
                 context,
@@ -63,7 +64,7 @@ class TaskCreationSection extends StatelessWidget {
   }) {
     return GestureDetector(
       onTap: onTap,
-      child: Container(
+      child: DecoratedBox(
         decoration: BoxDecoration(
           gradient: LinearGradient(
             begin: Alignment.topLeft,
@@ -73,7 +74,7 @@ class TaskCreationSection extends StatelessWidget {
           borderRadius: BorderRadius.circular(20),
           boxShadow: [
             BoxShadow(
-              color: gradientColors[0].withOpacity(0.4),
+              color: gradientColors[0].withValues(alpha: 0.4),
               blurRadius: 12,
               offset: const Offset(0, 6),
             ),
@@ -88,7 +89,7 @@ class TaskCreationSection extends StatelessWidget {
               child: Icon(
                 icon,
                 size: 80,
-                color: Colors.white.withOpacity(0.15),
+                color: Colors.white.withValues(alpha: 0.15),
               ),
             ),
             // Content
@@ -101,7 +102,7 @@ class TaskCreationSection extends StatelessWidget {
                   Container(
                     padding: const EdgeInsets.all(8),
                     decoration: BoxDecoration(
-                      color: Colors.white.withOpacity(0.2),
+                      color: Colors.white.withValues(alpha: 0.2),
                       borderRadius: BorderRadius.circular(10),
                     ),
                     child: Icon(icon, color: Colors.white, size: 22),
@@ -136,11 +137,11 @@ class TaskCreationSection extends StatelessWidget {
 
 class TaskCard extends StatelessWidget {
   const TaskCard({
-    super.key,
     required this.title,
     required this.subtitle,
     required this.icon,
     required this.color,
+    super.key,
   });
   final String title;
   final String subtitle;
@@ -155,12 +156,12 @@ class TaskCard extends StatelessWidget {
         gradient: LinearGradient(
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
-          colors: [color, color.withOpacity(0.7)],
+          colors: [color, color.withValues(alpha: 0.7)],
         ),
         borderRadius: BorderRadius.circular(20),
         boxShadow: [
           BoxShadow(
-            color: color.withOpacity(0.4),
+            color: color.withValues(alpha: 0.4),
             blurRadius: 12,
             offset: const Offset(0, 6),
           ),
@@ -175,7 +176,7 @@ class TaskCard extends StatelessWidget {
             Container(
               padding: const EdgeInsets.all(10),
               decoration: BoxDecoration(
-                color: Colors.white.withOpacity(0.2),
+                color: Colors.white.withValues(alpha: 0.2),
                 shape: BoxShape.circle,
               ),
               child: Icon(icon, size: 28, color: Colors.white),

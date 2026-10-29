@@ -3,6 +3,8 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
+import 'package:provider/provider.dart';
+import 'package:smart_gebere/settings/app_settings.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:google_generative_ai/google_generative_ai.dart';
 import 'package:smart_gebere/core/services/ai_client.dart';
@@ -100,6 +102,7 @@ class _YieldPredictionPageState extends State<YieldPredictionPage>
       final weeks = _selectedCrop!['weeks'] as List<dynamic>? ?? [];
       final landSize = double.tryParse(_landSizeController.text) ?? 1.0;
 
+      final language = context.read<AppSettings>().aiLanguageName();
       final prompt = '''
 You are an agricultural expert. Predict the yield for this Ethiopian crop:
 
@@ -126,6 +129,8 @@ Provide a JSON response with these exact fields:
 Base your predictions on typical Ethiopian agricultural conditions and $cropName characteristics.
 Consider altitude, climate, and common practices.
 Respond ONLY with valid JSON, no additional text.
+Write recommendations and descriptive text values in $language.
+Keep JSON keys, enum values, units and numeric fields in the specified format.
 ''';
 
       final response = await model.generateContent([Content.text(prompt)]);

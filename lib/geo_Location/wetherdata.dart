@@ -1,14 +1,11 @@
 import 'dart:convert';
-import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:http/http.dart' as http;
 import 'package:intl/intl.dart';
 
 class WeatherDataFetcher {
-  final String apiKey = dotenv.env['apiKeyW'] ?? 'no';
-
   Future<List<Map<String, dynamic>>> fetchWeather() async {
-    final bool serviceEnabled = await Geolocator.isLocationServiceEnabled();
+    final serviceEnabled = await Geolocator.isLocationServiceEnabled();
     if (!serviceEnabled) {
       throw Exception('Location services are disabled.');
     }
@@ -21,17 +18,18 @@ class WeatherDataFetcher {
       }
     }
 
-    var position = await Geolocator.getCurrentPosition(
+    final position = await Geolocator.getCurrentPosition(
       desiredAccuracy: LocationAccuracy.high,
     );
-    final double latitude = position.latitude;
-    final double longitude = position.longitude;
+    final latitude = position.latitude;
+    final longitude = position.longitude;
 
     final url =
-        'https://api.open-meteo.com/v1/forecast?latitude=$latitude&longitude=$longitude&daily=temperature_2m_max,temperature_2m_min,weathercode&timezone=auto&apikey=$apiKey';
+        'https://api.open-meteo.com/v1/forecast?latitude=$latitude&longitude=$longitude&daily=temperature_2m_max,temperature_2m_min,weathercode&timezone=auto';
 
     try {
-      final response = await http.get(Uri.parse(url));
+      final response =
+          await http.get(Uri.parse(url)).timeout(const Duration(seconds: 15));
       if (response.statusCode == 200) {
         final decoded = jsonDecode(response.body);
         if (decoded is! Map || decoded['daily'] is! Map) {
@@ -44,7 +42,7 @@ class WeatherDataFetcher {
           throw const FormatException('Weather forecast has no dates.');
         }
         // Build a forecast list for 7 days
-        var forecast = List<Map<String, dynamic>>.generate(
+        final forecast = List<Map<String, dynamic>>.generate(
           dates.length < 7 ? dates.length : 7,
           (index) => {
             'date': dates[index],

@@ -47,8 +47,7 @@ class ContentService {
   String get aiModelName => getConfig('aiModel', 'gemini-3.1-flash-lite');
 
   /// Get supported languages
-  List<String> get supportedLanguages =>
-      List<String>.from(getConfig('supportedLanguages', ['en', 'am', 'om']));
+  List<String> get supportedLanguages => const ['en'];
 
   /// Get minimum app version for force update
   String get minAppVersion => getConfig('minAppVersion', '1.0.0');

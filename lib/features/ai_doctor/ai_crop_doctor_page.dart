@@ -6,7 +6,6 @@ import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:google_generative_ai/google_generative_ai.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:provider/provider.dart';
-import 'package:smart_gebere/core/services/ai_client.dart';
 import 'package:smart_gebere/core/services/ai_guidance.dart';
 import 'package:smart_gebere/core/widgets/ai_response.dart';
 import 'package:smart_gebere/settings/app_settings.dart';
@@ -110,7 +109,6 @@ I can help you explore likely causes and choose practical next steps. A photo ca
       final modelName = dotenv.env['GEMINI_MODEL'] ?? 'gemini-3.1-flash-lite';
 
       _model = GenerativeModel(
-        httpClient: AIClient(),
         model: modelName,
         apiKey: apiKey,
         generationConfig: GenerationConfig(
@@ -136,7 +134,7 @@ I can help you explore likely causes and choose practical next steps. A photo ca
       debugPrint(
         '[AICropDoctor] AI initialized successfully with model: $modelName',
       );
-    } on Object catch (e) {
+    } catch (e) {
       debugPrint('[AICropDoctor] Error initializing AI: $e');
       _showError('Failed to initialize AI. Please check your connection.');
     }
@@ -186,7 +184,7 @@ I can help you explore likely causes and choose practical next steps. A photo ca
     try {
       String response;
 
-      if (mounted && image != null) {
+      if (image != null) {
         // Enhanced image-based diagnosis with strong prompt
         final bytes = await image.readAsBytes();
         final prompt = '''
@@ -267,7 +265,7 @@ Please respond in **$language**.
         });
         _scrollToBottom();
       }
-    } on Object catch (e) {
+    } catch (e) {
       debugPrint('[AICropDoctor] Error: $e');
 
       var errorMessage = 'Sorry, I encountered an error.';
@@ -322,7 +320,6 @@ Please respond in **$language**.
           dotenv.env['GEMINI_API_KEY'] ?? dotenv.env['API_KEY'] ?? '';
 
       _model = GenerativeModel(
-        httpClient: AIClient(),
         model: 'gemini-3.1-flash-lite',
         apiKey: apiKey,
         generationConfig: GenerationConfig(
@@ -347,7 +344,7 @@ Please respond in **$language**.
           _isLoading = false;
         });
       }
-    } on Object catch (e) {
+    } catch (e) {
       debugPrint('[AICropDoctor] Fallback failed: $e');
       if (mounted) {
         setState(() {
@@ -386,17 +383,17 @@ Please respond in **$language**.
         imageQuality: 85,
       );
 
-      if (mounted && image != null) {
-        await _sendMessage(_messageController.text, image: image);
+      if (image != null) {
+        _sendMessage(_messageController.text, image: image);
       }
-    } on Object catch (e) {
+    } catch (e) {
       debugPrint('[AICropDoctor] Image picker error: $e');
       _showError('Could not access camera/gallery. Please check permissions.');
     }
   }
 
   void _showImageSourceDialog() {
-    showModalBottomSheet<void>(
+    showModalBottomSheet(
       context: context,
       backgroundColor: Colors.transparent,
       builder: (context) => Container(
@@ -753,7 +750,7 @@ Please respond in **$language**.
   }
 
   void _showTipsDialog() {
-    showDialog<void>(
+    showDialog(
       context: context,
       builder: (context) => AlertDialog(
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),

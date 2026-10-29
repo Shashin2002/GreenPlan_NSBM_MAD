@@ -25,7 +25,8 @@ void main() {
     // Use the SDK's bundled font for legible, portable review artifacts.
     await tester.runAsync(() async {
       final config = jsonDecode(
-          await File('.dart_tool/package_config.json').readAsString()) as Map;
+        await File('.dart_tool/package_config.json').readAsString(),
+      ) as Map;
       final flutter = (config['packages'] as List)
           .cast<Map>()
           .firstWhere((p) => p['name'] == 'flutter');
@@ -33,37 +34,52 @@ void main() {
           .parent
           .parent;
       final font = File(
-          '${root.path}/bin/cache/artifacts/material_fonts/roboto-regular.ttf');
+        '${root.path}/bin/cache/artifacts/material_fonts/roboto-regular.ttf',
+      );
       final loader = FontLoader('Roboto')
         ..addFont(Future.value(ByteData.sublistView(await font.readAsBytes())));
       await loader.load();
       final icons = FontLoader('MaterialIcons')
-        ..addFont(Future.value(ByteData.sublistView(await File(
-                '${root.path}/bin/cache/artifacts/material_fonts/materialicons-regular.otf')
-            .readAsBytes())));
+        ..addFont(
+          Future.value(
+            ByteData.sublistView(
+              await File(
+                '${root.path}/bin/cache/artifacts/material_fonts/materialicons-regular.otf',
+              ).readAsBytes(),
+            ),
+          ),
+        );
       await icons.load();
       final emojiFile =
           File('${Platform.environment['WINDIR']}/Fonts/seguiemj.ttf');
       if (await emojiFile.exists()) {
         final emoji = FontLoader('Segoe UI Emoji')
-          ..addFont(Future.value(
-              ByteData.sublistView(await emojiFile.readAsBytes())));
+          ..addFont(
+            Future.value(
+              ByteData.sublistView(await emojiFile.readAsBytes()),
+            ),
+          );
         await emoji.load();
       }
     });
     final screens = <String, Widget>{
       'income-desktop': const FinancePage(
-          owner: 'render',
-          embedded: true,
-          singleView: true,
-          initialView: FinanceView.income),
+        owner: 'render',
+        embedded: true,
+        singleView: true,
+        initialView: FinanceView.income,
+      ),
       'costs-desktop': const FinancePage(
-          owner: 'render',
-          embedded: true,
-          singleView: true,
-          initialView: FinanceView.costs),
+        owner: 'render',
+        embedded: true,
+        singleView: true,
+        initialView: FinanceView.costs,
+      ),
       'dashboard-desktop': const FinancePage(
-          owner: 'render', embedded: true, dashboardOnly: true),
+        owner: 'render',
+        embedded: true,
+        dashboardOnly: true,
+      ),
       'analytics': const FinancePage(owner: 'render'),
       'income':
           const FinancePage(owner: 'render', initialView: FinanceView.income),
@@ -78,14 +94,19 @@ void main() {
           : const Size(400, 2100);
       debugPrint('Rendering ${entry.key}');
       final key = GlobalKey();
-      await tester.pumpWidget(RepaintBoundary(
+      await tester.pumpWidget(
+        RepaintBoundary(
           key: key,
           child: MaterialApp(
-              debugShowCheckedModeBanner: false,
-              theme: ThemeData(
-                  fontFamily: 'Roboto',
-                  fontFamilyFallback: const ['Segoe UI Emoji']),
-              home: entry.value)));
+            debugShowCheckedModeBanner: false,
+            theme: ThemeData(
+              fontFamily: 'Roboto',
+              fontFamilyFallback: const ['Segoe UI Emoji'],
+            ),
+            home: entry.value,
+          ),
+        ),
+      );
       await tester.pumpAndSettle();
       if (entry.key == 'analytics') {
         await tester.tap(find.text('This month'));

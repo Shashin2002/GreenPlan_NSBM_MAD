@@ -6,7 +6,9 @@ void main() {
   test('uses My Greenhouse for the greenhouse-management label', () {
     expect(AppLocalizations(const Locale('en')).farmProfile, 'My Greenhouse');
     expect(AppLocalizations(const Locale('am')).farmProfile, 'የእኔ ግሪንሃውስ');
-    expect(AppLocalizations(const Locale('om')).farmProfile,
-        'Mana magariisaa koo');
+    expect(
+      AppLocalizations(const Locale('om')).farmProfile,
+      'Mana magariisaa koo',
+    );
   });
 }

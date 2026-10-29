@@ -95,3 +95,5 @@ firebase-debug.log*
 # versioned with the application. Never commit service-account credentials.
 **/GoogleService-Info.plist
 GreenPlan-madushi/
+# Locally generated APKs can contain private test configuration.
+/dist/apk/

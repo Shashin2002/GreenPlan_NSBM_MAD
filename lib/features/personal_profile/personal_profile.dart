@@ -2,16 +2,6 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 
 class PersonalProfile {
-  const PersonalProfile({
-    required this.uid,
-    required this.firstName,
-    required this.lastName,
-    required this.email,
-    this.phone,
-    this.country,
-    this.createdAt,
-  });
-
   factory PersonalProfile.fromMap(String uid, Map<String, dynamic> data) {
     String text(String key) =>
         data[key] is String ? (data[key] as String).trim() : '';
@@ -22,11 +12,22 @@ class PersonalProfile {
       email: text('email'),
       phone: text('phone').isEmpty ? null : text('phone'),
       country: text('country').isEmpty ? null : text('country'),
+      photoPath: text('photoPath').isEmpty ? null : text('photoPath'),
       createdAt: data['createdAt'] is Timestamp
           ? data['createdAt'] as Timestamp
           : null,
     );
   }
+  const PersonalProfile({
+    required this.uid,
+    required this.firstName,
+    required this.lastName,
+    required this.email,
+    this.phone,
+    this.country,
+    this.photoPath,
+    this.createdAt,
+  });
 
   final String uid;
   final String firstName;
@@ -34,6 +35,9 @@ class PersonalProfile {
   final String email;
   final String? phone;
   final String? country;
+
+  /// Authenticated Firebase Storage object path; never a user supplied URL.
+  final String? photoPath;
   final Timestamp? createdAt;
 
   String get displayName => '$firstName $lastName'.trim().isEmpty

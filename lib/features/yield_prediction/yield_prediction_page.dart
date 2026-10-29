@@ -1,14 +1,12 @@
+import 'package:flutter/material.dart';
+import 'package:google_fonts/google_fonts.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:fl_chart/fl_chart.dart';
-import 'package:flutter/material.dart';
+import 'package:google_generative_ai/google_generative_ai.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:provider/provider.dart';
 import 'package:smart_gebere/settings/app_settings.dart';
-import 'package:google_fonts/google_fonts.dart';
-import 'package:google_generative_ai/google_generative_ai.dart';
-import 'package:smart_gebere/core/services/ai_client.dart';
-import 'package:smart_gebere/core/services/ai_guidance.dart';
 
 class YieldPredictionPage extends StatefulWidget {
   const YieldPredictionPage({super.key});
@@ -92,9 +90,7 @@ class _YieldPredictionPageState extends State<YieldPredictionPage>
       }
 
       final model = GenerativeModel(
-        systemInstruction: Content.text(agriculturalAIGuidance),
-        httpClient: AIClient(),
-        model: dotenv.env['GEMINI_MODEL'] ?? 'gemini-3.1-flash-lite',
+        model: dotenv.env['GEMINI_MODEL'] ?? 'gemini-1.5-flash',
         apiKey: apiKey,
       );
 

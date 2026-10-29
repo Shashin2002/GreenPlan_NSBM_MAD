@@ -1,6 +1,5 @@
-import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/foundation.dart';
-
+import 'package:cloud_firestore/cloud_firestore.dart';
 import '../models/knowledge_article.dart';
 import '../models/market_price.dart';
 import 'offline_storage.dart';
@@ -44,7 +43,7 @@ class ContentService {
   }
 
   /// Get AI model name from config
-  String get aiModelName => getConfig('aiModel', 'gemini-3.1-flash-lite');
+  String get aiModelName => getConfig('aiModel', 'gemini-1.5-flash');
 
   /// Get supported languages
   List<String> get supportedLanguages => const ['en'];

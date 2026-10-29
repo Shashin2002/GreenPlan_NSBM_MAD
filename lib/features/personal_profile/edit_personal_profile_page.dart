@@ -1,11 +1,24 @@
+import 'dart:typed_data';
+
 import 'package:country_picker/country_picker.dart';
 import 'package:flutter/material.dart';
-import 'package:smart_gebere/features/personal_profile/personal_profile.dart';
+import 'package:google_fonts/google_fonts.dart';
+import 'package:image_picker/image_picker.dart';
+import 'package:smart_gebere/features/chamoth/presentation/widgets/green_plan_auth_scaffold.dart';
 import 'package:smart_gebere/features/phone/country_phone.dart';
+import 'package:smart_gebere/features/personal_profile/personal_profile.dart';
+import 'package:smart_gebere/features/personal_profile/profile_photo.dart';
 
 class EditPersonalProfilePage extends StatefulWidget {
-  const EditPersonalProfilePage({super.key, this.repository});
+  const EditPersonalProfilePage({
+    super.key,
+    this.repository,
+    this.photoGateway,
+    this.pickPhoto,
+  });
   final PersonalProfileGateway? repository;
+  final ProfilePhotoGateway? photoGateway;
+  final Future<ProfilePhotoSelection?> Function()? pickPhoto;
 
   @override
   State<EditPersonalProfilePage> createState() =>
@@ -20,11 +33,17 @@ class _EditPersonalProfilePageState extends State<EditPersonalProfilePage> {
   final _phone = TextEditingController();
   late final PersonalProfileGateway _repository =
       widget.repository ?? PersonalProfileRepository();
+  late final ProfilePhotoGateway _photoGateway =
+      widget.photoGateway ?? FirebaseProfilePhotoRepository();
   Country? _country;
   String? _originalPhone;
   String? _originalCountry;
   String _initialEditablePhone = '';
   bool _saving = false;
+  bool _photoBusy = false;
+  bool _removePhoto = false;
+  Uint8List? _selectedPhotoBytes;
+  String? _selectedPhotoType;
   bool _loaded = false;
   String? _error;
 
@@ -77,7 +96,53 @@ class _EditPersonalProfilePageState extends State<EditPersonalProfilePage> {
     }
   }
 
-  Future<void> _save() async {
+  Future<ProfilePhotoSelection?> _pickFromGallery() async {
+    final picked = await ImagePicker().pickImage(
+      source: ImageSource.gallery,
+      maxWidth: 1024,
+      maxHeight: 1024,
+      imageQuality: 85,
+    );
+    if (picked == null) return null;
+    final bytes = await picked.readAsBytes();
+    final type = ProfilePhotoValidator.inferContentType(bytes);
+    if (type == null) {
+      throw const ProfilePhotoException(
+        'Choose a valid JPEG, PNG, or WebP image.',
+      );
+    }
+    return ProfilePhotoSelection(bytes: bytes, contentType: type);
+  }
+
+  Future<void> _choosePhoto() async {
+    if (_saving || _photoBusy) return;
+    setState(() {
+      _photoBusy = true;
+      _error = null;
+    });
+    try {
+      final photo = await (widget.pickPhoto ?? _pickFromGallery)();
+      if (photo == null) return;
+      ProfilePhotoValidator.validate(photo);
+      if (mounted) {
+        setState(() {
+          _selectedPhotoBytes = photo.bytes;
+          _selectedPhotoType = photo.contentType;
+          _removePhoto = false;
+        });
+      }
+    } on ProfilePhotoException catch (error) {
+      if (mounted) setState(() => _error = error.message);
+    } on Object {
+      if (mounted) {
+        setState(() => _error = 'Could not read that image. Try another file.');
+      }
+    } finally {
+      if (mounted) setState(() => _photoBusy = false);
+    }
+  }
+
+  Future<void> _save(PersonalProfile profile) async {
     if (_saving || !(_formKey.currentState?.validate() ?? false)) return;
     final country = _country;
     if (country == null) return;
@@ -95,6 +160,30 @@ class _EditPersonalProfilePageState extends State<EditPersonalProfilePage> {
         phone: phone,
         country: country.name,
       );
+      final photo = _selectedPhotoBytes == null || _selectedPhotoType == null
+          ? null
+          : ProfilePhotoSelection(
+              bytes: _selectedPhotoBytes!,
+              contentType: _selectedPhotoType!,
+            );
+      if (photo != null) {
+        await _photoGateway.replaceCurrent(
+          photo: photo,
+          previousPhotoPath: profile.photoPath,
+        );
+      } else if (_removePhoto && profile.photoPath != null) {
+        final cleaned =
+            await _photoGateway.removeCurrent(photoPath: profile.photoPath!);
+        if (!cleaned && mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(
+              content: Text(
+                'Photo removed. Storage cleanup will be retried safely later.',
+              ),
+            ),
+          );
+        }
+      }
       if (mounted) Navigator.pop(context, true);
     } on CountryPhoneValidationException catch (error) {
       if (mounted) setState(() => _error = error.message);
@@ -126,9 +215,8 @@ class _EditPersonalProfilePageState extends State<EditPersonalProfilePage> {
   }
 
   @override
-  Widget build(BuildContext context) => Scaffold(
-        appBar: AppBar(title: const Text('Edit Profile')),
-        body: StreamBuilder<PersonalProfile?>(
+  Widget build(BuildContext context) => GreenPlanAuthScaffold(
+        child: StreamBuilder<PersonalProfile?>(
           stream: _repository.watchCurrent(),
           builder: (context, snapshot) {
             if (snapshot.connectionState == ConnectionState.waiting) {
@@ -146,125 +234,448 @@ class _EditPersonalProfilePageState extends State<EditPersonalProfilePage> {
               );
             }
             _prefill(profile);
-            return SafeArea(
-              child: Center(
-                child: ConstrainedBox(
-                  constraints: const BoxConstraints(maxWidth: 560),
-                  child: Form(
-                    key: _formKey,
-                    child: ListView(
-                      padding: const EdgeInsets.all(20),
-                      children: [
-                        TextFormField(
-                          controller: _first,
-                          decoration:
-                              const InputDecoration(labelText: 'First name'),
-                          validator: (value) =>
-                              value == null || value.trim().isEmpty
-                                  ? 'First name is required'
-                                  : null,
-                        ),
-                        const SizedBox(height: 16),
-                        TextFormField(
-                          controller: _last,
-                          decoration:
-                              const InputDecoration(labelText: 'Last name'),
-                          validator: (value) =>
-                              value == null || value.trim().isEmpty
-                                  ? 'Last name is required'
-                                  : null,
-                        ),
-                        const SizedBox(height: 16),
-                        TextFormField(
-                          initialValue: profile.email,
-                          readOnly: true,
-                          decoration: const InputDecoration(labelText: 'Email'),
-                        ),
-                        const SizedBox(height: 16),
-                        FormField<Country>(
-                          key: _countryFieldKey,
-                          initialValue: _country,
-                          validator: (value) => value == null
-                              ? 'Select the country for this profile'
-                              : null,
-                          builder: (field) => InputDecorator(
-                            decoration: InputDecoration(
-                              labelText: 'Country',
-                              errorText: field.errorText,
-                              border: const OutlineInputBorder(),
+            return Center(
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 520),
+                child: Form(
+                  key: _formKey,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      _buildHeader(context),
+                      const SizedBox(height: 24),
+                      _ProfileSection(
+                        title: 'Profile photo',
+                        subtitle:
+                            'Choose a photo that helps people recognise you.',
+                        child: _buildPhotoEditor(profile),
+                      ),
+                      const SizedBox(height: 22),
+                      _ProfileSection(
+                        title: 'Personal information',
+                        subtitle: 'Keep your account details up to date.',
+                        child: Column(
+                          children: [
+                            _buildTextField(
+                              controller: _first,
+                              label: 'First name',
+                              hint: 'Enter your first name',
+                              icon: Icons.person_outline,
+                              textCapitalization: TextCapitalization.words,
+                              validator: (value) =>
+                                  value == null || value.trim().isEmpty
+                                      ? 'First name is required'
+                                      : null,
                             ),
-                            child: Semantics(
-                              button: true,
-                              label: _country == null
-                                  ? 'Select country'
-                                  : 'Country ${_country!.name}, plus ${_country!.phoneCode}',
-                              child: InkWell(
-                                key: const Key('profile-country-selector'),
-                                onTap: _saving ? null : _showCountryPicker,
-                                child: Row(
-                                  children: [
-                                    const Icon(Icons.public_outlined),
-                                    const SizedBox(width: 12),
-                                    Expanded(
-                                      child: Text(
-                                        _country == null
-                                            ? 'Select country'
-                                            : '${_country!.flagEmoji} ${_country!.name} (+${_country!.phoneCode})',
-                                      ),
-                                    ),
-                                    const Icon(Icons.arrow_drop_down),
-                                  ],
-                                ),
-                              ),
+                            const SizedBox(height: 18),
+                            _buildTextField(
+                              controller: _last,
+                              label: 'Last name',
+                              hint: 'Enter your last name',
+                              icon: Icons.person_outline,
+                              textCapitalization: TextCapitalization.words,
+                              validator: (value) =>
+                                  value == null || value.trim().isEmpty
+                                      ? 'Last name is required'
+                                      : null,
                             ),
+                            const SizedBox(height: 18),
+                            _buildTextField(
+                              initialValue: profile.email,
+                              label: 'Email address',
+                              hint: 'Email address',
+                              icon: Icons.email_outlined,
+                              readOnly: true,
+                            ),
+                            const SizedBox(height: 18),
+                            _buildCountryField(),
+                            const SizedBox(height: 18),
+                            _buildTextField(
+                              controller: _phone,
+                              label: 'Phone number',
+                              hint:
+                                  _country?.example ?? 'Select a country first',
+                              icon: Icons.phone_outlined,
+                              keyboardType: TextInputType.phone,
+                              prefixText: _country == null
+                                  ? null
+                                  : '+${_country!.phoneCode} ',
+                              helperText: _countryChanged && !_phoneChanged
+                                  ? 'Country changed. Your saved phone number will remain unchanged until you edit it.'
+                                  : 'Enter a national number; it is saved in E.164 format.',
+                              validator: _validatePhone,
+                            ),
+                          ],
+                        ),
+                      ),
+                      if (_countryChanged &&
+                          !_phoneChanged &&
+                          (_originalPhone?.startsWith('+') ?? false))
+                        const Padding(
+                          padding: EdgeInsets.only(top: 8),
+                          child: Text(
+                            'The existing international number is preserved. Update it explicitly if it belongs to the new country.',
                           ),
                         ),
+                      if (_error != null) ...[
                         const SizedBox(height: 16),
-                        TextFormField(
-                          controller: _phone,
-                          keyboardType: TextInputType.phone,
-                          decoration: InputDecoration(
-                            labelText: 'Phone',
-                            prefixText: _country == null
-                                ? null
-                                : '+${_country!.phoneCode} ',
-                            helperText: _countryChanged && !_phoneChanged
-                                ? 'Country changed. Your saved phone number will remain unchanged until you edit it.'
-                                : 'Enter a national number; it is saved in E.164 format.',
-                          ),
-                          validator: _validatePhone,
-                        ),
-                        if (_countryChanged &&
-                            !_phoneChanged &&
-                            (_originalPhone?.startsWith('+') ?? false))
-                          const Padding(
-                            padding: EdgeInsets.only(top: 8),
-                            child: Text(
-                              'The existing international number is preserved. Update it explicitly if it belongs to the new country.',
-                            ),
-                          ),
-                        if (_error != null)
-                          Padding(
-                            padding: const EdgeInsets.only(top: 12),
-                            child: Text(
-                              _error!,
-                              style: const TextStyle(color: Colors.red),
-                            ),
-                          ),
-                        const SizedBox(height: 24),
-                        ElevatedButton(
-                          onPressed: _saving ? null : _save,
-                          child: _saving
-                              ? const CircularProgressIndicator()
-                              : const Text('Save changes'),
-                        ),
+                        _buildErrorMessage(_error!),
                       ],
-                    ),
+                      const SizedBox(height: 24),
+                      SizedBox(
+                        height: 54,
+                        child: ElevatedButton(
+                          key: const Key('save-profile-changes'),
+                          onPressed: _saving ? null : () => _save(profile),
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor: const Color(0xFF1F5D3B),
+                            foregroundColor: Colors.white,
+                            disabledBackgroundColor: const Color(0xFF9AB8A6),
+                            elevation: 0,
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(16),
+                            ),
+                          ),
+                          child: _saving
+                              ? const SizedBox(
+                                  height: 22,
+                                  width: 22,
+                                  child: CircularProgressIndicator(
+                                    strokeWidth: 2.5,
+                                    valueColor: AlwaysStoppedAnimation<Color>(
+                                      Colors.white,
+                                    ),
+                                  ),
+                                )
+                              : Text(
+                                  'Save Changes',
+                                  style: GoogleFonts.poppins(
+                                    fontSize: 16,
+                                    fontWeight: FontWeight.w600,
+                                  ),
+                                ),
+                        ),
+                      ),
+                    ],
                   ),
                 ),
               ),
             );
           },
+        ),
+      );
+
+  Widget _buildHeader(BuildContext context) => Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Material(
+            color: Colors.white,
+            shape: const CircleBorder(),
+            child: IconButton(
+              tooltip: 'Back',
+              onPressed: () => Navigator.maybePop(context),
+              icon: const Icon(
+                Icons.arrow_back_rounded,
+                color: Color(0xFF1F5D3B),
+              ),
+            ),
+          ),
+          const SizedBox(height: 18),
+          Text(
+            'Edit Profile',
+            style: GoogleFonts.poppins(
+              color: const Color(0xFF17452D),
+              fontSize: 27,
+              fontWeight: FontWeight.w700,
+            ),
+          ),
+          const SizedBox(height: 6),
+          Text(
+            'Manage your personal information and profile photo.',
+            style: GoogleFonts.poppins(
+              color: const Color(0xFF66776B),
+              fontSize: 14,
+              height: 1.45,
+            ),
+          ),
+        ],
+      );
+
+  Widget _buildCountryField() => FormField<Country>(
+        key: _countryFieldKey,
+        initialValue: _country,
+        validator: (value) =>
+            value == null ? 'Select the country for this profile' : null,
+        builder: (field) => Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            _fieldLabel('Country'),
+            const SizedBox(height: 7),
+            Semantics(
+              button: true,
+              label: _country == null
+                  ? 'Select country'
+                  : 'Country ${_country!.name}, plus ${_country!.phoneCode}',
+              child: InkWell(
+                key: const Key('profile-country-selector'),
+                borderRadius: BorderRadius.circular(14),
+                onTap: _saving ? null : _showCountryPicker,
+                child: InputDecorator(
+                  decoration: _inputDecoration(
+                    errorText: field.errorText,
+                    prefixIcon: const Icon(Icons.public_outlined),
+                    suffixIcon: const Icon(Icons.keyboard_arrow_down_rounded),
+                  ),
+                  child: Text(
+                    _country == null
+                        ? 'Select country'
+                        : '${_country!.flagEmoji} ${_country!.name} (+${_country!.phoneCode})',
+                    style: GoogleFonts.poppins(fontSize: 14),
+                  ),
+                ),
+              ),
+            ),
+          ],
+        ),
+      );
+
+  Widget _buildTextField({
+    required String label,
+    required String hint,
+    required IconData icon,
+    TextEditingController? controller,
+    String? initialValue,
+    TextInputType? keyboardType,
+    TextCapitalization textCapitalization = TextCapitalization.none,
+    String? prefixText,
+    String? helperText,
+    bool readOnly = false,
+    String? Function(String?)? validator,
+  }) =>
+      Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          _fieldLabel(label),
+          const SizedBox(height: 7),
+          TextFormField(
+            controller: controller,
+            initialValue: initialValue,
+            readOnly: readOnly,
+            keyboardType: keyboardType,
+            textCapitalization: textCapitalization,
+            validator: validator,
+            style: GoogleFonts.poppins(fontSize: 14),
+            decoration: _inputDecoration(
+              hintText: hint,
+              prefixIcon: Icon(icon),
+              prefixText: prefixText,
+              helperText: helperText,
+              fillColor: readOnly ? const Color(0xFFF7FAF7) : Colors.white,
+            ),
+          ),
+        ],
+      );
+
+  Widget _fieldLabel(String label) => Text(
+        label,
+        style: GoogleFonts.poppins(
+          color: const Color(0xFF35473B),
+          fontSize: 13,
+          fontWeight: FontWeight.w600,
+        ),
+      );
+
+  InputDecoration _inputDecoration({
+    String? hintText,
+    Widget? prefixIcon,
+    Widget? suffixIcon,
+    String? prefixText,
+    String? helperText,
+    String? errorText,
+    Color? fillColor,
+  }) =>
+      InputDecoration(
+        hintText: hintText,
+        hintStyle:
+            GoogleFonts.poppins(color: const Color(0xFF849188), fontSize: 14),
+        prefixIcon: prefixIcon,
+        suffixIcon: suffixIcon,
+        prefixText: prefixText,
+        helperText: helperText,
+        errorText: errorText,
+        filled: true,
+        fillColor: fillColor ?? Colors.white,
+        contentPadding:
+            const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
+        border: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(14),
+          borderSide: const BorderSide(color: Color(0xFFD5E6D9)),
+        ),
+        enabledBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(14),
+          borderSide: const BorderSide(color: Color(0xFFD5E6D9)),
+        ),
+        focusedBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(14),
+          borderSide: const BorderSide(color: Color(0xFF1F5D3B), width: 1.5),
+        ),
+      );
+
+  Widget _buildErrorMessage(String message) => Container(
+        padding: const EdgeInsets.all(14),
+        decoration: BoxDecoration(
+          color: const Color(0xFFFFF1F0),
+          borderRadius: BorderRadius.circular(14),
+          border: Border.all(color: const Color(0xFFF2C7C2)),
+        ),
+        child: Row(
+          children: [
+            const Icon(Icons.error_outline, color: Color(0xFFB3261E)),
+            const SizedBox(width: 10),
+            Expanded(
+              child: Text(
+                message,
+                style: GoogleFonts.poppins(
+                  color: const Color(0xFF8E1B15),
+                  fontSize: 13,
+                ),
+              ),
+            ),
+          ],
+        ),
+      );
+
+  Widget _buildPhotoEditor(PersonalProfile profile) {
+    final preview = _selectedPhotoBytes;
+    final stored = profile.photoPath != null && !_removePhoto;
+    return Column(
+      children: [
+        Semantics(
+          image: true,
+          label: preview != null
+              ? 'New profile photo preview'
+              : 'Current profile photo for ${profile.displayName}',
+          child: Container(
+            padding: const EdgeInsets.all(4),
+            decoration: const BoxDecoration(
+              color: Color(0xFF1F5D3B),
+              shape: BoxShape.circle,
+            ),
+            child: preview == null
+                ? ProfilePhotoAvatar(
+                    photoPath: stored ? profile.photoPath : null,
+                    initials: profile.displayName,
+                    radius: 52,
+                  )
+                : CircleAvatar(
+                    radius: 52,
+                    backgroundImage: MemoryImage(preview),
+                  ),
+          ),
+        ),
+        const SizedBox(height: 12),
+        if (preview != null)
+          Padding(
+            padding: const EdgeInsets.only(bottom: 10),
+            child: Text(
+              'New photo selected',
+              style: GoogleFonts.poppins(
+                color: const Color(0xFF1F5D3B),
+                fontSize: 13,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+          ),
+        Wrap(
+          spacing: 12,
+          runSpacing: 8,
+          alignment: WrapAlignment.center,
+          children: [
+            OutlinedButton.icon(
+              key: const Key('change-profile-photo'),
+              onPressed: _saving || _photoBusy ? null : _choosePhoto,
+              icon: _photoBusy
+                  ? const SizedBox(
+                      width: 16,
+                      height: 16,
+                      child: CircularProgressIndicator(strokeWidth: 2),
+                    )
+                  : const Icon(Icons.camera_alt_outlined),
+              label: const Text('Change Photo'),
+            ),
+            if (preview != null)
+              TextButton(
+                key: const Key('cancel-profile-photo-selection'),
+                onPressed: _saving
+                    ? null
+                    : () => setState(() {
+                          _selectedPhotoBytes = null;
+                          _selectedPhotoType = null;
+                        }),
+                child: const Text('Cancel selection'),
+              ),
+            if (stored)
+              TextButton.icon(
+                key: const Key('remove-profile-photo'),
+                onPressed: _saving
+                    ? null
+                    : () => setState(() {
+                          _removePhoto = true;
+                          _selectedPhotoBytes = null;
+                          _selectedPhotoType = null;
+                        }),
+                icon: const Icon(Icons.delete_outline),
+                label: const Text('Remove Photo'),
+              ),
+          ],
+        ),
+      ],
+    );
+  }
+}
+
+class _ProfileSection extends StatelessWidget {
+  const _ProfileSection({
+    required this.title,
+    required this.subtitle,
+    required this.child,
+  });
+
+  final String title;
+  final String subtitle;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => Container(
+        padding: const EdgeInsets.all(20),
+        decoration: BoxDecoration(
+          color: Colors.white.withValues(alpha: .92),
+          borderRadius: BorderRadius.circular(20),
+          border: Border.all(color: const Color(0xFFD5E6D9)),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              title,
+              style: GoogleFonts.poppins(
+                color: const Color(0xFF17452D),
+                fontSize: 17,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+            const SizedBox(height: 4),
+            Text(
+              subtitle,
+              style: GoogleFonts.poppins(
+                color: const Color(0xFF66776B),
+                fontSize: 12.5,
+                height: 1.4,
+              ),
+            ),
+            const SizedBox(height: 18),
+            child,
+          ],
         ),
       );
 }

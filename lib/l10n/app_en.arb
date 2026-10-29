@@ -27,8 +27,6 @@
 
   "language": "Language",
   "languageEnglish": "English",
-  "languageAmharic": "Amharic",
-  "languageAfanOromo": "Afaan Oromo",
   "save": "Save",
 
   "noCropData": "No crop data available.",

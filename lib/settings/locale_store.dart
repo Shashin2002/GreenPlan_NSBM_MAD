@@ -18,7 +18,7 @@ String normalizeLocaleCode(String? code) {
   final c = (code ?? '').trim();
   if (c.isEmpty) return 'en';
   // Only allow our supported language codes.
-  if (c == 'en' || c == 'am' || c == 'om') return c;
+  if (c == 'en') return c;
   return 'en';
 }
 

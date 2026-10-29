@@ -13,6 +13,7 @@ import 'package:smart_gebere/Home/task_creation.dart';
 import 'package:smart_gebere/settings/settings_page.dart';
 import 'package:smart_gebere/features/farm_profile/farm_profile_page.dart';
 import 'package:smart_gebere/features/market_prices/market_prices_page.dart';
+import 'package:smart_gebere/features/finance/finance_page.dart';
 import 'package:smart_gebere/features/weather_advisor/weather_advisor_page.dart';
 import 'package:smart_gebere/features/farm_records/farm_records_page.dart';
 import 'package:smart_gebere/features/knowledge_base/knowledge_base_page.dart';
@@ -570,8 +571,10 @@ class _Home_ScreenState extends State<Home_Screen>
         page = const FertilizerMixCalculatorPage();
         break;
       case HomeFeatureDestination.incomeTracker:
+        page = const IncomeTrackerPage();
+        break;
       case HomeFeatureDestination.costAnalysis:
-        page = const FarmRecordsPage(initialTab: FarmRecordsTab.analytics);
+        page = const CostAnalysisPage();
         break;
       case HomeFeatureDestination.newPlan:
       case HomeFeatureDestination.myGreenhouses:
@@ -873,104 +876,7 @@ class _Home_ScreenState extends State<Home_Screen>
 
   // ===================== ANALYTICS PAGE =====================
   Widget _buildAnalyticsPage(AppLocalizations l10n) {
-    return Scaffold(
-      backgroundColor: const Color(0xFFF5F7FA),
-      appBar: AppBar(
-        title: Text('Analytics',
-            style: GoogleFonts.poppins(fontWeight: FontWeight.bold)),
-        backgroundColor: const Color(0xFF2E7D32),
-        foregroundColor: Colors.white,
-        elevation: 0,
-      ),
-      body: SingleChildScrollView(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          children: [
-            // Farm Records summary
-            _buildAnalyticsCard(
-              title: l10n.farmRecords,
-              icon: Icons.book,
-              color: const Color(0xFF6A1B9A),
-              onTap: () => Navigator.push(
-                context,
-                MaterialPageRoute(builder: (_) => const FarmRecordsPage()),
-              ),
-            ),
-            const SizedBox(height: 16),
-            // Market Prices
-            _buildAnalyticsCard(
-              title: l10n.marketPrices,
-              icon: Icons.trending_up,
-              color: const Color(0xFF1565C0),
-              onTap: () => Navigator.push(
-                context,
-                MaterialPageRoute(builder: (_) => const MarketPricesPage()),
-              ),
-            ),
-            const SizedBox(height: 16),
-            // Weather
-            _buildAnalyticsCard(
-              title: l10n.weatherAdvisor,
-              icon: Icons.cloud,
-              color: const Color(0xFF0277BD),
-              onTap: () => Navigator.push(
-                context,
-                MaterialPageRoute(builder: (_) => const WeatherAdvisorPage()),
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  Widget _buildAnalyticsCard({
-    required String title,
-    required IconData icon,
-    required Color color,
-    required VoidCallback onTap,
-  }) {
-    return GestureDetector(
-      onTap: onTap,
-      child: Container(
-        padding: const EdgeInsets.all(20),
-        decoration: BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.circular(20),
-          boxShadow: [
-            BoxShadow(
-              color: color.withOpacity(0.15),
-              blurRadius: 15,
-              offset: const Offset(0, 6),
-            ),
-          ],
-        ),
-        child: Row(
-          children: [
-            Container(
-              padding: const EdgeInsets.all(14),
-              decoration: BoxDecoration(
-                gradient:
-                    LinearGradient(colors: [color.withOpacity(0.8), color]),
-                borderRadius: BorderRadius.circular(16),
-              ),
-              child: Icon(icon, color: Colors.white, size: 28),
-            ),
-            const SizedBox(width: 16),
-            Expanded(
-              child: Text(
-                title,
-                style: GoogleFonts.poppins(
-                  fontSize: 17,
-                  fontWeight: FontWeight.w600,
-                ),
-              ),
-            ),
-            Icon(Icons.arrow_forward_ios, color: Colors.grey[400]),
-          ],
-        ),
-      ),
-    );
+    return const FinancePage(embedded: true, dashboardOnly: true);
   }
 
   // ===================== PROFILE PAGE =====================

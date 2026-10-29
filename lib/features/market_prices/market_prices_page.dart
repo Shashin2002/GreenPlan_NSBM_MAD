@@ -1,213 +1,174 @@
-import 'package:flutter/material.dart';
+import 'dart:async';
+
 import 'package:fl_chart/fl_chart.dart';
+import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-import 'package:google_generative_ai/google_generative_ai.dart';
-import 'package:flutter_dotenv/flutter_dotenv.dart';
+
 import '../../core/models/market_price.dart';
-import '../../core/services/offline_storage.dart';
-import '../../core/services/connectivity_service.dart';
 import '../../core/services/ai_reliability.dart';
-import '../../settings/app_settings.dart';
+import '../../core/services/connectivity_service.dart';
 import '../../l10n/app_localizations.dart';
+import '../../settings/app_settings.dart';
+import 'market_prices_gateway.dart';
 
 class MarketPricesPage extends StatefulWidget {
-  const MarketPricesPage({super.key});
+  const MarketPricesPage({super.key, this.gateway});
+
+  final MarketPricesGateway? gateway;
 
   @override
   State<MarketPricesPage> createState() => _MarketPricesPageState();
 }
 
 class _MarketPricesPageState extends State<MarketPricesPage> {
+  late final MarketPricesGateway _gateway;
   List<MarketPrice> _prices = [];
   bool _isLoading = true;
-  String? _error;
+  bool _isRefreshing = false;
+  String? _notice;
   String _selectedCrop = 'Teff';
-  GenerativeModel? _model;
   SellRecommendation? _recommendation;
+  String? _recommendationError;
   bool _isLoadingRecommendation = false;
+  int _recommendationRequest = 0;
 
-  final List<String> _crops = [
-    'Teff',
-    'Wheat',
-    'Maize',
-    'Sorghum',
-    'Barley',
-    'Coffee',
-    'Sesame',
-    'Chickpea',
-    'Lentil',
-    'Faba Bean',
-  ];
+  List<String> get _crops => _prices.map((p) => p.cropName).toSet().toList();
 
   @override
   void initState() {
     super.initState();
-    _initializeModel();
-    _loadPrices();
+    _gateway = widget.gateway ?? GeminiMarketPricesGateway();
+    unawaited(_loadPrices());
   }
 
-  Future<void> _initializeModel() async {
-    final apiKey = dotenv.env['GEMINI_API_KEY'];
-    if (apiKey != null && apiKey.isNotEmpty) {
-      final modelName = dotenv.env['GEMINI_MODEL'] ?? 'gemini-1.5-flash';
-      _model = GenerativeModel(model: modelName, apiKey: apiKey);
-    }
+  @override
+  void dispose() {
+    if (widget.gateway == null) _gateway.dispose();
+    super.dispose();
+  }
+
+  void _applyPrices(List<MarketPrice> prices) {
+    setState(() {
+      _prices = prices;
+      _isLoading = false;
+      if (!prices.any((price) => price.cropName == _selectedCrop)) {
+        _selectedCrop = prices.isEmpty ? '' : prices.first.cropName;
+      }
+      _recommendationRequest++;
+      _recommendation = null;
+      _recommendationError = null;
+      _isLoadingRecommendation = false;
+    });
+  }
+
+  void _useSamplePrices() {
+    _applyPrices(
+      AIReliability.fallbackMarketPrices()
+          .map((row) => MarketPrice.fromJson({...row, 'source': 'Sample data'}))
+          .toList(),
+    );
   }
 
   Future<void> _loadPrices() async {
+    if (_isRefreshing) return;
+    final online = context.read<ConnectivityService>().isOnline;
+    final language = context.read<AppSettings>().aiLanguageName();
     setState(() {
-      _isLoading = true;
-      _error = null;
+      _isRefreshing = true;
+      _isLoading = _prices.isEmpty;
+      _notice = null;
     });
-
-    // Try cache first
-    final cached = OfflineStorage.getCachedMarketPrices('ethiopia');
-    if (cached != null) {
-      setState(() {
-        _prices = cached.map(MarketPrice.fromJson).toList();
-        _isLoading = false;
-      });
-    }
-
-    // Generate prices via AI or use fallback
-    final connectivity =
-        Provider.of<ConnectivityService>(context, listen: false);
-    if (connectivity.isOnline && _model != null) {
+    try {
       try {
-        await _fetchAIPrices();
-      } catch (e) {
-        debugPrint('[MarketPrices] AI error: $e');
-        _useFallbackPrices();
+        if (_prices.isEmpty) {
+          final cached = _gateway.readCached();
+          if (cached.isNotEmpty) _applyPrices(cached);
+        }
+      } on Object {
+        // A damaged local cache must not prevent an online refresh.
       }
-    } else if (_prices.isEmpty) {
-      _useFallbackPrices();
-    }
-
-    setState(() => _isLoading = false);
-  }
-
-  Future<void> _fetchAIPrices() async {
-    final settings = Provider.of<AppSettings>(context, listen: false);
-    final language = settings.aiLanguageName();
-
-    final prompt = '''
-You are an Ethiopian agricultural market analyst. Generate current market prices for major crops in Ethiopia.
-
-Respond in $language.
-
-Return a JSON array with prices for: Teff, Wheat, Maize, Sorghum, Barley, Coffee, Sesame, Chickpea, Lentil, Faba Bean.
-
-Each item should have:
-{
-  "id": "unique-id",
-  "cropName": "crop name",
-  "price": price_in_ETB_per_kg,
-  "unit": "kg",
-  "currency": "ETB",
-  "market": "market name",
-  "region": "region",
-  "trend": "up" or "down" or "stable",
-  "changePercent": percentage_change,
-  "source": "market name"
-}
-
-Base prices on realistic Ethiopian market conditions. Add slight variations for realism.
-Return ONLY the JSON array, no other text.
-''';
-
-    final response = await _model!.generateContent([Content.text(prompt)]);
-    final text = response.text ?? '';
-
-    debugPrint('[MarketPrices] AI Response: $text');
-
-    final parsed = AIReliability.extractJsonArray(text);
-    if (parsed != null && parsed.isNotEmpty) {
-      final prices = parsed
-          .map((p) => MarketPrice.fromJson(p as Map<String, dynamic>))
-          .toList();
-
-      // Cache the prices
-      await OfflineStorage.cacheMarketPrices(
-        'ethiopia',
-        prices.map((p) => p.toJson()).toList(),
-      );
-
+      if (online && _gateway.isConfigured) {
+        final fresh = await _gateway.fetchPrices(language);
+        if (!mounted) return;
+        if (fresh.isEmpty) throw const FormatException('No prices returned.');
+        _applyPrices(fresh);
+        try {
+          await _gateway.savePrices(fresh);
+        } on Object {
+          if (!mounted) return;
+          setState(
+            () => _notice = 'Prices loaded, but could not be saved offline.',
+          );
+        }
+      } else {
+        if (_prices.isEmpty) _useSamplePrices();
+        _notice = online
+            ? 'AI is not configured. Showing saved or sample estimates.'
+            : 'Offline. Showing saved or sample estimates.';
+      }
+    } on Object {
+      if (!mounted) return;
+      if (_prices.isEmpty) {
+        _useSamplePrices();
+        _notice =
+            'Could not refresh prices. Showing sample data. Tap refresh to retry.';
+      } else {
+        _notice =
+            'Could not refresh prices. Keeping the displayed estimates. Tap refresh to retry.';
+      }
+    } finally {
       if (mounted) {
-        setState(() => _prices = prices);
+        setState(() {
+          _isLoading = false;
+          _isRefreshing = false;
+        });
       }
     }
   }
 
-  void _useFallbackPrices() {
-    final fallback = AIReliability.fallbackMarketPrices();
+  void _selectCrop(String crop) {
     setState(() {
-      _prices = fallback.map(MarketPrice.fromJson).toList();
+      _selectedCrop = crop;
+      _recommendationRequest++;
+      _recommendation = null;
+      _recommendationError = null;
+      _isLoadingRecommendation = false;
     });
+    unawaited(_getSellRecommendation(crop));
   }
 
   Future<void> _getSellRecommendation(String cropName) async {
-    if (_model == null) return;
-
+    final price = _prices.where((p) => p.cropName == cropName).firstOrNull;
+    if (price == null) return;
+    if (!_gateway.isConfigured ||
+        !context.read<ConnectivityService>().isOnline) {
+      setState(
+        () => _recommendationError =
+            'Connect to the internet and configure AI to get a recommendation.',
+      );
+      return;
+    }
+    final language = context.read<AppSettings>().aiLanguageName();
+    final request = ++_recommendationRequest;
     setState(() {
       _isLoadingRecommendation = true;
       _recommendation = null;
+      _recommendationError = null;
     });
-
-    final settings = Provider.of<AppSettings>(context, listen: false);
-    final language = settings.aiLanguageName();
-
-    final cropPrice = _prices.firstWhere(
-      (p) => p.cropName.toLowerCase() == cropName.toLowerCase(),
-      orElse: () => _prices.first,
-    );
-
-    final prompt = '''
-You are an Ethiopian agricultural market advisor. Based on current market conditions, provide a selling recommendation.
-
-Crop: $cropName
-Current Price: ${cropPrice.formattedPrice}
-Price Trend: ${cropPrice.trend.displayName}
-
-Respond in $language.
-
-Consider:
-- Current price relative to typical prices
-- Price trend direction
-- Seasonal factors in Ethiopia
-- Storage costs
-
-Return a JSON object:
-{
-  "recommendation": "sell_now" or "hold" or "wait",
-  "reason": "brief explanation in $language"
-}
-
-Return ONLY the JSON object.
-''';
-
     try {
-      final response = await _model!.generateContent([Content.text(prompt)]);
-      final text = response.text ?? '';
-
-      final parsed = AIReliability.extractJson(text);
-      if (parsed != null && mounted) {
-        setState(() {
-          _recommendation = SellRecommendation(
-            cropName: cropName,
-            recommendation: parsed['recommendation']?.toString() ?? 'hold',
-            reason: parsed['reason']?.toString() ??
-                'Unable to determine recommendation',
-            confidenceScore: 0.75,
-            generatedAt: DateTime.now(),
-          );
-        });
+      final recommendation = await _gateway.recommend(price, language);
+      if (!mounted || request != _recommendationRequest) return;
+      setState(() => _recommendation = recommendation);
+    } on Object {
+      if (!mounted || request != _recommendationRequest) return;
+      setState(
+        () => _recommendationError =
+            'Could not load a recommendation. Please retry.',
+      );
+    } finally {
+      if (mounted && request == _recommendationRequest) {
+        setState(() => _isLoadingRecommendation = false);
       }
-    } catch (e) {
-      debugPrint('[MarketPrices] Recommendation error: $e');
-    }
-
-    if (mounted) {
-      setState(() => _isLoadingRecommendation = false);
     }
   }
 
@@ -229,51 +190,56 @@ Return ONLY the JSON object.
             ),
           IconButton(
             icon: const Icon(Icons.refresh),
-            onPressed: _loadPrices,
+            onPressed: _isRefreshing ? null : _loadPrices,
           ),
         ],
       ),
       body: _isLoading
           ? const Center(child: CircularProgressIndicator())
-          : _error != null
-              ? Center(child: Text(_error!))
-              : RefreshIndicator(
-                  onRefresh: _loadPrices,
-                  child: ListView(
-                    padding: const EdgeInsets.all(16),
-                    children: [
-                      // Price Chart
-                      _buildPriceChart(),
-                      const SizedBox(height: 24),
-
-                      // Crop Selector
-                      _buildCropSelector(),
-                      const SizedBox(height: 16),
-
-                      // Sell Recommendation
-                      _buildSellRecommendation(),
-                      const SizedBox(height: 24),
-
-                      // Price List
-                      Text(
-                        loc.currentPrices,
-                        style: const TextStyle(
-                          fontSize: 18,
-                          fontWeight: FontWeight.bold,
-                        ),
-                      ),
-                      const SizedBox(height: 12),
-                      ..._prices.map(_buildPriceCard),
-                    ],
+          : RefreshIndicator(
+              onRefresh: _loadPrices,
+              child: ListView(
+                physics: const AlwaysScrollableScrollPhysics(),
+                padding: const EdgeInsets.all(16),
+                children: [
+                  const Text(
+                    'Prices and chart trends are illustrative estimates, not a live market feed. Verify prices locally before selling.',
                   ),
-                ),
+                  const SizedBox(height: 16),
+                  if (_notice != null) ...[
+                    Text(_notice!, key: const ValueKey('market-notice')),
+                    const SizedBox(height: 16),
+                  ],
+                  // Price Chart
+                  _buildPriceChart(),
+                  const SizedBox(height: 24),
+
+                  // Crop Selector
+                  _buildCropSelector(),
+                  const SizedBox(height: 16),
+
+                  // Sell Recommendation
+                  _buildSellRecommendation(),
+                  const SizedBox(height: 24),
+
+                  // Price List
+                  Text(
+                    loc.currentPrices,
+                    style: const TextStyle(
+                      fontSize: 18,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                  const SizedBox(height: 12),
+                  ..._prices.map(_buildPriceCard),
+                ],
+              ),
+            ),
     );
   }
 
   Widget _buildPriceChart() {
-    final loc = AppLocalizations.of(context);
-
-    // Generate mock historical data for chart
+    // Generate clearly labelled illustrative data for the chart.
     final selectedPrices = _prices
         .where(
           (p) => p.cropName.toLowerCase() == _selectedCrop.toLowerCase(),
@@ -286,7 +252,7 @@ Return ONLY the JSON object.
 
     final currentPrice = selectedPrices.first.price;
 
-    // Generate 6 months of mock data
+    // Six illustrative points; these are not dated market observations.
     final chartData = List.generate(6, (i) {
       final variance = (i - 3) * (currentPrice * 0.05);
       return FlSpot(i.toDouble(), currentPrice + variance);
@@ -300,7 +266,7 @@ Return ONLY the JSON object.
         borderRadius: BorderRadius.circular(16),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(0.05),
+            color: Colors.black.withValues(alpha: 0.05),
             blurRadius: 10,
           ),
         ],
@@ -309,14 +275,14 @@ Return ONLY the JSON object.
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            '$_selectedCrop ${loc.priceHistory}',
+            '$_selectedCrop - illustrative trend',
             style: const TextStyle(fontWeight: FontWeight.bold),
           ),
           const SizedBox(height: 8),
           Expanded(
             child: LineChart(
               LineChartData(
-                gridData: FlGridData(show: false),
+                gridData: const FlGridData(show: false),
                 titlesData: FlTitlesData(
                   leftTitles: AxisTitles(
                     sideTitles: SideTitles(
@@ -334,15 +300,11 @@ Return ONLY the JSON object.
                     sideTitles: SideTitles(
                       showTitles: true,
                       getTitlesWidget: (value, meta) {
-                        final months = [
-                          'Jun',
-                          'Jul',
-                          'Aug',
-                          'Sep',
-                          'Oct',
-                          'Nov'
-                        ];
-                        if (value.toInt() < months.length) {
+                        final months = ['1', '2', '3', '4', '5', '6'];
+                        if (value.isFinite &&
+                            value == value.roundToDouble() &&
+                            value >= 0 &&
+                            value < months.length) {
                           return Text(
                             months[value.toInt()],
                             style: const TextStyle(fontSize: 10),
@@ -352,10 +314,8 @@ Return ONLY the JSON object.
                       },
                     ),
                   ),
-                  topTitles: const AxisTitles(
-                      sideTitles: SideTitles(showTitles: false)),
-                  rightTitles: const AxisTitles(
-                      sideTitles: SideTitles(showTitles: false)),
+                  topTitles: const AxisTitles(),
+                  rightTitles: const AxisTitles(),
                 ),
                 borderData: FlBorderData(show: false),
                 lineBarsData: [
@@ -367,7 +327,7 @@ Return ONLY the JSON object.
                     dotData: const FlDotData(show: false),
                     belowBarData: BarAreaData(
                       show: true,
-                      color: const Color(0xFF1565C0).withOpacity(0.1),
+                      color: const Color(0xFF1565C0).withValues(alpha: 0.1),
                     ),
                   ),
                 ],
@@ -392,8 +352,7 @@ Return ONLY the JSON object.
               selected: isSelected,
               onSelected: (selected) {
                 if (selected) {
-                  setState(() => _selectedCrop = crop);
-                  _getSellRecommendation(crop);
+                  _selectCrop(crop);
                 }
               },
               selectedColor: const Color(0xFF1565C0),
@@ -416,8 +375,8 @@ Return ONLY the JSON object.
         gradient: LinearGradient(
           colors: _recommendation != null
               ? [
-                  Color(_recommendation!.colorHex).withOpacity(0.1),
-                  Color(_recommendation!.colorHex).withOpacity(0.05),
+                  Color(_recommendation!.colorHex).withValues(alpha: 0.1),
+                  Color(_recommendation!.colorHex).withValues(alpha: 0.05),
                 ]
               : const [Color(0xFFF5F5F5), Color(0xFFFAFAFA)],
         ),
@@ -440,13 +399,22 @@ Return ONLY the JSON object.
                     : Colors.grey,
               ),
               const SizedBox(width: 8),
-              Text(
-                '${loc.sellRecommendation}: $_selectedCrop',
-                style: const TextStyle(fontWeight: FontWeight.bold),
+              Expanded(
+                child: Text(
+                  '${loc.sellRecommendation}: $_selectedCrop',
+                  style: const TextStyle(fontWeight: FontWeight.bold),
+                ),
               ),
             ],
           ),
           const SizedBox(height: 12),
+          if (_recommendationError != null) ...[
+            Text(
+              _recommendationError!,
+              key: const ValueKey('recommendation-error'),
+            ),
+            const SizedBox(height: 8),
+          ],
           if (_isLoadingRecommendation)
             const Center(child: CircularProgressIndicator())
           else if (_recommendation != null) ...[
@@ -471,7 +439,9 @@ Return ONLY the JSON object.
             ),
           ] else
             ElevatedButton.icon(
-              onPressed: () => _getSellRecommendation(_selectedCrop),
+              onPressed: _prices.isEmpty
+                  ? null
+                  : () => _getSellRecommendation(_selectedCrop),
               icon: const Icon(Icons.lightbulb_outline),
               label: Text(loc.getRecommendation),
               style: ElevatedButton.styleFrom(
@@ -490,7 +460,7 @@ Return ONLY the JSON object.
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
       child: ListTile(
         leading: CircleAvatar(
-          backgroundColor: Color(price.trendColorHex).withOpacity(0.1),
+          backgroundColor: Color(price.trendColorHex).withValues(alpha: 0.1),
           child: Text(
             price.trendIcon,
             style: TextStyle(
@@ -526,8 +496,7 @@ Return ONLY the JSON object.
           ],
         ),
         onTap: () {
-          setState(() => _selectedCrop = price.cropName);
-          _getSellRecommendation(price.cropName);
+          _selectCrop(price.cropName);
         },
       ),
     );

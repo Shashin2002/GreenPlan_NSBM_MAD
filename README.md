@@ -55,6 +55,8 @@ Current collections include `user_data`, `users`, `Farmers`, `farmers`, and nest
 ```powershell
 flutter devices
 flutter run -d chrome
+# To run locally with the ignored .env AI/weather settings:
+flutter run -d chrome --dart-define-from-file=.env
 # Or select a connected Android device/emulator:
 flutter run -d DEVICE_ID
 ```

@@ -7,6 +7,7 @@ import 'package:hive_flutter/hive_flutter.dart';
 class OfflineStorage {
   static const String _cropSuggestionsBox = 'crop_suggestions';
   static const String _diseaseResultsBox = 'disease_results';
+  static const String _marketPricesBox = 'market_prices';
   static const String _weatherCacheBox = 'weather_cache';
   static const String _farmProfileBox = 'farm_profile';
   static const String _farmRecordsBox = 'farm_records';
@@ -26,6 +27,7 @@ class OfflineStorage {
       Hive.openBox<String>(_cropSuggestionsBox),
       Hive.openBox<String>(_diseaseResultsBox),
       Hive.openBox<String>(_weatherCacheBox),
+      Hive.openBox<String>(_marketPricesBox),
       Hive.openBox<String>(_farmProfileBox),
       Hive.openBox<String>(_farmRecordsBox),
       Hive.openBox<String>(_knowledgeBaseBox),
@@ -42,7 +44,10 @@ class OfflineStorage {
   // ─────────────────────────────────────────────────────────────────────────
 
   static Future<void> save(
-      String boxName, String key, Map<String, dynamic> data) async {
+    String boxName,
+    String key,
+    Map<String, dynamic> data,
+  ) async {
     final box = Hive.box<String>(boxName);
     await box.put(key, jsonEncode(data));
   }
@@ -87,7 +92,9 @@ class OfflineStorage {
   // ─────────────────────────────────────────────────────────────────────────
 
   static Future<void> cacheCropSuggestions(
-      String locationKey, List<Map<String, dynamic>> crops) async {
+    String locationKey,
+    List<Map<String, dynamic>> crops,
+  ) async {
     await save(_cropSuggestionsBox, locationKey, {
       'crops': crops,
       'cachedAt': DateTime.now().toIso8601String(),
@@ -95,8 +102,9 @@ class OfflineStorage {
   }
 
   static List<Map<String, dynamic>>? getCachedCropSuggestions(
-      String locationKey,
-      {Duration maxAge = const Duration(hours: 24)}) {
+    String locationKey, {
+    Duration maxAge = const Duration(hours: 24),
+  }) {
     final data = get(_cropSuggestionsBox, locationKey);
     if (data == null) return null;
 
@@ -113,7 +121,9 @@ class OfflineStorage {
   // ─────────────────────────────────────────────────────────────────────────
 
   static Future<void> cacheDiseaseResult(
-      String id, Map<String, dynamic> result) async {
+    String id,
+    Map<String, dynamic> result,
+  ) async {
     await save(_diseaseResultsBox, id, {
       ...result,
       'cachedAt': DateTime.now().toIso8601String(),
@@ -129,15 +139,19 @@ class OfflineStorage {
   // ─────────────────────────────────────────────────────────────────────────
 
   static Future<void> cacheWeather(
-      String locationKey, Map<String, dynamic> weather) async {
+    String locationKey,
+    Map<String, dynamic> weather,
+  ) async {
     await save(_weatherCacheBox, locationKey, {
       ...weather,
       'cachedAt': DateTime.now().toIso8601String(),
     });
   }
 
-  static Map<String, dynamic>? getCachedWeather(String locationKey,
-      {Duration maxAge = const Duration(hours: 3)}) {
+  static Map<String, dynamic>? getCachedWeather(
+    String locationKey, {
+    Duration maxAge = const Duration(hours: 3),
+  }) {
     final data = get(_weatherCacheBox, locationKey);
     if (data == null) return null;
 
@@ -162,11 +176,42 @@ class OfflineStorage {
   }
 
   // ─────────────────────────────────────────────────────────────────────────
+  // Market Prices
+  // ─────────────────────────────────────────────────────────────────────────
+
+  static Future<void> cacheMarketPrices(
+    String region,
+    List<Map<String, dynamic>> prices,
+  ) async {
+    await save(_marketPricesBox, region, {
+      'prices': prices,
+      'cachedAt': DateTime.now().toIso8601String(),
+    });
+  }
+
+  static List<Map<String, dynamic>>? getCachedMarketPrices(
+    String region, {
+    Duration maxAge = const Duration(hours: 12),
+  }) {
+    final data = get(_marketPricesBox, region);
+    if (data == null) return null;
+
+    final cachedAt = DateTime.tryParse(data['cachedAt'] as String? ?? '');
+    if (cachedAt == null || DateTime.now().difference(cachedAt) > maxAge) {
+      return null;
+    }
+
+    return (data['prices'] as List?)?.cast<Map<String, dynamic>>();
+  }
+
+  // ─────────────────────────────────────────────────────────────────────────
   // Farm Records
   // ─────────────────────────────────────────────────────────────────────────
 
   static Future<void> saveFarmRecord(
-      String id, Map<String, dynamic> record) async {
+    String id,
+    Map<String, dynamic> record,
+  ) async {
     await save(_farmRecordsBox, id, record);
   }
 
@@ -183,7 +228,9 @@ class OfflineStorage {
   // ─────────────────────────────────────────────────────────────────────────
 
   static Future<void> cacheKnowledgeArticle(
-      String id, Map<String, dynamic> article) async {
+    String id,
+    Map<String, dynamic> article,
+  ) async {
     await save(_knowledgeBaseBox, id, article);
   }
 
@@ -196,7 +243,9 @@ class OfflineStorage {
   // ─────────────────────────────────────────────────────────────────────────
 
   static Future<void> addToSyncQueue(
-      String type, Map<String, dynamic> data) async {
+    String type,
+    Map<String, dynamic> data,
+  ) async {
     final id = '${type}_${DateTime.now().millisecondsSinceEpoch}';
     await save(_syncQueueBox, id, {
       'type': type,

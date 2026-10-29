@@ -89,11 +89,17 @@ class AIReliability {
       'name': _asString(raw['name'], 'Unknown Crop'),
       'description': _asString(raw['description'], 'No description available'),
       'planting_season': _asString(
-          raw['planting_season'] ?? raw['plantingSeason'], 'Year-round'),
+        raw['planting_season'] ?? raw['plantingSeason'],
+        'Year-round',
+      ),
       'growing_period': _asString(
-          raw['growing_period'] ?? raw['growingPeriod'], '90-120 days'),
+        raw['growing_period'] ?? raw['growingPeriod'],
+        '90-120 days',
+      ),
       'water_requirement': _asString(
-          raw['water_requirement'] ?? raw['waterRequirement'], 'Moderate'),
+        raw['water_requirement'] ?? raw['waterRequirement'],
+        'Moderate',
+      ),
       'soil_type':
           _asString(raw['soil_type'] ?? raw['soilType'], 'Well-drained'),
       'confidence': _asDouble(raw['confidence'], 0.7),
@@ -106,7 +112,9 @@ class AIReliability {
   static Map<String, dynamic> validateDiseaseResult(Map<String, dynamic> raw) {
     return {
       'disease_name': _asString(
-          raw['disease_name'] ?? raw['diseaseName'] ?? raw['name'], 'Unknown'),
+        raw['disease_name'] ?? raw['diseaseName'] ?? raw['name'],
+        'Unknown',
+      ),
       'confidence': _asDouble(raw['confidence'], 0.5),
       'description': _asString(raw['description'], 'No description available'),
       'symptoms': _asList(raw['symptoms'], []),
@@ -127,8 +135,10 @@ class AIReliability {
       'tasks': _asList(raw['tasks'], []),
       'startDate':
           _asString(raw['startDate'], DateTime.now().toIso8601String()),
-      'endDate': _asString(raw['endDate'],
-          DateTime.now().add(const Duration(days: 7)).toIso8601String()),
+      'endDate': _asString(
+        raw['endDate'],
+        DateTime.now().add(const Duration(days: 7)).toIso8601String(),
+      ),
     };
   }
 
@@ -138,7 +148,9 @@ class AIReliability {
 
   /// Calculates confidence score based on response quality
   static double calculateConfidence(
-      Map<String, dynamic> data, List<String> requiredFields) {
+    Map<String, dynamic> data,
+    List<String> requiredFields,
+  ) {
     if (data.isEmpty) return 0;
 
     var filledFields = 0;
@@ -198,7 +210,7 @@ class AIReliability {
         'confidence': 0.85,
         'tips': [
           'Rotate with legumes',
-          'Apply nitrogen fertilizer at tillering'
+          'Apply nitrogen fertilizer at tillering',
         ],
         'warnings': ['Watch for rust diseases'],
       },
@@ -279,5 +291,51 @@ class AIReliability {
     if (value == null) return fallback;
     if (value is List) return value;
     return fallback;
+  }
+
+  /// Returns fallback market prices
+  static List<Map<String, dynamic>> fallbackMarketPrices() {
+    return [
+      {
+        'crop': 'Teff',
+        'price': 65.0,
+        'unit': 'kg',
+        'currency': 'ETB',
+        'market': 'Addis Ababa',
+        'trend': 'stable',
+      },
+      {
+        'crop': 'Wheat',
+        'price': 40.0,
+        'unit': 'kg',
+        'currency': 'ETB',
+        'market': 'Addis Ababa',
+        'trend': 'up',
+      },
+      {
+        'crop': 'Maize',
+        'price': 30.0,
+        'unit': 'kg',
+        'currency': 'ETB',
+        'market': 'Addis Ababa',
+        'trend': 'down',
+      },
+      {
+        'crop': 'Sorghum',
+        'price': 35.0,
+        'unit': 'kg',
+        'currency': 'ETB',
+        'market': 'Addis Ababa',
+        'trend': 'stable',
+      },
+      {
+        'crop': 'Coffee (Grade 1)',
+        'price': 350.0,
+        'unit': 'kg',
+        'currency': 'ETB',
+        'market': 'Addis Ababa',
+        'trend': 'up',
+      },
+    ];
   }
 }

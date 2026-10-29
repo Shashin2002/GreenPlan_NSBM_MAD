@@ -1,17 +1,19 @@
 import 'dart:convert';
 import 'dart:io';
+
+import 'package:file_picker/file_picker.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:file_picker/file_picker.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
+import 'package:flutter_markdown/flutter_markdown.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:google_generative_ai/google_generative_ai.dart';
-import 'package:flutter_markdown/flutter_markdown.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:smart_gebere/l10n/app_localizations.dart';
 import 'package:smart_gebere/core/models/detection_history.dart';
+import 'package:smart_gebere/l10n/app_localizations.dart';
+import 'package:smart_gebere/settings/ai_language.dart';
 
 class ImageAnalyzer extends StatefulWidget {
   const ImageAnalyzer({super.key});
@@ -355,6 +357,8 @@ class ImageAnalyzerState extends State<ImageAnalyzer>
       generatedText = '';
     });
 
+    final language = await AiLanguage.responseLanguage();
+    if (!mounted) return;
     final prompt = '''
       Analyze the provided plant leaf image and provide the following details:
 
@@ -367,6 +371,8 @@ class ImageAnalyzerState extends State<ImageAnalyzer>
       If the plant appears healthy, clearly state "The plant appears healthy" and provide general care tips.
       If the image quality is poor or no disease is detected, indicate that clearly.
       Be concise but informative.
+      Write descriptions in $language. Keep the exact English section headings
+      and the healthy-plant status phrase above so history can identify them.
     ''';
 
     final content = [

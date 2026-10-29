@@ -84,7 +84,7 @@ class _WeatherAdvisorPageState extends State<WeatherAdvisorPage> {
 
   Future<void> _getLocation() async {
     try {
-      final bool serviceEnabled = await Geolocator.isLocationServiceEnabled();
+      final serviceEnabled = await Geolocator.isLocationServiceEnabled();
       if (!serviceEnabled) {
         throw Exception('Location services disabled');
       }
@@ -342,9 +342,11 @@ Return ONLY the JSON array.
         setState(() {
           _advice = parsed
               .whereType<Map>()
-              .map((advice) => FarmingAdvice.fromJson(
-                    Map<String, dynamic>.from(advice),
-                  ))
+              .map(
+                (advice) => FarmingAdvice.fromJson(
+                  Map<String, dynamic>.from(advice),
+                ),
+              )
               .toList();
         });
       }
@@ -427,7 +429,7 @@ Return ONLY the JSON array.
         borderRadius: BorderRadius.circular(20),
         boxShadow: [
           BoxShadow(
-            color: const Color(0xFF0277BD).withOpacity(0.3),
+            color: const Color(0xFF0277BD).withValues(alpha: 0.3),
             blurRadius: 15,
             offset: const Offset(0, 5),
           ),
@@ -474,7 +476,7 @@ Return ONLY the JSON array.
               Icon(
                 _getWeatherIcon((weatherCode as num?)?.toInt() ?? 0),
                 size: 80,
-                color: Colors.white.withOpacity(0.9),
+                color: Colors.white.withValues(alpha: 0.9),
               ),
             ],
           ),
@@ -546,9 +548,9 @@ Return ONLY the JSON array.
       margin: const EdgeInsets.only(bottom: 12),
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: alert.color.withOpacity(0.1),
+        color: alert.color.withValues(alpha: 0.1),
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: alert.color.withOpacity(0.3)),
+        border: Border.all(color: alert.color.withValues(alpha: 0.3)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -593,7 +595,8 @@ Return ONLY the JSON array.
                 children: [
                   Text('• ', style: TextStyle(color: alert.color)),
                   Expanded(
-                      child: Text(a, style: const TextStyle(fontSize: 13))),
+                    child: Text(a, style: const TextStyle(fontSize: 13)),
+                  ),
                 ],
               ),
             ),
@@ -634,7 +637,7 @@ Return ONLY the JSON array.
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
       child: ListTile(
         leading: CircleAvatar(
-          backgroundColor: const Color(0xFF4CAF50).withOpacity(0.1),
+          backgroundColor: const Color(0xFF4CAF50).withValues(alpha: 0.1),
           child: Icon(advice.iconData, color: const Color(0xFF4CAF50)),
         ),
         title: Text(
@@ -695,7 +698,7 @@ Return ONLY the JSON array.
         borderRadius: BorderRadius.circular(16),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(0.05),
+            color: Colors.black.withValues(alpha: 0.05),
             blurRadius: 10,
           ),
         ],

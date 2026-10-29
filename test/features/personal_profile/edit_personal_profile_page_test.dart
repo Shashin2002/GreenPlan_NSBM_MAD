@@ -14,18 +14,21 @@ class FakeProfileGateway implements PersonalProfileGateway {
   @override
   Stream<PersonalProfile?> watchCurrent() => Stream.value(profile);
   @override
-  Future<void> updateCurrent(
-      {required String firstName,
-      required String lastName,
-      required String phone,
-      required String country}) async {
+  Future<void> updateCurrent({
+    required String firstName,
+    required String lastName,
+    required String phone,
+    required String country,
+  }) async {
     updates++;
-    saved.add((
-      firstName: firstName,
-      lastName: lastName,
-      phone: phone,
-      country: country,
-    ));
+    saved.add(
+      (
+        firstName: firstName,
+        lastName: lastName,
+        phone: phone,
+        country: country,
+      ),
+    );
     if (fail) throw StateError('offline');
   }
 }
@@ -33,15 +36,19 @@ class FakeProfileGateway implements PersonalProfileGateway {
 void main() {
   testWidgets('prefills and saves an existing personal profile',
       (tester) async {
-    final fake = FakeProfileGateway(const PersonalProfile(
+    final fake = FakeProfileGateway(
+      const PersonalProfile(
         uid: 'u',
         firstName: 'Ada',
         lastName: 'Lovelace',
         email: 'ada@example.com',
         phone: '0771234567',
-        country: 'Sri Lanka'));
+        country: 'Sri Lanka',
+      ),
+    );
     await tester.pumpWidget(
-        MaterialApp(home: EditPersonalProfilePage(repository: fake)));
+      MaterialApp(home: EditPersonalProfilePage(repository: fake)),
+    );
     await tester.pump();
     expect(find.text('ada@example.com'), findsOneWidget);
     final save = find.text('Save Changes', skipOffstage: false);
@@ -82,9 +89,12 @@ void main() {
     await tester.tap(find.textContaining('Ethiopia').last);
     await tester.pumpAndSettle();
     expect(
-        find.textContaining('existing international number is preserved',
-            skipOffstage: false),
-        findsOneWidget);
+      find.textContaining(
+        'existing international number is preserved',
+        skipOffstage: false,
+      ),
+      findsOneWidget,
+    );
 
     final save = find.text('Save Changes', skipOffstage: false);
     await tester.ensureVisible(save);
@@ -96,8 +106,11 @@ void main() {
   });
   testWidgets('shows read-only legacy state for a missing document',
       (tester) async {
-    await tester.pumpWidget(MaterialApp(
-        home: EditPersonalProfilePage(repository: FakeProfileGateway(null))));
+    await tester.pumpWidget(
+      MaterialApp(
+        home: EditPersonalProfilePage(repository: FakeProfileGateway(null)),
+      ),
+    );
     await tester.pump();
     expect(find.textContaining('setup is required'), findsOneWidget);
   });
@@ -138,15 +151,17 @@ void main() {
       (tester) async {
     await tester.binding.setSurfaceSize(const Size(360, 520));
     addTearDown(() => tester.binding.setSurfaceSize(null));
-    final fake = FakeProfileGateway(const PersonalProfile(
-      uid: 'u',
-      firstName: 'Ada',
-      lastName: 'Lovelace',
-      email: 'ada@example.com',
-      phone: '0771234567',
-      country: 'Sri Lanka',
-      photoPath: 'users/u/profile/avatar.jpg',
-    ));
+    final fake = FakeProfileGateway(
+      const PersonalProfile(
+        uid: 'u',
+        firstName: 'Ada',
+        lastName: 'Lovelace',
+        email: 'ada@example.com',
+        phone: '0771234567',
+        country: 'Sri Lanka',
+        photoPath: 'users/u/profile/avatar.jpg',
+      ),
+    );
 
     await tester.pumpWidget(
       MaterialApp(home: EditPersonalProfilePage(repository: fake)),
@@ -167,7 +182,9 @@ void main() {
     );
 
     await tester.drag(
-        find.byType(SingleChildScrollView), const Offset(0, -500));
+      find.byType(SingleChildScrollView),
+      const Offset(0, -500),
+    );
     await tester.pumpAndSettle();
     expect(find.byKey(const Key('save-profile-changes')), findsOneWidget);
   });

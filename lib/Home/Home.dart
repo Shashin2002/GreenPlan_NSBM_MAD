@@ -70,7 +70,7 @@ class _Home_ScreenState extends State<Home_Screen>
       vsync: this,
       duration: const Duration(milliseconds: 800),
     );
-    _fadeAnimation = Tween<double>(begin: 0.0, end: 1.0).animate(
+    _fadeAnimation = Tween<double>(begin: 0, end: 1).animate(
       CurvedAnimation(parent: _animationController, curve: Curves.easeIn),
     );
     _animationController.forward();
@@ -227,7 +227,7 @@ class _Home_ScreenState extends State<Home_Screen>
       ),
       floatingActionButton: _selectedIndex == 0
           ? FloatingActionButton.extended(
-              onPressed: () => _openDestination(AgriculturePage()),
+              onPressed: () => _openDestination(const AgriculturePage()),
               backgroundColor: const Color(0xFF2E7D32),
               icon: const Icon(Icons.add, color: Colors.white),
               label: Text(
@@ -274,8 +274,10 @@ class _Home_ScreenState extends State<Home_Screen>
     return Scaffold(
       backgroundColor: const Color(0xFFF5F7FA),
       appBar: AppBar(
-        title: Text('Calendar',
-            style: GoogleFonts.poppins(fontWeight: FontWeight.bold)),
+        title: Text(
+          'Calendar',
+          style: GoogleFonts.poppins(fontWeight: FontWeight.bold),
+        ),
         backgroundColor: const Color(0xFF2E7D32),
         foregroundColor: Colors.white,
         elevation: 0,
@@ -288,12 +290,19 @@ class _Home_ScreenState extends State<Home_Screen>
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                const Icon(Icons.calendar_month_rounded,
-                    size: 64, color: Color(0xFF2E7D32)),
+                const Icon(
+                  Icons.calendar_month_rounded,
+                  size: 64,
+                  color: Color(0xFF2E7D32),
+                ),
                 const SizedBox(height: 16),
-                Text('Crop calendar',
-                    style: GoogleFonts.poppins(
-                        fontSize: 20, fontWeight: FontWeight.w700)),
+                Text(
+                  'Crop calendar',
+                  style: GoogleFonts.poppins(
+                    fontSize: 20,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
                 const SizedBox(height: 8),
                 Text(
                   'Create or open a crop plan in Designer to view its existing planting timeline and calendar.',
@@ -320,7 +329,9 @@ class _Home_ScreenState extends State<Home_Screen>
 
   // ===================== HOME PAGE =====================
   Widget _buildHomePage(
-      AppLocalizations l10n, ConnectivityService connectivity) {
+    AppLocalizations l10n,
+    ConnectivityService connectivity,
+  ) {
     final user = FirebaseAuth.instance.currentUser;
 
     return CustomScrollView(
@@ -385,9 +396,9 @@ class _Home_ScreenState extends State<Home_Screen>
                   subtitle: 'Track your crop progress',
                   icon: Icons.checklist,
                   color: const Color(0xFF2196F3),
-                  child: SizedBox(
+                  child: const SizedBox(
                     height: 180,
-                    child: const SlideableCreatedTasks(),
+                    child: SlideableCreatedTasks(),
                   ),
                 ),
                 const SizedBox(height: 16),
@@ -470,11 +481,15 @@ class _Home_ScreenState extends State<Home_Screen>
                 child: Text(
                   _dashboardError!,
                   style: GoogleFonts.poppins(
-                      fontSize: 12, color: Colors.red.shade900),
+                    fontSize: 12,
+                    color: Colors.red.shade900,
+                  ),
                 ),
               ),
               TextButton(
-                  onPressed: _retryDashboard, child: const Text('Retry')),
+                onPressed: _retryDashboard,
+                child: const Text('Retry'),
+              ),
             ],
           ),
         ),
@@ -500,7 +515,7 @@ class _Home_ScreenState extends State<Home_Screen>
         borderRadius: BorderRadius.circular(20),
         boxShadow: [
           BoxShadow(
-            color: color.withOpacity(0.3),
+            color: color.withValues(alpha: 0.3),
             blurRadius: 12,
             offset: const Offset(0, 6),
           ),
@@ -511,7 +526,7 @@ class _Home_ScreenState extends State<Home_Screen>
           Container(
             padding: const EdgeInsets.all(10),
             decoration: BoxDecoration(
-              color: Colors.white.withOpacity(0.25),
+              color: Colors.white.withValues(alpha: 0.25),
               shape: BoxShape.circle,
             ),
             child: Icon(icon, color: Colors.white, size: 24),
@@ -529,7 +544,7 @@ class _Home_ScreenState extends State<Home_Screen>
             label,
             style: GoogleFonts.poppins(
               fontSize: 11,
-              color: Colors.white.withOpacity(0.9),
+              color: Colors.white.withValues(alpha: 0.9),
             ),
             textAlign: TextAlign.center,
           ),
@@ -546,7 +561,7 @@ class _Home_ScreenState extends State<Home_Screen>
           label: l10n.createTask,
           icon: Icons.add_circle_outline,
           color: const Color(0xFF4CAF50),
-          onTap: () => _openDestination(AgriculturePage()),
+          onTap: () => _openDestination(const AgriculturePage()),
         ),
         HomeQuickAction(
           label: 'Scan Disease',
@@ -649,13 +664,13 @@ class _Home_ScreenState extends State<Home_Screen>
     required Color color,
     required Widget child,
   }) {
-    return Container(
+    return DecoratedBox(
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(24),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(0.06),
+            color: Colors.black.withValues(alpha: 0.06),
             blurRadius: 20,
             offset: const Offset(0, 8),
           ),
@@ -669,7 +684,10 @@ class _Home_ScreenState extends State<Home_Screen>
             padding: const EdgeInsets.all(16),
             decoration: BoxDecoration(
               gradient: LinearGradient(
-                colors: [color.withOpacity(0.1), color.withOpacity(0.05)],
+                colors: [
+                  color.withValues(alpha: 0.1),
+                  color.withValues(alpha: 0.05)
+                ],
                 begin: Alignment.topLeft,
                 end: Alignment.bottomRight,
               ),
@@ -682,12 +700,12 @@ class _Home_ScreenState extends State<Home_Screen>
                   padding: const EdgeInsets.all(10),
                   decoration: BoxDecoration(
                     gradient: LinearGradient(
-                      colors: [color.withOpacity(0.8), color],
+                      colors: [color.withValues(alpha: 0.8), color],
                     ),
                     borderRadius: BorderRadius.circular(14),
                     boxShadow: [
                       BoxShadow(
-                        color: color.withOpacity(0.4),
+                        color: color.withValues(alpha: 0.4),
                         blurRadius: 8,
                         offset: const Offset(0, 3),
                       ),
@@ -718,8 +736,11 @@ class _Home_ScreenState extends State<Home_Screen>
                     ],
                   ),
                 ),
-                Icon(Icons.arrow_forward_ios,
-                    color: Colors.grey[400], size: 16),
+                Icon(
+                  Icons.arrow_forward_ios,
+                  color: Colors.grey[400],
+                  size: 16,
+                ),
               ],
             ),
           ),
@@ -748,8 +769,10 @@ class _Home_ScreenState extends State<Home_Screen>
     return Scaffold(
       backgroundColor: const Color(0xFFF5F7FA),
       appBar: AppBar(
-        title: Text('My Crops',
-            style: GoogleFonts.poppins(fontWeight: FontWeight.bold)),
+        title: Text(
+          'My Crops',
+          style: GoogleFonts.poppins(fontWeight: FontWeight.bold),
+        ),
         backgroundColor: const Color(0xFF2E7D32),
         foregroundColor: Colors.white,
         elevation: 0,
@@ -782,7 +805,7 @@ class _Home_ScreenState extends State<Home_Screen>
               buttonText: l10n.createTask,
               onPressed: () => Navigator.push(
                 context,
-                MaterialPageRoute(builder: (_) => AgriculturePage()),
+                MaterialPageRoute(builder: (_) => const AgriculturePage()),
               ),
             );
           }
@@ -790,7 +813,7 @@ class _Home_ScreenState extends State<Home_Screen>
           final crops = snapshot.data!.data();
           final cropList = (crops?['crops'] as List?)
                   ?.whereType<Map>()
-                  .map((crop) => Map<String, dynamic>.from(crop))
+                  .map(Map<String, dynamic>.from)
                   .toList() ??
               const <Map<String, dynamic>>[];
 
@@ -802,7 +825,7 @@ class _Home_ScreenState extends State<Home_Screen>
               buttonText: l10n.createTask,
               onPressed: () => Navigator.push(
                 context,
-                MaterialPageRoute(builder: (_) => AgriculturePage()),
+                MaterialPageRoute(builder: (_) => const AgriculturePage()),
               ),
             );
           }
@@ -826,15 +849,15 @@ class _Home_ScreenState extends State<Home_Screen>
     return Container(
       margin: const EdgeInsets.only(bottom: 16),
       decoration: BoxDecoration(
-        gradient: LinearGradient(
-          colors: [const Color(0xFF43A047), const Color(0xFF66BB6A)],
+        gradient: const LinearGradient(
+          colors: [Color(0xFF43A047), Color(0xFF66BB6A)],
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
         ),
         borderRadius: BorderRadius.circular(20),
         boxShadow: [
           BoxShadow(
-            color: const Color(0xFF43A047).withOpacity(0.3),
+            color: const Color(0xFF43A047).withValues(alpha: 0.3),
             blurRadius: 12,
             offset: const Offset(0, 6),
           ),
@@ -848,7 +871,7 @@ class _Home_ScreenState extends State<Home_Screen>
             Container(
               padding: const EdgeInsets.all(14),
               decoration: BoxDecoration(
-                color: Colors.white.withOpacity(0.2),
+                color: Colors.white.withValues(alpha: 0.2),
                 shape: BoxShape.circle,
               ),
               child: const Icon(Icons.eco, color: Colors.white, size: 32),
@@ -887,7 +910,7 @@ class _Home_ScreenState extends State<Home_Screen>
                   height: 60,
                   child: CircularProgressIndicator(
                     value: progress / 100,
-                    backgroundColor: Colors.white.withOpacity(0.2),
+                    backgroundColor: Colors.white.withValues(alpha: 0.2),
                     valueColor:
                         const AlwaysStoppedAnimation<Color>(Colors.white),
                     strokeWidth: 5,
@@ -943,7 +966,7 @@ class _Home_ScreenState extends State<Home_Screen>
             pinned: true,
             backgroundColor: const Color(0xFF2E7D32),
             flexibleSpace: FlexibleSpaceBar(
-              background: Container(
+              background: DecoratedBox(
                 decoration: const BoxDecoration(
                   gradient: LinearGradient(
                     colors: [Color(0xFF1B5E20), Color(0xFF4CAF50)],
@@ -964,9 +987,9 @@ class _Home_ScreenState extends State<Home_Screen>
                         ),
                         child: CircleAvatar(
                           radius: 45,
-                          backgroundColor: Colors.white.withOpacity(0.2),
+                          backgroundColor: Colors.white.withValues(alpha: 0.2),
                           child: Text(
-                            (user?.displayName?.isNotEmpty == true)
+                            (user?.displayName?.isNotEmpty ?? false)
                                 ? user!.displayName![0].toUpperCase()
                                 : '👨‍🌾',
                             style: GoogleFonts.poppins(
@@ -1011,7 +1034,7 @@ class _Home_ScreenState extends State<Home_Screen>
                 children: [
                   _buildProfileMenuItem(
                     icon: Icons.verified_user_outlined,
-                    title: user?.phoneNumber?.isNotEmpty == true
+                    title: user?.phoneNumber?.isNotEmpty ?? false
                         ? 'Phone verified'
                         : 'Verify phone',
                     onTap: () => _openPhoneVerification(user),
@@ -1022,7 +1045,8 @@ class _Home_ScreenState extends State<Home_Screen>
                     onTap: () => Navigator.push(
                       context,
                       MaterialPageRoute(
-                          builder: (_) => const FarmProfilePage()),
+                        builder: (_) => const FarmProfilePage(),
+                      ),
                     ),
                   ),
                   _buildProfileMenuItem(
@@ -1075,15 +1099,17 @@ class _Home_ScreenState extends State<Home_Screen>
         return;
       }
       final phone = personal?.phone;
-      if (user.phoneNumber?.isNotEmpty == true) {
+      if (user.phoneNumber?.isNotEmpty ?? false) {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(content: Text('Your phone number is verified.')),
         );
       } else if (phone == null || phone.isEmpty) {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
-              content: Text(
-                  'Add a Sri Lankan mobile number in Edit Profile first.')),
+            content: Text(
+              'Add a Sri Lankan mobile number in Edit Profile first.',
+            ),
+          ),
         );
       } else {
         _openDestination(VerifyOtpPage(phoneNumber: phone));
@@ -1092,7 +1118,8 @@ class _Home_ScreenState extends State<Home_Screen>
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
-              content: Text('Unable to load your profile. Try again.')),
+            content: Text('Unable to load your profile. Try again.'),
+          ),
         );
       }
     }
@@ -1110,7 +1137,7 @@ class _Home_ScreenState extends State<Home_Screen>
         borderRadius: BorderRadius.circular(16),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(0.04),
+            color: Colors.black.withValues(alpha: 0.04),
             blurRadius: 10,
             offset: const Offset(0, 4),
           ),
@@ -1120,13 +1147,15 @@ class _Home_ScreenState extends State<Home_Screen>
         leading: Container(
           padding: const EdgeInsets.all(10),
           decoration: BoxDecoration(
-            color: const Color(0xFF4CAF50).withOpacity(0.1),
+            color: const Color(0xFF4CAF50).withValues(alpha: 0.1),
             borderRadius: BorderRadius.circular(12),
           ),
           child: Icon(icon, color: const Color(0xFF2E7D32)),
         ),
-        title: Text(title,
-            style: GoogleFonts.poppins(fontWeight: FontWeight.w500)),
+        title: Text(
+          title,
+          style: GoogleFonts.poppins(fontWeight: FontWeight.w500),
+        ),
         trailing: const Icon(Icons.chevron_right),
         onTap: onTap,
       ),
@@ -1149,7 +1178,7 @@ class _Home_ScreenState extends State<Home_Screen>
             Container(
               padding: const EdgeInsets.all(24),
               decoration: BoxDecoration(
-                color: const Color(0xFF4CAF50).withOpacity(0.1),
+                color: const Color(0xFF4CAF50).withValues(alpha: 0.1),
                 shape: BoxShape.circle,
               ),
               child: Icon(icon, size: 64, color: const Color(0xFF4CAF50)),
@@ -1200,7 +1229,7 @@ class _Home_ScreenState extends State<Home_Screen>
     final user = FirebaseAuth.instance.currentUser;
 
     return Drawer(
-      child: Container(
+      child: DecoratedBox(
         decoration: const BoxDecoration(
           gradient: LinearGradient(
             begin: Alignment.topCenter,
@@ -1227,7 +1256,7 @@ class _Home_ScreenState extends State<Home_Screen>
                     radius: 36,
                     backgroundColor: Colors.white,
                     child: Text(
-                      (user?.displayName?.isNotEmpty == true)
+                      (user?.displayName?.isNotEmpty ?? false)
                           ? user!.displayName![0].toUpperCase()
                           : 'F',
                       style: GoogleFonts.poppins(
@@ -1249,7 +1278,9 @@ class _Home_ScreenState extends State<Home_Screen>
                   Text(
                     user?.email ?? '',
                     style: GoogleFonts.poppins(
-                        color: Colors.white70, fontSize: 13),
+                      color: Colors.white70,
+                      fontSize: 13,
+                    ),
                   ),
                 ],
               ),
@@ -1394,7 +1425,7 @@ class _Home_ScreenState extends State<Home_Screen>
         leading: Container(
           padding: const EdgeInsets.all(8),
           decoration: BoxDecoration(
-            color: color.withOpacity(0.1),
+            color: color.withValues(alpha: 0.1),
             borderRadius: BorderRadius.circular(10),
           ),
           child: Icon(icon, color: color, size: 22),
@@ -1428,7 +1459,7 @@ class _Home_ScreenState extends State<Home_Screen>
             Container(
               padding: const EdgeInsets.all(8),
               decoration: BoxDecoration(
-                color: Colors.red.withOpacity(0.1),
+                color: Colors.red.withValues(alpha: 0.1),
                 shape: BoxShape.circle,
               ),
               child: const Icon(Icons.logout, color: Colors.red),
@@ -1457,7 +1488,7 @@ class _Home_ScreenState extends State<Home_Screen>
       ),
     );
 
-    if (confirmed == true) {
+    if (confirmed ?? false) {
       await FirebaseAuth.instance.signOut();
       if (mounted) {
         // The root AuthSessionGate owns signed-out routing. Removing all
@@ -1487,7 +1518,7 @@ class EnhancedTaskCreationSection extends StatelessWidget {
             gradientColors: [const Color(0xFF43A047), const Color(0xFF66BB6A)],
             onTap: () => Navigator.push(
               context,
-              MaterialPageRoute(builder: (context) => AgriculturePage()),
+              MaterialPageRoute(builder: (context) => const AgriculturePage()),
             ),
           ),
         ),
@@ -1502,7 +1533,8 @@ class EnhancedTaskCreationSection extends StatelessWidget {
             onTap: () => Navigator.push(
               context,
               MaterialPageRoute(
-                  builder: (context) => const disease.ImageAnalyzer()),
+                builder: (context) => const disease.ImageAnalyzer(),
+              ),
             ),
           ),
         ),
@@ -1531,7 +1563,7 @@ class EnhancedTaskCreationSection extends StatelessWidget {
           borderRadius: BorderRadius.circular(20),
           boxShadow: [
             BoxShadow(
-              color: gradientColors[0].withOpacity(0.4),
+              color: gradientColors[0].withValues(alpha: 0.4),
               blurRadius: 12,
               offset: const Offset(0, 6),
             ),
@@ -1546,7 +1578,7 @@ class EnhancedTaskCreationSection extends StatelessWidget {
               child: Icon(
                 icon,
                 size: 100,
-                color: Colors.white.withOpacity(0.15),
+                color: Colors.white.withValues(alpha: 0.15),
               ),
             ),
             // Content
@@ -1559,7 +1591,7 @@ class EnhancedTaskCreationSection extends StatelessWidget {
                   Container(
                     padding: const EdgeInsets.all(10),
                     decoration: BoxDecoration(
-                      color: Colors.white.withOpacity(0.2),
+                      color: Colors.white.withValues(alpha: 0.2),
                       borderRadius: BorderRadius.circular(12),
                     ),
                     child: Icon(icon, color: Colors.white, size: 26),
@@ -1595,7 +1627,7 @@ class _FarmPatternPainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     final paint = Paint()
-      ..color = Colors.white.withOpacity(0.05)
+      ..color = Colors.white.withValues(alpha: 0.05)
       ..strokeWidth = 1.5
       ..style = PaintingStyle.stroke;
 
@@ -1629,9 +1661,13 @@ class _FarmPatternPainter extends CustomPainter {
           final angle = (j * 45) * 3.14159 / 180;
           canvas.drawLine(
             Offset(
-                sunCenter.dx + 25 * cos(angle), sunCenter.dy + 25 * sin(angle)),
+              sunCenter.dx + 25 * cos(angle),
+              sunCenter.dy + 25 * sin(angle),
+            ),
             Offset(
-                sunCenter.dx + 35 * cos(angle), sunCenter.dy + 35 * sin(angle)),
+              sunCenter.dx + 35 * cos(angle),
+              sunCenter.dy + 35 * sin(angle),
+            ),
             paint,
           );
         }

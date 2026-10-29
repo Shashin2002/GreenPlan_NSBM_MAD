@@ -219,7 +219,9 @@ class _SignupPageState extends State<SignupPage> {
                     if (country == null) return 'Select a country first';
                     try {
                       CountryPhone.normalize(
-                          country: country, input: value ?? '');
+                        country: country,
+                        input: value ?? '',
+                      );
                       return null;
                     } on CountryPhoneValidationException catch (error) {
                       return error.message;

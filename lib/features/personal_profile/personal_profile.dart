@@ -2,6 +2,22 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 
 class PersonalProfile {
+  factory PersonalProfile.fromMap(String uid, Map<String, dynamic> data) {
+    String text(String key) =>
+        data[key] is String ? (data[key] as String).trim() : '';
+    return PersonalProfile(
+      uid: uid,
+      firstName: text('firstName'),
+      lastName: text('lastName'),
+      email: text('email'),
+      phone: text('phone').isEmpty ? null : text('phone'),
+      country: text('country').isEmpty ? null : text('country'),
+      photoPath: text('photoPath').isEmpty ? null : text('photoPath'),
+      createdAt: data['createdAt'] is Timestamp
+          ? data['createdAt'] as Timestamp
+          : null,
+    );
+  }
   const PersonalProfile({
     required this.uid,
     required this.firstName,
@@ -27,32 +43,16 @@ class PersonalProfile {
   String get displayName => '$firstName $lastName'.trim().isEmpty
       ? email
       : '$firstName $lastName'.trim();
-
-  factory PersonalProfile.fromMap(String uid, Map<String, dynamic> data) {
-    String text(String key) =>
-        data[key] is String ? (data[key] as String).trim() : '';
-    return PersonalProfile(
-      uid: uid,
-      firstName: text('firstName'),
-      lastName: text('lastName'),
-      email: text('email'),
-      phone: text('phone').isEmpty ? null : text('phone'),
-      country: text('country').isEmpty ? null : text('country'),
-      photoPath: text('photoPath').isEmpty ? null : text('photoPath'),
-      createdAt: data['createdAt'] is Timestamp
-          ? data['createdAt'] as Timestamp
-          : null,
-    );
-  }
 }
 
 abstract interface class PersonalProfileGateway {
   Stream<PersonalProfile?> watchCurrent();
-  Future<void> updateCurrent(
-      {required String firstName,
-      required String lastName,
-      required String phone,
-      required String country});
+  Future<void> updateCurrent({
+    required String firstName,
+    required String lastName,
+    required String phone,
+    required String country,
+  });
 }
 
 class PersonalProfileRepository implements PersonalProfileGateway {
@@ -62,6 +62,7 @@ class PersonalProfileRepository implements PersonalProfileGateway {
   final FirebaseFirestore _firestore;
   final FirebaseAuth _auth;
 
+  @override
   Stream<PersonalProfile?> watchCurrent() {
     final user = _auth.currentUser;
     if (user == null) return Stream<PersonalProfile?>.value(null);
@@ -72,6 +73,7 @@ class PersonalProfileRepository implements PersonalProfileGateway {
         );
   }
 
+  @override
   Future<void> updateCurrent({
     required String firstName,
     required String lastName,

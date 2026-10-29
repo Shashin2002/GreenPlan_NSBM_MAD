@@ -73,9 +73,11 @@ void main() {
     readiness.attachUser('farmer-1');
     await tester.pumpWidget(
       buildGate(
-          Stream<UserModel?>.value(
-              UserModel(uid: 'farmer-1', email: 'farmer@example.com')),
-          readiness: readiness),
+        Stream<UserModel?>.value(
+          UserModel(uid: 'farmer-1', email: 'farmer@example.com'),
+        ),
+        readiness: readiness,
+      ),
     );
     await tester.pump();
 
@@ -102,9 +104,11 @@ void main() {
     );
     await tester.pumpWidget(
       buildGate(
-          Stream<UserModel?>.value(
-              UserModel(uid: 'farmer-1', email: 'farmer@example.com')),
-          readiness: readiness),
+        Stream<UserModel?>.value(
+          UserModel(uid: 'farmer-1', email: 'farmer@example.com'),
+        ),
+        readiness: readiness,
+      ),
     );
     await tester.pump();
 
@@ -134,7 +138,9 @@ void main() {
     await tester.pump();
 
     expect(
-        find.text('Finish account verification to continue.'), findsOneWidget);
+      find.text('Finish account verification to continue.'),
+      findsOneWidget,
+    );
     expect(find.text('dashboard'), findsNothing);
   });
 }

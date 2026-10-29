@@ -9,9 +9,13 @@ void main() {
   });
 
   test('rejects unsupported or malformed phone numbers', () {
-    expect(() => normalizeSriLankanPhone('071234'),
-        throwsA(isA<PhoneVerificationException>()));
-    expect(() => normalizeSriLankanPhone('+14155552671'),
-        throwsA(isA<PhoneVerificationException>()));
+    expect(
+      () => normalizeSriLankanPhone('071234'),
+      throwsA(isA<PhoneVerificationException>()),
+    );
+    expect(
+      () => normalizeSriLankanPhone('+14155552671'),
+      throwsA(isA<PhoneVerificationException>()),
+    );
   });
 }

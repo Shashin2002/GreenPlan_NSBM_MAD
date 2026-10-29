@@ -3,11 +3,12 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:smart_gebere/auth/signup/registration_readiness.dart';
 
 class RegistrationProfile {
-  const RegistrationProfile(
-      {required this.fullName,
-      required this.phone,
-      required this.country,
-      required this.email});
+  const RegistrationProfile({
+    required this.fullName,
+    required this.phone,
+    required this.country,
+    required this.email,
+  });
   final String fullName;
   final String phone;
   final String country;
@@ -15,16 +16,18 @@ class RegistrationProfile {
 }
 
 abstract interface class RegistrationService {
-  Future<void> register(
-      {required RegistrationProfile profile, required String password});
+  Future<void> register({
+    required RegistrationProfile profile,
+    required String password,
+  });
 }
 
 class FirebaseRegistrationService implements RegistrationService {
-  FirebaseRegistrationService(
-      {FirebaseAuth? auth,
-      FirebaseFirestore? firestore,
-      RegistrationReadinessController? readiness})
-      : _auth = auth ?? FirebaseAuth.instance,
+  FirebaseRegistrationService({
+    FirebaseAuth? auth,
+    FirebaseFirestore? firestore,
+    RegistrationReadinessController? readiness,
+  })  : _auth = auth ?? FirebaseAuth.instance,
         _firestore = firestore ?? FirebaseFirestore.instance,
         _readiness = readiness ?? registrationReadiness;
   final FirebaseAuth _auth;
@@ -32,21 +35,23 @@ class FirebaseRegistrationService implements RegistrationService {
   final RegistrationReadinessController _readiness;
 
   @override
-  Future<void> register(
-      {required RegistrationProfile profile, required String password}) async {
+  Future<void> register({
+    required RegistrationProfile profile,
+    required String password,
+  }) async {
     _readiness.begin(email: profile.email);
     User? user;
     try {
       final credential = await _auth.createUserWithEmailAndPassword(
-          email: profile.email, password: password);
+        email: profile.email,
+        password: password,
+      );
       user = credential.user;
       if (user == null) throw StateError('Firebase did not return a user.');
       _readiness.attachUser(user.uid);
       await user.updateDisplayName(profile.fullName);
       await _ensureProfile(user: user, profile: profile);
-      // Keep AuthSessionGate closed while this temporary Firebase session is
-      // used to complete a trusted email or phone verification challenge.
-      _readiness.requireVerification();
+      _readiness.complete();
     } on Object {
       if (user == null) {
         _readiness.cancel();

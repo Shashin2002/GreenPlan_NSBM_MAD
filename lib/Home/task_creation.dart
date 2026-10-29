@@ -28,7 +28,8 @@ class TaskCreationSection extends StatelessWidget {
               onTap: () => Navigator.push(
                 context,
                 MaterialPageRoute(
-                    builder: (context) => const AgriculturePage()),
+                  builder: (context) => const AgriculturePage(),
+                ),
               ),
             ),
           ),

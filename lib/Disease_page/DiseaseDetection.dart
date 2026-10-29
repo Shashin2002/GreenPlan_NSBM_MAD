@@ -56,10 +56,10 @@ class ImageAnalyzerState extends State<ImageAnalyzer>
       duration: const Duration(milliseconds: 600),
       vsync: this,
     );
-    _fadeAnim = Tween<double>(begin: 0.0, end: 1.0).animate(
+    _fadeAnim = Tween<double>(begin: 0, end: 1).animate(
       CurvedAnimation(parent: _animController, curve: Curves.easeIn),
     );
-    _scaleAnim = Tween<double>(begin: 0.8, end: 1.0).animate(
+    _scaleAnim = Tween<double>(begin: 0.8, end: 1).animate(
       CurvedAnimation(parent: _animController, curve: Curves.elasticOut),
     );
     _animController.forward();
@@ -81,9 +81,11 @@ class ImageAnalyzerState extends State<ImageAnalyzer>
         setState(() {
           _history = historyItems
               .whereType<Map>()
-              .map((entry) => DetectionEntry.fromJson(
-                    Map<String, dynamic>.from(entry),
-                  ))
+              .map(
+                (entry) => DetectionEntry.fromJson(
+                  Map<String, dynamic>.from(entry),
+                ),
+              )
               .toList();
           // Sort by newest first
           _history.sort((a, b) => b.timestamp.compareTo(a.timestamp));
@@ -145,7 +147,7 @@ class ImageAnalyzerState extends State<ImageAnalyzer>
       ),
     );
 
-    if (confirm == true) {
+    if (confirm ?? false) {
       setState(() => _history.clear());
       await _saveHistory();
       if (mounted) {
@@ -164,7 +166,7 @@ class ImageAnalyzerState extends State<ImageAnalyzer>
   }
 
   void _initializeModel() {
-    final String apiKey = dotenv.env['API_KEY'] ?? 'No API Key Found';
+    final apiKey = dotenv.env['API_KEY'] ?? 'No API Key Found';
     final preferredModel = dotenv.env['GEMINI_MODEL'] ?? 'gemini-2.5-flash';
     _debugLog('API key present: ${apiKey.isNotEmpty}');
     if (apiKey.isEmpty) {
@@ -260,9 +262,9 @@ class ImageAnalyzerState extends State<ImageAnalyzer>
         width: 120,
         padding: const EdgeInsets.symmetric(vertical: 24, horizontal: 16),
         decoration: BoxDecoration(
-          color: color.withOpacity(0.1),
+          color: color.withValues(alpha: 0.1),
           borderRadius: BorderRadius.circular(16),
-          border: Border.all(color: color.withOpacity(0.3)),
+          border: Border.all(color: color.withValues(alpha: 0.3)),
         ),
         child: Column(
           children: [
@@ -285,12 +287,11 @@ class ImageAnalyzerState extends State<ImageAnalyzer>
     try {
       final result = await FilePicker.platform.pickFiles(
         type: FileType.custom,
-        allowMultiple: false,
         allowedExtensions: ['jpg', 'jpeg', 'png'],
       );
 
       if (result != null) {
-        var file = result.files.first;
+        final file = result.files.first;
 
         if (kIsWeb) {
           // On web, use bytes directly
@@ -354,7 +355,7 @@ class ImageAnalyzerState extends State<ImageAnalyzer>
       generatedText = '';
     });
 
-    var prompt = '''
+    final prompt = '''
       Analyze the provided plant leaf image and provide the following details:
 
       **Disease Name:**
@@ -442,9 +443,9 @@ class ImageAnalyzerState extends State<ImageAnalyzer>
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: color.withOpacity(0.1),
+        color: color.withValues(alpha: 0.1),
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: color.withOpacity(0.3)),
+        border: Border.all(color: color.withValues(alpha: 0.3)),
       ),
       child: Column(
         children: [
@@ -551,8 +552,8 @@ class ImageAnalyzerState extends State<ImageAnalyzer>
                       padding: const EdgeInsets.all(12),
                       decoration: BoxDecoration(
                         color: isHealthy
-                            ? Colors.green.withOpacity(0.1)
-                            : Colors.orange.withOpacity(0.1),
+                            ? Colors.green.withValues(alpha: 0.1)
+                            : Colors.orange.withValues(alpha: 0.1),
                         shape: BoxShape.circle,
                       ),
                       child: Icon(
@@ -655,7 +656,7 @@ class ImageAnalyzerState extends State<ImageAnalyzer>
                   color: Theme.of(context).scaffoldBackgroundColor,
                   boxShadow: [
                     BoxShadow(
-                      color: Colors.black.withOpacity(0.05),
+                      color: Colors.black.withValues(alpha: 0.05),
                       blurRadius: 10,
                       offset: const Offset(0, -5),
                     ),
@@ -728,7 +729,7 @@ class ImageAnalyzerState extends State<ImageAnalyzer>
                     boxShadow: [
                       BoxShadow(
                         color: Colors.teal
-                            .withOpacity(_imageBytes != null ? 0.2 : 0),
+                            .withValues(alpha: _imageBytes != null ? 0.2 : 0),
                         blurRadius: 20,
                         offset: const Offset(0, 10),
                       ),
@@ -812,7 +813,7 @@ class ImageAnalyzerState extends State<ImageAnalyzer>
                       borderRadius: BorderRadius.circular(16),
                     ),
                     elevation: _imageBytes != null ? 8 : 0,
-                    shadowColor: Colors.teal.withOpacity(0.5),
+                    shadowColor: Colors.teal.withValues(alpha: 0.5),
                   ),
                   child: _isLoading
                       ? Row(
@@ -917,7 +918,7 @@ class ImageAnalyzerState extends State<ImageAnalyzer>
                                   color: (entry.isHealthy
                                           ? Colors.green
                                           : Colors.orange)
-                                      .withOpacity(0.9),
+                                      .withValues(alpha: 0.9),
                                   child: Icon(
                                     entry.isHealthy
                                         ? Icons.check_circle
@@ -949,7 +950,7 @@ class ImageAnalyzerState extends State<ImageAnalyzer>
     required VoidCallback onTap,
   }) {
     return Material(
-      color: color.withOpacity(0.1),
+      color: color.withValues(alpha: 0.1),
       borderRadius: BorderRadius.circular(12),
       child: InkWell(
         onTap: onTap,
@@ -1096,8 +1097,8 @@ class ImageAnalyzerState extends State<ImageAnalyzer>
                             ),
                             decoration: BoxDecoration(
                               color: entry.isHealthy
-                                  ? Colors.green.withOpacity(0.1)
-                                  : Colors.orange.withOpacity(0.1),
+                                  ? Colors.green.withValues(alpha: 0.1)
+                                  : Colors.orange.withValues(alpha: 0.1),
                               borderRadius: BorderRadius.circular(8),
                             ),
                             child: Text(
@@ -1158,7 +1159,7 @@ class ImageAnalyzerState extends State<ImageAnalyzer>
                             ),
                             decoration: BoxDecoration(
                               color: _getConfidenceColor(entry.confidence)
-                                  .withOpacity(0.1),
+                                  .withValues(alpha: 0.1),
                               borderRadius: BorderRadius.circular(8),
                             ),
                             child: Text(
@@ -1214,8 +1215,8 @@ class ImageAnalyzerState extends State<ImageAnalyzer>
                       padding: const EdgeInsets.all(12),
                       decoration: BoxDecoration(
                         color: entry.isHealthy
-                            ? Colors.green.withOpacity(0.1)
-                            : Colors.orange.withOpacity(0.1),
+                            ? Colors.green.withValues(alpha: 0.1)
+                            : Colors.orange.withValues(alpha: 0.1),
                         shape: BoxShape.circle,
                       ),
                       child: Icon(
@@ -1337,7 +1338,7 @@ class ImageAnalyzerState extends State<ImageAnalyzer>
         elevation: 0,
         bottom: PreferredSize(
           preferredSize: const Size.fromHeight(48),
-          child: Container(
+          child: ColoredBox(
             color: Colors.white,
             child: Row(
               children: [

@@ -1,4 +1,7 @@
 import 'dart:async';
+import 'dart:convert';
+import 'dart:typed_data';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:smart_gebere/features/personal_profile/edit_personal_profile_page.dart';
@@ -62,7 +65,9 @@ class FakePhotoGateway implements ProfilePhotoGateway {
   }
 }
 
-const _jpeg = <int>[0xff, 0xd8, 0xff, 0x00];
+final _png = Uint8List.fromList(base64Decode(
+  'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVQIHWP4z8DwHwAFAAH/iZk9HQAAAABJRU5ErkJggg==',
+));
 
 void main() {
   testWidgets('prefills and saves an existing personal profile',
@@ -218,12 +223,12 @@ void main() {
         repository: profile,
         photoGateway: photos,
         pickPhoto: () async => ProfilePhotoSelection(
-          bytes: Uint8List.fromList(_jpeg), contentType: 'image/jpeg'),
+          bytes: _png, contentType: 'image/png'),
       ),
     ));
     await tester.pump();
     await tester.tap(find.byKey(const Key('change-profile-photo')));
-    await tester.pump();
+    await tester.pumpAndSettle();
     expect(find.text('New photo selected'), findsOneWidget);
 
     final save = find.byKey(const Key('save-profile-changes'), skipOffstage: false);
@@ -233,7 +238,7 @@ void main() {
 
     expect(profile.updates, 1);
     expect(photos.replacements, 1);
-    expect(photos.savedPhoto!.bytes, Uint8List.fromList(_jpeg));
+    expect(photos.savedPhoto!.bytes, _png);
   });
 
   testWidgets('keeps editor open and surfaces a photo upload failure',
@@ -249,12 +254,12 @@ void main() {
         )),
         photoGateway: photos,
         pickPhoto: () async => ProfilePhotoSelection(
-          bytes: Uint8List.fromList(_jpeg), contentType: 'image/jpeg'),
+          bytes: _png, contentType: 'image/png'),
       ),
     ));
     await tester.pump();
     await tester.tap(find.byKey(const Key('change-profile-photo')));
-    await tester.pump();
+    await tester.pumpAndSettle();
     final save = find.byKey(const Key('save-profile-changes'), skipOffstage: false);
     await tester.ensureVisible(save);
     await tester.tap(save);
@@ -302,12 +307,12 @@ void main() {
         )),
         photoGateway: photos,
         pickPhoto: () async => ProfilePhotoSelection(
-          bytes: Uint8List.fromList(_jpeg), contentType: 'image/jpeg'),
+          bytes: _png, contentType: 'image/png'),
       ),
     ));
     await tester.pump();
     await tester.tap(find.byKey(const Key('change-profile-photo')));
-    await tester.pump();
+    await tester.pumpAndSettle();
     final save = find.byKey(const Key('save-profile-changes'), skipOffstage: false);
     await tester.ensureVisible(save);
     await tester.tap(save);

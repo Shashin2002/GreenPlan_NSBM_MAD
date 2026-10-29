@@ -56,26 +56,12 @@ class KnowledgeArticle {
 
   /// Get title by language code
   String getTitle(String languageCode) {
-    switch (languageCode) {
-      case 'am':
-        return titleAm.isNotEmpty ? titleAm : titleEn;
-      case 'om':
-        return titleOm.isNotEmpty ? titleOm : titleEn;
-      default:
-        return titleEn;
-    }
+    return titleEn;
   }
 
   /// Get content by language code
   String getContent(String languageCode) {
-    switch (languageCode) {
-      case 'am':
-        return contentAm.isNotEmpty ? contentAm : contentEn;
-      case 'om':
-        return contentOm.isNotEmpty ? contentOm : contentEn;
-      default:
-        return contentEn;
-    }
+    return contentEn;
   }
 
   Map<String, dynamic> toJson() {

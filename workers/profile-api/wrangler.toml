@@ -23,9 +23,9 @@ tag = "v1"
 new_sqlite_classes = ["ProfileUploadDurableObject"]
 
 [env.staging.vars]
-# Deployment is intentionally unusable until project owners replace these exact placeholders.
-FIREBASE_PROJECT_ID = "REPLACE_WITH_APPROVED_STAGING_PROJECT_ID"
-ALLOWED_ORIGINS = "https://REPLACE_WITH_APPROVED_STAGING_WEB_ORIGIN"
+# Staging only. Secrets remain separately configured encrypted Worker secrets.
+FIREBASE_PROJECT_ID = "smart-gebere-d230e"
+ALLOWED_ORIGINS = "http://localhost:8080"
 
 # Configure non-secret deployment values per environment. Do not put credentials here.
 [vars]

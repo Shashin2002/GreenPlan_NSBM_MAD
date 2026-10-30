@@ -27,8 +27,9 @@ class AppSettings extends ChangeNotifier {
       final store = getLocaleStore();
       final code = normalizeLocaleCode(await store.readLocaleCode());
       return AppSettings(
-          initialLocale: Locale(code),
-          initialAiLanguage: await AiLanguage.load());
+        initialLocale: Locale(code),
+        initialAiLanguage: await AiLanguage.load(),
+      );
     } catch (_) {
       // If storage fails for any reason, default to English.
       return AppSettings(initialLocale: const Locale('en'));

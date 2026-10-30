@@ -3,7 +3,6 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
-import '../../core/services/offline_storage.dart';
 import 'finance_export.dart';
 import 'finance_forms.dart';
 import 'finance_store.dart';
@@ -465,10 +464,6 @@ class _FinancePageState extends State<FinancePage> {
                               Wrap(
                                 alignment: WrapAlignment.center,
                                 children: [
-                                  TextButton(
-                                    onPressed: importRecords,
-                                    child: const Text('Import farm records'),
-                                  ),
                                   TextButton(
                                     onPressed: () =>
                                         financeEditor(context, store, 'Plan'),
@@ -1512,10 +1507,6 @@ class _FinancePageState extends State<FinancePage> {
             onPressed: () => financeEditor(context, store, 'Plan'),
             child: const Text('Farm plan'),
           ),
-          TextButton(
-            onPressed: importRecords,
-            child: const Text('Import farm records'),
-          ),
         ],
       );
   Future<void> buyers() async {
@@ -1836,46 +1827,4 @@ class _FinancePageState extends State<FinancePage> {
     }
   }
 
-  Future<void> importRecords() => guarded(() async {
-        if (store.demo) {
-          toast('Clear the demo before importing your farm records.');
-          return;
-        }
-        final records = OfflineStorage.getAllFarmRecords()
-            .where((r) => r['userId'] == store.owner)
-            .toList();
-        final harvests = [...store.harvests], expenses = [...store.expenses];
-        for (final r in records) {
-          final id = 'record-${r['id']}';
-          if (r['type'] == 'harvest' &&
-              (r['harvestUnit'] == 'kg' || r['harvestUnit'] == null) &&
-              !harvests.any((h) => h['id'] == id)) {
-            harvests.add({
-              'id': id,
-              'crop': r['cropName'],
-              'weight': FinanceStore.number(r['harvestQuantity']),
-              'date': r['date'],
-            });
-          }
-          if (['expense', 'input', 'labor'].contains(r['type']) &&
-              r['currency'] == 'LKR' &&
-              !expenses.any((e) => e['id'] == id)) {
-            expenses.add({
-              'id': id,
-              'description': r['description'],
-              'category': r['expenseCategory'] ?? 'Other',
-              'amount': FinanceStore.number(r['amount']),
-              'date': r['date'],
-            });
-          }
-        }
-        final count = harvests.length +
-            expenses.length -
-            store.harvests.length -
-            store.expenses.length;
-        await store.commit(newHarvests: harvests, newExpenses: expenses);
-        toast(
-          'Imported $count records. Only kg harvests and LKR costs are included.',
-        );
-      });
 }

@@ -8,14 +8,20 @@ import 'package:smart_gebere/features/personal_profile/personal_profile.dart';
 import 'package:smart_gebere/features/personal_profile/profile_photo.dart';
 
 class FakeProfileGateway implements PersonalProfileGateway {
-  FakeProfileGateway(this.profile, {this.fail = false});
+  FakeProfileGateway(
+    this.profile, {
+    this.fail = false,
+    this.profileStream,
+  });
   final PersonalProfile? profile;
   final bool fail;
+  final Stream<PersonalProfile?>? profileStream;
   int updates = 0;
   final saved =
       <({String firstName, String lastName, String phone, String country})>[];
   @override
-  Stream<PersonalProfile?> watchCurrent() => Stream.value(profile);
+  Stream<PersonalProfile?> watchCurrent() =>
+      profileStream ?? Stream.value(profile);
   @override
   Future<void> updateCurrent({
     required String firstName,
@@ -231,6 +237,42 @@ void main() {
     expect(find.textContaining('setup is required'), findsOneWidget);
   });
 
+  testWidgets('shows a retry state when initial profile loading stalls',
+      (tester) async {
+    final controller = StreamController<PersonalProfile?>.broadcast();
+    addTearDown(controller.close);
+    const profile = PersonalProfile(
+      uid: 'u',
+      firstName: 'Ada',
+      lastName: 'Lovelace',
+      email: 'ada@example.com',
+      country: 'Sri Lanka',
+    );
+    await tester.pumpWidget(
+      MaterialApp(
+        home: EditPersonalProfilePage(
+          repository:
+              FakeProfileGateway(null, profileStream: controller.stream),
+        ),
+      ),
+    );
+    await tester.pump();
+    expect(find.byType(CircularProgressIndicator), findsOneWidget);
+
+    await tester.pump(const Duration(seconds: 21));
+    expect(
+      find.textContaining('Could not load your profile'),
+      findsOneWidget,
+    );
+    expect(find.byKey(const Key('retry-profile-load')), findsOneWidget);
+
+    await tester.tap(find.byKey(const Key('retry-profile-load')));
+    await tester.pump();
+    controller.add(profile);
+    await tester.pump();
+    expect(find.text('ada@example.com'), findsOneWidget);
+  });
+
   testWidgets(
       'keeps the editor open and shows a retryable error on save failure',
       (tester) async {
@@ -261,6 +303,9 @@ void main() {
       findsOneWidget,
     );
     expect(find.byType(EditPersonalProfilePage), findsOneWidget);
+    final saveButton = tester
+        .widget<ElevatedButton>(find.byKey(const Key('save-profile-changes')));
+    expect(saveButton.onPressed, isNotNull);
   });
 
   testWidgets('presents an accessible, scrollable profile editor',
@@ -343,6 +388,45 @@ void main() {
     expect(profile.updates, 1);
     expect(photos.replacements, 1);
     expect(photos.savedPhoto!.bytes, Uint8List.fromList(_png));
+  });
+
+  testWidgets('rejects invalid photo bytes without calling the photo gateway',
+      (tester) async {
+    final photos = FakePhotoGateway();
+    await tester.pumpWidget(
+      MaterialApp(
+        home: EditPersonalProfilePage(
+          repository: FakeProfileGateway(
+            const PersonalProfile(
+              uid: 'u',
+              firstName: 'Ada',
+              lastName: 'Lovelace',
+              email: 'ada@example.com',
+              country: 'Sri Lanka',
+            ),
+          ),
+          photoGateway: photos,
+          pickPhoto: () async => ProfilePhotoSelection(
+            bytes: Uint8List.fromList([1, 2, 3]),
+            contentType: 'image/png',
+          ),
+        ),
+      ),
+    );
+    await tester.pump();
+    await tester.tap(find.byKey(const Key('change-profile-photo')));
+    await tester.pumpAndSettle();
+
+    expect(find.textContaining('valid JPEG, PNG, or WebP'), findsOneWidget);
+    expect(photos.replacements, 0);
+    expect(
+      tester
+          .widget<ElevatedButton>(
+            find.byKey(const Key('save-profile-changes')),
+          )
+          .onPressed,
+      isNotNull,
+    );
   });
 
   testWidgets('keeps editor open and surfaces a photo upload failure',

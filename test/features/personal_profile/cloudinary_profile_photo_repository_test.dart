@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:typed_data';
 
@@ -11,14 +12,18 @@ import 'package:smart_gebere/features/personal_profile/profile_photo.dart';
 class FakeFirebaseAuth extends Fake implements FirebaseAuth {}
 
 class RecordingHttpClient extends http.BaseClient {
-  RecordingHttpClient(this.responses);
+  RecordingHttpClient(this.responses, {this.sendOverride});
 
   final List<http.StreamedResponse> responses;
+  final Future<http.StreamedResponse> Function(http.BaseRequest request)?
+      sendOverride;
   final List<http.BaseRequest> requests = [];
 
   @override
   Future<http.StreamedResponse> send(http.BaseRequest request) async {
     requests.add(request);
+    final override = sendOverride;
+    if (override != null) return override(request);
     if (responses.isEmpty) throw StateError('No test response configured.');
     return responses.removeAt(0);
   }
@@ -191,7 +196,13 @@ void main() {
       unconfigured.replaceCurrent(
         photo: ProfilePhotoSelection(bytes: _png, contentType: 'image/png'),
       ),
-      throwsA(isA<ProfilePhotoException>()),
+      throwsA(
+        isA<ProfilePhotoException>().having(
+          (error) => error.message,
+          'message',
+          contains('PROFILE_IMAGE_API_BASE_URL'),
+        ),
+      ),
     );
     expect(client.requests, isEmpty);
 
@@ -211,6 +222,142 @@ void main() {
     expect(client.requests, isEmpty);
     unconfigured.close();
     signedOut.close();
+  });
+
+  for (final (status, message) in <(int, String)>[
+    (401, 'sign-in has expired'),
+    (403, 'not allowed'),
+    (503, 'not configured'),
+  ]) {
+    test('surfaces Worker HTTP $status without uploading', () async {
+      final client = RecordingHttpClient([
+        response(status, {'error': 'service_unavailable'}),
+      ]);
+      final repository = CloudinaryProfilePhotoRepository(
+        auth: FakeFirebaseAuth(),
+        client: client,
+        apiBaseUrl: 'https://approved-worker.example',
+        getIdToken: () async => 'firebase-id-token',
+        legacyGateway: FakeLegacyPhotoGateway(),
+      );
+
+      await expectLater(
+        repository.replaceCurrent(
+          photo: ProfilePhotoSelection(bytes: _png, contentType: 'image/png'),
+        ),
+        throwsA(
+          isA<ProfilePhotoException>().having(
+            (error) => error.message.toLowerCase(),
+            'message',
+            contains(message),
+          ),
+        ),
+      );
+      expect(client.requests, hasLength(1));
+      repository.close();
+    });
+  }
+
+  test('surfaces CORS/network failures instead of waiting indefinitely',
+      () async {
+    final client = RecordingHttpClient(
+      [],
+      sendOverride: (_) => Future.error(
+        http.ClientException('CORS policy blocked the request.'),
+      ),
+    );
+    final repository = CloudinaryProfilePhotoRepository(
+      auth: FakeFirebaseAuth(),
+      client: client,
+      apiBaseUrl: 'https://approved-worker.example',
+      getIdToken: () async => 'firebase-id-token',
+      legacyGateway: FakeLegacyPhotoGateway(),
+    );
+
+    await expectLater(
+      repository.replaceCurrent(
+        photo: ProfilePhotoSelection(bytes: _png, contentType: 'image/png'),
+      ),
+      throwsA(
+        isA<ProfilePhotoException>().having(
+          (error) => error.message,
+          'message',
+          contains('Could not reach'),
+        ),
+      ),
+    );
+    repository.close();
+  });
+
+  test('terminates Cloudinary upload timeout without retrying the upload',
+      () async {
+    var sends = 0;
+    final client = RecordingHttpClient(
+      [],
+      sendOverride: (request) {
+        sends++;
+        if (sends == 1) return Future.value(response(200, signatureResponse()));
+        return Completer<http.StreamedResponse>().future;
+      },
+    );
+    final repository = CloudinaryProfilePhotoRepository(
+      auth: FakeFirebaseAuth(),
+      client: client,
+      apiBaseUrl: 'https://approved-worker.example',
+      getIdToken: () async => 'firebase-id-token',
+      legacyGateway: FakeLegacyPhotoGateway(),
+      uploadTimeout: const Duration(milliseconds: 1),
+    );
+
+    await expectLater(
+      repository.replaceCurrent(
+        photo: ProfilePhotoSelection(bytes: _png, contentType: 'image/png'),
+      ),
+      throwsA(isA<ProfilePhotoTimeoutException>()),
+    );
+    expect(sends, 2);
+    repository.close();
+  });
+
+  test('reconciles an uncertain commit from authoritative profile metadata',
+      () async {
+    var sends = 0;
+    final client = RecordingHttpClient(
+      [],
+      sendOverride: (request) {
+        sends++;
+        if (sends == 1) return Future.value(response(200, signatureResponse()));
+        if (sends == 2) {
+          return Future.value(
+            response(200, {
+              'secure_url':
+                  'https://res.cloudinary.com/approved-cloud/photo.png',
+            }),
+          );
+        }
+        return Completer<http.StreamedResponse>().future;
+      },
+    );
+    final repository = CloudinaryProfilePhotoRepository(
+      auth: FakeFirebaseAuth(),
+      client: client,
+      apiBaseUrl: 'https://approved-worker.example',
+      getIdToken: () async => 'firebase-id-token',
+      readCurrentProfileImage: () async => CloudinaryProfileImage.parse(
+        committedResponse()['profileImage'],
+      ),
+      legacyGateway: FakeLegacyPhotoGateway(),
+      requestTimeout: const Duration(milliseconds: 1),
+    );
+
+    expect(
+      await repository.replaceCurrent(
+        photo: ProfilePhotoSelection(bytes: _png, contentType: 'image/png'),
+      ),
+      'https://res.cloudinary.com/approved-cloud/image/upload/profile/a.png',
+    );
+    expect(sends, 3);
+    repository.close();
   });
 
   test('removes Cloudinary through the Worker and preserves legacy dispatch',

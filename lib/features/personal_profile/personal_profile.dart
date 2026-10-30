@@ -137,7 +137,7 @@ class PersonalProfileRepository implements PersonalProfileGateway {
     final user = _auth.currentUser;
     if (user == null) throw StateError('You are no longer signed in.');
     final document = _firestore.collection('user_data').doc(user.uid);
-    if (!(await document.get()).exists) {
+    if (!(await document.get().timeout(const Duration(seconds: 20))).exists) {
       throw StateError('Personal profile setup is required before editing.');
     }
     await document.update({
@@ -145,11 +145,13 @@ class PersonalProfileRepository implements PersonalProfileGateway {
       'lastName': lastName.trim(),
       'phone': phone.trim(),
       'country': country.trim(),
-    });
+    }).timeout(const Duration(seconds: 20));
     final displayName = '$firstName $lastName'.trim();
     if (displayName.isNotEmpty && user.displayName != displayName) {
       try {
-        await user.updateDisplayName(displayName);
+        await user
+            .updateDisplayName(displayName)
+            .timeout(const Duration(seconds: 15));
       } on Object {
         // Firestore is the canonical source; its successful update remains valid.
       }

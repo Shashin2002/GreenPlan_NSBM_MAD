@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:typed_data';
 
 import 'package:cloud_firestore/cloud_firestore.dart';
@@ -13,6 +14,10 @@ class ProfilePhotoException implements Exception {
   final String message;
   @override
   String toString() => message;
+}
+
+class ProfilePhotoTimeoutException extends ProfilePhotoException {
+  const ProfilePhotoTimeoutException(super.message);
 }
 
 class ProfilePhotoSelection {
@@ -142,18 +147,36 @@ class FirebaseProfilePhotoRepository implements ProfilePhotoGateway {
     };
     final path = '${_ownedPath(uid)}${_uuid.v4()}.$extension';
     final reference = _storage.ref(path);
-    await reference.putData(
-      photo.bytes,
-      SettableMetadata(
-        contentType: contentType,
-        cacheControl: 'public,max-age=31536000,immutable',
-      ),
-    );
     try {
-      await _firestore
-          .collection('user_data')
-          .doc(uid)
-          .update({'photoPath': path});
+      await reference
+          .putData(
+            photo.bytes,
+            SettableMetadata(
+              contentType: contentType,
+              cacheControl: 'public,max-age=31536000,immutable',
+            ),
+          )
+          .timeout(const Duration(seconds: 30));
+    } on TimeoutException {
+      throw const ProfilePhotoTimeoutException(
+        'The profile photo upload timed out. Check your profile before trying again.',
+      );
+    } on FirebaseException catch (error) {
+      throw ProfilePhotoException(_storageErrorMessage(error));
+    }
+    try {
+      try {
+        await _firestore
+            .collection('user_data')
+            .doc(uid)
+            .update({'photoPath': path}).timeout(const Duration(seconds: 20));
+      } on TimeoutException {
+        throw const ProfilePhotoTimeoutException(
+          'The profile save timed out. Reload your profile before trying again.',
+        );
+      } on FirebaseException catch (error) {
+        throw ProfilePhotoException(_firestoreErrorMessage(error));
+      }
     } on Object {
       try {
         await reference.delete();
@@ -191,16 +214,56 @@ class FirebaseProfilePhotoRepository implements ProfilePhotoGateway {
         'This photo does not belong to the signed-in account.',
       );
     }
-    await _firestore.collection('user_data').doc(uid).update({
-      'photoPath': FieldValue.delete(),
-    });
     try {
-      await _storage.ref(photoPath).delete();
+      await _firestore
+          .collection('user_data')
+          .doc(uid)
+          .update({'photoPath': FieldValue.delete()}).timeout(
+        const Duration(seconds: 20),
+      );
+    } on TimeoutException {
+      throw const ProfilePhotoTimeoutException(
+        'The photo removal timed out. Reload your profile before trying again.',
+      );
+    } on FirebaseException catch (error) {
+      throw ProfilePhotoException(_firestoreErrorMessage(error));
+    }
+    try {
+      await _storage
+          .ref(photoPath)
+          .delete()
+          .timeout(const Duration(seconds: 20));
       return true;
-    } on Object {
+    } on TimeoutException {
+      return false;
+    } on FirebaseException {
       return false;
     }
   }
+
+  String _storageErrorMessage(FirebaseException error) => switch (error.code) {
+        'unauthenticated' =>
+          'Please sign in again before changing your profile photo.',
+        'unauthorized' =>
+          'You do not have permission to change this profile photo.',
+        'bucket-not-found' ||
+        'no-default-bucket' =>
+          'Profile photo storage is not configured for this app.',
+        'quota-exceeded' =>
+          'Profile photo storage is temporarily unavailable. Try again later.',
+        _ =>
+          'Could not upload the profile photo. Check your connection and try again.',
+      };
+
+  String _firestoreErrorMessage(FirebaseException error) =>
+      switch (error.code) {
+        'unauthenticated' => 'Please sign in again before saving your photo.',
+        'permission-denied' =>
+          'You do not have permission to update this profile.',
+        'unavailable' =>
+          'Profile saving is temporarily unavailable. Try again shortly.',
+        _ => 'Could not save your profile photo. Try again.',
+      };
 }
 
 /// Shared, account-scoped avatar. A new object path on replacement prevents stale images.
@@ -212,6 +275,7 @@ class ProfilePhotoAvatar extends StatefulWidget {
     this.radius = 32,
     this.resolveUrl,
     this.photoUrl,
+    this.resolveImageProvider,
   });
 
   final String? photoPath;
@@ -219,6 +283,7 @@ class ProfilePhotoAvatar extends StatefulWidget {
   final double radius;
   final Future<String> Function(String path)? resolveUrl;
   final String? photoUrl;
+  final ImageProvider<Object> Function(String url)? resolveImageProvider;
 
   @override
   State<ProfilePhotoAvatar> createState() => _ProfilePhotoAvatarState();
@@ -227,6 +292,10 @@ class ProfilePhotoAvatar extends StatefulWidget {
 class _ProfilePhotoAvatarState extends State<ProfilePhotoAvatar> {
   late Future<String?> _url;
   bool _imageFailed = false;
+  Timer? _imageLoadTimer;
+  ImageStream? _imageStream;
+  ImageStreamListener? _imageListener;
+  ImageProvider<Object>? _imageProvider;
 
   @override
   void initState() {
@@ -239,9 +308,46 @@ class _ProfilePhotoAvatarState extends State<ProfilePhotoAvatar> {
     super.didUpdateWidget(oldWidget);
     if (oldWidget.photoPath != widget.photoPath ||
         oldWidget.photoUrl != widget.photoUrl) {
+      _clearImageMonitor();
       _imageFailed = false;
+      _imageProvider = null;
       _url = _resolve();
     }
+  }
+
+  void _clearImageMonitor() {
+    _imageLoadTimer?.cancel();
+    _imageLoadTimer = null;
+    final stream = _imageStream;
+    final listener = _imageListener;
+    if (stream != null && listener != null) {
+      stream.removeListener(listener);
+    }
+    _imageStream = null;
+    _imageListener = null;
+  }
+
+  void _monitorImage(String url) {
+    _clearImageMonitor();
+    final provider =
+        widget.resolveImageProvider?.call(url) ?? NetworkImage(url);
+    _imageProvider = provider;
+    final stream = provider.resolve(createLocalImageConfiguration(context));
+    late final ImageStreamListener listener;
+    listener = ImageStreamListener(
+      (_, __) => _clearImageMonitor(),
+      onError: (Object _, StackTrace? __) {
+        _clearImageMonitor();
+        if (mounted) setState(() => _imageFailed = true);
+      },
+    );
+    _imageStream = stream;
+    _imageListener = listener;
+    _imageLoadTimer = Timer(const Duration(seconds: 12), () {
+      _clearImageMonitor();
+      if (mounted) setState(() => _imageFailed = true);
+    });
+    stream.addListener(listener);
   }
 
   Future<String?> _resolve() async {
@@ -251,12 +357,30 @@ class _ProfilePhotoAvatarState extends State<ProfilePhotoAvatar> {
         uri != null &&
         uri.scheme == 'https' &&
         uri.host == 'res.cloudinary.com') {
+      _monitorImage(photoUrl);
       return photoUrl;
     }
     final path = widget.photoPath;
     if (path == null || path.isEmpty) return null;
-    return (widget.resolveUrl ??
-        (value) => FirebaseStorage.instance.ref(value).getDownloadURL())(path);
+    try {
+      final url = await (widget.resolveUrl ??
+              (value) =>
+                  FirebaseStorage.instance.ref(value).getDownloadURL())(path)
+          .timeout(const Duration(seconds: 12));
+      if (!mounted) return null;
+      _monitorImage(url);
+      return url;
+    } on TimeoutException {
+      return null;
+    } on FirebaseException {
+      return null;
+    }
+  }
+
+  @override
+  void dispose() {
+    _clearImageMonitor();
+    super.dispose();
   }
 
   Widget _fallback() => CircleAvatar(
@@ -292,7 +416,7 @@ class _ProfilePhotoAvatarState extends State<ProfilePhotoAvatar> {
           return CircleAvatar(
             radius: widget.radius,
             backgroundColor: const Color(0xFFE8F5E9),
-            backgroundImage: NetworkImage(url),
+            backgroundImage: _imageProvider ?? NetworkImage(url),
             onBackgroundImageError: (_, __) {
               if (mounted && !_imageFailed) {
                 setState(() => _imageFailed = true);

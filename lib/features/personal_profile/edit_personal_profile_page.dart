@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:typed_data';
 
 import 'package:country_picker/country_picker.dart';
@@ -9,6 +10,57 @@ import 'package:smart_gebere/features/personal_profile/cloudinary_profile_photo_
 import 'package:smart_gebere/features/personal_profile/personal_profile.dart';
 import 'package:smart_gebere/features/personal_profile/profile_photo.dart';
 import 'package:smart_gebere/features/phone/country_phone.dart';
+
+Stream<T> _withInitialTimeout<T>(
+  Stream<T> source,
+  Duration timeout,
+) =>
+    Stream<T>.multi((controller) {
+      var receivedValue = false;
+      var isClosed = false;
+      Timer? timer;
+      late StreamSubscription<T> subscription;
+
+      void close() {
+        if (isClosed) return;
+        isClosed = true;
+        timer?.cancel();
+        unawaited(controller.close());
+      }
+
+      subscription = source.listen(
+        (value) {
+          if (isClosed) return;
+          if (!receivedValue) {
+            receivedValue = true;
+            timer?.cancel();
+          }
+          controller.add(value);
+        },
+        onError: (Object error, StackTrace stackTrace) {
+          if (isClosed) return;
+          controller.addError(error, stackTrace);
+        },
+        onDone: close,
+      );
+      if (!receivedValue) {
+        timer = Timer(timeout, () {
+          if (receivedValue || isClosed) return;
+          controller.addError(
+            TimeoutException(
+              'Timed out waiting for your profile. Check your connection and retry.',
+            ),
+          );
+          close();
+          unawaited(subscription.cancel());
+        });
+      }
+      controller.onCancel = () {
+        isClosed = true;
+        timer?.cancel();
+        return subscription.cancel();
+      };
+    });
 
 class EditPersonalProfilePage extends StatefulWidget {
   const EditPersonalProfilePage({
@@ -47,6 +99,25 @@ class _EditPersonalProfilePageState extends State<EditPersonalProfilePage> {
   String? _selectedPhotoType;
   bool _loaded = false;
   String? _error;
+  late Stream<PersonalProfile?> _profileStream;
+
+  @override
+  void initState() {
+    super.initState();
+    _profileStream = _watchProfile();
+  }
+
+  Stream<PersonalProfile?> _watchProfile() => _withInitialTimeout(
+        _repository.watchCurrent(),
+        const Duration(seconds: 20),
+      );
+
+  void _retryProfileLoad() {
+    setState(() {
+      _profileStream = _watchProfile();
+      _error = null;
+    });
+  }
 
   @override
   void dispose() {
@@ -98,14 +169,17 @@ class _EditPersonalProfilePageState extends State<EditPersonalProfilePage> {
   }
 
   Future<ProfilePhotoSelection?> _pickFromGallery() async {
-    final picked = await ImagePicker().pickImage(
-      source: ImageSource.gallery,
-      maxWidth: 1024,
-      maxHeight: 1024,
-      imageQuality: 85,
-    );
+    final picked = await ImagePicker()
+        .pickImage(
+          source: ImageSource.gallery,
+          maxWidth: 1024,
+          maxHeight: 1024,
+          imageQuality: 85,
+        )
+        .timeout(const Duration(seconds: 60));
     if (picked == null) return null;
-    final bytes = await picked.readAsBytes();
+    final bytes =
+        await picked.readAsBytes().timeout(const Duration(seconds: 20));
     final type = ProfilePhotoValidator.inferContentType(bytes);
     if (type == null) {
       throw const ProfilePhotoException(
@@ -122,7 +196,8 @@ class _EditPersonalProfilePageState extends State<EditPersonalProfilePage> {
       _error = null;
     });
     try {
-      final photo = await (widget.pickPhoto ?? _pickFromGallery)();
+      final photo = await (widget.pickPhoto ?? _pickFromGallery)()
+          .timeout(const Duration(seconds: 60));
       if (photo == null) return;
       ProfilePhotoValidator.validate(photo);
       if (mounted) {
@@ -135,6 +210,13 @@ class _EditPersonalProfilePageState extends State<EditPersonalProfilePage> {
       }
     } on ProfilePhotoException catch (error) {
       if (mounted) setState(() => _error = error.message);
+    } on TimeoutException {
+      if (mounted) {
+        setState(
+          () => _error =
+              'Photo selection timed out. Check your connection and try again.',
+        );
+      }
     } on Object {
       if (mounted) {
         setState(() => _error = 'Could not read that image. Try another file.');
@@ -145,7 +227,11 @@ class _EditPersonalProfilePageState extends State<EditPersonalProfilePage> {
   }
 
   Future<void> _save(PersonalProfile profile) async {
-    if (_saving || !(_formKey.currentState?.validate() ?? false)) return;
+    if (_saving ||
+        _photoBusy ||
+        !(_formKey.currentState?.validate() ?? false)) {
+      return;
+    }
     final country = _country;
     if (country == null) return;
     setState(() {
@@ -224,8 +310,30 @@ class _EditPersonalProfilePageState extends State<EditPersonalProfilePage> {
   @override
   Widget build(BuildContext context) => GreenPlanAuthScaffold(
         child: StreamBuilder<PersonalProfile?>(
-          stream: _repository.watchCurrent(),
+          stream: _profileStream,
           builder: (context, snapshot) {
+            if (snapshot.hasError) {
+              return Center(
+                child: Padding(
+                  padding: const EdgeInsets.all(24),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      const Text(
+                        'Could not load your profile. Check your connection and retry.',
+                        textAlign: TextAlign.center,
+                      ),
+                      const SizedBox(height: 12),
+                      OutlinedButton(
+                        key: const Key('retry-profile-load'),
+                        onPressed: _retryProfileLoad,
+                        child: const Text('Retry'),
+                      ),
+                    ],
+                  ),
+                ),
+              );
+            }
             if (snapshot.connectionState == ConnectionState.waiting) {
               return const Center(child: CircularProgressIndicator());
             }
@@ -333,7 +441,9 @@ class _EditPersonalProfilePageState extends State<EditPersonalProfilePage> {
                         height: 54,
                         child: ElevatedButton(
                           key: const Key('save-profile-changes'),
-                          onPressed: _saving ? null : () => _save(profile),
+                          onPressed: _saving || _photoBusy
+                              ? null
+                              : () => _save(profile),
                           style: ElevatedButton.styleFrom(
                             backgroundColor: const Color(0xFF1F5D3B),
                             foregroundColor: Colors.white,

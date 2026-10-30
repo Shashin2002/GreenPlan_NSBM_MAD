@@ -79,11 +79,6 @@ jobs:
       - name: Install dependencies
         run: flutter pub get
 
-      # The application currently loads .env as a Flutter asset. Use the
-      # tracked, key-only template for build validation; never inject secrets.
-      - name: Provide build-only environment template
-        run: cp .env.example .env
-
       - name: Build web
         run: flutter build web --release --no-pub
 

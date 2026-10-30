@@ -1,13 +1,11 @@
 import 'dart:io';
 
 import 'package:flutter/material.dart';
-import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hive/hive.dart';
-import 'package:smart_gebere/auth/signup/sign_up.dart';
 import 'package:smart_gebere/auth/login/login.dart';
+import 'package:smart_gebere/auth/signup/sign_up.dart';
 import 'package:smart_gebere/splash/splash_screen.dart';
-import 'package:smart_gebere/l10n/app_localizations.dart';
 
 void main() {
   late Directory hiveDirectory;
@@ -25,13 +23,6 @@ void main() {
 
   Widget buildSubject({VoidCallback? onGetStarted, VoidCallback? onLogIn}) {
     return MaterialApp(
-      supportedLocales: AppLocalizations.supportedLocales,
-      localizationsDelegates: const [
-        AppLocalizations.delegate,
-        GlobalMaterialLocalizations.delegate,
-        GlobalWidgetsLocalizations.delegate,
-        GlobalCupertinoLocalizations.delegate,
-      ],
       home: SplashScreen(
         onGetStarted: onGetStarted,
         onLogIn: onLogIn,

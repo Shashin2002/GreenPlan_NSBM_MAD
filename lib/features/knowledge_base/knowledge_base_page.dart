@@ -7,6 +7,7 @@ import '../../core/services/offline_storage.dart';
 import '../../core/services/connectivity_service.dart';
 import '../../settings/app_settings.dart';
 import '../../l10n/app_localizations.dart';
+import '../../l10n/localized_text.dart';
 
 class KnowledgeBasePage extends StatefulWidget {
   const KnowledgeBasePage({super.key});
@@ -548,7 +549,7 @@ class ArticleDetailPage extends StatelessWidget {
                         // Open video URL
                       },
                       icon: const Icon(Icons.play_circle_outline),
-                      label: const Text('Watch Video Guide'),
+                      label: Text(localizedText(context, 'Watch Video Guide', 'வழிகாட்டி காணொளியைப் பார்க்கவும்')),
                       style: OutlinedButton.styleFrom(
                         foregroundColor: const Color(0xFF00695C),
                       ),

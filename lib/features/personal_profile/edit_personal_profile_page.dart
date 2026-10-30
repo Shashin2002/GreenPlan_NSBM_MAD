@@ -1,14 +1,14 @@
 import 'dart:typed_data';
 
 import 'package:country_picker/country_picker.dart';
-import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:smart_gebere/features/chamoth/presentation/widgets/green_plan_auth_scaffold.dart';
-import 'package:smart_gebere/features/phone/country_phone.dart';
+import 'package:smart_gebere/features/personal_profile/cloudinary_profile_photo_repository.dart';
 import 'package:smart_gebere/features/personal_profile/personal_profile.dart';
 import 'package:smart_gebere/features/personal_profile/profile_photo.dart';
+import 'package:smart_gebere/features/phone/country_phone.dart';
 
 class EditPersonalProfilePage extends StatefulWidget {
   const EditPersonalProfilePage({
@@ -35,7 +35,7 @@ class _EditPersonalProfilePageState extends State<EditPersonalProfilePage> {
   late final PersonalProfileGateway _repository =
       widget.repository ?? PersonalProfileRepository();
   late final ProfilePhotoGateway _photoGateway =
-      widget.photoGateway ?? FirebaseProfilePhotoRepository();
+      widget.photoGateway ?? CloudinaryProfilePhotoRepository();
   Country? _country;
   String? _originalPhone;
   String? _originalCountry;
@@ -82,7 +82,7 @@ class _EditPersonalProfilePageState extends State<EditPersonalProfilePage> {
   String? _validatePhone(String? value) {
     final phone = value?.trim() ?? '';
     if (phone.isEmpty) {
-      return _originalPhone?.trim().isNotEmpty == true
+      return _originalPhone?.trim().isNotEmpty ?? false
           ? 'Phone number is required to replace the saved number.'
           : null;
     }
@@ -109,7 +109,8 @@ class _EditPersonalProfilePageState extends State<EditPersonalProfilePage> {
     final type = ProfilePhotoValidator.inferContentType(bytes);
     if (type == null) {
       throw const ProfilePhotoException(
-          'Choose a valid JPEG, PNG, or WebP image.');
+        'Choose a valid JPEG, PNG, or WebP image.',
+      );
     }
     return ProfilePhotoSelection(bytes: bytes, contentType: type);
   }
@@ -124,26 +125,20 @@ class _EditPersonalProfilePageState extends State<EditPersonalProfilePage> {
       final photo = await (widget.pickPhoto ?? _pickFromGallery)();
       if (photo == null) return;
       ProfilePhotoValidator.validate(photo);
-      if (kDebugMode) {
-        debugPrint(
-            'Profile photo: image selected (${photo.contentType}, ${photo.bytes.lengthInBytes} bytes).');
-      }
-      if (mounted)
+      if (mounted) {
         setState(() {
           _selectedPhotoBytes = photo.bytes;
-          _selectedPhotoType = photo.contentType;
+          _selectedPhotoType =
+              ProfilePhotoValidator.normalizeContentType(photo.contentType);
           _removePhoto = false;
         });
+      }
     } on ProfilePhotoException catch (error) {
       if (mounted) setState(() => _error = error.message);
-    } on Object catch (error) {
-      if (kDebugMode) {
-        debugPrint(
-            'Profile photo: image selection failed (${error.runtimeType}).',
-        );
-      }
-      if (mounted)
+    } on Object {
+      if (mounted) {
         setState(() => _error = 'Could not read that image. Try another file.');
+      }
     } finally {
       if (mounted) setState(() => _photoBusy = false);
     }
@@ -170,34 +165,41 @@ class _EditPersonalProfilePageState extends State<EditPersonalProfilePage> {
       final photo = _selectedPhotoBytes == null || _selectedPhotoType == null
           ? null
           : ProfilePhotoSelection(
-              bytes: _selectedPhotoBytes!, contentType: _selectedPhotoType!);
+              bytes: _selectedPhotoBytes!,
+              contentType: _selectedPhotoType!,
+            );
       if (photo != null) {
         await _photoGateway.replaceCurrent(
-            photo: photo, previousPhotoPath: profile.photoPath);
-      } else if (_removePhoto && profile.photoPath != null) {
-        final cleaned =
-            await _photoGateway.removeCurrent(photoPath: profile.photoPath!);
+          photo: photo,
+          previousPhotoPath: profile.photoPath,
+        );
+      } else if (_removePhoto &&
+          (profile.photoPath != null || profile.profileImage != null)) {
+        final cleaned = await _photoGateway.removeCurrent(
+          photoPath: profile.photoPath,
+          profileImage: profile.profileImage,
+        );
         if (!cleaned && mounted) {
-          ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
-            content: Text(
-                'Photo removed. Storage cleanup will be retried safely later.'),
-          ));
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(
+              content: Text(
+                'Photo removed. Storage cleanup will be retried safely later.',
+              ),
+            ),
+          );
         }
       }
-      if (kDebugMode) debugPrint('Profile photo: profile save completed.');
       if (mounted) Navigator.pop(context, true);
     } on CountryPhoneValidationException catch (error) {
       if (mounted) setState(() => _error = error.message);
     } on ProfilePhotoException catch (error) {
       if (mounted) setState(() => _error = error.message);
-    } on Object catch (error) {
-      if (kDebugMode) {
-        debugPrint(
-            'Profile photo: profile save failed (${error.runtimeType}).');
-      }
+    } on Object {
       if (mounted) {
-        setState(() => _error =
-            'Could not save your profile. Check your connection and try again.');
+        setState(
+          () => _error =
+              'Could not save your profile. Check your connection and try again.',
+        );
       }
     } finally {
       if (mounted) setState(() => _saving = false);
@@ -233,7 +235,8 @@ class _EditPersonalProfilePageState extends State<EditPersonalProfilePage> {
                 child: Padding(
                   padding: EdgeInsets.all(24),
                   child: Text(
-                      'Personal profile setup is required before editing.'),
+                    'Personal profile setup is required before editing.',
+                  ),
                 ),
               );
             }
@@ -314,7 +317,7 @@ class _EditPersonalProfilePageState extends State<EditPersonalProfilePage> {
                       ),
                       if (_countryChanged &&
                           !_phoneChanged &&
-                          _originalPhone?.startsWith('+') == true)
+                          (_originalPhone?.startsWith('+') ?? false))
                         const Padding(
                           padding: EdgeInsets.only(top: 8),
                           child: Text(
@@ -347,13 +350,17 @@ class _EditPersonalProfilePageState extends State<EditPersonalProfilePage> {
                                   child: CircularProgressIndicator(
                                     strokeWidth: 2.5,
                                     valueColor: AlwaysStoppedAnimation<Color>(
-                                        Colors.white),
+                                      Colors.white,
+                                    ),
                                   ),
                                 )
-                              : Text('Save Changes',
+                              : Text(
+                                  'Save Changes',
                                   style: GoogleFonts.poppins(
-                                      fontSize: 16,
-                                      fontWeight: FontWeight.w600)),
+                                    fontSize: 16,
+                                    fontWeight: FontWeight.w600,
+                                  ),
+                                ),
                         ),
                       ),
                     ],
@@ -374,20 +381,30 @@ class _EditPersonalProfilePageState extends State<EditPersonalProfilePage> {
             child: IconButton(
               tooltip: 'Back',
               onPressed: () => Navigator.maybePop(context),
-              icon: const Icon(Icons.arrow_back_rounded,
-                  color: Color(0xFF1F5D3B)),
+              icon: const Icon(
+                Icons.arrow_back_rounded,
+                color: Color(0xFF1F5D3B),
+              ),
             ),
           ),
           const SizedBox(height: 18),
-          Text('Edit Profile',
-              style: GoogleFonts.poppins(
-                  color: const Color(0xFF17452D),
-                  fontSize: 27,
-                  fontWeight: FontWeight.w700)),
+          Text(
+            'Edit Profile',
+            style: GoogleFonts.poppins(
+              color: const Color(0xFF17452D),
+              fontSize: 27,
+              fontWeight: FontWeight.w700,
+            ),
+          ),
           const SizedBox(height: 6),
-          Text('Manage your personal information and profile photo.',
-              style: GoogleFonts.poppins(
-                  color: const Color(0xFF66776B), fontSize: 14, height: 1.45)),
+          Text(
+            'Manage your personal information and profile photo.',
+            style: GoogleFonts.poppins(
+              color: const Color(0xFF66776B),
+              fontSize: 14,
+              height: 1.45,
+            ),
+          ),
         ],
       );
 
@@ -430,11 +447,11 @@ class _EditPersonalProfilePageState extends State<EditPersonalProfilePage> {
       );
 
   Widget _buildTextField({
-    TextEditingController? controller,
-    String? initialValue,
     required String label,
     required String hint,
     required IconData icon,
+    TextEditingController? controller,
+    String? initialValue,
     TextInputType? keyboardType,
     TextCapitalization textCapitalization = TextCapitalization.none,
     String? prefixText,
@@ -466,20 +483,24 @@ class _EditPersonalProfilePageState extends State<EditPersonalProfilePage> {
         ],
       );
 
-  Widget _fieldLabel(String label) => Text(label,
-      style: GoogleFonts.poppins(
+  Widget _fieldLabel(String label) => Text(
+        label,
+        style: GoogleFonts.poppins(
           color: const Color(0xFF35473B),
           fontSize: 13,
-          fontWeight: FontWeight.w600));
+          fontWeight: FontWeight.w600,
+        ),
+      );
 
-  InputDecoration _inputDecoration(
-          {String? hintText,
-          Widget? prefixIcon,
-          Widget? suffixIcon,
-          String? prefixText,
-          String? helperText,
-          String? errorText,
-          Color? fillColor}) =>
+  InputDecoration _inputDecoration({
+    String? hintText,
+    Widget? prefixIcon,
+    Widget? suffixIcon,
+    String? prefixText,
+    String? helperText,
+    String? errorText,
+    Color? fillColor,
+  }) =>
       InputDecoration(
         hintText: hintText,
         hintStyle:
@@ -494,35 +515,48 @@ class _EditPersonalProfilePageState extends State<EditPersonalProfilePage> {
         contentPadding:
             const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
         border: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(14),
-            borderSide: const BorderSide(color: Color(0xFFD5E6D9))),
+          borderRadius: BorderRadius.circular(14),
+          borderSide: const BorderSide(color: Color(0xFFD5E6D9)),
+        ),
         enabledBorder: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(14),
-            borderSide: const BorderSide(color: Color(0xFFD5E6D9))),
+          borderRadius: BorderRadius.circular(14),
+          borderSide: const BorderSide(color: Color(0xFFD5E6D9)),
+        ),
         focusedBorder: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(14),
-            borderSide: const BorderSide(color: Color(0xFF1F5D3B), width: 1.5)),
+          borderRadius: BorderRadius.circular(14),
+          borderSide: const BorderSide(color: Color(0xFF1F5D3B), width: 1.5),
+        ),
       );
 
   Widget _buildErrorMessage(String message) => Container(
         padding: const EdgeInsets.all(14),
         decoration: BoxDecoration(
-            color: const Color(0xFFFFF1F0),
-            borderRadius: BorderRadius.circular(14),
-            border: Border.all(color: const Color(0xFFF2C7C2))),
-        child: Row(children: [
-          const Icon(Icons.error_outline, color: Color(0xFFB3261E)),
-          const SizedBox(width: 10),
-          Expanded(
-              child: Text(message,
-                  style: GoogleFonts.poppins(
-                      color: const Color(0xFF8E1B15), fontSize: 13)))
-        ]),
+          color: const Color(0xFFFFF1F0),
+          borderRadius: BorderRadius.circular(14),
+          border: Border.all(color: const Color(0xFFF2C7C2)),
+        ),
+        child: Row(
+          children: [
+            const Icon(Icons.error_outline, color: Color(0xFFB3261E)),
+            const SizedBox(width: 10),
+            Expanded(
+              child: Text(
+                message,
+                style: GoogleFonts.poppins(
+                  color: const Color(0xFF8E1B15),
+                  fontSize: 13,
+                ),
+              ),
+            ),
+          ],
+        ),
       );
 
   Widget _buildPhotoEditor(PersonalProfile profile) {
     final preview = _selectedPhotoBytes;
-    final stored = profile.photoPath != null && !_removePhoto;
+    final stored =
+        (profile.photoPath != null || profile.profileImage != null) &&
+            !_removePhoto;
     return Column(
       children: [
         Semantics(
@@ -539,22 +573,28 @@ class _EditPersonalProfilePageState extends State<EditPersonalProfilePage> {
             child: preview == null
                 ? ProfilePhotoAvatar(
                     photoPath: stored ? profile.photoPath : null,
+                    photoUrl: stored ? profile.profileImage?.secureUrl : null,
                     initials: profile.displayName,
                     radius: 52,
                   )
                 : CircleAvatar(
-                    radius: 52, backgroundImage: MemoryImage(preview)),
+                    radius: 52,
+                    backgroundImage: MemoryImage(preview),
+                  ),
           ),
         ),
         const SizedBox(height: 12),
         if (preview != null)
           Padding(
             padding: const EdgeInsets.only(bottom: 10),
-            child: Text('New photo selected',
-                style: GoogleFonts.poppins(
-                    color: const Color(0xFF1F5D3B),
-                    fontSize: 13,
-                    fontWeight: FontWeight.w600)),
+            child: Text(
+              'New photo selected',
+              style: GoogleFonts.poppins(
+                color: const Color(0xFF1F5D3B),
+                fontSize: 13,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
           ),
         Wrap(
           spacing: 12,
@@ -568,7 +608,8 @@ class _EditPersonalProfilePageState extends State<EditPersonalProfilePage> {
                   ? const SizedBox(
                       width: 16,
                       height: 16,
-                      child: CircularProgressIndicator(strokeWidth: 2))
+                      child: CircularProgressIndicator(strokeWidth: 2),
+                    )
                   : const Icon(Icons.camera_alt_outlined),
               label: const Text('Change Photo'),
             ),
@@ -625,17 +666,23 @@ class _ProfileSection extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(title,
-                style: GoogleFonts.poppins(
-                    color: const Color(0xFF17452D),
-                    fontSize: 17,
-                    fontWeight: FontWeight.w700)),
+            Text(
+              title,
+              style: GoogleFonts.poppins(
+                color: const Color(0xFF17452D),
+                fontSize: 17,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
             const SizedBox(height: 4),
-            Text(subtitle,
-                style: GoogleFonts.poppins(
-                    color: const Color(0xFF66776B),
-                    fontSize: 12.5,
-                    height: 1.4)),
+            Text(
+              subtitle,
+              style: GoogleFonts.poppins(
+                color: const Color(0xFF66776B),
+                fontSize: 12.5,
+                height: 1.4,
+              ),
+            ),
             const SizedBox(height: 18),
             child,
           ],

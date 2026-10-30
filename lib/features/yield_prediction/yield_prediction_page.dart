@@ -7,6 +7,7 @@ import 'package:google_generative_ai/google_generative_ai.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:provider/provider.dart';
 import 'package:smart_gebere/settings/app_settings.dart';
+import '../../l10n/localized_text.dart';
 
 class YieldPredictionPage extends StatefulWidget {
   const YieldPredictionPage({super.key});
@@ -306,7 +307,7 @@ Respond ONLY with valid JSON, no additional text.
         children: [
           // Crop Selection
           _buildSectionCard(
-            title: 'Select Crop',
+            title: localizedText(context, 'Select Crop', 'பயிரைத் தேர்ந்தெடுக்கவும்'),
             icon: Icons.grass,
             color: const Color(0xFF4CAF50),
             child: _crops.isEmpty
@@ -375,7 +376,7 @@ Respond ONLY with valid JSON, no additional text.
 
           // Land Size Input
           _buildSectionCard(
-            title: 'Farm Details',
+            title: localizedText(context, 'Farm Details', 'பண்ணை விவரங்கள்'),
             icon: Icons.terrain,
             color: const Color(0xFF795548),
             child: Column(
@@ -388,7 +389,7 @@ Respond ONLY with valid JSON, no additional text.
                         controller: _landSizeController,
                         keyboardType: TextInputType.number,
                         decoration: InputDecoration(
-                          labelText: 'Land Size',
+                          labelText: localizedText(context, 'Land Size', 'நிலத்தின் அளவு'),
                           labelStyle: GoogleFonts.poppins(),
                           border: OutlineInputBorder(
                             borderRadius: BorderRadius.circular(12),
@@ -418,7 +419,7 @@ Respond ONLY with valid JSON, no additional text.
                 TextField(
                   controller: _seedAmountController,
                   decoration: InputDecoration(
-                    labelText: 'Seed Amount (kg) - Optional',
+                    labelText: localizedText(context, 'Seed Amount (kg) - Optional', 'விதை அளவு (கிலோ) - விருப்பத்தேர்வு'),
                     labelStyle: GoogleFonts.poppins(),
                     border: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(12),
@@ -429,7 +430,7 @@ Respond ONLY with valid JSON, no additional text.
                 TextField(
                   controller: _fertilizerController,
                   decoration: InputDecoration(
-                    labelText: 'Fertilizer Used - Optional',
+                    labelText: localizedText(context, 'Fertilizer Used - Optional', 'பயன்படுத்திய உரம் - விருப்பத்தேர்வு'),
                     labelStyle: GoogleFonts.poppins(),
                     border: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(12),
@@ -719,7 +720,7 @@ Respond ONLY with valid JSON, no additional text.
         // Factors
         if (factors.isNotEmpty)
           _buildSectionCard(
-            title: 'Factors Affecting Yield',
+            title: localizedText(context, 'Factors Affecting Yield', 'விளைச்சலைப் பாதிக்கும் காரணிகள்'),
             icon: Icons.info_outline,
             color: const Color(0xFF9C27B0),
             child: Column(
@@ -750,7 +751,7 @@ Respond ONLY with valid JSON, no additional text.
         // Recommendations
         if (recommendations.isNotEmpty)
           _buildSectionCard(
-            title: 'Recommendations',
+            title: localizedText(context, 'Recommendations', 'பரிந்துரைகள்'),
             icon: Icons.lightbulb_outline,
             color: const Color(0xFFFF9800),
             child: Column(
@@ -853,7 +854,7 @@ Respond ONLY with valid JSON, no additional text.
         children: [
           // Crop progress chart
           _buildSectionCard(
-            title: 'Crop Progress Overview',
+            title: localizedText(context, 'Crop Progress Overview', 'பயிர் வளர்ச்சி மேலோட்டம்'),
             icon: Icons.pie_chart,
             color: const Color(0xFF4CAF50),
             child: SizedBox(
@@ -995,7 +996,7 @@ Respond ONLY with valid JSON, no additional text.
           ElevatedButton.icon(
             onPressed: () => _tabController.animateTo(0),
             icon: const Icon(Icons.add),
-            label: const Text('Make First Prediction'),
+            label: Text(localizedText(context, 'Make First Prediction', 'முதல் கணிப்பை உருவாக்கவும்')),
             style: ElevatedButton.styleFrom(
               backgroundColor: const Color(0xFF1565C0),
               foregroundColor: Colors.white,

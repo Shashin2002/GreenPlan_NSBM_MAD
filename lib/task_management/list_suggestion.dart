@@ -7,6 +7,7 @@ import 'package:smart_gebere/Loading/loading.dart';
 import 'package:smart_gebere/geo_Location/location.dart';
 import 'package:smart_gebere/scheduling/schedule.dart';
 import 'package:smart_gebere/l10n/app_localizations.dart';
+import 'package:smart_gebere/l10n/localized_text.dart';
 
 class CropListPage extends StatefulWidget {
   @override
@@ -195,7 +196,7 @@ class _CropListPageState extends State<CropListPage> {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            'Get Crop Recommendations',
+                            localizedText(context, 'Get Crop Recommendations', 'பயிர் பரிந்துரைகளைப் பெறுங்கள்'),
                             style: GoogleFonts.poppins(
                               fontSize: 18,
                               fontWeight: FontWeight.bold,
@@ -203,7 +204,7 @@ class _CropListPageState extends State<CropListPage> {
                             ),
                           ),
                           Text(
-                            'Powered by AI & GPS',
+                            localizedText(context, 'Powered by AI & GPS', 'AI மற்றும் GPS மூலம் இயங்குகிறது'),
                             style: GoogleFonts.poppins(
                               fontSize: 12,
                               color: Colors.white70,
@@ -216,7 +217,7 @@ class _CropListPageState extends State<CropListPage> {
                 ),
                 const SizedBox(height: 16),
                 Text(
-                  'Select a mapped field for more accurate recommendations, or use your current GPS location.',
+                  localizedText(context, 'Select a mapped field for more accurate recommendations, or use your current GPS location.', 'துல்லியமான பரிந்துரைகளுக்கு வரைபடத்தில் குறிக்கப்பட்ட நிலத்தைத் தேர்ந்தெடுக்கவும் அல்லது தற்போதைய GPS இருப்பிடத்தைப் பயன்படுத்தவும்.'),
                   style: GoogleFonts.poppins(
                     fontSize: 13,
                     color: Colors.white.withOpacity(0.9),
@@ -229,7 +230,7 @@ class _CropListPageState extends State<CropListPage> {
 
           // My Fields section
           Text(
-            'Select a Field (Optional)',
+            localizedText(context, 'Select a Field (Optional)', 'நிலத்தைத் தேர்ந்தெடுக்கவும் (விருப்பத்தேர்வு)'),
             style: GoogleFonts.poppins(
               fontSize: 16,
               fontWeight: FontWeight.bold,
@@ -253,7 +254,7 @@ class _CropListPageState extends State<CropListPage> {
                   Icon(Icons.map, size: 48, color: Colors.grey[400]),
                   const SizedBox(height: 12),
                   Text(
-                    'No fields mapped yet',
+                    localizedText(context, 'No fields mapped yet', 'இதுவரை எந்த நிலமும் வரைபடத்தில் குறிக்கப்படவில்லை'),
                     style: GoogleFonts.poppins(
                       color: Colors.grey[600],
                       fontWeight: FontWeight.w500,
@@ -261,7 +262,7 @@ class _CropListPageState extends State<CropListPage> {
                   ),
                   const SizedBox(height: 4),
                   Text(
-                    'Map your fields in Field Mapping for better recommendations',
+                    localizedText(context, 'Map your fields in Field Mapping for better recommendations', 'சிறந்த பரிந்துரைகளுக்காக Field Mapping பகுதியில் உங்கள் நிலங்களை வரைபடத்தில் குறிக்கவும்'),
                     style: GoogleFonts.poppins(
                       color: Colors.grey[500],
                       fontSize: 12,
@@ -312,7 +313,7 @@ class _CropListPageState extends State<CropListPage> {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          'Use Current GPS Location',
+                          localizedText(context, 'Use Current GPS Location', 'தற்போதைய GPS இருப்பிடத்தைப் பயன்படுத்தவும்'),
                           style: GoogleFonts.poppins(
                             fontWeight: FontWeight.w600,
                             fontSize: 15,
@@ -343,7 +344,7 @@ class _CropListPageState extends State<CropListPage> {
               onPressed: fetchCropSuggestions,
               icon: const Icon(Icons.auto_awesome),
               label: Text(
-                'Get AI Recommendations',
+                localizedText(context, 'Get AI Recommendations', 'AI பரிந்துரைகளைப் பெறுங்கள்'),
                 style: GoogleFonts.poppins(
                     fontWeight: FontWeight.w600, fontSize: 16),
               ),

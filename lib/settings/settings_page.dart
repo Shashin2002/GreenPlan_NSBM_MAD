@@ -7,6 +7,7 @@ import 'package:smart_gebere/settings/app_settings.dart';
 import 'package:smart_gebere/l10n/app_localizations.dart';
 import 'package:smart_gebere/core/services/offline_storage.dart';
 import 'package:smart_gebere/features/personal_profile/edit_personal_profile_page.dart';
+import 'package:smart_gebere/l10n/localized_text.dart';
 
 class SettingsPage extends StatefulWidget {
   const SettingsPage({super.key});
@@ -53,7 +54,6 @@ class _SettingsPageState extends State<SettingsPage>
   }
 
   Future<void> _loadSettings() async {
-    // Load saved settings from local storage
     final notifications =
         OfflineStorage.getUserPref<bool>('notifications_enabled');
     final darkMode = OfflineStorage.getUserPref<bool>('dark_mode');
@@ -78,16 +78,14 @@ class _SettingsPageState extends State<SettingsPage>
       });
     }
 
-    // Calculate cache size (simplified)
     _calculateCacheSize();
   }
 
   Future<void> _calculateCacheSize() async {
-    // Simplified cache size calculation
     await Future.delayed(const Duration(milliseconds: 300));
     if (mounted) {
       setState(() {
-        _cacheSize = 12.5; // MB - placeholder
+        _cacheSize = 12.5;
       });
     }
   }
@@ -108,7 +106,6 @@ class _SettingsPageState extends State<SettingsPage>
       body: CustomScrollView(
         physics: const BouncingScrollPhysics(),
         slivers: [
-          // Beautiful header
           SliverAppBar(
             expandedHeight: 180,
             floating: false,
@@ -178,8 +175,6 @@ class _SettingsPageState extends State<SettingsPage>
               ),
             ),
           ),
-
-          // Settings content
           SliverToBoxAdapter(
             child: FadeTransition(
               opacity: _fadeAnimation,
@@ -188,17 +183,14 @@ class _SettingsPageState extends State<SettingsPage>
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    // ═══════════════════════════════════════════════════════
-                    // Account Section
-                    // ═══════════════════════════════════════════════════════
-                    _buildSectionHeader('👤', 'Account', 'Manage your profile'),
+                    _buildSectionHeader('👤', localizedText(context, 'Account', 'கணக்கு'), localizedText(context, 'Manage your profile', 'உங்கள் சுயவிவரத்தை நிர்வகிக்கவும்')),
                     _buildSettingsCard([
                       _buildAccountTile(user),
                       _buildDivider(),
                       _buildNavigationTile(
                         icon: Icons.person_outline,
-                        title: 'Edit Profile',
-                        subtitle: 'Update your personal information',
+                        title: localizedText(context, 'Edit Profile', 'சுயவிவரத்தைத் திருத்தவும்'),
+                        subtitle: localizedText(context, 'Update your personal information', 'உங்கள் தனிப்பட்ட தகவல்களைப் புதுப்பிக்கவும்'),
                         onTap: () => Navigator.push(
                           context,
                           MaterialPageRoute<void>(
@@ -209,26 +201,21 @@ class _SettingsPageState extends State<SettingsPage>
                       _buildDivider(),
                       _buildNavigationTile(
                         icon: Icons.lock_outline,
-                        title: 'Change Password',
-                        subtitle: 'Update your security credentials',
+                        title: localizedText(context, 'Change Password', 'கடவுச்சொல்லை மாற்றவும்'),
+                        subtitle: localizedText(context, 'Update your security credentials', 'உங்கள் பாதுகாப்புத் தகவல்களைப் புதுப்பிக்கவும்'),
                         onTap: _showChangePasswordDialog,
                       ),
                     ]),
-
                     const SizedBox(height: 24),
-
-                    // ═══════════════════════════════════════════════════════
-                    // Language & Region
-                    // ═══════════════════════════════════════════════════════
                     _buildSectionHeader(
-                        '🌍', 'Language & Region', 'Localization settings'),
+                        '🌍', localizedText(context, 'Language & Region', 'மொழி மற்றும் பிராந்தியம்'), localizedText(context, 'Localization settings', 'மொழி அமைப்புகள்')),
                     _buildSettingsCard([
                       _buildLanguageSelector(settings, l10n),
                       _buildDivider(),
                       _buildDropdownTile(
                         icon: Icons.straighten,
-                        title: 'Measurement Unit',
-                        subtitle: 'For field sizes',
+                        title: localizedText(context, 'Measurement Unit', 'அளவீட்டு அலகு'),
+                        subtitle: localizedText(context, 'For field sizes', 'நிலத்தின் அளவுகளுக்கு'),
                         value: _measurementUnit,
                         items: const [
                           DropdownMenuItem(
@@ -239,15 +226,16 @@ class _SettingsPageState extends State<SettingsPage>
                               value: 'timad', child: Text('Timad (Ethiopian)')),
                         ],
                         onChanged: (value) async {
-                          setState(() => _measurementUnit = value!);
+                          if (value == null) return;
+                          setState(() => _measurementUnit = value);
                           await _saveSetting('measurement_unit', value);
                         },
                       ),
                       _buildDivider(),
                       _buildDropdownTile(
                         icon: Icons.thermostat,
-                        title: 'Temperature Unit',
-                        subtitle: 'For weather display',
+                        title: localizedText(context, 'Temperature Unit', 'வெப்பநிலை அலகு'),
+                        subtitle: localizedText(context, 'For weather display', 'வானிலை காட்டுவதற்கு'),
                         value: _temperatureUnit,
                         items: const [
                           DropdownMenuItem(
@@ -257,17 +245,13 @@ class _SettingsPageState extends State<SettingsPage>
                               child: Text('Fahrenheit (°F)')),
                         ],
                         onChanged: (value) async {
-                          setState(() => _temperatureUnit = value!);
+                          if (value == null) return;
+                          setState(() => _temperatureUnit = value);
                           await _saveSetting('temperature_unit', value);
                         },
                       ),
                     ]),
-
                     const SizedBox(height: 24),
-
-                    // ═══════════════════════════════════════════════════════
-                    // Notifications
-                    // ═══════════════════════════════════════════════════════
                     _buildSectionHeader(
                         '🔔', 'Notifications', 'Alert preferences'),
                     _buildSettingsCard([
@@ -305,12 +289,7 @@ class _SettingsPageState extends State<SettingsPage>
                         ),
                       ],
                     ]),
-
                     const SizedBox(height: 24),
-
-                    // ═══════════════════════════════════════════════════════
-                    // Data & Storage
-                    // ═══════════════════════════════════════════════════════
                     _buildSectionHeader(
                         '💾', 'Data & Storage', 'Manage app data'),
                     _buildSettingsCard([
@@ -360,12 +339,7 @@ class _SettingsPageState extends State<SettingsPage>
                         onTap: () => _showComingSoon('Export Data'),
                       ),
                     ]),
-
                     const SizedBox(height: 24),
-
-                    // ═══════════════════════════════════════════════════════
-                    // Privacy & Security
-                    // ═══════════════════════════════════════════════════════
                     _buildSectionHeader(
                         '🔒', 'Privacy & Security', 'Data protection'),
                     _buildSettingsCard([
@@ -405,12 +379,7 @@ class _SettingsPageState extends State<SettingsPage>
                         onTap: () => _showComingSoon('Terms of Service'),
                       ),
                     ]),
-
                     const SizedBox(height: 24),
-
-                    // ═══════════════════════════════════════════════════════
-                    // AI Settings
-                    // ═══════════════════════════════════════════════════════
                     _buildSectionHeader(
                         '🤖', 'AI Assistant', 'Configure AI features'),
                     _buildSettingsCard([
@@ -442,12 +411,7 @@ class _SettingsPageState extends State<SettingsPage>
                         onTap: () => _showComingSoon('Report AI Issue'),
                       ),
                     ]),
-
                     const SizedBox(height: 24),
-
-                    // ═══════════════════════════════════════════════════════
-                    // About
-                    // ═══════════════════════════════════════════════════════
                     _buildSectionHeader('ℹ️', 'About', 'App information'),
                     _buildSettingsCard([
                       _buildNavigationTile(
@@ -478,12 +442,8 @@ class _SettingsPageState extends State<SettingsPage>
                         onTap: () => _showComingSoon('Help & Support'),
                       ),
                     ]),
-
                     const SizedBox(height: 32),
-
-                    // Logout button
                     _buildLogoutButton(),
-
                     const SizedBox(height: 40),
                   ],
                 ),
@@ -494,10 +454,6 @@ class _SettingsPageState extends State<SettingsPage>
       ),
     );
   }
-
-  // ═══════════════════════════════════════════════════════════════════════════
-  // Widget Builders
-  // ═══════════════════════════════════════════════════════════════════════════
 
   Widget _buildSectionHeader(String emoji, String title, String subtitle) {
     return Padding(
@@ -664,6 +620,15 @@ class _SettingsPageState extends State<SettingsPage>
                   ],
                 ),
               ),
+              DropdownMenuItem(
+                value: 'ta',
+                child: const Row(
+                  children: [
+                    Text('🇱🇰 '),
+                    Text('தமிழ்'),
+                  ],
+                ),
+              ),
             ],
             onChanged: (code) async {
               if (code == null) return;
@@ -815,10 +780,6 @@ class _SettingsPageState extends State<SettingsPage>
     );
   }
 
-  // ═══════════════════════════════════════════════════════════════════════════
-  // Dialogs & Actions
-  // ═══════════════════════════════════════════════════════════════════════════
-
   void _showComingSoon(String feature) {
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
@@ -863,9 +824,7 @@ class _SettingsPageState extends State<SettingsPage>
                 );
               }
             },
-            style: ElevatedButton.styleFrom(
-              backgroundColor: Colors.red,
-            ),
+            style: ElevatedButton.styleFrom(backgroundColor: Colors.red),
             child: const Text('Clear'),
           ),
         ],
@@ -986,14 +945,10 @@ class _SettingsPageState extends State<SettingsPage>
               await FirebaseAuth.instance.signOut();
               if (mounted) {
                 Navigator.pop(context);
-                // AuthSessionGate owns the signed-out screen. Pop the
-                // protected Settings route instead of adding an ad-hoc route.
                 Navigator.of(context).popUntil((route) => route.isFirst);
               }
             },
-            style: ElevatedButton.styleFrom(
-              backgroundColor: Colors.red,
-            ),
+            style: ElevatedButton.styleFrom(backgroundColor: Colors.red),
             child: const Text('Sign Out'),
           ),
         ],

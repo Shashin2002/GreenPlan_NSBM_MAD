@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:smart_gebere/features/personal_profile/personal_profile.dart';
+import '../../l10n/localized_text.dart';
 
 class EditPersonalProfilePage extends StatefulWidget {
   const EditPersonalProfilePage({super.key, this.repository});
@@ -59,7 +60,7 @@ class _EditPersonalProfilePageState extends State<EditPersonalProfilePage> {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-      appBar: AppBar(title: const Text('Edit Profile')),
+      appBar: AppBar(title: Text(localizedText(context, 'Edit Profile', 'சுயவிவரத்தைத் திருத்து'))),
       body: StreamBuilder<PersonalProfile?>(
           stream: _repository.watchCurrent(),
           builder: (context, snapshot) {
@@ -96,7 +97,7 @@ class _EditPersonalProfilePageState extends State<EditPersonalProfilePage> {
                           initialValue: profile.email,
                           readOnly: true,
                           decoration:
-                              const InputDecoration(labelText: 'Email')),
+                              InputDecoration(labelText: localizedText(context, 'Email', 'மின்னஞ்சல்'))),
                       TextFormField(
                           controller: _phone,
                           keyboardType: TextInputType.phone,

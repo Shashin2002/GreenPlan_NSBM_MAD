@@ -11,7 +11,12 @@ service cloud.firestore {
 
     // User profile data (current code writes here)
     match /user_data/{uid} {
-      allow read, create, update, delete: if isOwner(uid);
+      allow read, delete: if isOwner(uid);
+      allow create: if isOwner(uid)
+        && !request.resource.data.keys().hasAny(['profileImage']);
+      allow update: if isOwner(uid)
+        && !request.resource.data.diff(resource.data)
+          .affectedKeys().hasAny(['profileImage']);
     }
 
     // Recommended normalized collections (for future refactors)
@@ -33,6 +38,5 @@ service cloud.firestore {
     }
   }
 }
-
 
 

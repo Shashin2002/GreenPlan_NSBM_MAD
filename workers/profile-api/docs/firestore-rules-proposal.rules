@@ -1,0 +1,15 @@
+// Proposal only. Keep this aligned with the reviewed root firestore.rules.
+// Do not deploy without Firebase-owner review.
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function owner(uid) { return request.auth != null && request.auth.uid == uid; }
+    match /user_data/{uid} {
+      allow read, delete: if owner(uid);
+      allow create: if owner(uid) && !('profileImage' in request.resource.data);
+      allow update: if owner(uid)
+        && !request.resource.data.diff(resource.data)
+          .affectedKeys().hasAny(['profileImage']);
+    }
+  }
+}

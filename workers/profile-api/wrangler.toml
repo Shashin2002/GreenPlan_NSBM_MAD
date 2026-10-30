@@ -1,0 +1,41 @@
+name = "greenplan-profile-api"
+main = "src/index.ts"
+compatibility_date = "2026-10-30"
+workers_dev = true
+
+[[durable_objects.bindings]]
+name = "PROFILE_UPLOADS"
+class_name = "ProfileUploadDurableObject"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["ProfileUploadDurableObject"]
+
+[env.staging]
+name = "greenplan-profile-api-staging"
+
+[[env.staging.durable_objects.bindings]]
+name = "PROFILE_UPLOADS"
+class_name = "ProfileUploadDurableObject"
+
+[[env.staging.migrations]]
+tag = "v1"
+new_sqlite_classes = ["ProfileUploadDurableObject"]
+
+[env.staging.vars]
+# Deployment is intentionally unusable until project owners replace these exact placeholders.
+FIREBASE_PROJECT_ID = "REPLACE_WITH_APPROVED_STAGING_PROJECT_ID"
+ALLOWED_ORIGINS = "https://REPLACE_WITH_APPROVED_STAGING_WEB_ORIGIN"
+
+# Configure non-secret deployment values per environment. Do not put credentials here.
+[vars]
+# A placeholder intentionally makes the default environment reject profile operations.
+FIREBASE_PROJECT_ID = "REPLACE_WITH_APPROVED_NON_PRODUCTION_FIREBASE_PROJECT_ID"
+ALLOWED_ORIGINS = ""
+
+# Required encrypted Worker secrets (set with `wrangler secret put`, never commit):
+# CLOUDINARY_CLOUD_NAME
+# CLOUDINARY_API_KEY
+# CLOUDINARY_API_SECRET
+# FIREBASE_SERVICE_ACCOUNT_EMAIL
+# FIREBASE_SERVICE_ACCOUNT_PRIVATE_KEY

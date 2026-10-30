@@ -1,5 +1,4 @@
 import 'dart:async';
-import 'dart:convert';
 import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
@@ -18,18 +17,21 @@ class FakeProfileGateway implements PersonalProfileGateway {
   @override
   Stream<PersonalProfile?> watchCurrent() => Stream.value(profile);
   @override
-  Future<void> updateCurrent(
-      {required String firstName,
-      required String lastName,
-      required String phone,
-      required String country}) async {
+  Future<void> updateCurrent({
+    required String firstName,
+    required String lastName,
+    required String phone,
+    required String country,
+  }) async {
     updates++;
-    saved.add((
-      firstName: firstName,
-      lastName: lastName,
-      phone: phone,
-      country: country,
-    ));
+    saved.add(
+      (
+        firstName: firstName,
+        lastName: lastName,
+        phone: phone,
+        country: country,
+      ),
+    );
     if (fail) throw StateError('offline');
   }
 }
@@ -43,6 +45,8 @@ class FakePhotoGateway implements ProfilePhotoGateway {
   int removals = 0;
   ProfilePhotoSelection? savedPhoto;
   String? previousPhotoPath;
+  String? removedPhotoPath;
+  CloudinaryProfileImage? removedCloudinaryImage;
   final replacementCompleter = Completer<String>();
 
   @override
@@ -54,33 +58,113 @@ class FakePhotoGateway implements ProfilePhotoGateway {
     savedPhoto = photo;
     this.previousPhotoPath = previousPhotoPath;
     if (failure != null) return Future<String>.error(failure!);
-    if (completeReplacementImmediately) return Future.value('users/u/profile/new.jpg');
+    if (completeReplacementImmediately) {
+      return Future.value('users/u/profile/new.jpg');
+    }
     return replacementCompleter.future;
   }
 
   @override
-  Future<bool> removeCurrent({required String photoPath}) async {
+  Future<bool> removeCurrent({
+    String? photoPath,
+    CloudinaryProfileImage? profileImage,
+  }) async {
     removals++;
+    removedPhotoPath = photoPath;
+    removedCloudinaryImage = profileImage;
     return true;
   }
 }
 
-final _png = Uint8List.fromList(base64Decode(
-  'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVQIHWP4z8DwHwAFAAH/iZk9HQAAAABJRU5ErkJggg==',
-));
+const _png = <int>[
+  0x89,
+  0x50,
+  0x4e,
+  0x47,
+  0x0d,
+  0x0a,
+  0x1a,
+  0x0a,
+  0x00,
+  0x00,
+  0x00,
+  0x0d,
+  0x49,
+  0x48,
+  0x44,
+  0x52,
+  0x00,
+  0x00,
+  0x00,
+  0x01,
+  0x00,
+  0x00,
+  0x00,
+  0x01,
+  0x08,
+  0x06,
+  0x00,
+  0x00,
+  0x00,
+  0x1f,
+  0x15,
+  0xc4,
+  0x89,
+  0x00,
+  0x00,
+  0x00,
+  0x0d,
+  0x49,
+  0x44,
+  0x41,
+  0x54,
+  0x08,
+  0xd7,
+  0x63,
+  0xf8,
+  0xcf,
+  0xc0,
+  0xf0,
+  0x1f,
+  0x00,
+  0x05,
+  0x00,
+  0x01,
+  0xff,
+  0x89,
+  0x99,
+  0x3d,
+  0x1d,
+  0x00,
+  0x00,
+  0x00,
+  0x00,
+  0x49,
+  0x45,
+  0x4e,
+  0x44,
+  0xae,
+  0x42,
+  0x60,
+  0x82,
+];
 
 void main() {
   testWidgets('prefills and saves an existing personal profile',
       (tester) async {
-    final fake = FakeProfileGateway(const PersonalProfile(
+    final fake = FakeProfileGateway(
+      const PersonalProfile(
         uid: 'u',
         firstName: 'Ada',
         lastName: 'Lovelace',
         email: 'ada@example.com',
         phone: '0771234567',
-        country: 'Sri Lanka'));
+        country: 'Sri Lanka',
+      ),
+    );
     await tester.pumpWidget(
-        MaterialApp(home: EditPersonalProfilePage(repository: fake)));
+      MaterialApp(home: EditPersonalProfilePage(repository: fake)),
+    );
     await tester.pump();
     expect(find.text('ada@example.com'), findsOneWidget);
     final save = find.text('Save Changes', skipOffstage: false);
@@ -121,9 +205,12 @@ void main() {
     await tester.tap(find.textContaining('Ethiopia').last);
     await tester.pumpAndSettle();
     expect(
-        find.textContaining('existing international number is preserved',
-            skipOffstage: false),
-        findsOneWidget);
+      find.textContaining(
+        'existing international number is preserved',
+        skipOffstage: false,
+      ),
+      findsOneWidget,
+    );
 
     final save = find.text('Save Changes', skipOffstage: false);
     await tester.ensureVisible(save);
@@ -135,8 +222,11 @@ void main() {
   });
   testWidgets('shows read-only legacy state for a missing document',
       (tester) async {
-    await tester.pumpWidget(MaterialApp(
-        home: EditPersonalProfilePage(repository: FakeProfileGateway(null))));
+    await tester.pumpWidget(
+      MaterialApp(
+        home: EditPersonalProfilePage(repository: FakeProfileGateway(null)),
+      ),
+    );
     await tester.pump();
     expect(find.textContaining('setup is required'), findsOneWidget);
   });
@@ -177,15 +267,17 @@ void main() {
       (tester) async {
     await tester.binding.setSurfaceSize(const Size(360, 520));
     addTearDown(() => tester.binding.setSurfaceSize(null));
-    final fake = FakeProfileGateway(const PersonalProfile(
-      uid: 'u',
-      firstName: 'Ada',
-      lastName: 'Lovelace',
-      email: 'ada@example.com',
-      phone: '0771234567',
-      country: 'Sri Lanka',
-      photoPath: 'users/u/profile/avatar.jpg',
-    ));
+    final fake = FakeProfileGateway(
+      const PersonalProfile(
+        uid: 'u',
+        firstName: 'Ada',
+        lastName: 'Lovelace',
+        email: 'ada@example.com',
+        phone: '0771234567',
+        country: 'Sri Lanka',
+        photoPath: 'users/u/profile/avatar.jpg',
+      ),
+    );
 
     await tester.pumpWidget(
       MaterialApp(home: EditPersonalProfilePage(repository: fake)),
@@ -206,39 +298,51 @@ void main() {
     );
 
     await tester.drag(
-        find.byType(SingleChildScrollView), const Offset(0, -500));
+      find.byType(SingleChildScrollView),
+      const Offset(0, -500),
+    );
     await tester.pumpAndSettle();
     expect(find.byKey(const Key('save-profile-changes')), findsOneWidget);
   });
 
   testWidgets('selects a photo for preview then persists it on Save Changes',
       (tester) async {
-    final profile = FakeProfileGateway(const PersonalProfile(
-      uid: 'u', firstName: 'Ada', lastName: 'Lovelace',
-      email: 'ada@example.com', country: 'Sri Lanka',
-    ));
-    final photos = FakePhotoGateway();
-    await tester.pumpWidget(MaterialApp(
-      home: EditPersonalProfilePage(
-        repository: profile,
-        photoGateway: photos,
-        pickPhoto: () async => ProfilePhotoSelection(
-          bytes: _png, contentType: 'image/png'),
+    final profile = FakeProfileGateway(
+      const PersonalProfile(
+        uid: 'u',
+        firstName: 'Ada',
+        lastName: 'Lovelace',
+        email: 'ada@example.com',
+        country: 'Sri Lanka',
       ),
-    ));
+    );
+    final photos = FakePhotoGateway();
+    await tester.pumpWidget(
+      MaterialApp(
+        home: EditPersonalProfilePage(
+          repository: profile,
+          photoGateway: photos,
+          pickPhoto: () async => ProfilePhotoSelection(
+            bytes: Uint8List.fromList(_png),
+            contentType: 'image/png',
+          ),
+        ),
+      ),
+    );
     await tester.pump();
     await tester.tap(find.byKey(const Key('change-profile-photo')));
     await tester.pumpAndSettle();
     expect(find.text('New photo selected'), findsOneWidget);
 
-    final save = find.byKey(const Key('save-profile-changes'), skipOffstage: false);
+    final save =
+        find.byKey(const Key('save-profile-changes'), skipOffstage: false);
     await tester.ensureVisible(save);
     await tester.tap(save);
     await tester.pumpAndSettle();
 
     expect(profile.updates, 1);
     expect(photos.replacements, 1);
-    expect(photos.savedPhoto!.bytes, _png);
+    expect(photos.savedPhoto!.bytes, Uint8List.fromList(_png));
   });
 
   testWidgets('keeps editor open and surfaces a photo upload failure',
@@ -246,45 +350,62 @@ void main() {
     final photos = FakePhotoGateway(
       failure: const ProfilePhotoException('Upload permission was denied.'),
     );
-    await tester.pumpWidget(MaterialApp(
-      home: EditPersonalProfilePage(
-        repository: FakeProfileGateway(const PersonalProfile(
-          uid: 'u', firstName: 'Ada', lastName: 'Lovelace',
-          email: 'ada@example.com', country: 'Sri Lanka',
-        )),
-        photoGateway: photos,
-        pickPhoto: () async => ProfilePhotoSelection(
-          bytes: _png, contentType: 'image/png'),
+    await tester.pumpWidget(
+      MaterialApp(
+        home: EditPersonalProfilePage(
+          repository: FakeProfileGateway(
+            const PersonalProfile(
+              uid: 'u',
+              firstName: 'Ada',
+              lastName: 'Lovelace',
+              email: 'ada@example.com',
+              country: 'Sri Lanka',
+            ),
+          ),
+          photoGateway: photos,
+          pickPhoto: () async => ProfilePhotoSelection(
+            bytes: Uint8List.fromList(_png),
+            contentType: 'image/png',
+          ),
+        ),
       ),
-    ));
+    );
     await tester.pump();
     await tester.tap(find.byKey(const Key('change-profile-photo')));
     await tester.pumpAndSettle();
-    final save = find.byKey(const Key('save-profile-changes'), skipOffstage: false);
+    final save =
+        find.byKey(const Key('save-profile-changes'), skipOffstage: false);
     await tester.ensureVisible(save);
     await tester.tap(save);
     await tester.pumpAndSettle();
 
-    expect(find.text('Upload permission was denied.', skipOffstage: false), findsOneWidget);
+    expect(
+      find.text('Upload permission was denied.', skipOffstage: false),
+      findsOneWidget,
+    );
     expect(find.byType(EditPersonalProfilePage), findsOneWidget);
   });
 
   testWidgets('removes a saved profile photo through the photo gateway',
       (tester) async {
     final photos = FakePhotoGateway();
-    await tester.pumpWidget(MaterialApp(
-      home: EditPersonalProfilePage(
-        repository: FakeProfileGateway(const PersonalProfile(
-          uid: 'u',
-          firstName: 'Ada',
-          lastName: 'Lovelace',
-          email: 'ada@example.com',
-          country: 'Sri Lanka',
-          photoPath: 'users/u/profile/old.jpg',
-        )),
-        photoGateway: photos,
+    await tester.pumpWidget(
+      MaterialApp(
+        home: EditPersonalProfilePage(
+          repository: FakeProfileGateway(
+            const PersonalProfile(
+              uid: 'u',
+              firstName: 'Ada',
+              lastName: 'Lovelace',
+              email: 'ada@example.com',
+              country: 'Sri Lanka',
+              photoPath: 'users/u/profile/old.jpg',
+            ),
+          ),
+          photoGateway: photos,
+        ),
       ),
-    ));
+    );
     await tester.pump();
     await tester.tap(find.byKey(const Key('remove-profile-photo')));
     final save =
@@ -296,24 +417,76 @@ void main() {
     expect(photos.removals, 1);
   });
 
-  testWidgets('ignores duplicate Save Changes taps while photo upload is active',
+  testWidgets('removes saved Cloudinary images and keeps legacy context',
+      (tester) async {
+    const image = CloudinaryProfileImage(
+      secureUrl:
+          'https://res.cloudinary.com/test-cloud/image/upload/profile/a.png',
+      publicId: 'profile/a',
+      assetId: 'asset-a',
+      updatedAt: 1793350000000,
+    );
+    final photos = FakePhotoGateway();
+    await tester.pumpWidget(
+      MaterialApp(
+        home: EditPersonalProfilePage(
+          repository: FakeProfileGateway(
+            const PersonalProfile(
+              uid: 'u',
+              firstName: 'Ada',
+              lastName: 'Lovelace',
+              email: 'ada@example.com',
+              country: 'Sri Lanka',
+              photoPath: 'users/u/profile/legacy.jpg',
+              profileImage: image,
+            ),
+          ),
+          photoGateway: photos,
+        ),
+      ),
+    );
+    await tester.pump();
+    await tester.tap(find.byKey(const Key('remove-profile-photo')));
+    final save =
+        find.byKey(const Key('save-profile-changes'), skipOffstage: false);
+    await tester.ensureVisible(save);
+    await tester.tap(save);
+    await tester.pumpAndSettle();
+
+    expect(photos.removals, 1);
+    expect(photos.removedPhotoPath, 'users/u/profile/legacy.jpg');
+    expect(photos.removedCloudinaryImage, image);
+  });
+
+  testWidgets(
+      'ignores duplicate Save Changes taps while photo upload is active',
       (tester) async {
     final photos = FakePhotoGateway(completeReplacementImmediately: false);
-    await tester.pumpWidget(MaterialApp(
-      home: EditPersonalProfilePage(
-        repository: FakeProfileGateway(const PersonalProfile(
-          uid: 'u', firstName: 'Ada', lastName: 'Lovelace',
-          email: 'ada@example.com', country: 'Sri Lanka',
-        )),
-        photoGateway: photos,
-        pickPhoto: () async => ProfilePhotoSelection(
-          bytes: _png, contentType: 'image/png'),
+    await tester.pumpWidget(
+      MaterialApp(
+        home: EditPersonalProfilePage(
+          repository: FakeProfileGateway(
+            const PersonalProfile(
+              uid: 'u',
+              firstName: 'Ada',
+              lastName: 'Lovelace',
+              email: 'ada@example.com',
+              country: 'Sri Lanka',
+            ),
+          ),
+          photoGateway: photos,
+          pickPhoto: () async => ProfilePhotoSelection(
+            bytes: Uint8List.fromList(_png),
+            contentType: 'image/png',
+          ),
+        ),
       ),
-    ));
+    );
     await tester.pump();
     await tester.tap(find.byKey(const Key('change-profile-photo')));
     await tester.pumpAndSettle();
-    final save = find.byKey(const Key('save-profile-changes'), skipOffstage: false);
+    final save =
+        find.byKey(const Key('save-profile-changes'), skipOffstage: false);
     await tester.ensureVisible(save);
     await tester.tap(save);
     await tester.tap(save);

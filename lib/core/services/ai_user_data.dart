@@ -10,7 +10,9 @@ class AiUserData {
       value is num && value.isFinite ? value.toDouble() : 0;
 
   static Map<String, dynamic> select(
-          Map<dynamic, dynamic> data, List<String> keys) =>
+    Map<dynamic, dynamic> data,
+    List<String> keys,
+  ) =>
       {
         for (final key in keys)
           if (data[key] is String || data[key] is num || data[key] is bool)
@@ -29,7 +31,9 @@ class AiUserData {
     final harvests = rows('harvests');
     final expenses = rows('expenses');
     final revenue = sales.fold<double>(
-        0, (sum, row) => sum + number(row['weight']) * number(row['rate']));
+      0,
+      (sum, row) => sum + number(row['weight']) * number(row['rate']),
+    );
     final costs =
         expenses.fold<double>(0, (sum, row) => sum + number(row['amount']));
     return {
@@ -49,8 +53,12 @@ class AiUserData {
       'detailLimit': 100,
       'sales': sales
           .take(100)
-          .map((row) => select(row,
-              ['crop', 'date', 'weight', 'rate', 'status', 'paymentStatus']))
+          .map(
+            (row) => select(
+              row,
+              ['crop', 'date', 'weight', 'rate', 'status', 'paymentStatus'],
+            ),
+          )
           .toList(),
       'harvests': harvests
           .take(100)
@@ -104,22 +112,31 @@ class AiUserData {
             'fieldCount': fields.length,
             'crops': crops
                 .take(30)
-                .map((crop) => {
-                      ...select(crop,
-                          ['name', 'startDate', 'plantingDate', 'status']),
-                      'weeks': (crop['weeks'] as List? ?? []).length,
-                      'taskCount': (crop['weeks'] as List? ?? [])
-                          .whereType<Map<dynamic, dynamic>>()
-                          .fold<int>(
-                              0,
-                              (sum, week) =>
-                                  sum + (week['tasks'] as List? ?? []).length),
-                    })
+                .map(
+                  (crop) => {
+                    ...select(
+                      crop,
+                      ['name', 'startDate', 'plantingDate', 'status'],
+                    ),
+                    'weeks': (crop['weeks'] as List? ?? []).length,
+                    'taskCount': (crop['weeks'] as List? ?? [])
+                        .whereType<Map<dynamic, dynamic>>()
+                        .fold<int>(
+                          0,
+                          (sum, week) =>
+                              sum + (week['tasks'] as List? ?? []).length,
+                        ),
+                  },
+                )
                 .toList(),
             'fields': fields
                 .take(30)
-                .map((field) => select(field,
-                    ['name', 'area', 'areaHectares', 'areaUnit', 'soilType']))
+                .map(
+                  (field) => select(
+                    field,
+                    ['name', 'area', 'areaHectares', 'areaUnit', 'soilType'],
+                  ),
+                )
                 .toList(),
             'detailsTruncated': crops.length > 30 || fields.length > 30,
           };

@@ -20,6 +20,8 @@ import 'package:smart_gebere/features/privacy/privacy_page.dart';
 import 'package:smart_gebere/features/ai_doctor/ai_crop_doctor_page.dart';
 import 'package:smart_gebere/features/yield_prediction/yield_prediction_page.dart';
 import 'package:smart_gebere/features/field_mapping/field_mapping_page.dart';
+import 'package:smart_gebere/features/crop_library/crop_library_page.dart';
+import 'package:smart_gebere/features/crop_recommendation/crop_recommendation_page.dart';
 import 'package:smart_gebere/Disease_page/DiseaseDetection.dart' as disease;
 import 'package:smart_gebere/task_management/descrition.dart';
 import 'package:smart_gebere/core/services/connectivity_service.dart';
@@ -641,10 +643,14 @@ class _Home_ScreenState extends State<Home_Screen>
       case HomeFeatureDestination.costAnalysis:
         page = const CostAnalysisPage();
         break;
+      case HomeFeatureDestination.cropAdvisor:
+        page = const CropRecommendationPage();
+        break;
+      case HomeFeatureDestination.cropLibrary:
+        page = const CropLibraryPage();
+        break;
       case HomeFeatureDestination.newPlan:
       case HomeFeatureDestination.myGreenhouses:
-      case HomeFeatureDestination.cropAdvisor:
-      case HomeFeatureDestination.cropLibrary:
       case HomeFeatureDestination.fertilizerSchedule:
       case HomeFeatureDestination.inventory:
       case HomeFeatureDestination.plantingLog:

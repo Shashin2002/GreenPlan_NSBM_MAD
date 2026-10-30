@@ -35,7 +35,7 @@ class _CropRecommendationPageState extends State<CropRecommendationPage> {
           _forecast = forecastData is List
               ? forecastData
                   .whereType<Map<String, dynamic>>()
-                  .map((e) => Map<String, dynamic>.from(e))
+                  .map(Map<String, dynamic>.from)
                   .toList()
               : [];
           _loading = false;
@@ -61,12 +61,19 @@ class _CropRecommendationPageState extends State<CropRecommendationPage> {
       const _Recommendation('Tomato', '\u{1F345}', 28, 30, 'ideal 28-30 C'),
       const _Recommendation('Cucumber', '\u{1F952}', 26, 29, 'ideal 26-29 C'),
       const _Recommendation(
-          'Bell Pepper', '\u{1FAD1}', 24, 28, 'ideal 24-28 C'),
+        'Bell Pepper',
+        '\u{1FAD1}',
+        24,
+        28,
+        'ideal 24-28 C',
+      ),
       const _Recommendation('Lettuce', '\u{1F96C}', 15, 22, 'ideal 15-22 C'),
     ];
-    crops.sort((a, b) => b
-        .scoreFor(_temperature, _humidity)
-        .compareTo(a.scoreFor(_temperature, _humidity)));
+    crops.sort(
+      (a, b) => b
+          .scoreFor(_temperature, _humidity)
+          .compareTo(a.scoreFor(_temperature, _humidity)),
+    );
     return crops.take(3).toList();
   }
 
@@ -95,27 +102,44 @@ class _CropRecommendationPageState extends State<CropRecommendationPage> {
                   const SizedBox(height: 22),
                   _weatherCard(),
                   const SizedBox(height: 27),
-                  Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
-                    const Expanded(
+                  Row(
+                    crossAxisAlignment: CrossAxisAlignment.end,
+                    children: [
+                      const Expanded(
                         child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                          Text('Best crops for your greenhouse',
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              'Best crops for your greenhouse',
                               style: TextStyle(
-                                  fontSize: 19,
-                                  fontWeight: FontWeight.w800,
-                                  color: Color(0xFF205F2C))),
-                          SizedBox(height: 4),
-                          Text('Based on weather, size & season',
+                                fontSize: 19,
+                                fontWeight: FontWeight.w800,
+                                color: Color(0xFF205F2C),
+                              ),
+                            ),
+                            SizedBox(height: 4),
+                            Text(
+                              'Based on weather, size & season',
                               style: TextStyle(
-                                  fontSize: 13, color: Color(0xFF9CA5B3))),
-                        ])),
-                    TextButton(
+                                fontSize: 13,
+                                color: Color(0xFF9CA5B3),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                      TextButton(
                         onPressed: _showWhy,
-                        child: const Text('Why?',
-                            style: TextStyle(
-                                color: _green, fontWeight: FontWeight.w800))),
-                  ]),
+                        child: const Text(
+                          'Why?',
+                          style: TextStyle(
+                            color: _green,
+                            fontWeight: FontWeight.w800,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
                   const SizedBox(height: 10),
                   _recommendationGrid(recommended),
                   _companionNotice(),
@@ -130,76 +154,117 @@ class _CropRecommendationPageState extends State<CropRecommendationPage> {
     );
   }
 
-  Widget _header() => Row(children: [
-        Container(
+  Widget _header() => Row(
+        children: [
+          Container(
             width: 62,
             height: 62,
             decoration: BoxDecoration(
-                color: _green, borderRadius: BorderRadius.circular(24)),
+              color: _green,
+              borderRadius: BorderRadius.circular(24),
+            ),
             child:
-                const Icon(Icons.eco_outlined, color: Colors.white, size: 34)),
-        const SizedBox(width: 14),
-        const Expanded(
-            child:
-                Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Text('Crop Recommendation',
-              style: TextStyle(
-                  fontSize: 22,
-                  fontWeight: FontWeight.w800,
-                  color: Color(0xFF205F2C))),
-          Text('Season + climate compatibility',
-              style: TextStyle(fontSize: 14, color: Color(0xFF70AC7D))),
-        ])),
-        Material(
+                const Icon(Icons.eco_outlined, color: Colors.white, size: 34),
+          ),
+          const SizedBox(width: 14),
+          const Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'Crop Recommendation',
+                  style: TextStyle(
+                    fontSize: 22,
+                    fontWeight: FontWeight.w800,
+                    color: Color(0xFF205F2C),
+                  ),
+                ),
+                Text(
+                  'Season + climate compatibility',
+                  style: TextStyle(fontSize: 14, color: Color(0xFF70AC7D)),
+                ),
+              ],
+            ),
+          ),
+          Material(
             color: Colors.white,
             borderRadius: BorderRadius.circular(22),
             child: IconButton(
-                tooltip: 'Weather alert details',
-                onPressed: _showAlertInfo,
-                icon: const Icon(Icons.notifications_none,
-                    color: _green, size: 26))),
-      ]);
+              tooltip: 'Weather alert details',
+              onPressed: _showAlertInfo,
+              icon: const Icon(
+                Icons.notifications_none,
+                color: _green,
+                size: 26,
+              ),
+            ),
+          ),
+        ],
+      );
 
   Widget _weatherCard() {
     final days = _forecast.take(4).toList();
     return Container(
       padding: const EdgeInsets.all(22),
       decoration: BoxDecoration(
-          gradient: const LinearGradient(
-              colors: [Color(0xFF2A843A), Color(0xFF17A04B)],
-              begin: Alignment.topLeft,
-              end: Alignment.bottomRight),
-          borderRadius: BorderRadius.circular(36)),
-      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        const Text('CURRENT WEATHER',
+        gradient: const LinearGradient(
+          colors: [Color(0xFF2A843A), Color(0xFF17A04B)],
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+        ),
+        borderRadius: BorderRadius.circular(36),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const Text(
+            'CURRENT WEATHER',
             style: TextStyle(
-                color: Color(0xFFD5EBD8),
-                fontWeight: FontWeight.w800,
-                fontSize: 13)),
-        const SizedBox(height: 8),
-        Row(children: [
-          Text(_loading ? '—' : '${_temperature.round()}°',
-              style: const TextStyle(
+              color: Color(0xFFD5EBD8),
+              fontWeight: FontWeight.w800,
+              fontSize: 13,
+            ),
+          ),
+          const SizedBox(height: 8),
+          Row(
+            children: [
+              Text(
+                _loading ? '—' : '${_temperature.round()}°',
+                style: const TextStyle(
                   color: Colors.white,
                   fontSize: 48,
                   height: 1,
-                  fontWeight: FontWeight.w800)),
-          const SizedBox(width: 12),
-          Expanded(
-              child: Text(_condition(_weatherCode),
-                  style: const TextStyle(color: Colors.white, fontSize: 16))),
-          Text(_weatherIcon(_weatherCode),
-              style: const TextStyle(fontSize: 52)),
-        ]),
-        const SizedBox(height: 6),
-        Text('Humidity $_humidity% • Wind ${_wind.round()} km/h',
-            style: const TextStyle(color: Color(0xFFE1F0E3), fontSize: 14)),
-        const SizedBox(height: 28),
-        Row(children: [
-          for (var i = 0; i < 4; i++)
-            Expanded(child: _forecastTile(i < days.length ? days[i] : null, i)),
-        ]),
-      ]),
+                  fontWeight: FontWeight.w800,
+                ),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Text(
+                  _condition(_weatherCode),
+                  style: const TextStyle(color: Colors.white, fontSize: 16),
+                ),
+              ),
+              Text(
+                _weatherIcon(_weatherCode),
+                style: const TextStyle(fontSize: 52),
+              ),
+            ],
+          ),
+          const SizedBox(height: 6),
+          Text(
+            'Humidity $_humidity% • Wind ${_wind.round()} km/h',
+            style: const TextStyle(color: Color(0xFFE1F0E3), fontSize: 14),
+          ),
+          const SizedBox(height: 28),
+          Row(
+            children: [
+              for (var i = 0; i < 4; i++)
+                Expanded(
+                    child: _forecastTile(i < days.length ? days[i] : null, i)),
+            ],
+          ),
+        ],
+      ),
     );
   }
 
@@ -209,17 +274,29 @@ class _CropRecommendationPageState extends State<CropRecommendationPage> {
     final label = date == null ? '—' : names[date.weekday - 1];
     final code = (day?['weather_code'] as num?)?.round() ?? 2;
     final temp = (day?['temp_max'] as num?)?.round();
-    return Column(children: [
-      Text(label,
+    return Column(
+      children: [
+        Text(
+          label,
           style: const TextStyle(
-              color: Colors.white, fontSize: 11, fontWeight: FontWeight.w800)),
-      const SizedBox(height: 13),
-      Text(_weatherIcon(code), style: const TextStyle(fontSize: 23)),
-      const SizedBox(height: 7),
-      Text(temp == null ? '—°' : '$temp°',
+            color: Colors.white,
+            fontSize: 11,
+            fontWeight: FontWeight.w800,
+          ),
+        ),
+        const SizedBox(height: 13),
+        Text(_weatherIcon(code), style: const TextStyle(fontSize: 23)),
+        const SizedBox(height: 7),
+        Text(
+          temp == null ? '—°' : '$temp°',
           style: const TextStyle(
-              color: Colors.white, fontSize: 14, fontWeight: FontWeight.w800)),
-    ]);
+            color: Colors.white,
+            fontSize: 14,
+            fontWeight: FontWeight.w800,
+          ),
+        ),
+      ],
+    );
   }
 
   Widget _recommendationCard(_Recommendation crop) {
@@ -236,49 +313,70 @@ class _CropRecommendationPageState extends State<CropRecommendationPage> {
         borderRadius: BorderRadius.circular(30),
         onTap: () => _showCropDetail(crop, score),
         child: Padding(
-            padding: const EdgeInsets.all(18),
-            child: Row(children: [
+          padding: const EdgeInsets.all(18),
+          child: Row(
+            children: [
               Container(
-                  width: 84,
-                  height: 84,
-                  alignment: Alignment.center,
-                  decoration: BoxDecoration(
-                      color: const Color(0xFFE8F5E9),
-                      borderRadius: BorderRadius.circular(24)),
-                  child:
-                      Text(crop.emoji, style: const TextStyle(fontSize: 43))),
+                width: 84,
+                height: 84,
+                alignment: Alignment.center,
+                decoration: BoxDecoration(
+                  color: const Color(0xFFE8F5E9),
+                  borderRadius: BorderRadius.circular(24),
+                ),
+                child: Text(crop.emoji, style: const TextStyle(fontSize: 43)),
+              ),
               const SizedBox(width: 16),
               Expanded(
-                  child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
                       children: [
-                    Row(children: [
-                      Expanded(
-                          child: Text(crop.name,
-                              style: const TextStyle(
-                                  fontSize: 17,
-                                  fontWeight: FontWeight.w800,
-                                  color: Color(0xFF205F2C)))),
-                      Text('$score%',
-                          style: const TextStyle(
+                        Expanded(
+                          child: Text(
+                            crop.name,
+                            style: const TextStyle(
                               fontSize: 17,
                               fontWeight: FontWeight.w800,
-                              color: _green))
-                    ]),
+                              color: Color(0xFF205F2C),
+                            ),
+                          ),
+                        ),
+                        Text(
+                          '$score%',
+                          style: const TextStyle(
+                            fontSize: 17,
+                            fontWeight: FontWeight.w800,
+                            color: _green,
+                          ),
+                        ),
+                      ],
+                    ),
                     const SizedBox(height: 7),
-                    Text('$fit • ${crop.rangeLabel}',
-                        style: const TextStyle(
-                            fontSize: 12, color: Color(0xFF9CA5B3))),
+                    Text(
+                      '$fit • ${crop.rangeLabel}',
+                      style: const TextStyle(
+                        fontSize: 12,
+                        color: Color(0xFF9CA5B3),
+                      ),
+                    ),
                     const SizedBox(height: 12),
                     ClipRRect(
-                        borderRadius: BorderRadius.circular(8),
-                        child: LinearProgressIndicator(
-                            value: score / 100,
-                            minHeight: 9,
-                            backgroundColor: const Color(0xFFEAF8EE),
-                            color: const Color(0xFF4CAF50))),
-                  ])),
-            ])),
+                      borderRadius: BorderRadius.circular(8),
+                      child: LinearProgressIndicator(
+                        value: score / 100,
+                        minHeight: 9,
+                        backgroundColor: const Color(0xFFEAF8EE),
+                        color: const Color(0xFF4CAF50),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
       ),
     );
   }
@@ -306,29 +404,42 @@ class _CropRecommendationPageState extends State<CropRecommendationPage> {
   Widget _companionNotice() => Container(
         padding: const EdgeInsets.all(20),
         decoration: BoxDecoration(
-            color: const Color(0xFFFFFBEB),
-            borderRadius: BorderRadius.circular(30),
-            border: Border.all(color: const Color(0xFFFFE7A0))),
-        child:
-            const Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Icon(Icons.warning_amber_rounded, size: 32, color: Color(0xFF8D8D8D)),
-          SizedBox(width: 14),
-          Expanded(
+          color: const Color(0xFFFFFBEB),
+          borderRadius: BorderRadius.circular(30),
+          border: Border.all(color: const Color(0xFFFFE7A0)),
+        ),
+        child: const Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Icon(Icons.warning_amber_rounded,
+                size: 32, color: Color(0xFF8D8D8D)),
+            SizedBox(width: 14),
+            Expanded(
               child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                Text('Companion planting warning',
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    'Companion planting warning',
                     style: TextStyle(
-                        color: Color(0xFF994500),
-                        fontWeight: FontWeight.w800,
-                        fontSize: 16)),
-                SizedBox(height: 7),
-                Text(
+                      color: Color(0xFF994500),
+                      fontWeight: FontWeight.w800,
+                      fontSize: 16,
+                    ),
+                  ),
+                  SizedBox(height: 7),
+                  Text(
                     'Avoid pairing tomato and fennel in the same bed. Fennel can suppress tomato growth and nutrient uptake.',
                     style: TextStyle(
-                        color: Color(0xFFB65F10), fontSize: 13, height: 1.5)),
-              ])),
-        ]),
+                      color: Color(0xFFB65F10),
+                      fontSize: 13,
+                      height: 1.5,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
       );
 
   Widget _locationCard() {
@@ -350,45 +461,57 @@ class _CropRecommendationPageState extends State<CropRecommendationPage> {
     return Container(
       padding: const EdgeInsets.all(21),
       decoration: BoxDecoration(
-          color: Colors.white, borderRadius: BorderRadius.circular(30)),
-      child: Row(children: [
-        Expanded(
-            child:
-                Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          const Text('YOUR LOCATION PROFILE',
-              style: TextStyle(
-                  color: Color(0xFF9CA5B3),
-                  fontWeight: FontWeight.w800,
-                  fontSize: 12)),
-          const SizedBox(height: 8),
-          Text(
-              profile == null
-                  ? 'Set up your farm profile for better matches'
-                  : detail,
-              style: const TextStyle(
-                  color: Color(0xFF205F2C),
-                  fontWeight: FontWeight.w800,
-                  fontSize: 15)),
-        ])),
-        const SizedBox(width: 8),
-        const Icon(Icons.thermostat, color: Colors.deepOrange, size: 28),
-        const Icon(Icons.thermostat, color: Colors.lightBlue, size: 28),
-      ]),
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(30),
+      ),
+      child: Row(
+        children: [
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const Text(
+                  'YOUR LOCATION PROFILE',
+                  style: TextStyle(
+                    color: Color(0xFF9CA5B3),
+                    fontWeight: FontWeight.w800,
+                    fontSize: 12,
+                  ),
+                ),
+                const SizedBox(height: 8),
+                Text(
+                  profile == null
+                      ? 'Set up your farm profile for better matches'
+                      : detail,
+                  style: const TextStyle(
+                    color: Color(0xFF205F2C),
+                    fontWeight: FontWeight.w800,
+                    fontSize: 15,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(width: 8),
+          const Icon(Icons.thermostat, color: Colors.deepOrange, size: 28),
+          const Icon(Icons.thermostat, color: Colors.lightBlue, size: 28),
+        ],
+      ),
     );
   }
 
-  Widget _bottomNavigationBar() => Container(
-        decoration: const BoxDecoration(
+  Widget _bottomNavigationBar() => const DecoratedBox(
+        decoration: BoxDecoration(
           color: Colors.white,
           border: Border(top: BorderSide(color: Color(0xFFD8F1DA))),
         ),
-        child: SafeArea(
+        child: const SafeArea(
           top: false,
           child: Padding(
-            padding: const EdgeInsets.fromLTRB(8, 12, 8, 24),
+            padding: EdgeInsets.fromLTRB(8, 12, 8, 24),
             child: Row(
               mainAxisAlignment: MainAxisAlignment.spaceAround,
-              children: const [
+              children: [
                 _NavItem(Icons.home_outlined, 'Home'),
                 _NavItem(Icons.architecture, 'Designer', selected: true),
                 _NavItem(Icons.smart_toy_outlined, 'AI Bot'),
@@ -422,25 +545,32 @@ class _CropRecommendationPageState extends State<CropRecommendationPage> {
   }
 
   void _showWhy() => showDialog<void>(
-      context: context,
-      builder: (context) => AlertDialog(
-            title: const Text('How crop matches work'),
-            content: const Text(
-                'Scores compare the current local temperature and humidity with each crop’s preferred growing range. They are a quick guide; soil, season, water access and greenhouse conditions also affect results.'),
-            actions: [
-              TextButton(
-                  onPressed: () => Navigator.pop(context),
-                  child: const Text('Close'))
-            ],
-          ));
+        context: context,
+        builder: (context) => AlertDialog(
+          title: const Text('How crop matches work'),
+          content: const Text(
+            'Scores compare the current local temperature and humidity with each crop’s preferred growing range. They are a quick guide; soil, season, water access and greenhouse conditions also affect results.',
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(context),
+              child: const Text('Close'),
+            ),
+          ],
+        ),
+      );
 
   void _showAlertInfo() => showModalBottomSheet<void>(
-      context: context,
-      builder: (context) => const SafeArea(
+        context: context,
+        builder: (context) => const SafeArea(
           child: Padding(
-              padding: EdgeInsets.all(24),
-              child: Text(
-                  'Weather alerts will appear here when the local forecast may affect planting or greenhouse work.'))));
+            padding: EdgeInsets.all(24),
+            child: Text(
+              'Weather alerts will appear here when the local forecast may affect planting or greenhouse work.',
+            ),
+          ),
+        ),
+      );
 
   void _showCropDetail(_Recommendation crop, int score) =>
       showModalBottomSheet<void>(
@@ -449,49 +579,70 @@ class _CropRecommendationPageState extends State<CropRecommendationPage> {
         builder: (context) => Container(
           padding: const EdgeInsets.all(24),
           decoration: const BoxDecoration(
-              color: Colors.white,
-              borderRadius: BorderRadius.vertical(top: Radius.circular(30))),
+            color: Colors.white,
+            borderRadius: BorderRadius.vertical(top: Radius.circular(30)),
+          ),
           child: SafeArea(
-              child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
                 Center(
-                    child: Container(
-                        width: 40,
-                        height: 4,
-                        decoration: BoxDecoration(
-                            color: Colors.black12,
-                            borderRadius: BorderRadius.circular(5)))),
+                  child: Container(
+                    width: 40,
+                    height: 4,
+                    decoration: BoxDecoration(
+                      color: Colors.black12,
+                      borderRadius: BorderRadius.circular(5),
+                    ),
+                  ),
+                ),
                 const SizedBox(height: 20),
-                Row(children: [
-                  Text(crop.emoji, style: const TextStyle(fontSize: 40)),
-                  const SizedBox(width: 14),
-                  Expanded(
-                      child: Text(crop.name,
-                          style: const TextStyle(
-                              fontSize: 23,
-                              fontWeight: FontWeight.w800,
-                              color: _green))),
-                  Text('$score%',
-                      style: const TextStyle(
-                          fontSize: 20,
+                Row(
+                  children: [
+                    Text(crop.emoji, style: const TextStyle(fontSize: 40)),
+                    const SizedBox(width: 14),
+                    Expanded(
+                      child: Text(
+                        crop.name,
+                        style: const TextStyle(
+                          fontSize: 23,
                           fontWeight: FontWeight.w800,
-                          color: _green))
-                ]),
+                          color: _green,
+                        ),
+                      ),
+                    ),
+                    Text(
+                      '$score%',
+                      style: const TextStyle(
+                        fontSize: 20,
+                        fontWeight: FontWeight.w800,
+                        color: _green,
+                      ),
+                    ),
+                  ],
+                ),
                 const SizedBox(height: 15),
                 Text(
-                    'Preferred temperature: ${crop.rangeLabel}. Current local temperature: ${_temperature.round()}°C.',
-                    style: const TextStyle(
-                        fontSize: 14, height: 1.5, color: Color(0xFF5C665E))),
+                  'Preferred temperature: ${crop.rangeLabel}. Current local temperature: ${_temperature.round()}°C.',
+                  style: const TextStyle(
+                    fontSize: 14,
+                    height: 1.5,
+                    color: Color(0xFF5C665E),
+                  ),
+                ),
                 const SizedBox(height: 18),
                 SizedBox(
-                    width: double.infinity,
-                    child: FilledButton(
-                        onPressed: () => Navigator.pop(context),
-                        style: FilledButton.styleFrom(backgroundColor: _green),
-                        child: const Text('Done'))),
-              ])),
+                  width: double.infinity,
+                  child: FilledButton(
+                    onPressed: () => Navigator.pop(context),
+                    style: FilledButton.styleFrom(backgroundColor: _green),
+                    child: const Text('Done'),
+                  ),
+                ),
+              ],
+            ),
+          ),
         ),
       );
 }
@@ -505,28 +656,44 @@ class _NavItem extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final color = selected ? const Color(0xFF2E7D32) : const Color(0xFF9CA5B3);
-    return Column(mainAxisSize: MainAxisSize.min, children: [
-      Icon(icon, color: color, size: 29),
-      const SizedBox(height: 5),
-      Text(label,
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Icon(icon, color: color, size: 29),
+        const SizedBox(height: 5),
+        Text(
+          label,
           style: TextStyle(
-              color: color, fontSize: 12, fontWeight: FontWeight.w700)),
-      const SizedBox(height: 7),
-      if (selected)
-        Container(
+            color: color,
+            fontSize: 12,
+            fontWeight: FontWeight.w700,
+          ),
+        ),
+        const SizedBox(height: 7),
+        if (selected)
+          Container(
             width: 6,
             height: 6,
             decoration: const BoxDecoration(
-                color: Color(0xFF2E7D32), shape: BoxShape.circle))
-      else
-        const SizedBox(height: 6),
-    ]);
+              color: Color(0xFF2E7D32),
+              shape: BoxShape.circle,
+            ),
+          )
+        else
+          const SizedBox(height: 6),
+      ],
+    );
   }
 }
 
 class _Recommendation {
   const _Recommendation(
-      this.name, this.emoji, this.minimum, this.maximum, this.rangeLabel);
+    this.name,
+    this.emoji,
+    this.minimum,
+    this.maximum,
+    this.rangeLabel,
+  );
   final String name;
   final String emoji;
   final double minimum;

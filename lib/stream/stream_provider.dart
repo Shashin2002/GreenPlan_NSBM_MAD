@@ -1,8 +1,8 @@
-import 'package:flutter/material.dart';
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:flutter/material.dart';
 import 'package:smart_gebere/Home/Home.dart';
-import 'package:smart_gebere/splash/splash_screen.dart';
 import 'package:smart_gebere/auth/signup/registration_readiness.dart';
+import 'package:smart_gebere/splash/splash_screen.dart';
 
 class UserModel {
   UserModel({required this.uid, this.email, this.displayName});

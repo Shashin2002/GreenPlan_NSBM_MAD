@@ -15,7 +15,6 @@ import 'package:smart_gebere/features/farm_profile/farm_profile_page.dart';
 import 'package:smart_gebere/features/market_prices/market_prices_page.dart';
 import 'package:smart_gebere/features/finance/finance_page.dart';
 import 'package:smart_gebere/features/weather_advisor/weather_advisor_page.dart';
-import 'package:smart_gebere/features/farm_records/farm_records_page.dart';
 import 'package:smart_gebere/features/knowledge_base/knowledge_base_page.dart';
 import 'package:smart_gebere/features/privacy/privacy_page.dart';
 import 'package:smart_gebere/features/ai_doctor/ai_crop_doctor_page.dart';
@@ -1317,13 +1316,6 @@ class _Home_ScreenState extends State<Home_Screen>
                     title: l10n.weatherAdvisor,
                     color: const Color(0xFF0277BD),
                     page: const WeatherAdvisorPage(),
-                  ),
-                  _buildDrawerItem(
-                    context,
-                    icon: Icons.book,
-                    title: l10n.farmRecords,
-                    color: const Color(0xFF6A1B9A),
-                    page: const FarmRecordsPage(),
                   ),
                   _buildDrawerItem(
                     context,

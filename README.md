@@ -1,6 +1,6 @@
 # GreenPlan
 
-GreenPlan is a Flutter agriculture assistant adapted from the Smart Gebere codebase. It combines crop recommendations, schedules, disease diagnosis, weather advice, field mapping, yield estimates, farm records, market information and a knowledge library. Features require configured services and data; this repository does not claim that every remote collection is populated or every workflow has been production validated.
+GreenPlan is a Flutter agriculture assistant adapted from the Smart Gebere codebase. It combines crop recommendations, schedules, disease diagnosis, weather advice, field mapping, yield estimates, market information and a knowledge library. Features require configured services and data; this repository does not claim that every remote collection is populated or every workflow has been production validated.
 
 Repository: https://github.com/Shashin2002/GreenPlan_NSBM_MAD
 

@@ -130,14 +130,6 @@ class AppLocalizations {
   String get sevenDayForecast => _t('sevenDayForecast');
   String get today => _t('today');
 
-  // Farm Records
-  String get farmRecords => _t('farmRecords');
-  String get records => _t('records');
-  String get analytics => _t('analytics');
-  String get summary => _t('summary');
-  String get addRecord => _t('addRecord');
-  String get noRecords => _t('noRecords');
-  String get tapToAddRecord => _t('tapToAddRecord');
   String get recordType => _t('recordType');
   String get crop => _t('crop');
   String get description => _t('description');
@@ -365,13 +357,6 @@ class AppLocalizations {
       'farmingAdvice': 'Farming Advice',
       'sevenDayForecast': '7-Day Forecast',
       'today': 'Today',
-      'farmRecords': 'Farm Records',
-      'records': 'Records',
-      'analytics': 'Analytics',
-      'summary': 'Summary',
-      'addRecord': 'Add Record',
-      'noRecords': 'No records yet',
-      'tapToAddRecord': 'Tap + to add your first record',
       'recordType': 'Record Type',
       'crop': 'Crop',
       'description': 'Description',

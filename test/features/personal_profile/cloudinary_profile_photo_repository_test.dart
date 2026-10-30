@@ -62,6 +62,7 @@ http.StreamedResponse response(int status, Object? body) =>
 
 const _uploadId = '12345678-1234-4234-8234-123456789abc';
 const _publicId = 'profile/12345678-1234-4234-8234-123456789abc';
+final _authorizationTimestamp = DateTime.now().millisecondsSinceEpoch ~/ 1000;
 final _png = Uint8List.fromList([
   0x89,
   0x50,
@@ -74,10 +75,10 @@ final _png = Uint8List.fromList([
   0x00,
 ]);
 
-Map<String, Object> signatureResponse() => {
+Map<String, Object> signatureResponse({int? expiresAt}) => {
       'cloudName': 'approved-cloud',
       'apiKey': 'public-key',
-      'timestamp': 1793350000,
+      'timestamp': _authorizationTimestamp,
       'signature': List<String>.filled(40, 'a').join(),
       'uploadPreset': 'greenplan_profile',
       'assetFolder': 'greenplan/profile_images',
@@ -86,7 +87,7 @@ Map<String, Object> signatureResponse() => {
       'allowedFormats': ['jpg', 'png', 'webp'],
       'maxFileSize': ProfilePhotoValidator.maxBytes,
       'uploadId': _uploadId,
-      'expiresAt': 1793350600000,
+      'expiresAt': expiresAt ?? (_authorizationTimestamp + 5 * 60) * 1000,
     };
 
 Map<String, Object> committedResponse() => {
@@ -177,6 +178,33 @@ void main() {
           contains('not configured'),
         ),
       ),
+    );
+    expect(client.requests, hasLength(1));
+    repository.close();
+  });
+
+  test('rejects an expired upload authorization without uploading', () async {
+    final client = RecordingHttpClient([
+      response(
+        200,
+        signatureResponse(
+          expiresAt: DateTime.now().millisecondsSinceEpoch - 1,
+        ),
+      ),
+    ]);
+    final repository = CloudinaryProfilePhotoRepository(
+      auth: FakeFirebaseAuth(),
+      client: client,
+      apiBaseUrl: 'https://approved-worker.example',
+      getIdToken: () async => 'firebase-id-token',
+      legacyGateway: FakeLegacyPhotoGateway(),
+    );
+
+    await expectLater(
+      repository.replaceCurrent(
+        photo: ProfilePhotoSelection(bytes: _png, contentType: 'image/png'),
+      ),
+      throwsA(isA<ProfilePhotoException>()),
     );
     expect(client.requests, hasLength(1));
     repository.close();

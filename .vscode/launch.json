@@ -9,7 +9,8 @@
       "program": "lib/main.dart",
       "toolArgs": [
         "--web-hostname=localhost",
-        "--web-port=8080"
+        "--web-port=8080",
+        "--dart-define=PROFILE_IMAGE_API_BASE_URL=http://127.0.0.1:8787"
       ]
     }
   ]

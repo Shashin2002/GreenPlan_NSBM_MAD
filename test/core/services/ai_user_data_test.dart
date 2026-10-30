@@ -11,12 +11,12 @@ void main() {
     SharedPreferences.setMockInitialValues({
       'greenplan.finance.v1.account-a': jsonEncode({
         'sales': [
-          {'weight': 2, 'rate': 100}
+          {'weight': 2, 'rate': 100},
         ],
       }),
       'greenplan.finance.v1.account-b': jsonEncode({
         'sales': [
-          {'weight': 3, 'rate': 500}
+          {'weight': 3, 'rate': 500},
         ],
       }),
     });
@@ -26,12 +26,13 @@ void main() {
     expect(second['finance']['allTimeRecordedSalesLkr'], 1500);
     final prefs = await SharedPreferences.getInstance();
     await prefs.setString(
-        'greenplan.finance.v1.account-a',
-        jsonEncode({
-          'sales': [
-            {'weight': 4, 'rate': 100}
-          ],
-        }));
+      'greenplan.finance.v1.account-a',
+      jsonEncode({
+        'sales': [
+          {'weight': 4, 'rate': 100},
+        ],
+      }),
+    );
     final refreshed = await AiUserData.load('account-a');
     expect(refreshed['finance']['allTimeRecordedSalesLkr'], 400);
     final absent = await AiUserData.load('unknown-account');
@@ -44,13 +45,13 @@ void main() {
         {'weight': 99, 'rate': 900, 'draft': true},
       ],
       'harvests': [
-        {'weight': 15}
+        {'weight': 15},
       ],
       'expenses': [
-        {'amount': 500, 'description': 'private-note'}
+        {'amount': 500, 'description': 'private-note'},
       ],
       'buyers': [
-        {'name': 'private-name', 'phone': 'private-phone'}
+        {'name': 'private-name', 'phone': 'private-phone'},
       ],
     });
     expect(snapshot['allTimeRecordedSalesLkr'], 2000);

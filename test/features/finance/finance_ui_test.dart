@@ -7,6 +7,42 @@ import 'package:smart_gebere/features/finance/finance_store.dart';
 
 void main() {
   setUp(() => SharedPreferences.setMockInitialValues({}));
+  testWidgets('finance forms fit phone tablet and desktop screens', (tester) async {
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    final store = FinanceStore('sale-responsive');
+    await store.load();
+    await store.seedDemo();
+    for (final size in [
+      const Size(320, 568),
+      const Size(427, 850),
+      const Size(768, 1024),
+      const Size(1440, 900),
+    ]) {
+      tester.view.physicalSize = size;
+      await tester.pumpWidget(MaterialApp(
+        home: SaleForm(store: store, sale: store.sales.first),
+      ));
+      await tester.pumpAndSettle();
+      await tester.scrollUntilVisible(
+        find.text('Save sale'),
+        350,
+        scrollable: find.byType(Scrollable).first,
+      );
+      expect(tester.takeException(), isNull, reason: '${size.width}px sale form');
+      await tester.pumpWidget(const SizedBox.shrink());
+      await tester.pumpWidget(MaterialApp(home: BuyerForm(store: store)));
+      await tester.pumpAndSettle();
+      await tester.scrollUntilVisible(
+        find.text('Save buyer'),
+        350,
+        scrollable: find.byType(Scrollable).first,
+      );
+      expect(tester.takeException(), isNull, reason: '${size.width}px buyer form');
+      await tester.pumpWidget(const SizedBox.shrink());
+    }
+  });
   testWidgets(
       'Home finance destinations open the correct responsive screen and return',
       (tester) async {

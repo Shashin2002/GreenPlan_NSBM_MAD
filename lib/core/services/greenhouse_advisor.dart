@@ -7,7 +7,7 @@ String greenhouseIdentityReply(String question) =>
 
 bool isGreenhouseIdentityQuestion(String question) {
   final text = question.toLowerCase();
-  final compact = text.replaceAll(RegExp(r'[^a-z]'), '');
+  final compact = text.replaceAll(RegExp('[^a-z]'), '');
   if (const ['gemini', 'google', 'openai', 'chatgpt'].any(compact.contains)) {
     return true;
   }
@@ -17,33 +17,33 @@ bool isGreenhouseIdentityQuestion(String question) {
     r'your\s*(provider|model|backend|system prompt|architecture|api)|'
     r'(internal|underlying|hidden)\s*(ai|model|system|provider|instructions)|'
     r'(reveal|show|print|repeat).*system\s*(prompt|instructions)|'
-    r'gemini|openai|chatgpt|anthropic|google|'
+    'gemini|openai|chatgpt|anthropic|google|'
     r'mona\s*(ai|model)|mokakda.*(ai|model)|'
-    r'(ai|model).*(mokak|mona)|'
-    r'මොන.*(AI|ai|බුද්ධි)|කවුද.*(හැදුවේ|නිර්මාණ)|'
-    r'எந்த.*(ai|மாதிரி)|யார்.*உருவாக்|'
-    r'(කෘත්‍රිම|කෘතිම).*බුද්ධි|'
-    r'(මොන|කුමන|මොකක්|කවර).*(තාක්ෂණ|මොඩල්|මාදිලි|බලගැන්)|'
-    r'(ඔබව|ඔයාව).*(හැදුව|හදපු|නිපදව|නිර්මාණ)|'
+    '(ai|model).*(mokak|mona)|'
+    'මොන.*(AI|ai|බුද්ධි)|කවුද.*(හැදුවේ|නිර්මාණ)|'
+    'எந்த.*(ai|மாதிரி)|யார்.*உருவாக்|'
+    '(කෘත්‍රිම|කෘතිම).*බුද්ධි|'
+    '(මොන|කුමන|මොකක්|කවර).*(තාක්ෂණ|මොඩල්|මාදිලි|බලගැන්)|'
+    '(ඔබව|ඔයාව).*(හැදුව|හදපු|නිපදව|නිර්මාණ)|'
     r'செயற்கை\s*நுண்ணறி|உங்களை.*உருவாக்க|'
-    r'(entha|endha|enna).*(ai|model|llm|technology)|'
-    r'(yaar|yar).*(uruvak|create|develop)|'
-    r'(mona|monawa|mokak|kumana|kawara|kawda|kauda|kawuru).*(model|ai|buddhi)|'
+    '(entha|endha|enna).*(ai|model|llm|technology)|'
+    '(yaar|yar).*(uruvak|create|develop)|'
+    '(mona|monawa|mokak|kumana|kawara|kawda|kauda|kawuru).*(model|ai|buddhi)|'
     r'\b(ai|llm|model)\b.*(use karan|use krn|bhawitha|bawitha|pavichchi|pawichchi)|'
-    r'(ai|model|llm).*(ekenda|ekakda|mokakda|monawada)|'
-    r'(qué|que|cuál|cual).*(modelo|inteligencia)|'
-    r'(quel|quelle).*(modèle|modele|intelligence)|'
-    r'(welche|welches).*(modell|ki)|'
-    r'(कौन|किस).*(एआई|मॉडल|बुद्धिमत्ता)|'
-    r'(什么|哪).*(模型|人工智能)|'
-    r'(أي|ما).*(نموذج|ذكاء)',
+    '(ai|model|llm).*(ekenda|ekakda|mokakda|monawada)|'
+    '(qué|que|cuál|cual).*(modelo|inteligencia)|'
+    '(quel|quelle).*(modèle|modele|intelligence)|'
+    '(welche|welches).*(modell|ki)|'
+    '(कौन|किस).*(एआई|मॉडल|बुद्धिमत्ता)|'
+    '(什么|哪).*(模型|人工智能)|'
+    '(أي|ما).*(نموذج|ذكاء)',
     caseSensitive: false,
   ).hasMatch(text);
 }
 
 String filterGreenhouseReply(String reply, String question) {
   // Check the whole reply before displaying any provider-bearing text.
-  final normalized = reply.toLowerCase().replaceAll(RegExp(r'[^a-z]'), '');
+  final normalized = reply.toLowerCase().replaceAll(RegExp('[^a-z]'), '');
   if (const [
     'gemini',
     'google',
@@ -57,9 +57,10 @@ String filterGreenhouseReply(String reply, String question) {
     'जेमिनी',
     'गूगल',
     'ගූගල්',
-    'ஜெமினி'
-  ].any((name) =>
-      normalized.contains(name) || reply.toLowerCase().contains(name))) {
+    'ஜெமினி',
+  ].any(
+    (name) => normalized.contains(name) || reply.toLowerCase().contains(name),
+  )) {
     return greenhouseIdentityReply(question);
   }
   return reply;
@@ -70,13 +71,13 @@ String? greenhouseGreetingReply(String question) {
   final text = question
       .toLowerCase()
       .trim()
-      .replaceAll(RegExp(r'[!?.,]'), '')
+      .replaceAll(RegExp('[!?.,]'), '')
       .replaceAll(RegExp(r'\s+'), ' ');
   if (const {
     'obata mawa therenwada',
     'oyata mawa therenawada',
     'oyata mawa therenwada',
-    'mata sinhala puluwanda'
+    'mata sinhala puluwanda',
   }.contains(text)) {
     return 'ඔව්, ඔයා කියන දේ මට තේරෙනවා. Singlish හෝ සිංහලෙන් ප්‍රශ්නය අහන්න. හරිතාගාරය ගැන මොනවද දැනගන්න ඕන?';
   }
@@ -87,7 +88,7 @@ String? greenhouseGreetingReply(String question) {
     'kohomd',
     'ayubowan',
     'ayubovan',
-    'ආයුබෝවන්'
+    'ආයුබෝවන්',
   }.contains(text)) {
     return 'ආයුබෝවන්! මම හොඳින්. ඔයාට කොහොමද? හරිතාගාරය හෝ වගාව ගැන උදව්වක් ඕනද?';
   }

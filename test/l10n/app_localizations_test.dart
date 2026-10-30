@@ -15,7 +15,9 @@ void main() {
     for (final code in ['am', 'om']) {
       expect(normalizeLocaleCode(code), 'en');
       expect(
-          AppSettings(initialLocale: Locale(code)).locale, const Locale('en'));
+        AppSettings(initialLocale: Locale(code)).locale,
+        const Locale('en'),
+      );
       expect(AppLocalizations(Locale(code)).farmProfile, 'My Greenhouse');
       expect(AppLocalizations.delegate.isSupported(Locale(code)), isFalse);
     }

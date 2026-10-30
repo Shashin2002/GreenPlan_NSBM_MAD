@@ -129,10 +129,8 @@ class LocationService {
   Future<String> _aiLanguageName() async {
     final code = normalizeLocaleCode(await getLocaleStore().readLocaleCode());
     switch (code) {
-      case 'am':
-        return 'Amharic';
-      case 'om':
-        return 'Afaan Oromo';
+      case 'ta':
+        return 'Tamil';
       default:
         return 'English';
     }

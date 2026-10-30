@@ -1,3 +1,4 @@
+import 'dart:ui' show SemanticsAction, SemanticsFlag;
 import 'dart:io';
 
 import 'package:flutter/material.dart';
@@ -86,38 +87,21 @@ void main() {
     expect(find.byType(LoginPage), findsOneWidget);
   });
 
-  testWidgets('shows unsupported local languages as unavailable',
-      (tester) async {
+  testWidgets('offers English and Tamil as enabled languages', (tester) async {
     await tester.pumpWidget(buildSubject());
-    expect(
-      find.text('\u{0DC3}\u{0DD2}\u{0D82}\u{0DC4} · Soon'),
-      findsOneWidget,
-    );
-    expect(
-      find.text('\u{0BA4}\u{0BAE}\u{0BBF}\u{0BB4}\u{0BCD} · Soon'),
-      findsOneWidget,
-    );
+    expect(find.text('English'), findsOneWidget);
+    expect(find.text('\u{0BA4}\u{0BAE}\u{0BBF}\u{0BB4}\u{0BCD}'), findsOneWidget);
     for (final language in [
-      '\u{0DC3}\u{0DD2}\u{0D82}\u{0DC4}',
+      'English',
       '\u{0BA4}\u{0BAE}\u{0BBF}\u{0BB4}\u{0BCD}',
     ]) {
-      final unavailableLanguage = find.bySemanticsLabel(
-        RegExp('$language language, coming soon'),
-      );
-
-      expect(unavailableLanguage, findsOneWidget);
-      expect(
-        tester.getSemantics(unavailableLanguage),
-        isSemantics(
-          isButton: true,
-          hasEnabledState: true,
-          isEnabled: false,
-          hasTapAction: false,
-        ),
-      );
+      final languageOption = find.bySemanticsLabel(RegExp('$language language'));
+      expect(languageOption, findsOneWidget);
+      final semantics = tester.getSemantics(languageOption);
+      expect(semantics.getSemanticsData().hasAction(SemanticsAction.tap), isTrue);
+      expect(semantics.getSemanticsData().hasFlag(SemanticsFlag.isEnabled), isTrue);
     }
   });
-
   testWidgets('does not overflow across supported viewport sizes',
       (tester) async {
     addTearDown(() => tester.binding.setSurfaceSize(null));

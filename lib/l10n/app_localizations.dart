@@ -2,7 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
 /// Simple in-repo localization (no code generation).
-/// Supports: English (en), Amharic (am), Afaan Oromo (om).
+/// Supports: English (en), Amharic (am), Afaan Oromo (om), Tamil (ta).
 class AppLocalizations {
   AppLocalizations(this.locale);
   final Locale locale;
@@ -20,6 +20,7 @@ class AppLocalizations {
     Locale('en'),
     Locale('am'),
     Locale('om'),
+    Locale('ta'),
   ];
 
   String get _lang => locale.languageCode;
@@ -60,6 +61,7 @@ class AppLocalizations {
   String get languageEnglish => _t('languageEnglish');
   String get languageAmharic => _t('languageAmharic');
   String get languageAfanOromo => _t('languageAfanOromo');
+  String get languageTamil => _t('languageTamil');
   String get save => _t('save');
 
   String get noCropData => _t('noCropData');
@@ -269,6 +271,46 @@ class AppLocalizations {
   String get completed => _t('completed');
   String get notStarted => _t('notStarted');
 
+  String get dashboardError => _t('dashboardError');
+  String get dashboardLoadError => _t('dashboardLoadError');
+  String get quickActions => _t('quickActions');
+  String get startFarmingJourney => _t('startFarmingJourney');
+  String get trackCropProgress => _t('trackCropProgress');
+  String get upcomingFarmingActivities => _t('upcomingFarmingActivities');
+  String get activeCrops => _t('activeCrops');
+  String get totalTasks => _t('totalTasks');
+  String get weather => _t('weather');
+  String get retry => _t('retry');
+  String get scanDisease => _t('scanDisease');
+  String get prices => _t('prices');
+  String get knowledge => _t('knowledge');
+  String get aiDoctor => _t('aiDoctor');
+  String get yieldPrediction => _t('yieldPrediction');
+  String get fieldMap => _t('fieldMap');
+  String get noCropsYet => _t('noCropsYet');
+  String get signInToViewCropPlans => _t('signInToViewCropPlans');
+  String get backToHome => _t('backToHome');
+  String get myCrops => _t('myCrops');
+  String get unableToLoadCrops => _t('unableToLoadCrops');
+  String get checkConnectionRetry => _t('checkConnectionRetry');
+  String get startFirstCropPlan => _t('startFirstCropPlan');
+  String get cropLabel => _t('cropLabel');
+  String get farmer => _t('farmer');
+  String get phoneVerified => _t('phoneVerified');
+  String get verifyPhone => _t('verifyPhone');
+  String get greetingMorning => _t('greetingMorning');
+  String get greetingAfternoon => _t('greetingAfternoon');
+  String get greetingEvening => _t('greetingEvening');
+  String get home => _t('home');
+  String get cropsNav => _t('cropsNav');
+  String get add => _t('add');
+  String get profileNav => _t('profileNav');
+  String get aiCropDoctor => _t('aiCropDoctor');
+  String get fieldMapping => _t('fieldMapping');
+  String get aiPoweredGuidance => _t('aiPoweredGuidance');
+  String get detectDisease => _t('detectDisease');
+  String get scanPlantLeaves => _t('scanPlantLeaves');
+
   String aiRespondIn(String language) {
     final template = _t('aiRespondIn');
     return template.replaceAll('{language}', language);
@@ -303,6 +345,7 @@ class AppLocalizations {
       'languageEnglish': 'English',
       'languageAmharic': 'Amharic',
       'languageAfanOromo': 'Afaan Oromo',
+      'languageTamil': 'Tamil',
       'save': 'Save',
       'noCropData': 'No crop data available.',
       'lookSchedule': 'Look Schedule',
@@ -499,6 +542,45 @@ class AppLocalizations {
       'inProgress': 'In Progress',
       'completed': 'Completed',
       'notStarted': 'Not Started',
+      'dashboardError': 'Something went wrong',
+      'dashboardLoadError': 'Unable to load dashboard',
+      'quickActions': 'Quick Actions',
+      'startFarmingJourney': 'Start your farming journey',
+      'trackCropProgress': 'Track your crop progress',
+      'upcomingFarmingActivities': 'Upcoming farming activities',
+      'activeCrops': 'Active Crops',
+      'totalTasks': 'Total Tasks',
+      'weather': 'Weather',
+      'retry': 'Retry',
+      'scanDisease': 'Scan Disease',
+      'prices': 'Prices',
+      'knowledge': 'Knowledge',
+      'aiDoctor': 'AI Doctor',
+      'yieldPrediction': 'Yield Prediction',
+      'fieldMap': 'Field Map',
+      'noCropsYet': 'No crops yet',
+      'signInToViewCropPlans': 'Sign in to view crop plans',
+      'backToHome': 'Back to Home',
+      'myCrops': 'My Crops',
+      'unableToLoadCrops': 'Unable to load crops',
+      'checkConnectionRetry': 'Check your connection and retry',
+      'startFirstCropPlan': 'Start your first crop plan',
+      'cropLabel': 'Crop',
+      'farmer': 'Farmer',
+      'phoneVerified': 'Phone verified',
+      'verifyPhone': 'Verify phone',
+      'greetingMorning': 'Good morning',
+      'greetingAfternoon': 'Good afternoon',
+      'greetingEvening': 'Good evening',
+      'home': 'Home',
+      'cropsNav': 'Crops',
+      'add': 'Add',
+      'profileNav': 'Profile',
+      'aiCropDoctor': 'AI Crop Doctor',
+      'fieldMapping': 'Field Mapping',
+      'aiPoweredGuidance': 'AI-powered farming guidance',
+      'detectDisease': 'Detect Disease',
+      'scanPlantLeaves': 'Scan plant leaves for disease',
     },
     'am': {
       'appName': 'ስማርት ገበሬ',
@@ -953,6 +1035,142 @@ class AppLocalizations {
       'inProgress': 'Hojjatamaa Jira',
       'completed': 'Xumuurame',
       'notStarted': 'Hin eegalamne',
+    },
+    'ta': {
+      'appName': 'GreenPlan',
+      'logout': 'வெளியேறு',
+      'settings': 'அமைப்புகள்',
+      'confirmLogoutTitle': 'வெளியேறுவதை உறுதிப்படுத்து',
+      'confirmLogoutBody': 'நிச்சயமாக வெளியேற விரும்புகிறீர்களா?',
+      'cancel': 'ரத்து செய்',
+      'createTask': 'பணியை உருவாக்கு',
+      'createdTasks': 'உருவாக்கப்பட்ட பணிகள்',
+      'expectedEvents': 'எதிர்பார்க்கப்படும் நிகழ்வுகள்',
+      'welcomeToApp': 'GreenPlan-க்கு வரவேற்கிறோம்',
+      'tagline': 'இலங்கை விவசாயிகளுக்கான விவசாயத் திட்டமிடல்',
+      'createAccount': 'கணக்கை உருவாக்கு',
+      'firstName': 'முதல் பெயர்',
+      'lastName': 'கடைசி பெயர்',
+      'country': 'நாடு',
+      'phoneNumber': 'தொலைபேசி எண்',
+      'email': 'மின்னஞ்சல்',
+      'password': 'கடவுச்சொல்',
+      'confirmPassword': 'கடவுச்சொல்லை உறுதிப்படுத்து',
+      'signUp': 'பதிவு செய்',
+      'alreadyHaveAccount': 'ஏற்கனவே கணக்கு உள்ளதா?',
+      'login': 'உள்நுழை',
+      'dontHaveAccount': 'கணக்கு இல்லையா?',
+      'language': 'மொழி',
+      'languageEnglish': 'ஆங்கிலம்',
+      'languageAmharic': 'அம்ஹாரிக்',
+      'languageAfanOromo': 'அஃபான் ஓரோமோ',
+      'languageTamil': 'தமிழ்',
+      'save': 'சேமி',
+      'camera': 'கேமரா',
+      'detect': 'கண்டறி',
+      'week': 'வாரம்',
+      'days': 'நாட்கள்',
+      'noCropsFound': 'பயிர்கள் எதுவும் இல்லை. பயிர்களைச் சேர்க்கவும்.',
+      'plantingGuide': 'நடவு வழிகாட்டி',
+      'plantIt': 'நடவு செய்',
+      'agree': 'ஏற்கிறேன்',
+      'disagree': 'ஏற்கவில்லை',
+      'ok': 'சரி',
+      'profileSaved': 'சுயவிவரம் வெற்றிகரமாகச் சேமிக்கப்பட்டது!',
+      'farmProfile': 'பண்ணை சுயவிவரம்',
+      'basicInfo': 'அடிப்படை தகவல்',
+      'farmerName': 'விவசாயியின் பெயர்',
+      'location': 'இடம்',
+      'region': 'பகுதி',
+      'zone': 'மண்டலம்',
+      'farmDetails': 'பண்ணை விவரங்கள்',
+      'soilType': 'மண் வகை',
+      'crops': 'பயிர்கள்',
+      'marketPrices': 'சந்தை விலைகள்',
+      'currentPrices': 'தற்போதைய விலைகள்',
+      'weatherAdvisor': 'வானிலை ஆலோசகர்',
+      'currentWeather': 'தற்போதைய வானிலை',
+      'humidity': 'ஈரப்பதம்',
+      'rain': 'மழை',
+      'wind': 'காற்று',
+      'today': 'இன்று',
+      'farmRecords': 'பண்ணை பதிவுகள்',
+      'records': 'பதிவுகள்',
+      'analytics': 'பகுப்பாய்வு',
+      'summary': 'சுருக்கம்',
+      'addRecord': 'பதிவைச் சேர்',
+      'noRecords': 'இதுவரை பதிவுகள் இல்லை',
+      'crop': 'பயிர்',
+      'description': 'விளக்கம்',
+      'amount': 'தொகை',
+      'category': 'வகை',
+      'quantity': 'அளவு',
+      'date': 'தேதி',
+      'notes': 'குறிப்புகள்',
+      'required': 'இந்தப் புலம் அவசியம்',
+      'knowledgeBase': 'அறிவுத் தளம்',
+      'searchArticles': 'கட்டுரைகளைத் தேடு...',
+      'all': 'அனைத்தும்',
+      'noArticlesFound': 'கட்டுரைகள் எதுவும் இல்லை',
+      'privacyPolicy': 'தனியுரிமைக் கொள்கை',
+      'termsOfService': 'சேவை விதிமுறைகள்',
+      'close': 'மூடு',
+      'diseaseDetails': 'நோய் விவரங்கள்',
+      'confidence': 'நம்பகத்தன்மை',
+      'healthy': 'ஆரோக்கியமானது',
+      'diseased': 'நோய் பாதித்தது',
+      'gallery': 'புகைப்படத் தொகுப்பு',
+      'takePhoto': 'புகைப்படம் எடு',
+      'timeline': 'காலவரிசை',
+      'progress': 'முன்னேற்றம்',
+      'overview': 'கண்ணோட்டம்',
+      'upcomingTasks': 'வரவிருக்கும் பணிகள்',
+      'completedTasks': 'முடிக்கப்பட்ட பணிகள்',
+      'pendingTasks': 'நிலுவையிலுள்ள பணிகள்',
+      'startDate': 'தொடக்க தேதி',
+      'endDate': 'முடிவு தேதி',
+      'generatePlan': 'திட்டத்தை உருவாக்கு',
+      'savePlan': 'திட்டத்தைச் சேமி',
+      'planSaved': 'திட்டம் வெற்றிகரமாகச் சேமிக்கப்பட்டது!',
+      'dashboardError': 'ஏதோ தவறு ஏற்பட்டது',
+      'dashboardLoadError': 'டாஷ்போர்டை ஏற்ற முடியவில்லை',
+      'quickActions': 'விரைவு செயல்கள்',
+      'startFarmingJourney': 'உங்கள் விவசாயப் பயணத்தைத் தொடங்குங்கள்',
+      'trackCropProgress': 'பயிர் வளர்ச்சியைக் கண்காணிக்கவும்',
+      'upcomingFarmingActivities': 'வரவிருக்கும் விவசாய நடவடிக்கைகள்',
+      'activeCrops': 'செயலில் உள்ள பயிர்கள்',
+      'totalTasks': 'மொத்த பணிகள்',
+      'weather': 'வானிலை',
+      'retry': 'மீண்டும் முயற்சி செய்',
+      'scanDisease': 'நோயைக் கண்டறி',
+      'prices': 'விலைகள்',
+      'knowledge': 'அறிவு',
+      'aiDoctor': 'AI மருத்துவர்',
+      'yieldPrediction': 'விளைச்சல் கணிப்பு',
+      'fieldMap': 'வயல் வரைபடம்',
+      'noCropsYet': 'இன்னும் பயிர்கள் இல்லை',
+      'signInToViewCropPlans': 'பயிர் திட்டங்களைப் பார்க்க உள்நுழையவும்',
+      'backToHome': 'முகப்புக்குத் திரும்பு',
+      'myCrops': 'எனது பயிர்கள்',
+      'unableToLoadCrops': 'பயிர்களை ஏற்ற முடியவில்லை',
+      'checkConnectionRetry': 'இணைப்பைச் சரிபார்த்து மீண்டும் முயற்சிக்கவும்',
+      'startFirstCropPlan': 'முதல் பயிர் திட்டத்தைத் தொடங்குங்கள்',
+      'cropLabel': 'பயிர்',
+      'farmer': 'விவசாயி',
+      'phoneVerified': 'தொலைபேசி சரிபார்க்கப்பட்டது',
+      'verifyPhone': 'தொலைபேசியைச் சரிபார்க்கவும்',
+      'greetingMorning': 'காலை வணக்கம்',
+      'greetingAfternoon': 'மதிய வணக்கம்',
+      'greetingEvening': 'மாலை வணக்கம்',
+      'home': 'முகப்பு',
+      'cropsNav': 'பயிர்கள்',
+      'add': 'சேர்',
+      'profileNav': 'சுயவிவரம்',
+      'aiCropDoctor': 'AI பயிர் மருத்துவர்',
+      'fieldMapping': 'வயல் வரைபடம்',
+      'aiPoweredGuidance': 'AI மூலம் விவசாய வழிகாட்டுதல்',
+      'detectDisease': 'நோயைக் கண்டறி',
+      'scanPlantLeaves': 'தாவர இலைகளில் நோயைச் சரிபார்க்கவும்',
     },
   };
 }

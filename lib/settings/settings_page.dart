@@ -7,6 +7,7 @@ import 'package:smart_gebere/core/services/offline_storage.dart';
 import 'package:smart_gebere/features/personal_profile/edit_personal_profile_page.dart';
 import 'package:smart_gebere/l10n/app_localizations.dart';
 import 'package:smart_gebere/settings/app_settings.dart';
+import 'package:smart_gebere/settings/about_us_page.dart';
 
 class SettingsPage extends StatefulWidget {
   const SettingsPage({super.key});
@@ -227,21 +228,26 @@ class _SettingsPageState extends State<SettingsPage>
                     _buildSettingsCard([
                       _buildLanguageSelector(settings, l10n),
                       ListTile(
-                        leading: const Icon(Icons.auto_awesome,
-                            color: Color(0xFF2E7D32)),
+                        leading: const Icon(
+                          Icons.auto_awesome,
+                          color: Color(0xFF2E7D32),
+                        ),
                         title: const Text('AI response language'),
                         subtitle: const Text('Language for new AI replies'),
                         trailing: DropdownButton<String>(
                           value: settings.aiLanguageCode,
                           items: const [
                             DropdownMenuItem(
-                                value: 'en', child: Text('English')),
+                              value: 'en',
+                              child: Text('English'),
+                            ),
                             DropdownMenuItem(value: 'si', child: Text('සිංහල')),
                             DropdownMenuItem(value: 'ta', child: Text('தமிழ்')),
                           ],
                           onChanged: (code) async {
-                            if (code != null)
+                            if (code != null) {
                               await settings.setAiLanguage(code);
+                            }
                           },
                         ),
                       ),
@@ -492,6 +498,18 @@ class _SettingsPageState extends State<SettingsPage>
                     // ═══════════════════════════════════════════════════════
                     _buildSectionHeader('ℹ️', 'About', 'App information'),
                     _buildSettingsCard([
+                      _buildNavigationTile(
+                        icon: Icons.groups_outlined,
+                        title: 'About Us',
+                        subtitle: 'Meet GreenPlan and our purpose',
+                        onTap: () => Navigator.push<void>(
+                          context,
+                          MaterialPageRoute<void>(
+                            builder: (_) => const AboutUsPage(),
+                          ),
+                        ),
+                      ),
+                      _buildDivider(),
                       _buildNavigationTile(
                         icon: Icons.info_outline,
                         title: 'App Version',

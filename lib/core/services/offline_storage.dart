@@ -7,7 +7,6 @@ import 'package:hive_flutter/hive_flutter.dart';
 class OfflineStorage {
   static const String _cropSuggestionsBox = 'crop_suggestions';
   static const String _diseaseResultsBox = 'disease_results';
-  static const String _marketPricesBox = 'market_prices';
   static const String _weatherCacheBox = 'weather_cache';
   static const String _farmProfileBox = 'farm_profile';
   static const String _farmRecordsBox = 'farm_records';
@@ -27,7 +26,6 @@ class OfflineStorage {
       Hive.openBox<String>(_cropSuggestionsBox),
       Hive.openBox<String>(_diseaseResultsBox),
       Hive.openBox<String>(_weatherCacheBox),
-      Hive.openBox<String>(_marketPricesBox),
       Hive.openBox<String>(_farmProfileBox),
       Hive.openBox<String>(_farmRecordsBox),
       Hive.openBox<String>(_knowledgeBaseBox),
@@ -175,36 +173,6 @@ class OfflineStorage {
     return get(_farmProfileBox, 'current');
   }
 
-  // ─────────────────────────────────────────────────────────────────────────
-  // Market Prices
-  // ─────────────────────────────────────────────────────────────────────────
-
-  static Future<void> cacheMarketPrices(
-    String region,
-    List<Map<String, dynamic>> prices,
-  ) async {
-    await save(_marketPricesBox, region, {
-      'prices': prices,
-      'cachedAt': DateTime.now().toIso8601String(),
-    });
-  }
-
-  static List<Map<String, dynamic>>? getCachedMarketPrices(
-    String region, {
-    Duration maxAge = const Duration(hours: 12),
-  }) {
-    final data = get(_marketPricesBox, region);
-    if (data == null) return null;
-
-    final cachedAt = DateTime.tryParse(data['cachedAt'] as String? ?? '');
-    if (cachedAt == null || DateTime.now().difference(cachedAt) > maxAge) {
-      return null;
-    }
-
-    return (data['prices'] as List?)?.cast<Map<String, dynamic>>();
-  }
-
-  // ─────────────────────────────────────────────────────────────────────────
   // ─────────────────────────────────────────────────────────────────────────
   // Knowledge Base
   // ─────────────────────────────────────────────────────────────────────────

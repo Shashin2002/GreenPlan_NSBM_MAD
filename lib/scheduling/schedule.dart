@@ -154,8 +154,10 @@ class _CropPlantingScreenState extends State<CropPlantingScreen>
   Future<String> _aiLanguageName() async {
     final code = normalizeLocaleCode(await getLocaleStore().readLocaleCode());
     switch (code) {
-      case 'ta':
-        return 'Tamil';
+      case 'am':
+        return 'Amharic';
+      case 'om':
+        return 'Afaan Oromo';
       default:
         return 'English';
     }

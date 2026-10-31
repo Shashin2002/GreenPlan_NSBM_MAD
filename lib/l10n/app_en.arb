@@ -9,6 +9,7 @@
   "createTask": "Create Task",
   "createdTasks": "Created Tasks",
   "expectedEvents": "Expected Events",
+
   "welcomeToApp": "Welcome to Smart Gebere",
   "tagline": "Empowering Farmers with Smart Solutions",
   "createAccount": "Create Account",
@@ -23,11 +24,15 @@
   "alreadyHaveAccount": "Already have an account?",
   "login": "Login",
   "dontHaveAccount": "Don't have an account?",
+
   "language": "Language",
   "languageEnglish": "English",
-  "languageTamil": "Tamil",
+  "languageAmharic": "Amharic",
+  "languageAfanOromo": "Afaan Oromo",
   "save": "Save",
+
   "noCropData": "No crop data available.",
   "lookSchedule": "Look Schedule",
+
   "aiRespondIn": "Respond in {language}."
 }

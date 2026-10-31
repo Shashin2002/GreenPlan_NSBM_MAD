@@ -76,12 +76,12 @@ These are validation instructions, not a claim that this new handover has passed
 
 | Member | Supplied GitHub / contact | Proposed area |
 |---|---|---|
-| Shashin Sandeepa | Shashin2002 / shashinsandeepa2002@gmail.com | Foundation and final wiring |
-| Chamodyha Peshan | chamodyha123 / peshanchamoth759@gmail.com | Authentication |
-| Sachintha Dilshan | dilshan24142 / dilshans626@gmail.com | Dashboard and privacy |
-| Sudeesha Ravisara | sudeesharavisara2-sys / sudeesharavisara2@gmail.com | Crop management |
-| Madushi Wijesekara | Madushi200310 / wijesekarahansi85@gmail.com | Scheduling |
-| Kavishka Dewduni | kavishka608 / kavishkadewduni@gmail.com | Weather, mapping and yield |
+| Shashin Sandeepa  | Foundation and final wiring |
+| Chamodyha Peshan  | Authentication |
+| Sachintha Dilshan | Dashboard and privacy |
+| Sudeesha Ravisara  | Crop management |
+| Madushi Wijesekara | Scheduling |
+| Kavishka Dewduni | Weather, mapping and yield |
 | Member 8 | All details pending | Farm business |
 | Member 9 | All details pending | Settings and knowledge |
 

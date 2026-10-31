@@ -42,7 +42,7 @@ class AppSettings extends ChangeNotifier {
       final store = getLocaleStore();
       await store.writeLocaleCode(normalizeLocaleCode(locale.languageCode));
     } catch (_) {
-      // ignore storage errors; locale will still work for the current session
+      // Ignore storage errors; locale will still work for the current session.
     }
   }
 

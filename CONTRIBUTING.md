@@ -2,21 +2,9 @@
 
 ## Ownership and branches
 
-Read COMMIT_PLAN.md and handover/ownership.json before copying source. `main` is the release branch; `dev` is integration. Work on `feature/<member-short-name>-<module>`, using your assigned branch. Changes outside your ownership require the owner's involvement. Only Shashin edits shared dependencies, rules/contracts and root wiring. Do not copy the whole old repository into a branch.
+Read COMMIT_PLAN.md and handover/ownership.json before copying source. `main` is the release branch; `dev` is integration. Work on `feature/<member-short-name>-<module>`, using your assigned branch. Changes outside your ownership require the owner's involvement. Only Shashin edits shared dependencies, rules/contracts and root wiring.
 
 Start after the main/dev documentation seed exists:
-
-```powershell
-git clone https://github.com/Shashin2002/GreenPlan_NSBM_MAD.git
-cd GreenPlan_NSBM_MAD
-git config user.name "YOUR OWN NAME"
-git config user.email "YOUR OWN VERIFIED EMAIL"
-git checkout dev
-git pull --ff-only origin dev
-git checkout -b feature/YOUR-SHORT-NAME-YOUR-MODULE
-```
-
-Each member commits only their own assigned import from their own machine/account. Use real current timestamps. Do not change another person's author details, backdate commits, or claim imported work as newly authored implementation. Retain original license notices and acknowledge the source in PRs and commit bodies.
 
 ## Commit style
 

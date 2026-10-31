@@ -3,15 +3,17 @@ class KnowledgeArticle {
   KnowledgeArticle({
     required this.id,
     required this.titleEn,
-    required this.titleAm,
-    required this.titleOm,
     required this.contentEn,
-    required this.contentAm,
-    required this.contentOm,
     required this.category,
     required this.tags,
     required this.createdAt,
     required this.updatedAt,
+    this.titleAm = '',
+    this.titleOm = '',
+    this.titleTa = '',
+    this.contentAm = '',
+    this.contentOm = '',
+    this.contentTa = '',
     this.imageUrl,
     this.videoUrl,
     this.viewCount = 0,
@@ -24,9 +26,11 @@ class KnowledgeArticle {
       titleEn: _asString(json['titleEn'] ?? json['title'], ''),
       titleAm: _asString(json['titleAm'], ''),
       titleOm: _asString(json['titleOm'], ''),
+      titleTa: _asString(json['titleTa'], ''),
       contentEn: _asString(json['contentEn'] ?? json['content'], ''),
       contentAm: _asString(json['contentAm'], ''),
       contentOm: _asString(json['contentOm'], ''),
+      contentTa: _asString(json['contentTa'], ''),
       category:
           ArticleCategory.fromString(_asString(json['category'], 'general')),
       tags: _asStringList(json['tags']),
@@ -42,9 +46,11 @@ class KnowledgeArticle {
   final String titleEn;
   final String titleAm;
   final String titleOm;
+  final String titleTa;
   final String contentEn;
   final String contentAm;
   final String contentOm;
+  final String contentTa;
   final ArticleCategory category;
   final List<String> tags;
   final String? imageUrl;
@@ -56,12 +62,30 @@ class KnowledgeArticle {
 
   /// Get title by language code
   String getTitle(String languageCode) {
-    return titleEn;
+    switch (languageCode) {
+      case 'am':
+        return titleAm.isNotEmpty ? titleAm : titleEn;
+      case 'om':
+        return titleOm.isNotEmpty ? titleOm : titleEn;
+      case 'ta':
+        return titleTa.isNotEmpty ? titleTa : titleEn;
+      default:
+        return titleEn;
+    }
   }
 
   /// Get content by language code
   String getContent(String languageCode) {
-    return contentEn;
+    switch (languageCode) {
+      case 'am':
+        return contentAm.isNotEmpty ? contentAm : contentEn;
+      case 'om':
+        return contentOm.isNotEmpty ? contentOm : contentEn;
+      case 'ta':
+        return contentTa.isNotEmpty ? contentTa : contentEn;
+      default:
+        return contentEn;
+    }
   }
 
   Map<String, dynamic> toJson() {
@@ -70,9 +94,11 @@ class KnowledgeArticle {
       'titleEn': titleEn,
       'titleAm': titleAm,
       'titleOm': titleOm,
+      'titleTa': titleTa,
       'contentEn': contentEn,
       'contentAm': contentAm,
       'contentOm': contentOm,
+      'contentTa': contentTa,
       'category': category.name,
       'tags': tags,
       'imageUrl': imageUrl,
@@ -154,6 +180,7 @@ class EthiopianCropGuides {
         titleEn: 'Complete Guide to Growing Teff',
         titleAm: 'ጤፍ ማብቀል ሙሉ መመሪያ',
         titleOm: 'Xaafii Biqilchuu Qajeelfama Guutuu',
+        titleTa: 'டெஃப் பயிரிடுவதற்கான முழு வழிகாட்டி',
         contentEn: '''
 # Teff Growing Guide
 
@@ -275,6 +302,48 @@ Xaafiin (Eragrostis tef) midhaan Itoophiyaa isa baay'ee barbaachisaa ta'ee fi in
 - Muruu, hidhuun guyyaa 5-7 tumuu dura kuusuu
 - Oomisha eegamu: Qooda gaarii waliin 1.5-2.5 toona/hek
 ''',
+        contentTa: '''
+# டெஃப் பயிரிடும் வழிகாட்டி
+
+## அறிமுகம்
+டெஃப் (Eragrostis tef) எத்தியோப்பியாவின் மிக முக்கியமான பயிர்; இதிலிருந்து இஞ்செரா தயாரிக்கப்படுகிறது. இது மிகவும் சத்தானது, வறட்சியைத் தாங்கும், குளூட்டன் இல்லாதது.
+
+## நடவு காலம்
+- முதன்மை பருவம்: ஜூன் முதல் ஆகஸ்ட் வரை (Meher)
+- சில பகுதிகளில் குறுகிய மழை: மார்ச் முதல் மே வரை (Belg)
+
+## மண் தேவைகள்
+- கருப்பு பருத்தி மண்ணை விரும்பும்; பல மண் வகைகளிலும் வளரும்
+- pH 5.5-7.5
+- நல்ல வடிகால் அவசியம்
+
+## நில தயாரிப்பு
+1. நடவுக்கு முன் 3-4 முறை உழவும்
+2. கட்டிகளை உடைத்து நிலத்தைச் சமப்படுத்தவும்
+3. முறையான வடிகால் கால்வாய்களை அமைக்கவும்
+
+## விதை அளவு
+- தூவல் முறை: ஹெக்டேருக்கு 25-30 கிலோ
+- வரிசை நடவு: ஹெக்டேருக்கு 15-20 கிலோ
+
+## உரமிடுதல்
+- DAP: நடவின்போது ஹெக்டேருக்கு 100 கிலோ
+- யூரியா: தூர் கட்டும் நிலையில் (நடவுக்கு 30-35 நாட்கள் பின்) ஹெக்டேருக்கு 50-75 கிலோ
+
+## களை மேலாண்மை
+- முதல் களையெடுப்பு: முளைத்து 20-25 நாட்களுக்குப் பின்
+- இரண்டாம் களையெடுப்பு: முளைத்து 40-45 நாட்களுக்குப் பின்
+
+## அறுவடை
+- 90% தானியங்கள் மஞ்சள்-பழுப்பு நிறமாக மாறும்போது அறுவடை செய்யவும்
+- அறுத்து, கட்டி, கதிரடிப்பதற்கு முன் 5-7 நாட்கள் அடுக்கி வைக்கவும்
+- நல்ல மேலாண்மையில் எதிர்பார்க்கப்படும் மகசூல்: ஹெக்டேருக்கு 1.5-2.5 டன்
+
+## பொதுவான பிரச்சனைகள்
+- சாய்தல்: அதிக நைட்ரஜனைத் தவிர்க்கவும்
+- துரு நோய்: எதிர்ப்புத் திறன் கொண்ட ரகங்களைப் பயன்படுத்தவும்
+- பறவைகள்: தானியம் நிரம்பும் காலத்தில் காவல் காக்கவும்
+''',
         category: ArticleCategory.cropGuide,
         tags: ['teff', 'cereal', 'injera', 'ethiopia'],
         isFeatured: true,
@@ -286,6 +355,7 @@ Xaafiin (Eragrostis tef) midhaan Itoophiyaa isa baay'ee barbaachisaa ta'ee fi in
         titleEn: 'Managing Fall Armyworm in Maize',
         titleAm: 'በበቆሎ ውስጥ የመኸር ጦር ትል መቆጣጠር',
         titleOm: "Boqqolloo Keessatti Raamoo Waraanaa Badhaasaa To'achuu",
+        titleTa: 'மக்காச்சோளத்தில் படைப்புழு கட்டுப்பாடு',
         contentEn: '''
 # Fall Armyworm Management
 
@@ -399,6 +469,47 @@ Xaafiin (Eragrostis tef) midhaan Itoophiyaa isa baay'ee barbaachisaa ta'ee fi in
 - Ganama ykn galgala fayyadamuu
 - Raamoo xixiqqaa irratti xiyyeeffachuu
 ''',
+        contentTa: '''
+# படைப்புழு (Fall Armyworm) மேலாண்மை
+
+## அடையாளம் காணுதல்
+- தலையில் தலைகீழ் Y வடிவம்
+- கடைசி உடல் பகுதியில் சதுர வடிவில் 4 கரும்புள்ளிகள்
+- அந்துப்பூச்சிகள் சாம்பல்-பழுப்பு நிறம்; பின்னிறகுகள் வெள்ளை
+
+## சேத அறிகுறிகள்
+- இலைகளில் கிழிந்த துளைகள்
+- குருத்தின் அருகே மரத்தூள் போன்ற கழிவு
+- சேதமடைந்த கதிர்கள் மற்றும் பூங்கொத்துகள்
+- தண்டுகளில் துளைகள்
+
+## தடுப்பு
+1. மழை தொடங்கும்போதே முன்கூட்டியே நடவு செய்யவும்
+2. அவரை அல்லது தட்டைப்பயறுடன் ஊடுபயிர் செய்யவும்
+3. புஷ்-புல் துணைப் பயிர்களை நடவும்
+4. பயிர் எச்சங்களை அகற்றி அழிக்கவும்
+
+## கட்டுப்பாட்டு முறைகள்
+
+### பண்பாட்டு முறை
+- சிறிய வயல்களில் கையால் பிடித்து அழிக்கவும்
+- முட்டைக் குவியல்களை நசுக்கவும்
+- குருத்தில் சாம்பல் அல்லது மண் இடவும்
+
+### உயிரியல் முறை
+- இயற்கை எதிரிகளை (பறவைகள், எறும்புகள், குளவிகள்) ஊக்குவிக்கவும்
+- வேம்பு சார்ந்த பொருட்கள்
+- பேசில்லஸ் துரிஞ்சியென்சிஸ் (Bt)
+
+### இரசாயன முறை (கடைசி வழி)
+- அதிகாலை அல்லது மாலையில் தெளிக்கவும்
+- சிறிய புழுக்களை (1-3 நிலை) இலக்காகக் கொள்ளவும்
+- இரசாயன வகைகளை மாற்றி மாற்றிப் பயன்படுத்தவும்
+
+## கண்காணிப்பு
+- வாரந்தோறும் வயலில் 20-30 செடிகளைச் சோதிக்கவும்
+- 5-10% செடிகளில் சேதம் தெரிந்தால் நடவடிக்கை எடுக்கவும்
+''',
         category: ArticleCategory.pestControl,
         tags: ['fall armyworm', 'maize', 'pest', 'corn'],
         isFeatured: true,
@@ -410,6 +521,7 @@ Xaafiin (Eragrostis tef) midhaan Itoophiyaa isa baay'ee barbaachisaa ta'ee fi in
         titleEn: 'Improving Soil Fertility Naturally',
         titleAm: 'የአፈር ለምነትን በተፈጥሮ ማሻሻል',
         titleOm: 'Uumamaan Jiraatummaa Biyyee Fooyyessuu',
+        titleTa: 'மண் வளத்தை இயற்கையாக மேம்படுத்துதல்',
         contentEn: '''
 # Natural Soil Fertility Improvement
 
@@ -522,6 +634,53 @@ Waggaa 1: Boqqolloo ykn Mishingaa
 Waggaa 2: Baaqela ykn Shumbura
 Waggaa 3: Xaafii ykn Qamadii
 Waggaa 4: Midhaan agadaan uwwisuu
+''',
+        contentTa: '''
+# இயற்கை முறையில் மண் வள மேம்பாடு
+
+## மண் ஆரோக்கியத்தின் முக்கியத்துவம்
+ஆரோக்கியமான மண்ணே உற்பத்தித்திறன் மிக்க விவசாயத்தின் அடித்தளம். விலையுயர்ந்த இடுபொருட்கள் இட்டாலும் மோசமான மண்ணில் மகசூல் குறையும்.
+
+## கரிமப் பொருள்
+### நன்மைகள்
+- நீர் தேக்கும் திறனை மேம்படுத்தும்
+- ஊட்டச்சத்துகளை மெதுவாக வழங்கும்
+- நன்மை செய்யும் உயிரினங்களை ஆதரிக்கும்
+- மண் கட்டமைப்பை மேம்படுத்தும்
+
+### மூலங்கள்
+1. **உரக்கலவை (Compost)**: சிதைந்த தாவரப் பொருட்களும் எருவும்
+2. **பசுந்தாள் உரம்**: பருப்பு வகைகளை மண்ணில் மடக்கி உழுதல்
+3. **பயிர் எச்சங்கள்**: வயலில் விடப்படும் தண்டுகள், இலைகள்
+4. **கால்நடை எரு**: நன்கு மக்கியது (2-3 மாதம் பழையது)
+
+## பயிர் சுழற்சி
+- தானியங்களை பருப்பு வகைகளுடன் மாற்றி பயிரிடவும்
+- பூச்சி சுழற்சியை உடைக்க உதவும்
+- பருப்பு வகைகள் இயற்கையாக நைட்ரஜனைப் பதிக்கும்
+
+### எடுத்துக்காட்டு சுழற்சி
+முதல் ஆண்டு: மக்காச்சோளம் அல்லது சோளம்
+இரண்டாம் ஆண்டு: அவரை அல்லது கொண்டைக்கடலை
+மூன்றாம் ஆண்டு: டெஃப் அல்லது கோதுமை
+நான்காம் ஆண்டு: பருப்பு வகை மூடுபயிருடன் தரிசு
+
+## மூடுபயிர்கள்
+- பருவமற்ற காலத்தில் நடவும்
+- மண் அரிப்பைத் தடுக்கும்
+- கரிமப் பொருளைச் சேர்க்கும்
+- எடுத்துக்காட்டு: வெட்ச், க்ளோவர், தட்டைப்பயறு
+
+## மண் சீரழிவைத் தவிர்த்தல்
+- உழவைக் குறைக்கவும்
+- நிலப்போர்வையைப் பராமரிக்கவும்
+- சரிவுகளில் படிக்கட்டு வரப்புகள் அமைக்கவும்
+- காற்றுத் தடுப்புக்காக மரங்களை நடவும்
+
+## மண் பரிசோதனை
+- செடிகளின் ஆரோக்கியத்தைக் கவனிக்கவும்
+- மண்புழுக்கள் உள்ளனவா எனப் பார்க்கவும் (ஆரோக்கிய மண்ணின் அடையாளம்)
+- பிராந்திய அலுவலகங்களில் தொழில்முறை பரிசோதனை கிடைக்கும்
 ''',
         category: ArticleCategory.soilHealth,
         tags: ['soil', 'fertility', 'organic', 'compost'],

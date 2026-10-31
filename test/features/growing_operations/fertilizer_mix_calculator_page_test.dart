@@ -94,5 +94,10 @@ void main() {
     expect(find.text('Mixing checklist'), findsOneWidget);
     expect(find.textContaining('does not run a timer'), findsOneWidget);
     expect(find.byKey(const Key('checklist-step-0')), findsOneWidget);
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+    expect(find.text('Mix Calculator'), findsOneWidget);
+    expect(find.text('Mixing checklist'), findsNothing);
+    expect(find.text('144 g'), findsOneWidget);
   });
 }

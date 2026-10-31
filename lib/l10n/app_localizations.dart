@@ -112,12 +112,6 @@ class AppLocalizations {
   String get hasTransport => _t('hasTransport');
   String get saveProfile => _t('saveProfile');
 
-  String get marketPrices => _t('marketPrices');
-  String get currentPrices => _t('currentPrices');
-  String get priceHistory => _t('priceHistory');
-  String get sellRecommendation => _t('sellRecommendation');
-  String get getRecommendation => _t('getRecommendation');
-
   // Weather
   String get weatherAdvisor => _t('weatherAdvisor');
   String get currentWeather => _t('currentWeather');
@@ -268,7 +262,6 @@ class AppLocalizations {
   String get weather => _t('weather');
   String get retry => _t('retry');
   String get scanDisease => _t('scanDisease');
-  String get prices => _t('prices');
   String get knowledge => _t('knowledge');
   String get aiDoctor => _t('aiDoctor');
   String get yieldPrediction => _t('yieldPrediction');
@@ -382,11 +375,6 @@ class AppLocalizations {
       'distanceToMarketKm': 'Distance to Market (km)',
       'hasTransport': 'Has Transport',
       'saveProfile': 'Save Profile',
-      'marketPrices': 'Market Prices',
-      'currentPrices': 'Current Prices',
-      'priceHistory': 'Price History',
-      'sellRecommendation': 'Sell Recommendation',
-      'getRecommendation': 'Get Recommendation',
       'weatherAdvisor': 'Weather Advisor',
       'currentWeather': 'Current Weather',
       'humidity': 'Humidity',
@@ -529,7 +517,6 @@ class AppLocalizations {
       'weather': 'Weather',
       'retry': 'Retry',
       'scanDisease': 'Scan Disease',
-      'prices': 'Prices',
       'knowledge': 'Knowledge',
       'aiDoctor': 'AI Doctor',
       'yieldPrediction': 'Yield Prediction',

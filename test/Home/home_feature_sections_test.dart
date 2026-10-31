@@ -59,8 +59,10 @@ void main() {
       await tester.ensureVisible(action);
       await tester.tap(action);
     }
-    expect(primaryOpened,
-        HomePrimaryDestination.values.map((value) => value.name));
+    expect(
+      primaryOpened,
+      HomePrimaryDestination.values.map((value) => value.name),
+    );
     expect(find.textContaining('Prices'), findsNothing);
     expect(tester.takeException(), isNull);
   });

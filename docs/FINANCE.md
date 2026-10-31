@@ -2,8 +2,9 @@
 
 Selecting **Analytics** in the existing bottom navigation opens the new dashboard
 directly. The intermediate feature-card menu has been removed. The original
-bottom navigation and other app screens are preserved. Market Prices, Farm
-Records, and Weather remain accessible from their existing Home/drawer entries.
+bottom navigation and other app screens are preserved. Weather remains
+accessible from Home/drawer entries. The legacy Market Prices feature has been
+removed; recorded sales, unit prices, expenses and cost planning remain available.
 Home's **Income Tracker** shortcut opens the income, buyer and sales workflow.
 The **Cost Analysis** shortcut opens the cost planning screen directly. Both
 screens use the existing app's available width, adapt to desktop and mobile,
@@ -65,7 +66,7 @@ cost planning; Calendar shows sales and harvest counts for a selected date.
 ## Verification
 
 ```powershell
-flutter test test/features/finance test/features/market_prices
+flutter test test/features/finance test/Home test/features/growing_operations
 ```
 
 Rendering tests write five review images under `build/finance-review/`.

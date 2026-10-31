@@ -53,8 +53,10 @@ backend/key-management design is provided.
 
 `lib/l10n/app_localizations.dart` is the runtime implementation; translations
 are maintained in code and are not generated from the `.arb` files by a build
-step. English, Amharic, and Afaan Oromo resources exist. Sinhala and Tamil
-translations are not present and must not be represented as available.
+step. Update the runtime getters and dictionary together when removing a feature;
+do not run `flutter gen-l10n` to replace this implementation. The interface is
+English; AI reply language is a separate saved preference. Legacy `.arb` files
+are not the source of runtime translations.
 
 ## Validation
 

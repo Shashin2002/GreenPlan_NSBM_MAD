@@ -316,7 +316,7 @@ class AppLocalizations {
       'languageEnglish': 'English',
       'languageAmharic': 'Amharic',
       'languageAfanOromo': 'Afaan Oromo',
-      'languageSinhala': 'Sinhala',
+      'languageSinhala': 'සිංහල',
       'languageDescription': 'Choose app language',
       'yourGreenhouseCompanion': 'Your greenhouse companion',
       'planGrowHarvest': 'Plan, grow and harvest with confidence 🌱',

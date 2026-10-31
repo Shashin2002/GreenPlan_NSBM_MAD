@@ -82,7 +82,6 @@ class _CropRecommendationPageState extends State<CropRecommendationPage> {
     final recommended = _recommendations;
     return Scaffold(
       backgroundColor: _pale,
-      bottomNavigationBar: _bottomNavigationBar(),
       body: SafeArea(
         child: Align(
           alignment: Alignment.topCenter,
@@ -156,17 +155,16 @@ class _CropRecommendationPageState extends State<CropRecommendationPage> {
 
   Widget _header() => Row(
         children: [
-          Container(
-            width: 62,
-            height: 62,
-            decoration: BoxDecoration(
-              color: _green,
-              borderRadius: BorderRadius.circular(24),
+          Material(
+            color: Colors.white,
+            borderRadius: BorderRadius.circular(22),
+            child: IconButton(
+              onPressed: () => Navigator.maybePop(context),
+              icon: const Icon(Icons.arrow_back, color: _green, size: 26),
+              padding: const EdgeInsets.all(12),
             ),
-            child:
-                const Icon(Icons.eco_outlined, color: Colors.white, size: 34),
           ),
-          const SizedBox(width: 14),
+          const SizedBox(width: 16),
           const Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -174,14 +172,14 @@ class _CropRecommendationPageState extends State<CropRecommendationPage> {
                 Text(
                   'Crop Recommendation',
                   style: TextStyle(
-                    fontSize: 22,
+                    fontSize: 26,
                     fontWeight: FontWeight.w800,
                     color: Color(0xFF205F2C),
                   ),
                 ),
                 Text(
                   'Season + climate compatibility',
-                  style: TextStyle(fontSize: 14, color: Color(0xFF70AC7D)),
+                  style: TextStyle(fontSize: 15, color: Color(0xFF70AC7D)),
                 ),
               ],
             ),
@@ -500,29 +498,6 @@ class _CropRecommendationPageState extends State<CropRecommendationPage> {
     );
   }
 
-  Widget _bottomNavigationBar() => const DecoratedBox(
-        decoration: BoxDecoration(
-          color: Colors.white,
-          border: Border(top: BorderSide(color: Color(0xFFD8F1DA))),
-        ),
-        child: const SafeArea(
-          top: false,
-          child: Padding(
-            padding: EdgeInsets.fromLTRB(8, 12, 8, 24),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.spaceAround,
-              children: [
-                _NavItem(Icons.home_outlined, 'Home'),
-                _NavItem(Icons.architecture, 'Designer', selected: true),
-                _NavItem(Icons.smart_toy_outlined, 'AI Bot'),
-                _NavItem(Icons.calendar_month_outlined, 'Calendar'),
-                _NavItem(Icons.bar_chart, 'Analytics'),
-              ],
-            ),
-          ),
-        ),
-      );
-
   String _weatherIcon(int code) {
     if (code == 0) return '\u{2600}\u{FE0F}';
     if (code <= 2) return '\u{1F324}\u{FE0F}';
@@ -645,45 +620,6 @@ class _CropRecommendationPageState extends State<CropRecommendationPage> {
           ),
         ),
       );
-}
-
-class _NavItem extends StatelessWidget {
-  const _NavItem(this.icon, this.label, {this.selected = false});
-  final IconData icon;
-  final String label;
-  final bool selected;
-
-  @override
-  Widget build(BuildContext context) {
-    final color = selected ? const Color(0xFF2E7D32) : const Color(0xFF9CA5B3);
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        Icon(icon, color: color, size: 29),
-        const SizedBox(height: 5),
-        Text(
-          label,
-          style: TextStyle(
-            color: color,
-            fontSize: 12,
-            fontWeight: FontWeight.w700,
-          ),
-        ),
-        const SizedBox(height: 7),
-        if (selected)
-          Container(
-            width: 6,
-            height: 6,
-            decoration: const BoxDecoration(
-              color: Color(0xFF2E7D32),
-              shape: BoxShape.circle,
-            ),
-          )
-        else
-          const SizedBox(height: 6),
-      ],
-    );
-  }
 }
 
 class _Recommendation {

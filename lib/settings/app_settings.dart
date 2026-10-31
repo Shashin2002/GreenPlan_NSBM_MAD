@@ -1,9 +1,23 @@
 import 'package:flutter/material.dart';
+import 'package:smart_gebere/settings/ai_language.dart';
 import 'package:smart_gebere/settings/locale_store.dart';
 
 class AppSettings extends ChangeNotifier {
-  AppSettings({Locale? initialLocale})
-      : _locale = initialLocale ?? const Locale('en');
+  AppSettings({Locale? initialLocale, String initialAiLanguage = 'en'})
+      : _locale = Locale(normalizeLocaleCode(initialLocale?.languageCode)),
+        _aiLanguageCode = AiLanguage.normalize(initialAiLanguage);
+  String _aiLanguageCode;
+  String get aiLanguageCode => _aiLanguageCode;
+
+  Future<void> setAiLanguage(String code) async {
+    _aiLanguageCode = AiLanguage.normalize(code);
+    notifyListeners();
+    try {
+      await AiLanguage.save(_aiLanguageCode);
+    } catch (_) {
+      // The selection remains available for this session.
+    }
+  }
 
   Locale _locale;
   Locale get locale => _locale;
@@ -12,7 +26,10 @@ class AppSettings extends ChangeNotifier {
     try {
       final store = getLocaleStore();
       final code = normalizeLocaleCode(await store.readLocaleCode());
-      return AppSettings(initialLocale: Locale(code));
+      return AppSettings(
+        initialLocale: Locale(code),
+        initialAiLanguage: await AiLanguage.load(),
+      );
     } catch (_) {
       // If storage fails for any reason, default to English.
       return AppSettings(initialLocale: const Locale('en'));
@@ -20,7 +37,7 @@ class AppSettings extends ChangeNotifier {
   }
 
   Future<void> setLocale(Locale locale) async {
-    _locale = locale;
+    _locale = Locale(normalizeLocaleCode(locale.languageCode));
     notifyListeners();
     try {
       final store = getLocaleStore();
@@ -33,15 +50,6 @@ class AppSettings extends ChangeNotifier {
   /// Human-readable language name used for AI prompt instruction.
   /// (We keep it simple so the model follows it reliably.)
   String aiLanguageName() {
-    switch (_locale.languageCode) {
-      case 'am':
-        return 'Amharic';
-      case 'om':
-        return 'Afaan Oromo';
-      case 'ta':
-        return 'Tamil';
-      default:
-        return 'English';
-    }
+    return AiLanguage.name(_aiLanguageCode);
   }
 }

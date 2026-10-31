@@ -205,24 +205,6 @@ class OfflineStorage {
   }
 
   // ─────────────────────────────────────────────────────────────────────────
-  // Farm Records
-  // ─────────────────────────────────────────────────────────────────────────
-
-  static Future<void> saveFarmRecord(
-    String id,
-    Map<String, dynamic> record,
-  ) async {
-    await save(_farmRecordsBox, id, record);
-  }
-
-  static List<Map<String, dynamic>> getAllFarmRecords() {
-    return getAll(_farmRecordsBox);
-  }
-
-  static Future<void> deleteFarmRecord(String id) async {
-    await delete(_farmRecordsBox, id);
-  }
-
   // ─────────────────────────────────────────────────────────────────────────
   // Knowledge Base
   // ─────────────────────────────────────────────────────────────────────────

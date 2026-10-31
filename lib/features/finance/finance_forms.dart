@@ -130,6 +130,11 @@ class _BuyerFormState extends State<BuyerForm> {
   @override
   Widget build(BuildContext context) => FinanceFormShell(
         title: widget.buyer == null ? 'Add a buyer' : 'Edit buyer',
+        maxWidth: MediaQuery.sizeOf(context).width >= 1200
+            ? 900
+            : MediaQuery.sizeOf(context).width >= 700
+                ? 720
+                : double.infinity,
         subtitle: 'Save buyer details to speed up future sales.',
         trailing: 'Step 1 of 2',
         children: [
@@ -395,11 +400,31 @@ class _SaleFormState extends State<SaleForm> {
     if (mounted) setState(() => buyerId = id ?? buyerId);
   }
 
+  Future<void> addHarvest() async {
+    final existingIds = widget.store.harvests.map((h) => h['id']).toSet();
+    final saved = await financeEditor(context, widget.store, 'Harvest');
+    if (!mounted || !saved) return;
+    final added = widget.store.harvests
+        .where((h) => !existingIds.contains(h['id']))
+        .firstOrNull;
+    setState(() {
+      harvestId = added?['id'] as String? ?? harvestId;
+    });
+  }
+
   @override
   Widget build(BuildContext context) => FinanceFormShell(
-        title: 'Log a sale 💰',
+        title: widget.sale == null ? 'Log a sale \u{1F4B0}' : 'Edit sale',
         subtitle: 'Record crop sales to track your farm income.',
-        trailing: 'New Sale',
+        trailing: widget.sale == null ? 'New Sale' : 'Edit Sale',
+        closeButton: true,
+        topPadding: 52,
+        maxWidth: MediaQuery.sizeOf(context).width >= 1200
+            ? 900
+            : MediaQuery.sizeOf(context).width >= 700
+                ? 720
+                : double.infinity,
+        titleFontSize: 28,
         children: [
           FinanceCard(
             color: financeGreen,
@@ -415,12 +440,25 @@ class _SaleFormState extends State<SaleForm> {
                   ),
                 ),
                 const SizedBox(height: 10),
-                Text(
-                  total.isFinite ? money(total) : 'Enter a valid amount',
+                Text.rich(
+                  key: const Key('sale-total'),
+                  TextSpan(
+                    children: [
+                      const TextSpan(
+                        text: 'Rs. ',
+                        style: TextStyle(fontSize: 16),
+                      ),
+                      TextSpan(
+                        text: total.isFinite
+                            ? NumberFormat('#,##0.##').format(total)
+                            : 'Enter a valid amount',
+                      ),
+                    ],
+                  ),
                   style: const TextStyle(
                     color: Colors.white,
                     fontWeight: FontWeight.w800,
-                    fontSize: 36,
+                    fontSize: 40,
                   ),
                 ),
                 const SizedBox(height: 6),
@@ -442,19 +480,26 @@ class _SaleFormState extends State<SaleForm> {
                 children: [
                   financeLabel('Harvest entry'),
                   DropdownButtonFormField<String>(
+                    key: ValueKey('harvest-$harvestId-${widget.store.harvests.length}'),
                     initialValue: harvestId,
                     isExpanded: true,
+                    icon: const Icon(
+                      Icons.expand_more,
+                      size: 18,
+                      color: financeGreen,
+                    ),
                     decoration: financeInput('Choose a harvest'),
                     items: widget.store.harvests
                         .map(
                           (h) => DropdownMenuItem<String>(
                             value: h['id'] as String,
                             child: Text(
-                              '${cropEmoji(h['crop'] as String)} ${h['crop']} • ${widget.store.available(h, excluding: widget.sale?['id'] as String?)} kg available',
+                              '${cropEmoji(h['crop'] as String)} ${h['crop']} • ${NumberFormat('0.##').format(widget.store.available(h, excluding: widget.sale?['id'] as String?))} kg • ${DateFormat('MMM d').format(DateTime.parse(h['date'] as String))}',
                               overflow: TextOverflow.ellipsis,
                               style: const TextStyle(
                                 fontSize: 13,
                                 color: financeInk,
+                                fontWeight: FontWeight.w700,
                               ),
                             ),
                           ),
@@ -463,7 +508,17 @@ class _SaleFormState extends State<SaleForm> {
                     validator: (v) => v == null ? 'Select a harvest' : null,
                     onChanged: (v) => setState(() => harvestId = v),
                   ),
-                  const SizedBox(height: 14),
+                  if (widget.store.harvests.isEmpty)
+                    const Padding(
+                      padding: EdgeInsets.only(top: 8),
+                      child: Text('Add a harvest entry to record your first sale.'),
+                    ),
+                  if (widget.store.harvests.isEmpty) TextButton.icon(
+                    onPressed: saving ? null : addHarvest,
+                    icon: const Icon(Icons.add, color: financeGreen),
+                    label: const Text('Add harvest entry'),
+                  ),
+                  const SizedBox(height: 18),
                   Row(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
@@ -474,6 +529,10 @@ class _SaleFormState extends State<SaleForm> {
                             financeLabel('Weight sold'),
                             TextFormField(
                               controller: weight,
+                              style: const TextStyle(
+                                color: financeInk,
+                                fontWeight: FontWeight.w700,
+                              ),
                               keyboardType:
                                   const TextInputType.numberWithOptions(
                                 decimal: true,
@@ -492,6 +551,10 @@ class _SaleFormState extends State<SaleForm> {
                             financeLabel('Rate'),
                             TextFormField(
                               controller: rate,
+                              style: const TextStyle(
+                                color: financeInk,
+                                fontWeight: FontWeight.w700,
+                              ),
                               keyboardType:
                                   const TextInputType.numberWithOptions(
                                 decimal: true,
@@ -512,14 +575,50 @@ class _SaleFormState extends State<SaleForm> {
                     ),
                     initialValue: buyerId,
                     isExpanded: true,
+                    icon: const Icon(
+                      Icons.expand_more,
+                      size: 18,
+                      color: financeGreen,
+                    ),
                     decoration: financeInput('Select a buyer'),
                     items: widget.store.buyers
                         .map(
                           (b) => DropdownMenuItem<String>(
                             value: b['id'] as String,
-                            child: Text(
-                              b['name'] as String,
-                              overflow: TextOverflow.ellipsis,
+                            child: Row(
+                              children: [
+                                CircleAvatar(
+                                  radius: 14,
+                                  backgroundColor: const Color(0xFF4CD788),
+                                  child: Text(
+                                    (b['name'] as String)
+                                        .trim()
+                                        .split(RegExp(r'\s+'))
+                                        .where((part) => part.isNotEmpty)
+                                        .take(2)
+                                        .map((part) => part.substring(0, 1))
+                                        .join()
+                                        .toUpperCase(),
+                                    style: const TextStyle(
+                                      color: Colors.white,
+                                      fontSize: 10,
+                                      fontWeight: FontWeight.w700,
+                                    ),
+                                  ),
+                                ),
+                                const SizedBox(width: 10),
+                                Expanded(
+                                  child: Text(
+                                    b['name'] as String,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: const TextStyle(
+                                      color: financeInk,
+                                      fontSize: 14,
+                                      fontWeight: FontWeight.w700,
+                                    ),
+                                  ),
+                                ),
+                              ],
                             ),
                           ),
                         )
@@ -527,11 +626,13 @@ class _SaleFormState extends State<SaleForm> {
                     validator: (v) => v == null ? 'Select a buyer' : null,
                     onChanged: (v) => setState(() => buyerId = v),
                   ),
-                  TextButton.icon(
-                    onPressed: saving ? null : addBuyer,
-                    icon: const Icon(Icons.add, size: 16),
-                    label: const Text('Add buyer'),
-                  ),
+                  if (widget.store.buyers.isEmpty)
+                    TextButton.icon(
+                      onPressed: saving ? null : addBuyer,
+                      icon: const Icon(Icons.add, size: 16),
+                      label: const Text('Add buyer'),
+                    ),
+                  const SizedBox(height: 16),
                   Row(
                     children: [
                       Expanded(
@@ -606,30 +707,69 @@ class _SaleFormState extends State<SaleForm> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Wrap(
-                  spacing: 8,
-                  children: ['Paid now', 'Pending', 'Credit']
-                      .map(
-                        (s) => ChoiceChip(
-                          label: Text(s),
-                          selected: status == s,
-                          selectedColor: financeGreen,
-                          labelStyle: TextStyle(
-                            color: status == s ? Colors.white : financeInk,
+                Row(
+                  children: [
+                    for (final s in ['Paid now', 'Pending', 'Credit'])
+                      Expanded(
+                        child: Padding(
+                          padding:
+                              EdgeInsets.only(right: s == 'Credit' ? 0 : 8),
+                          child: SizedBox(
+                            height: 48,
+                            child: Semantics(
+                              selected: status == s,
+                              child: TextButton(
+                                onPressed: saving
+                                    ? null
+                                    : () => setState(() => status = s),
+                                style: TextButton.styleFrom(
+                                  backgroundColor: status == s
+                                      ? financeGreen
+                                      : financeBackground,
+                                  foregroundColor:
+                                      status == s ? Colors.white : financeInk,
+                                  shape: RoundedRectangleBorder(
+                                    borderRadius: BorderRadius.circular(14),
+                                  ),
+                                ),
+                                child: Text(
+                                  s,
+                                  style: const TextStyle(
+                                    fontSize: 12,
+                                    fontWeight: FontWeight.w800,
+                                  ),
+                                ),
+                              ),
+                            ),
                           ),
-                          showCheckmark: false,
-                          onSelected: (_) => setState(() => status = s),
                         ),
-                      )
-                      .toList(),
+                      ),
+                  ],
                 ),
+                const SizedBox(height: 14),
                 financeLabel('Payment method'),
                 DropdownButtonFormField<String>(
                   initialValue: method,
+                  isExpanded: true,
+                  icon: const Icon(
+                    Icons.expand_more,
+                    size: 18,
+                    color: financeGreen,
+                  ),
                   decoration: financeInput('Payment method'),
                   items: ['Cash', 'Bank transfer', 'Card', 'Mobile payment']
                       .map(
-                        (m) => DropdownMenuItem(value: m, child: Text(m)),
+                        (m) => DropdownMenuItem(
+                          value: m,
+                          child: Text(
+                            m == 'Cash' ? '💵 Cash' : m,
+                            style: const TextStyle(
+                              color: financeInk,
+                              fontSize: 14,
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                        ),
                       )
                       .toList(),
                   onChanged: (v) => setState(() => method = v!),
@@ -645,6 +785,7 @@ class _SaleFormState extends State<SaleForm> {
                 TextField(
                   controller: notes,
                   maxLines: 3,
+                  minLines: 3,
                   decoration:
                       financeInput('Buyer asked for Grade A next time...'),
                 ),
@@ -653,28 +794,44 @@ class _SaleFormState extends State<SaleForm> {
           ),
           FinanceCard(
             color: const Color(0xFFE6F5E8),
-            child: Text(
-              '📊  ${status == 'Paid now' ? 'Paid income' : 'Receivables'} will increase by ${money(total.isFinite ? total : 0)} in ${DateFormat('MMMM').format(date)}. Drafts are excluded from reports.',
-              style: const TextStyle(color: financeInk, fontSize: 12),
+            child: Row(
+              children: [
+                const Text('📊', style: TextStyle(fontSize: 22)),
+                const SizedBox(width: 14),
+                Expanded(
+                  child: Text(
+                    'This sale will add ${money(total.isFinite ? total : 0)} to your ${DateFormat('MMMM').format(date)} '
+                    '${status == 'Paid now' ? 'paid income' : 'receivables'} and update your analytics dashboard. Drafts are excluded.',
+                    style: const TextStyle(
+                      color: financeInk,
+                      fontSize: 12,
+                      height: 1.5,
+                    ),
+                  ),
+                ),
+              ],
             ),
           ),
-          Row(
-            children: [
-              Expanded(
-                child: financeButton(
-                  'Save as draft',
-                  saving ? null : () => save(true),
-                  outlined: true,
+          SizedBox(
+            height: 62,
+            child: Row(
+              children: [
+                Expanded(
+                  child: financeButton(
+                    'Save as draft',
+                    saving ? null : () => save(true),
+                    outlined: true,
+                  ),
                 ),
-              ),
-              const SizedBox(width: 10),
-              Expanded(
-                child: financeButton(
-                  saving ? 'Saving...' : 'Save sale',
-                  saving ? null : () => save(false),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: financeButton(
+                    saving ? 'Saving...' : 'Save sale',
+                    saving ? null : () => save(false),
+                  ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         ],
       );

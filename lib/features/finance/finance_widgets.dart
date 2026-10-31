@@ -8,21 +8,30 @@ const financeMuted = Color(0xFF929CAF);
 
 /// Uses the parent panel's available width, including when embedded in Home.
 class FinanceResponsiveGrid extends StatelessWidget {
-  const FinanceResponsiveGrid(
-      {required this.children, super.key, this.metrics = false});
+  const FinanceResponsiveGrid({
+    required this.children,
+    super.key,
+    this.metrics = false,
+  });
   final List<Widget> children;
   final bool metrics;
   @override
-  Widget build(BuildContext context) =>
-      LayoutBuilder(builder: (context, constraints) {
-        final columns = metrics
-            ? (constraints.maxWidth >= 900 ? 4 : 2)
-            : (constraints.maxWidth >= 800 ? 2 : 1);
-        final width = (constraints.maxWidth - (columns - 1) * 16) / columns;
-        return Wrap(spacing: 16, runSpacing: 4, children: [
-          for (final child in children) SizedBox(width: width, child: child),
-        ]);
-      });
+  Widget build(BuildContext context) => LayoutBuilder(
+        builder: (context, constraints) {
+          final columns = metrics
+              ? (constraints.maxWidth >= 900 ? 4 : 2)
+              : (constraints.maxWidth >= 800 ? 2 : 1);
+          final width = (constraints.maxWidth - (columns - 1) * 16) / columns;
+          return Wrap(
+            spacing: 16,
+            runSpacing: 4,
+            children: [
+              for (final child in children)
+                SizedBox(width: width, child: child),
+            ],
+          );
+        },
+      );
 }
 
 String money(num value) => 'Rs. ${NumberFormat('#,##0.##').format(value)}';
@@ -44,10 +53,14 @@ class FinanceCard extends StatelessWidget {
     super.key,
     this.color = Colors.white,
     this.padding = 20,
+    this.radius = 28,
+    this.borderColor,
   });
   final Widget child;
   final Color color;
   final double padding;
+  final double radius;
+  final Color? borderColor;
   @override
   Widget build(BuildContext context) => Container(
         width: double.infinity,
@@ -55,7 +68,8 @@ class FinanceCard extends StatelessWidget {
         padding: EdgeInsets.all(padding),
         decoration: BoxDecoration(
           color: color,
-          borderRadius: BorderRadius.circular(28),
+          borderRadius: BorderRadius.circular(radius),
+          border: borderColor == null ? null : Border.all(color: borderColor!),
           boxShadow: [
             BoxShadow(
               color: financeInk.withValues(alpha: .045),
@@ -130,12 +144,14 @@ Widget financeButton(
                     const SizedBox(width: 8),
                   ],
                   Flexible(
-                      child: FittedBox(
-                          fit: BoxFit.scaleDown,
-                          child: Text(
-                            label,
-                            style: const TextStyle(fontWeight: FontWeight.w800),
-                          ))),
+                    child: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Text(
+                        label,
+                        style: const TextStyle(fontWeight: FontWeight.w800),
+                      ),
+                    ),
+                  ),
                 ],
               ),
             ),
@@ -230,17 +246,19 @@ class FinanceBars extends StatelessWidget {
                         ),
                         const SizedBox(height: 10),
                         SizedBox(
-                            height: 14,
-                            width: double.infinity,
-                            child: FittedBox(
-                                fit: BoxFit.scaleDown,
-                                child: Text(
-                                  labels[i],
-                                  style: const TextStyle(
-                                    fontSize: 10,
-                                    color: financeMuted,
-                                  ),
-                                ))),
+                          height: 14,
+                          width: double.infinity,
+                          child: FittedBox(
+                            fit: BoxFit.scaleDown,
+                            child: Text(
+                              labels[i],
+                              style: const TextStyle(
+                                fontSize: 10,
+                                color: financeMuted,
+                              ),
+                            ),
+                          ),
+                        ),
                       ],
                     ),
                   ),
@@ -263,14 +281,26 @@ class FinanceFormShell extends StatelessWidget {
     required this.children,
     super.key,
     this.trailing = '',
+    this.closeButton = false,
+    this.topPadding = 22,
+    this.maxWidth = 520,
+    this.titleFontSize = 24,
   });
   final String title, subtitle, trailing;
   final List<Widget> children;
+  final bool closeButton;
+  final double topPadding;
+  final double maxWidth;
+  final double titleFontSize;
   @override
   Widget build(BuildContext context) => Theme(
         data: Theme.of(context).copyWith(
           scaffoldBackgroundColor: financeBackground,
           colorScheme: ColorScheme.fromSeed(seedColor: financeGreen),
+          textTheme: Theme.of(context).textTheme.apply(
+                bodyColor: financeInk,
+                displayColor: financeInk,
+              ),
           chipTheme: Theme.of(context)
               .chipTheme
               .copyWith(shape: const StadiumBorder()),
@@ -281,7 +311,8 @@ class FinanceFormShell extends StatelessWidget {
               minimumSize: const Size(double.infinity, 54),
               side: const BorderSide(color: Color(0xFFD1F8DD)),
               shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(18)),
+                borderRadius: BorderRadius.circular(18),
+              ),
             ),
           ),
         ),
@@ -290,9 +321,15 @@ class FinanceFormShell extends StatelessWidget {
             child: Align(
               alignment: Alignment.topCenter,
               child: ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: 520),
+                constraints: BoxConstraints(maxWidth: maxWidth),
                 child: SingleChildScrollView(
-                  padding: const EdgeInsets.all(22),
+                  keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+                  padding: EdgeInsets.fromLTRB(
+                    MediaQuery.sizeOf(context).width < 380 ? 12 : 22,
+                    MediaQuery.sizeOf(context).height < 750 ? 20 : topPadding,
+                    MediaQuery.sizeOf(context).width < 380 ? 12 : 22,
+                    22,
+                  ),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
@@ -305,7 +342,8 @@ class FinanceFormShell extends StatelessWidget {
                               foregroundColor: financeGreen,
                             ),
                             onPressed: () => Navigator.pop(context),
-                            icon: const Icon(Icons.arrow_back),
+                            tooltip: closeButton ? 'Close' : 'Back',
+                            icon: Icon(closeButton ? Icons.close : Icons.arrow_back),
                           ),
                           Text(
                             trailing,
@@ -320,9 +358,9 @@ class FinanceFormShell extends StatelessWidget {
                       const SizedBox(height: 24),
                       Text(
                         title,
-                        style: const TextStyle(
+                        style: TextStyle(
                           color: financeInk,
-                          fontSize: 28,
+                          fontSize: titleFontSize,
                           fontWeight: FontWeight.w800,
                         ),
                       ),

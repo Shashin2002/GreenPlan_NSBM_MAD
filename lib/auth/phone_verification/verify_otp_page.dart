@@ -3,11 +3,14 @@ import 'package:flutter/material.dart';
 import 'package:smart_gebere/auth/phone_verification/phone_verification.dart';
 import 'package:smart_gebere/features/chamoth/presentation/widgets/green_plan_auth_scaffold.dart';
 import 'package:smart_gebere/features/chamoth/presentation/widgets/green_plan_primary_button.dart';
-import 'package:smart_gebere/l10n/localized_text.dart';
 
 class VerifyOtpPage extends StatefulWidget {
-  const VerifyOtpPage(
-      {required this.phoneNumber, super.key, this.gateway, this.onVerified});
+  const VerifyOtpPage({
+    required this.phoneNumber,
+    super.key,
+    this.gateway,
+    this.onVerified,
+  });
   final String phoneNumber;
   final PhoneVerificationGateway? gateway;
   final VoidCallback? onVerified;
@@ -58,22 +61,24 @@ class _VerifyOtpPageState extends State<VerifyOtpPage> {
     });
     try {
       await _gateway.start(
-          // Signup/Profile now pass an already validated E.164 value. Keep
-          // legacy Sri Lankan local input support for the existing profile UI.
-          phoneNumber: widget.phoneNumber.trim().startsWith('+')
-              ? widget.phoneNumber.trim()
-              : normalizeSriLankanPhone(widget.phoneNumber),
-          onCodeSent: () {
-            if (mounted)
-              setState(() {
-                _sent = true;
-                _beginCooldown();
-              });
-          },
-          onFailure: (error) {
-            if (mounted) setState(() => _error = error.message);
-          },
-          onVerified: _complete);
+        // Signup/Profile now pass an already validated E.164 value. Keep
+        // legacy Sri Lankan local input support for the existing profile UI.
+        phoneNumber: widget.phoneNumber.trim().startsWith('+')
+            ? widget.phoneNumber.trim()
+            : normalizeSriLankanPhone(widget.phoneNumber),
+        onCodeSent: () {
+          if (mounted) {
+            setState(() {
+              _sent = true;
+              _beginCooldown();
+            });
+          }
+        },
+        onFailure: (error) {
+          if (mounted) setState(() => _error = error.message);
+        },
+        onVerified: _complete,
+      );
     } on PhoneVerificationException catch (e) {
       if (mounted) setState(() => _error = e.message);
     }
@@ -121,72 +126,91 @@ class _VerifyOtpPageState extends State<VerifyOtpPage> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Align(
-                alignment: Alignment.centerLeft,
-                child: IconButton(
-                    tooltip: localizedText(context, 'Back', 'பின்செல்'),
-                    onPressed: () => Navigator.maybePop(context),
-                    icon: const Icon(Icons.arrow_back_rounded))),
+              alignment: Alignment.centerLeft,
+              child: IconButton(
+                tooltip: 'Back',
+                onPressed: () => Navigator.maybePop(context),
+                icon: const Icon(Icons.arrow_back_rounded),
+              ),
+            ),
             const SizedBox(height: 16),
             const Icon(Icons.sms_outlined, size: 48, color: Color(0xFF1F5D3B)),
             const SizedBox(height: 16),
-            Text(localizedText(context, 'Verify your phone', 'உங்கள் தொலைபேசியைச் சரிபார்க்கவும்'),
-                textAlign: TextAlign.center,
-                style: Theme.of(context).textTheme.headlineSmall?.copyWith(
+            Text(
+              'Verify your phone',
+              textAlign: TextAlign.center,
+              style: Theme.of(context).textTheme.headlineSmall?.copyWith(
                     color: const Color(0xFF163625),
-                    fontWeight: FontWeight.w700)),
+                    fontWeight: FontWeight.w700,
+                  ),
+            ),
+            const SizedBox(height: 8),
+            const Text(
+              'Enter the verification code sent to your mobile number.',
+              textAlign: TextAlign.center,
+            ),
             const SizedBox(height: 8),
             Text(
-                localizedText(context, 'Enter the verification code sent to your mobile number.', 'உங்கள் கைப்பேசி எண்ணுக்கு அனுப்பப்பட்ட சரிபார்ப்புக் குறியீட்டை உள்ளிடவும்.'),
-                textAlign: TextAlign.center),
-            const SizedBox(height: 8),
-            Text(_masked,
-                textAlign: TextAlign.center,
-                style: const TextStyle(fontWeight: FontWeight.w700)),
+              _masked,
+              textAlign: TextAlign.center,
+              style: const TextStyle(fontWeight: FontWeight.w700),
+            ),
             const SizedBox(height: 28),
             Semantics(
               label: 'Six digit verification code',
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: List.generate(
-                    6,
-                    (i) => SizedBox(
-                          width: 42,
-                          child: TextField(
-                            controller: _controllers[i],
-                            focusNode: _focus[i],
-                            maxLength: 1,
-                            textAlign: TextAlign.center,
-                            keyboardType: TextInputType.number,
-                            decoration: const InputDecoration(counterText: ''),
-                            onChanged: (value) {
-                              if (value.length == 1 && i < 5)
-                                _focus[i + 1].requestFocus();
-                              if (value.isEmpty && i > 0)
-                                _focus[i - 1].requestFocus();
-                              setState(() {});
-                            },
-                          ),
-                        )),
+                  6,
+                  (i) => SizedBox(
+                    width: 42,
+                    child: TextField(
+                      controller: _controllers[i],
+                      focusNode: _focus[i],
+                      maxLength: 1,
+                      textAlign: TextAlign.center,
+                      keyboardType: TextInputType.number,
+                      decoration: const InputDecoration(counterText: ''),
+                      onChanged: (value) {
+                        if (value.length == 1 && i < 5) {
+                          _focus[i + 1].requestFocus();
+                        }
+                        if (value.isEmpty && i > 0) {
+                          _focus[i - 1].requestFocus();
+                        }
+                        setState(() {});
+                      },
+                    ),
+                  ),
+                ),
               ),
             ),
             const SizedBox(height: 20),
             if (_error != null)
-              Text(_error!,
-                  textAlign: TextAlign.center,
-                  style: const TextStyle(color: Colors.red)),
+              Text(
+                _error!,
+                textAlign: TextAlign.center,
+                style: const TextStyle(color: Colors.red),
+              ),
             GreenPlanPrimaryButton(
-                label: _verifying ? localizedText(context, 'Verifying…', 'சரிபார்க்கிறது…') : localizedText(context, 'Verify', 'சரிபார்க்கவும்'),
-                onPressed:
-                    _sent && _code.length == 6 && !_verifying ? _verify : null),
+              label: _verifying ? 'Verifying…' : 'Verify',
+              onPressed:
+                  _sent && _code.length == 6 && !_verifying ? _verify : null,
+            ),
             const SizedBox(height: 12),
             TextButton(
-                onPressed: _remaining == 0 && !_verifying ? _start : null,
-                child: Text(_remaining == 0
-                    ? localizedText(context, 'Resend code', 'குறியீட்டை மீண்டும் அனுப்பவும்')
-                    : localizedText(context, 'Resend code in $_remaining s', '$_remaining வினாடிகளில் குறியீட்டை மீண்டும் அனுப்பவும்'))),
+              onPressed: _remaining == 0 && !_verifying ? _start : null,
+              child: Text(
+                _remaining == 0
+                    ? 'Resend code'
+                    : 'Resend code in $_remaining s',
+              ),
+            ),
             const SizedBox(height: 12),
-            Text(localizedText(context, 'For your security, never share this code with anyone.', 'உங்கள் பாதுகாப்பிற்காக, இந்தக் குறியீட்டை யாரிடமும் பகிர வேண்டாம்.'),
-                textAlign: TextAlign.center),
+            const Text(
+              'For your security, never share this code with anyone.',
+              textAlign: TextAlign.center,
+            ),
           ],
         ),
       );

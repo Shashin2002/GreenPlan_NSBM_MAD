@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:smart_gebere/task_management/list_suggestion.dart';
-import 'package:smart_gebere/l10n/localized_text.dart';
 
 class AgriculturePage extends StatefulWidget {
   const AgriculturePage({super.key});
@@ -95,8 +94,8 @@ class _AgriculturePageState extends State<AgriculturePage> {
               ),
             ),
             const SizedBox(height: 20),
-            Text(
-              localizedText(context, "Let's Innovate Our Agriculture!", 'நமது விவசாயத்தை புதுமைப்படுத்துவோம்!'),
+            const Text(
+              "Let's Innovate Our Agriculture!",
               style: TextStyle(
                 fontSize: 26,
                 fontWeight: FontWeight.bold,
@@ -105,8 +104,8 @@ class _AgriculturePageState extends State<AgriculturePage> {
               textAlign: TextAlign.center,
             ),
             const SizedBox(height: 10),
-            Text(
-              localizedText(context, 'Embrace modern farming techniques and improve productivity.', 'நவீன விவசாய முறைகளைப் பயன்படுத்தி உற்பத்தித்திறனை மேம்படுத்துங்கள்.'),
+            const Text(
+              'Embrace modern farming techniques and improve productivity.',
               style: TextStyle(
                 fontSize: 16,
                 color: Colors.black87,
@@ -134,8 +133,8 @@ class _AgriculturePageState extends State<AgriculturePage> {
                   ), // CropListPage
                 );
               },
-              child: Text(
-                localizedText(context, 'Continue', 'தொடரவும்'),
+              child: const Text(
+                'Continue',
                 style: TextStyle(fontSize: 18),
               ),
             ),
@@ -155,9 +154,9 @@ class _AgriculturePageState extends State<AgriculturePage> {
                   context: context,
                   builder: (BuildContext context) {
                     return AlertDialog(
-                      title: Text(localizedText(context, 'Detailed Information', 'விரிவான தகவல்')),
-                      content: Text(
-                        localizedText(context, 'Discover the benefits of precision farming, crop rotation, and sustainable practices for better yields.', 'சிறந்த விளைச்சலுக்காக துல்லிய விவசாயம், பயிர் சுழற்சி மற்றும் நிலையான விவசாய முறைகளின் நன்மைகளை அறிந்துகொள்ளுங்கள்.'),
+                      title: const Text('Detailed Information'),
+                      content: const Text(
+                        'Discover the benefits of precision farming, crop rotation, and sustainable practices for better yields.',
                       ),
                       actions: <Widget>[
                         TextButton(

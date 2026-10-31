@@ -572,13 +572,13 @@ Please respond in **$language**.
               }
             },
             itemBuilder: (context) => [
-              PopupMenuItem<String>(
+              const PopupMenuItem(
                 value: 'tips',
                 child: Row(
                   children: [
-                    const Icon(Icons.lightbulb_outline, color: Colors.amber),
-                    const SizedBox(width: 8),
-                    const Text('Tips for Better Diagnosis'),
+                    Icon(Icons.lightbulb_outline, color: Colors.amber),
+                    SizedBox(width: 8),
+                    Text('Tips for Better Diagnosis'),
                   ],
                 ),
               ),

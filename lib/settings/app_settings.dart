@@ -4,7 +4,6 @@ import 'package:smart_gebere/settings/locale_store.dart';
 class AppSettings extends ChangeNotifier {
   AppSettings({Locale? initialLocale})
       : _locale = initialLocale ?? const Locale('en');
-
   Locale _locale;
   Locale get locale => _locale;
 
@@ -26,7 +25,7 @@ class AppSettings extends ChangeNotifier {
       final store = getLocaleStore();
       await store.writeLocaleCode(normalizeLocaleCode(locale.languageCode));
     } catch (_) {
-      // Ignore storage errors; locale will still work for the current session.
+      // ignore storage errors; locale will still work for the current session
     }
   }
 
@@ -38,8 +37,6 @@ class AppSettings extends ChangeNotifier {
         return 'Amharic';
       case 'om':
         return 'Afaan Oromo';
-      case 'ta':
-        return 'Tamil';
       default:
         return 'English';
     }

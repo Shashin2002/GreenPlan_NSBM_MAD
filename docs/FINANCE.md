@@ -38,8 +38,7 @@ an existing ledger. Clear demo before entering real records.
   crop rankings, local insights and PDF export.
 - Editable cost assumptions, projected revenue, five-month profit forecast,
   observed plant/loss/health values, payment reminders and a PDF cost plan.
-- Manual entry of harvests and expenses. **Import farm records** imports the
-  current account's locally cached kg harvests and LKR costs, avoiding duplicates.
+- Manual entry of harvests and expenses.
 
 ## Data and integration boundaries
 

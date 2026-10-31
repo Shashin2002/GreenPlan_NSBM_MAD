@@ -8,12 +8,12 @@ class KnowledgeArticle {
     required this.contentTa,
     required this.category,
     required this.tags,
+    required this.createdAt,
+    required this.updatedAt,
     this.imageUrl,
     this.videoUrl,
     this.viewCount = 0,
     this.isFeatured = false,
-    required this.createdAt,
-    required this.updatedAt,
   });
 
   factory KnowledgeArticle.fromJson(Map<String, dynamic> json) {
@@ -50,22 +50,12 @@ class KnowledgeArticle {
 
   /// Get title by language code
   String getTitle(String languageCode) {
-    switch (languageCode) {
-      case 'ta':
-        return titleTa.isNotEmpty ? titleTa : titleEn;
-      default:
-        return titleEn;
-    }
+    return titleEn;
   }
 
   /// Get content by language code
   String getContent(String languageCode) {
-    switch (languageCode) {
-      case 'ta':
-        return contentTa.isNotEmpty ? contentTa : contentEn;
-      default:
-        return contentEn;
-    }
+    return contentEn;
   }
 
   Map<String, dynamic> toJson() {

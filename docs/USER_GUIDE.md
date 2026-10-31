@@ -113,7 +113,6 @@ Your upcoming farming tasks:
 Tap the **☰ menu** button to access:
 - Farm Profile
 - Weather Advisor
-- Farm Records
 - Knowledge Base
 - AI Crop Doctor
 - Yield Prediction

@@ -122,15 +122,9 @@ A comprehensive list of all features available in Smart Gebere.
 | Soil Health | Improve soil | ✅ |
 | Search | Find specific topics | 🔜 Planned |
 
-### 12. Farm Records 📝
+### 12. Farm Records
 
-| Feature | Description | Status |
-|---------|-------------|--------|
-| Planting Records | Track what was planted | ✅ |
-| Harvest Records | Track yields | ✅ |
-| Input Records | Seeds, fertilizer, etc. | ✅ |
-| Add New Records | Create entries | ✅ |
-| Export Records | Download data | 🔜 Planned |
+Farm Records has been removed from the mobile app.
 
 ### 13. Farmer Profile 👤
 

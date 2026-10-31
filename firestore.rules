@@ -17,6 +17,31 @@ service cloud.firestore {
     // Recommended normalized collections (for future refactors)
     match /users/{uid} {
       allow read, write: if isOwner(uid);
+
+      // Preparation recipes only. No inventory or application records.
+      match /fertilizer_recipes/{recipeId} {
+        function validRecipe() {
+          let data = request.resource.data;
+          return data.keys().hasAll(['product', 'plantCount', 'waterPerPlantMl',
+              'concentrationGramsPerLitre', 'tankCapacityLitres', 'savedAt'])
+            && data.keys().hasOnly(['product', 'plantCount', 'waterPerPlantMl',
+              'concentrationGramsPerLitre', 'tankCapacityLitres', 'savedAt'])
+            && data.product in ['npk202020', 'calciumNitrate', 'potassiumSulfate']
+            && data.plantCount is int && data.plantCount > 0
+            && data.waterPerPlantMl is number && data.waterPerPlantMl > 0
+            && data.waterPerPlantMl - data.waterPerPlantMl == 0
+            && data.concentrationGramsPerLitre is number
+            && data.concentrationGramsPerLitre >= 0.5
+            && data.concentrationGramsPerLitre <= 4
+            && data.tankCapacityLitres is number && data.tankCapacityLitres > 0
+            && data.tankCapacityLitres - data.tankCapacityLitres == 0
+            && data.savedAt is timestamp && data.savedAt == request.time;
+        }
+        allow read: if isOwner(uid);
+        allow create: if isOwner(uid) && validRecipe();
+        allow delete: if isOwner(uid);
+        allow update: if false;
+      }
     }
 
     // Farmer/crop data (some screens read from here today)

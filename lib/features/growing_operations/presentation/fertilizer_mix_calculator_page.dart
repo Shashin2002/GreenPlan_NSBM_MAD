@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -7,6 +9,7 @@ import '../domain/fertilizer_mix_calculation.dart';
 import '../domain/fertilizer_recipe.dart';
 import '../domain/fertilizer_recipe_repository.dart';
 import 'fertilizer_mix_checklist_page.dart';
+import 'saved_fertilizer_recipes_page.dart';
 
 const _background = Color(0xFFF1F8E9);
 const _greenDark = Color(0xFF1B5E20);
@@ -14,7 +17,7 @@ const _green = Color(0xFF2E7D32);
 const _greenLight = Color(0xFF43A047);
 const _greenTint = Color(0xFFE8F5E9);
 const _text = Color(0xFF24352A);
-const _muted = Color(0xFF718078);
+const _muted = Color(0xFF52665A);
 const _border = Color(0xFFDDEBDD);
 const _amber = Color(0xFFFFF5DE);
 const _amberText = Color(0xFF795B20);
@@ -51,11 +54,33 @@ class _FertilizerMixCalculatorPageState
   double _concentration = 2;
   bool _showValidation = false;
   bool _isSaving = false;
+  bool _sessionActive = true;
+  StreamSubscription<String?>? _authSubscription;
 
   @override
   void initState() {
     super.initState();
 
+    final repository = widget.recipeRepository;
+    if (repository is FertilizerRecipeLibrary) {
+      _sessionActive = repository.isCurrentOwner;
+      _authSubscription = repository.authChanges.listen((uid) {
+        if (uid != repository.ownerUid && mounted) {
+          final route = ModalRoute.of(context);
+          Navigator.of(context)
+              .popUntil((candidate) => candidate == route || candidate.isFirst);
+          ScaffoldMessenger.of(context).hideCurrentSnackBar();
+          setState(() {
+            _sessionActive = false;
+            _plantsController.clear();
+            _waterPerPlantController.clear();
+            _tankCapacityController.clear();
+            _selectedProduct = FertilizerProduct.npk202020;
+            _concentration = 2;
+          });
+        }
+      });
+    }
     final initial = widget.initialValues;
 
     _plantsController = TextEditingController(
@@ -79,6 +104,7 @@ class _FertilizerMixCalculatorPageState
 
   @override
   void dispose() {
+    _authSubscription?.cancel();
     _plantsController.dispose();
     _waterPerPlantController.dispose();
     _tankCapacityController.dispose();
@@ -117,7 +143,7 @@ class _FertilizerMixCalculatorPageState
 
   Future<void> _saveRecipe() async {
     final repository = widget.recipeRepository;
-    if (repository == null || _isSaving) return;
+    if (repository == null || _isSaving || !_sessionActive) return;
 
     setState(() => _showValidation = true);
 
@@ -141,15 +167,15 @@ class _FertilizerMixCalculatorPageState
 
       await repository.save(recipe);
 
-      if (!mounted) return;
+      if (!mounted || !_sessionActive) return;
 
       _showMessage(
         widget.isDevelopmentPreview
             ? 'Recipe saved in this demo session.'
-            : 'Recipe saved.',
+            : 'Recipe saved to cloud.',
       );
     } on Object {
-      if (!mounted) return;
+      if (!mounted || !_sessionActive) return;
 
       _showMessage(
         'Could not save the recipe. Please try again.',
@@ -181,6 +207,32 @@ class _FertilizerMixCalculatorPageState
     );
   }
 
+  Future<void> _openSavedRecipes() async {
+    final library = widget.recipeRepository;
+    if (library is! FertilizerRecipeLibrary || !_sessionActive) return;
+    final recipe = await Navigator.of(context).push<FertilizerRecipe>(
+      MaterialPageRoute<FertilizerRecipe>(
+        builder: (_) => SavedFertilizerRecipesPage(library: library),
+      ),
+    );
+    if (!mounted ||
+        !_sessionActive ||
+        !library.isCurrentOwner ||
+        recipe == null) {
+      return;
+    }
+    setState(() {
+      _plantsController.text = recipe.parameters.plantCount.toString();
+      _waterPerPlantController.text =
+          _inputNumber(recipe.parameters.waterPerPlantMl);
+      _tankCapacityController.text =
+          _inputNumber(recipe.parameters.tankCapacityLitres);
+      _selectedProduct = recipe.product;
+      _concentration = recipe.parameters.concentrationGramsPerLitre;
+      _showValidation = false;
+    });
+  }
+
   void _showMessage(String message, {bool isError = false}) {
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
@@ -201,6 +253,19 @@ class _FertilizerMixCalculatorPageState
 
   @override
   Widget build(BuildContext context) {
+    if (!_sessionActive) {
+      return Scaffold(
+        appBar: AppBar(title: const Text('Mix Calculator')),
+        body: const Center(
+          child: Padding(
+            padding: EdgeInsets.all(24),
+            child: Text(
+              'Your account changed. Return to Home and open the calculator again.',
+            ),
+          ),
+        ),
+      );
+    }
     final calculation = _calculation;
 
     return Scaffold(
@@ -210,7 +275,8 @@ class _FertilizerMixCalculatorPageState
         foregroundColor: Colors.white,
         surfaceTintColor: Colors.transparent,
         elevation: 0,
-        toolbarHeight: 76,
+        toolbarHeight:
+            MediaQuery.textScalerOf(context).scale(16) > 22 ? 128 : 76,
         titleSpacing: Navigator.of(context).canPop() ? 0 : 20,
         title: Row(
           children: [
@@ -294,7 +360,21 @@ class _FertilizerMixCalculatorPageState
                             const SizedBox(height: 20),
                             _buildMixingSteps(calculation),
                             const SizedBox(height: 20),
-                            _buildActions(),
+                            _WhiteCard(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.stretch,
+                                children: [
+                                  const _SectionHeading(
+                                    icon: Icons.bookmarks_outlined,
+                                    title: 'Keep or prepare this mix',
+                                    subtitle:
+                                        'Save your inputs for next time, or open the preparation checklist.',
+                                  ),
+                                  const SizedBox(height: 20),
+                                  _buildActions(),
+                                ],
+                              ),
+                            ),
                             const SizedBox(height: 14),
                             const Text(
                               'Saving a recipe or opening the checklist '
@@ -728,13 +808,18 @@ class _FertilizerMixCalculatorPageState
           const Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text(
-                '0.5 g/L',
-                style: TextStyle(color: _muted, fontSize: 12),
+              Expanded(
+                child: Text(
+                  '0.5 g/L',
+                  style: TextStyle(color: _muted, fontSize: 12),
+                ),
               ),
-              Text(
-                '4.0 g/L',
-                style: TextStyle(color: _muted, fontSize: 12),
+              Expanded(
+                child: Text(
+                  '4.0 g/L',
+                  textAlign: TextAlign.end,
+                  style: TextStyle(color: _muted, fontSize: 12),
+                ),
               ),
             ],
           ),
@@ -958,8 +1043,8 @@ class _FertilizerMixCalculatorPageState
                   ),
                 )
               : const Icon(Icons.bookmark_add_outlined, size: 20),
-          label: const Text(
-            'Save recipe',
+          label: Text(
+            _isSaving ? 'Saving...' : 'Save recipe',
             textAlign: TextAlign.center,
           ),
           style: OutlinedButton.styleFrom(
@@ -1032,6 +1117,30 @@ class _FertilizerMixCalculatorPageState
                   Expanded(child: startButton),
                 ],
               ),
+            if (_isSaving) ...[
+              const SizedBox(height: 12),
+              Text(
+                widget.isDevelopmentPreview
+                    ? 'Saving recipe...'
+                    : 'Waiting for cloud confirmation. If offline, Firestore queues this write. '
+                        'Keep this page open to see the result; Saved recipes shows pending writes.',
+                style: const TextStyle(color: _muted, height: 1.5),
+              ),
+            ],
+            if (widget.recipeRepository is FertilizerRecipeLibrary) ...[
+              const SizedBox(height: 12),
+              OutlinedButton.icon(
+                key: const Key('saved-recipes-button'),
+                onPressed: _openSavedRecipes,
+                icon: const Icon(Icons.bookmarks_outlined),
+                label: const Text('Saved recipes'),
+                style: OutlinedButton.styleFrom(
+                  foregroundColor: _greenDark,
+                  minimumSize: const Size(0, 52),
+                  padding: const EdgeInsets.all(16),
+                ),
+              ),
+            ],
             if (widget.recipeRepository == null) ...[
               const SizedBox(height: 12),
               const Text(

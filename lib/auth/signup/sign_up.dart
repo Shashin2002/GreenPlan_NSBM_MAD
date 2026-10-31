@@ -1,14 +1,14 @@
-import 'package:firebase_auth/firebase_auth.dart';
 import 'package:country_picker/country_picker.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:smart_gebere/auth/login/login.dart';
 import 'package:smart_gebere/auth/signup/registration_service.dart';
 import 'package:smart_gebere/auth/verification/signup_verification_page.dart';
-import 'package:smart_gebere/features/phone/country_phone.dart';
 import 'package:smart_gebere/features/chamoth/presentation/widgets/green_plan_auth_scaffold.dart';
 import 'package:smart_gebere/features/chamoth/presentation/widgets/green_plan_logo.dart';
+import 'package:smart_gebere/features/phone/country_phone.dart';
 
 class SignupPage extends StatefulWidget {
   const SignupPage({super.key, this.registrationService});

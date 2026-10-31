@@ -4,9 +4,12 @@ import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hive/hive.dart';
+import 'package:provider/provider.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:smart_gebere/auth/login/login.dart';
 import 'package:smart_gebere/auth/signup/sign_up.dart';
 import 'package:smart_gebere/l10n/app_localizations.dart';
+import 'package:smart_gebere/settings/app_settings.dart';
 import 'package:smart_gebere/splash/splash_screen.dart';
 
 void main() {
@@ -18,23 +21,34 @@ void main() {
     await Hive.openBox<String>('user_prefs');
   });
 
+  setUp(() {
+    SharedPreferences.setMockInitialValues({});
+  });
+
   tearDownAll(() async {
     await Hive.close();
     await hiveDirectory.delete(recursive: true);
   });
 
-  Widget buildSubject({VoidCallback? onGetStarted, VoidCallback? onLogIn}) {
-    return MaterialApp(
-      supportedLocales: AppLocalizations.supportedLocales,
-      localizationsDelegates: const [
-        AppLocalizations.delegate,
-        GlobalMaterialLocalizations.delegate,
-        GlobalWidgetsLocalizations.delegate,
-        GlobalCupertinoLocalizations.delegate,
-      ],
-      home: SplashScreen(
-        onGetStarted: onGetStarted,
-        onLogIn: onLogIn,
+  Widget buildSubject({
+    VoidCallback? onGetStarted,
+    VoidCallback? onLogIn,
+    AppSettings? settings,
+  }) {
+    return ChangeNotifierProvider.value(
+      value: settings ?? AppSettings(),
+      child: MaterialApp(
+        supportedLocales: AppLocalizations.supportedLocales,
+        localizationsDelegates: const [
+          AppLocalizations.delegate,
+          GlobalMaterialLocalizations.delegate,
+          GlobalWidgetsLocalizations.delegate,
+          GlobalCupertinoLocalizations.delegate,
+        ],
+        home: SplashScreen(
+          onGetStarted: onGetStarted,
+          onLogIn: onLogIn,
+        ),
       ),
     );
   }
@@ -95,10 +109,37 @@ void main() {
     expect(find.byType(LoginPage), findsOneWidget);
   });
 
-  testWidgets('shows Sinhala as a supported language', (tester) async {
-    await tester.pumpWidget(buildSubject());
-    const sinhala = 'Sinhala';
-    expect(find.text(sinhala), findsOneWidget);
+  testWidgets('selecting Sinhala updates the app locale and active styling',
+      (tester) async {
+    final settings = AppSettings();
+    await tester.pumpWidget(buildSubject(settings: settings));
+
+    expect(find.text('සිංහල'), findsOneWidget);
+    expect(find.text('English'), findsOneWidget);
+    expect(find.text('Amharic'), findsNothing);
+    expect(find.text('Afaan Oromo'), findsNothing);
+    await tapWhenVisible(tester, find.text('සිංහල'));
+    await tester.pumpAndSettle();
+
+    expect(settings.locale, const Locale('si', 'LK'));
+    final pill = tester.widget<Container>(find
+        .ancestor(
+          of: find.text('සිංහල'),
+          matching: find.byType(Container),
+        )
+        .first);
+    expect((pill.decoration! as BoxDecoration).color, const Color(0xFF1F5D3B));
+  });
+
+  testWidgets('English welcome button selects the English locale',
+      (tester) async {
+    final settings = AppSettings(initialLocale: const Locale('si', 'LK'));
+    await tester.pumpWidget(buildSubject(settings: settings));
+
+    await tapWhenVisible(tester, find.text('English'));
+    await tester.pumpAndSettle();
+
+    expect(settings.locale, const Locale('en'));
   });
 
   testWidgets('does not overflow across supported viewport sizes',

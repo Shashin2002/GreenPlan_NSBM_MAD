@@ -1,14 +1,15 @@
 // GreenPlan's canonical splash screen.
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:smart_gebere/auth/signup/sign_up.dart';
-import 'package:smart_gebere/l10n/app_localizations.dart';
-
+import 'package:provider/provider.dart';
 import 'package:smart_gebere/auth/login/login.dart';
+import 'package:smart_gebere/auth/signup/sign_up.dart';
 import 'package:smart_gebere/features/chamoth/presentation/widgets/green_plan_auth_scaffold.dart';
 import 'package:smart_gebere/features/chamoth/presentation/widgets/green_plan_benefit_card.dart';
 import 'package:smart_gebere/features/chamoth/presentation/widgets/green_plan_logo.dart';
 import 'package:smart_gebere/features/chamoth/presentation/widgets/green_plan_primary_button.dart';
+import 'package:smart_gebere/l10n/app_localizations.dart';
+import 'package:smart_gebere/settings/app_settings.dart';
 
 class SplashScreen extends StatelessWidget {
   const SplashScreen({
@@ -23,6 +24,7 @@ class SplashScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
+    final selectedLanguage = context.watch<AppSettings>().locale.languageCode;
     return GreenPlanAuthScaffold(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -87,16 +89,22 @@ class SplashScreen extends StatelessWidget {
           const SizedBox(height: 28),
           Semantics(
             label:
-                '${l10n.language}: ${l10n.languageEnglish}, ${l10n.languageAmharic}, ${l10n.languageAfanOromo}, ${l10n.languageSinhala}',
+                '${l10n.language}: ${l10n.languageEnglish}, ${l10n.languageSinhala}',
             child: Wrap(
               alignment: WrapAlignment.center,
               spacing: 8,
               runSpacing: 8,
               children: [
-                _LanguagePill(label: l10n.languageEnglish, selected: true),
-                _LanguagePill(label: l10n.languageAmharic),
-                _LanguagePill(label: l10n.languageAfanOromo),
-                _LanguagePill(label: l10n.languageSinhala),
+                _LanguagePill(
+                  label: l10n.languageEnglish,
+                  selected: selectedLanguage == 'en',
+                  onTap: () => _selectLanguage(context, 'en'),
+                ),
+                _LanguagePill(
+                  label: l10n.languageSinhala,
+                  selected: selectedLanguage == 'si',
+                  onTap: () => _selectLanguage(context, 'si'),
+                ),
               ],
             ),
           ),
@@ -127,6 +135,12 @@ class SplashScreen extends StatelessWidget {
     );
   }
 
+  Future<void> _selectLanguage(BuildContext context, String code) {
+    return context.read<AppSettings>().setLocale(
+          code == 'si' ? const Locale('si', 'LK') : Locale(code),
+        );
+  }
+
   void _openSignup(BuildContext context) {
     if (onGetStarted != null) {
       onGetStarted!();
@@ -147,10 +161,15 @@ class SplashScreen extends StatelessWidget {
 }
 
 class _LanguagePill extends StatelessWidget {
-  const _LanguagePill({required this.label, this.selected = false});
+  const _LanguagePill({
+    required this.label,
+    required this.onTap,
+    this.selected = false,
+  });
 
   final String label;
   final bool selected;
+  final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
@@ -159,21 +178,26 @@ class _LanguagePill extends StatelessWidget {
       enabled: true,
       selected: selected,
       label: '$label language',
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 8),
-        decoration: BoxDecoration(
-          color: selected ? const Color(0xFF1F5D3B) : const Color(0xFFE2F1E7),
-          borderRadius: BorderRadius.circular(20),
-          border: Border.all(
-              color:
-                  selected ? const Color(0xFF1F5D3B) : const Color(0xFFB8D5C0)),
-        ),
-        child: Text(
-          label,
-          style: GoogleFonts.poppins(
-            color: selected ? Colors.white : const Color(0xFF607568),
-            fontSize: 12,
-            fontWeight: FontWeight.w600,
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(20),
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 8),
+          decoration: BoxDecoration(
+            color: selected ? const Color(0xFF1F5D3B) : const Color(0xFFE2F1E7),
+            borderRadius: BorderRadius.circular(20),
+            border: Border.all(
+                color: selected
+                    ? const Color(0xFF1F5D3B)
+                    : const Color(0xFFB8D5C0)),
+          ),
+          child: Text(
+            label,
+            style: GoogleFonts.poppins(
+              color: selected ? Colors.white : const Color(0xFF607568),
+              fontSize: 12,
+              fontWeight: FontWeight.w600,
+            ),
           ),
         ),
       ),

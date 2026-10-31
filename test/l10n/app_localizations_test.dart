@@ -1,6 +1,8 @@
 ﻿import 'package:flutter/material.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:smart_gebere/l10n/app_localizations.dart';
+import 'package:smart_gebere/l10n/fallback_localizations.dart';
 import 'package:smart_gebere/onboarding/onboarding_page.dart';
 
 void main() {
@@ -27,7 +29,15 @@ void main() {
       await tester.pumpWidget(MaterialApp(
         locale: locale,
         supportedLocales: AppLocalizations.supportedLocales,
-        localizationsDelegates: const [AppLocalizations.delegate],
+        localizationsDelegates: const [
+          AppLocalizations.delegate,
+          GlobalMaterialLocalizations.delegate,
+          GlobalWidgetsLocalizations.delegate,
+          GlobalCupertinoLocalizations.delegate,
+          FallbackMaterialLocalizationsDelegate(),
+          FallbackWidgetsLocalizationsDelegate(),
+          FallbackCupertinoLocalizationsDelegate(),
+        ],
         home: const OnboardingPage(),
       ));
       await tester.pump();
@@ -41,7 +51,15 @@ void main() {
       await tester.pumpWidget(MaterialApp(
         locale: locale,
         supportedLocales: AppLocalizations.supportedLocales,
-        localizationsDelegates: const [AppLocalizations.delegate],
+        localizationsDelegates: const [
+          AppLocalizations.delegate,
+          GlobalMaterialLocalizations.delegate,
+          GlobalWidgetsLocalizations.delegate,
+          GlobalCupertinoLocalizations.delegate,
+          FallbackMaterialLocalizationsDelegate(),
+          FallbackWidgetsLocalizationsDelegate(),
+          FallbackCupertinoLocalizationsDelegate(),
+        ],
         home: Builder(builder: (context) {
           final l10n = AppLocalizations.of(context);
           return Scaffold(

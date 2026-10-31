@@ -27,7 +27,6 @@ import 'package:smart_gebere/features/field_mapping/field_mapping_page.dart';
 import 'package:smart_gebere/features/finance/finance_page.dart';
 import 'package:smart_gebere/features/growing_operations/presentation/fertilizer_mix_calculator_page.dart';
 import 'package:smart_gebere/features/knowledge_base/knowledge_base_page.dart';
-import 'package:smart_gebere/features/market_prices/market_prices_page.dart';
 import 'package:smart_gebere/features/personal_profile/personal_profile.dart';
 import 'package:smart_gebere/features/privacy/privacy_page.dart';
 import 'package:smart_gebere/features/weather_advisor/weather_advisor_page.dart';
@@ -626,56 +625,22 @@ class _Home_ScreenState extends State<Home_Screen>
   Widget _buildQuickActionsRow(AppLocalizations l10n) {
     return HomeQuickActions(
       onOpenFeature: _openHomeFeature,
-      existingActions: [
-        HomeQuickAction(
-          label: l10n.createTask,
-          icon: Icons.add_circle_outline,
-          color: const Color(0xFF4CAF50),
-          onTap: () => _openDestination(const AgriculturePage()),
-        ),
-        HomeQuickAction(
-          label: l10n.scanDisease,
-          icon: Icons.document_scanner,
-          color: const Color(0xFFE91E63),
-          onTap: () => _openDestination(const disease.ImageAnalyzer()),
-        ),
-        HomeQuickAction(
-          label: l10n.prices,
-          icon: Icons.trending_up,
-          color: const Color(0xFF1565C0),
-          onTap: () => _openDestination(const MarketPricesPage()),
-        ),
-        HomeQuickAction(
-          label: l10n.weather,
-          icon: Icons.cloud,
-          color: const Color(0xFF0277BD),
-          onTap: () => _openDestination(const WeatherAdvisorPage()),
-        ),
-        HomeQuickAction(
-          label: l10n.knowledge,
-          icon: Icons.menu_book,
-          color: const Color(0xFF00695C),
-          onTap: () => _openDestination(const KnowledgeBasePage()),
-        ),
-        HomeQuickAction(
-          label: l10n.aiDoctor,
-          icon: Icons.medical_services,
-          color: const Color(0xFF9C27B0),
-          onTap: () => _openDestination(const AICropDoctorPage()),
-        ),
-        HomeQuickAction(
-          label: l10n.yieldPrediction,
-          icon: Icons.auto_graph,
-          color: const Color(0xFF3F51B5),
-          onTap: () => _openDestination(const YieldPredictionPage()),
-        ),
-        HomeQuickAction(
-          label: l10n.fieldMap,
-          icon: Icons.map,
-          color: const Color(0xFF795548),
-          onTap: () => _openDestination(const FieldMappingPage()),
-        ),
-      ],
+      existingActions: homePrimaryActions(
+        l10n: l10n,
+        onOpen: (destination) {
+          final Widget page = switch (destination) {
+            HomePrimaryDestination.createTask => const AgriculturePage(),
+            HomePrimaryDestination.scanDisease => const disease.ImageAnalyzer(),
+            HomePrimaryDestination.weather => const WeatherAdvisorPage(),
+            HomePrimaryDestination.knowledge => const KnowledgeBasePage(),
+            HomePrimaryDestination.aiDoctor => const AICropDoctorPage(),
+            HomePrimaryDestination.yieldPrediction =>
+              const YieldPredictionPage(),
+            HomePrimaryDestination.fieldMap => const FieldMappingPage(),
+          };
+          _openDestination(page);
+        },
+      ),
     );
   }
 

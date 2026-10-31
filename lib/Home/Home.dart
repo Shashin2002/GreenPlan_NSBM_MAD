@@ -25,6 +25,7 @@ import 'package:smart_gebere/features/ai_doctor/ai_crop_doctor_page.dart';
 import 'package:smart_gebere/features/farm_profile/farm_profile_page.dart';
 import 'package:smart_gebere/features/field_mapping/field_mapping_page.dart';
 import 'package:smart_gebere/features/finance/finance_page.dart';
+import 'package:smart_gebere/features/growing_operations/data/firestore_fertilizer_recipe_repository.dart';
 import 'package:smart_gebere/features/growing_operations/presentation/fertilizer_mix_calculator_page.dart';
 import 'package:smart_gebere/features/knowledge_base/knowledge_base_page.dart';
 import 'package:smart_gebere/features/personal_profile/personal_profile.dart';
@@ -648,7 +649,13 @@ class _Home_ScreenState extends State<Home_Screen>
     final Widget page;
     switch (destination) {
       case HomeFeatureDestination.mixCalculator:
-        page = const FertilizerMixCalculatorPage();
+        final uid = FirebaseAuth.instance.currentUser?.uid;
+        if (uid == null) return;
+        page = FertilizerMixCalculatorPage(
+          recipeRepository: FirestoreFertilizerRecipeRepository(
+            ownerUid: uid,
+          ),
+        );
         break;
       case HomeFeatureDestination.incomeTracker:
         page = const IncomeTrackerPage();

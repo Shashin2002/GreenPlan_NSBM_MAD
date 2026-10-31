@@ -1,15 +1,17 @@
 import 'dart:convert';
+
 import 'package:flutter/material.dart';
-import 'package:http/http.dart' as http;
-import 'package:geolocator/geolocator.dart';
-import 'package:provider/provider.dart';
-import 'package:google_generative_ai/google_generative_ai.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
-import '../../core/services/offline_storage.dart';
-import '../../core/services/connectivity_service.dart';
+import 'package:geolocator/geolocator.dart';
+import 'package:google_generative_ai/google_generative_ai.dart';
+import 'package:http/http.dart' as http;
+import 'package:provider/provider.dart';
+
 import '../../core/services/ai_reliability.dart';
-import '../../settings/app_settings.dart';
+import '../../core/services/connectivity_service.dart';
+import '../../core/services/offline_storage.dart';
 import '../../l10n/app_localizations.dart';
+import '../../settings/app_settings.dart';
 
 class WeatherAdvisorPage extends StatefulWidget {
   const WeatherAdvisorPage({super.key});

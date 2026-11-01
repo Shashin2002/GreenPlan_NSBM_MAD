@@ -33,18 +33,21 @@ Future<void> initializeGreenPlan(EnvironmentConfig config) async {
     config.validate();
     final firebaseOptions = config.firebase.options;
     await dotenv.load(
-      fileName: '.env.example',
-      mergeWith: serviceEnvironment(
-        const {
+      // Load the local environment file on every platform by default.
+      // ignore: avoid_redundant_argument_values
+      fileName: '.env',
+      mergeWith: Map<String, String>.fromEntries(
+        const <String, String>{
           'GEMINI_API_KEY': String.fromEnvironment('GEMINI_API_KEY'),
           'API_KEY': String.fromEnvironment('API_KEY'),
           'GOOGLE_API_KEY': String.fromEnvironment('GOOGLE_API_KEY'),
           'GEMINI_MODEL': String.fromEnvironment('GEMINI_MODEL'),
           'OPENWEATHER_API_KEY': String.fromEnvironment('OPENWEATHER_API_KEY'),
           'apiKeyW': String.fromEnvironment('apiKeyW'),
-        },
+        }.entries.where((entry) => entry.value.trim().isNotEmpty),
       ),
     );
+    dotenv.env.addAll(serviceEnvironment(dotenv.env));
     final firebaseApp = Firebase.apps.isEmpty
         ? await Firebase.initializeApp(options: firebaseOptions)
         : Firebase.app();

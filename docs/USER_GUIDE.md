@@ -115,7 +115,6 @@ Tap the **☰ menu** button to access:
 - Farm Profile
 - Market Prices
 - Weather Advisor
-- Farm Records
 - Knowledge Base
 - AI Crop Doctor
 - Yield Prediction

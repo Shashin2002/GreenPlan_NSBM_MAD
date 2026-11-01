@@ -1,9 +1,37 @@
+import 'dart:convert';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:smart_gebere/core/services/ai_client.dart';
 
 void main() {
+  test('low latency preserves payload and enables minimal thinking', () async {
+    late Map<String, dynamic> sent;
+    final client = AIClient(
+      lowLatency: true,
+      inner: MockClient((request) async {
+        sent = jsonDecode(request.body) as Map<String, dynamic>;
+        return http.Response('{}', 200);
+      }),
+    );
+    addTearDown(client.close);
+    await client.post(
+      Uri.parse(
+        'https://generativelanguage.googleapis.com/v1beta/models/gemini-3.1-flash-lite:streamGenerateContent?alt=sse',
+      ),
+      body: jsonEncode({
+        'contents': <Object>[],
+        'generationConfig': {'maxOutputTokens': 1024},
+      }),
+    );
+    expect(sent['contents'], isEmpty);
+    expect(sent['generationConfig']['maxOutputTokens'], 1024);
+    expect(
+      sent['generationConfig']['thinkingConfig']['thinkingLevel'],
+      'minimal',
+    );
+  });
   test('retries overload and preserves request when switching models',
       () async {
     final requests = <http.Request>[];

@@ -400,7 +400,8 @@ class _SlideableCreatedTasksState extends State<SlideableCreatedTasks> {
                               value: progressPercentage / 100,
                               backgroundColor: Colors.transparent,
                               valueColor: const AlwaysStoppedAnimation<Color>(
-                                  Colors.white),
+                                Colors.white,
+                              ),
                               strokeWidth: 8,
                               strokeCap: StrokeCap.round,
                             ),

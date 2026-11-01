@@ -9,10 +9,10 @@ void main() {
           {
             'weeks': [
               {
-                'tasks': ['Water', 'Weed']
+                'tasks': ['Water', 'Weed'],
               },
               {
-                'tasks': ['Harvest']
+                'tasks': ['Harvest'],
               },
             ],
           },

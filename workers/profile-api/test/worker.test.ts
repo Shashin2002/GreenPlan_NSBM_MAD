@@ -327,26 +327,80 @@ describe('profile worker', () => {
     expect(responses[10].status).toBe(429);
   });
 
-  it('continues auth when Wrangler local omits the trusted edge address', async () => {
-    const response = await application().fetch(
-      new Request('https://worker.test/v1/profile-image/upload-signature', {
+  it('keeps auth and per-user limits when Wrangler loopback omits the edge address', async () => {
+    const limiterScopes: string[] = [];
+    const app = application((scope) => {
+      limiterScopes.push(scope);
+      return {
+        consume: async () => ({ allowed: true, retryAfterSeconds: 0 }),
+      };
+    });
+    const url = 'http://127.0.0.1:8787/v1/profile-image/upload-signature';
+    const unauthenticated = await app.fetch(
+      new Request(url, { method: 'POST' }),
+      env,
+    );
+    expect(unauthenticated.status).toBe(401);
+    expect(limiterScopes).toEqual([]);
+
+    const response = await app.fetch(
+      new Request(url, {
         method: 'POST',
         headers: { authorization: `Bearer ${await token()}` },
       }),
       env,
     );
     expect(response.status).toBe(200);
+    expect(limiterScopes).toEqual(['user:user-a']);
   });
 
   it('fails closed at the Cloudflare edge without its trusted client address', async () => {
-    const request = new Request(
+    const limiterScopes: string[] = [];
+    const app = application((scope) => {
+      limiterScopes.push(scope);
+      return {
+        consume: async () => ({ allowed: true, retryAfterSeconds: 0 }),
+      };
+    });
+    const edgeRequest = new Request(
       'https://worker.test/v1/profile-image/upload-signature',
-      { method: 'POST' },
+      {
+        method: 'POST',
+        headers: { authorization: `Bearer ${await token()}` },
+      },
     );
-    Object.defineProperty(request, 'cf', { value: {} });
+    Object.defineProperty(edgeRequest, 'cf', { value: {} });
 
-    const response = await application().fetch(request, env);
+    const response = await app.fetch(edgeRequest, env);
 
     expect(response.status).toBe(503);
+    expect(await response.json()).toEqual({ error: 'service_unavailable' });
+    expect(limiterScopes).toEqual([]);
+  });
+
+  it('applies edge and per-user limits to Cloudflare requests', async () => {
+    const limiterScopes: string[] = [];
+    const app = application((scope) => {
+      limiterScopes.push(scope);
+      return {
+        consume: async () => ({ allowed: true, retryAfterSeconds: 0 }),
+      };
+    });
+    const edgeRequest = new Request(
+      'https://worker.test/v1/profile-image/upload-signature',
+      {
+        method: 'POST',
+        headers: {
+          authorization: `Bearer ${await token()}`,
+          'cf-connecting-ip': '192.0.2.10',
+        },
+      },
+    );
+    Object.defineProperty(edgeRequest, 'cf', { value: {} });
+
+    const response = await app.fetch(edgeRequest, env);
+
+    expect(response.status).toBe(200);
+    expect(limiterScopes).toEqual(['ip:192.0.2.10', 'user:user-a']);
   });
 });

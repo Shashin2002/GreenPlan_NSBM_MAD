@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
@@ -77,7 +78,9 @@ class _PreviewHome extends StatelessWidget {
 
 Future<ProfilePhotoSelection?> _previewPhoto() async => ProfilePhotoSelection(
       bytes: Uint8List.fromList(
-        <int>[0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a],
+        base64Decode(
+          'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR4nGPQqzX6DwADlwHdzOZZJwAAAABJRU5ErkJggg==',
+        ),
       ),
       contentType: 'image/png',
     );

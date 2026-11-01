@@ -2,6 +2,16 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 
 class PersonalProfile {
+  const PersonalProfile({
+    required this.uid,
+    required this.firstName,
+    required this.lastName,
+    required this.email,
+    this.phone,
+    this.country,
+    this.photoPath,
+    this.createdAt,
+  });
   factory PersonalProfile.fromMap(String uid, Map<String, dynamic> data) {
     String text(String key) =>
         data[key] is String ? (data[key] as String).trim() : '';
@@ -18,16 +28,6 @@ class PersonalProfile {
           : null,
     );
   }
-  const PersonalProfile({
-    required this.uid,
-    required this.firstName,
-    required this.lastName,
-    required this.email,
-    this.phone,
-    this.country,
-    this.photoPath,
-    this.createdAt,
-  });
 
   final String uid;
   final String firstName;

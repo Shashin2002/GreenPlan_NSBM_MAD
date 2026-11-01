@@ -5,6 +5,7 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:google_fonts/google_fonts.dart';
+import '../../l10n/localized_text.dart';
 
 class FieldMappingPage extends StatefulWidget {
   const FieldMappingPage({super.key});
@@ -58,7 +59,7 @@ class _FieldMappingPageState extends State<FieldMappingPage>
       if (!serviceEnabled) {
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(content: Text('Please enable location services')),
+            SnackBar(content: Text(localizedText(context, 'Please enable location services', 'தயவுசெய்து இருப்பிடச் சேவைகளை இயக்கவும்'))),
           );
         }
         return;
@@ -177,16 +178,15 @@ class _FieldMappingPageState extends State<FieldMappingPage>
   Future<void> _saveField() async {
     if (_fieldPoints.length < 3) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Add at least 3 points to create a field'),
-        ),
+        SnackBar(
+            content: Text(localizedText(context, 'Add at least 3 points to create a field', 'வயலை உருவாக்க குறைந்தது 3 புள்ளிகளைச் சேர்க்கவும்'))),
       );
       return;
     }
 
     if (_fieldName.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Please enter a field name')),
+        SnackBar(content: Text(localizedText(context, 'Please enter a field name', 'வயலின் பெயரை உள்ளிடவும்'))),
       );
       return;
     }
@@ -223,7 +223,7 @@ class _FieldMappingPageState extends State<FieldMappingPage>
 
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Field saved successfully!')),
+          SnackBar(content: Text(localizedText(context, 'Field saved successfully!', 'வயல் வெற்றிகரமாகச் சேமிக்கப்பட்டது!'))),
         );
       }
     } catch (e) {
@@ -502,8 +502,8 @@ class _FieldMappingPageState extends State<FieldMappingPage>
               const SizedBox(height: 12),
               TextField(
                 decoration: InputDecoration(
-                  labelText: 'Field Name',
-                  hintText: 'e.g., North Plot, Teff Field',
+                  labelText: localizedText(context, 'Field Name', 'வயலின் பெயர்'),
+                  hintText: localizedText(context, 'e.g., North Plot, Teff Field', 'எ.கா., வடக்கு நிலம், வயல்'),
                   border: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(12),
                   ),
@@ -514,7 +514,7 @@ class _FieldMappingPageState extends State<FieldMappingPage>
               DropdownButtonFormField<String>(
                 initialValue: _soilType,
                 decoration: InputDecoration(
-                  labelText: 'Soil Type',
+                  labelText: localizedText(context, 'Soil Type', 'மண் வகை'),
                   border: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(12),
                   ),

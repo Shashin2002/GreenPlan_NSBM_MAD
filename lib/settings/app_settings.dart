@@ -27,8 +27,9 @@ class AppSettings extends ChangeNotifier {
       final store = getLocaleStore();
       final code = normalizeLocaleCode(await store.readLocaleCode());
       return AppSettings(
-          initialLocale: Locale(code),
-          initialAiLanguage: await AiLanguage.load());
+        initialLocale: Locale(code),
+        initialAiLanguage: await AiLanguage.load(),
+      );
     } catch (_) {
       // If storage fails for any reason, default to English.
       return AppSettings(initialLocale: const Locale('en'));
@@ -42,7 +43,7 @@ class AppSettings extends ChangeNotifier {
       final store = getLocaleStore();
       await store.writeLocaleCode(normalizeLocaleCode(locale.languageCode));
     } catch (_) {
-      // ignore storage errors; locale will still work for the current session
+      // Ignore storage errors; locale will still work for the current session.
     }
   }
 

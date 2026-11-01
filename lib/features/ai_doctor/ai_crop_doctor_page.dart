@@ -39,17 +39,17 @@ class _AICropDoctorPageState extends State<AICropDoctorPage>
     {'icon': '\u{1F331}', 'text': 'How do I plan a greenhouse in Sri Lanka?'},
     {
       'icon': '\u{1F331}',
-      'text': 'How do I estimate materials and grow-bag capacity?'
+      'text': 'How do I estimate materials and grow-bag capacity?',
     },
     {'icon': '\u{1F331}', 'text': 'Compare drip fertigation and hydroponics.'},
     {
       'icon': '\u{1F331}',
-      'text': 'My greenhouse tomato leaves are yellow. What should I check?'
+      'text': 'My greenhouse tomato leaves are yellow. What should I check?',
     },
     {'icon': '🌱', 'text': 'හරිතාගාරයක තක්කාලි වගාව පටන් ගන්නේ කොහොමද?'},
     {
       'icon': '\u{1F331}',
-      'text': 'பசுமைக்குடிலில் தக்காளி வளர்ப்பை எப்படித் தொடங்குவது?'
+      'text': 'பசுமைக்குடிலில் தக்காளி வளர்ப்பை எப்படித் தொடங்குவது?',
     },
   ];
 
@@ -172,9 +172,15 @@ I can help you explore likely causes and choose practical next steps. A photo ca
     if (greeting != null) {
       setState(() {
         _messages.add(
-            ChatMessage(text: text, isUser: true, timestamp: DateTime.now()));
-        _messages.add(ChatMessage(
-            text: greeting, isUser: false, timestamp: DateTime.now()));
+          ChatMessage(text: text, isUser: true, timestamp: DateTime.now()),
+        );
+        _messages.add(
+          ChatMessage(
+            text: greeting,
+            isUser: false,
+            timestamp: DateTime.now(),
+          ),
+        );
       });
       _messageController.clear();
       _scrollToBottom();
@@ -659,13 +665,13 @@ $languageInstruction
               }
             },
             itemBuilder: (context) => [
-              const PopupMenuItem(
+              PopupMenuItem<String>(
                 value: 'tips',
                 child: Row(
                   children: [
-                    Icon(Icons.lightbulb_outline, color: Colors.amber),
-                    SizedBox(width: 8),
-                    Text('Tips for Better Diagnosis'),
+                    const Icon(Icons.lightbulb_outline, color: Colors.amber),
+                    const SizedBox(width: 8),
+                    const Text('Tips for Better Diagnosis'),
                   ],
                 ),
               ),

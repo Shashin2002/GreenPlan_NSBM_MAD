@@ -33,14 +33,11 @@ For the Firebase configuration required to use authenticated features, follow
 options, the app displays a setup screen rather than connecting to a guessed
 project.
 
-The app loads the tracked, blank `.env.example` template. It deliberately does
-not bundle the ignored local `.env`; client-side environment values cannot be
-kept secret in a distributed Flutter app.
-
-AI and weather integrations still expect API keys in client-side code; no
-trusted backend replacement is available yet. Do not put real keys in tracked
-assets or client build arguments. Those integrations remain blocked until a
-secure backend/key-management approach is approved.
+The app automatically loads the local `.env` asset on Android and Chrome,
+including release builds. On a fresh checkout, copy `.env.example` to `.env`
+and fill in your settings. The `.env` file stays ignored by Git. Nonempty
+`--dart-define` values can override its settings when needed. Bundled client
+configuration is readable from the APK or web assets.
 
 After reviewing the rules, the authorized project administrator may deploy them:
 
@@ -55,10 +52,8 @@ Current collections include `user_data`, `users`, `Farmers`, `farmers`, and nest
 ```powershell
 flutter devices
 flutter run -d chrome
-# To run locally with the ignored .env AI/weather settings:
-flutter run -d chrome --dart-define-from-file=.env
 # Or select a connected Android device/emulator:
-flutter run -d DEVICE_ID
+flutter run -d DEVICE_ID --flavor production
 ```
 
 If the Flutter command is missing, add your installation's bin folder to PATH. First builds can take several minutes. Android requires compatible Java/Gradle/SDK tooling. Native iOS/macOS builds cannot run on Windows.
@@ -76,12 +71,12 @@ These are validation instructions, not a claim that this new handover has passed
 
 | Member | Supplied GitHub / contact | Proposed area |
 |---|---|---|
-| Shashin Sandeepa | Shashin2002 / shashinsandeepa2002@gmail.com | Foundation and final wiring |
-| Chamodyha Peshan | chamodyha123 / peshanchamoth759@gmail.com | Authentication |
-| Sachintha Dilshan | dilshan24142 / dilshans626@gmail.com | Dashboard and privacy |
-| Sudeesha Ravisara | sudeesharavisara2-sys / sudeesharavisara2@gmail.com | Crop management |
-| Madushi Wijesekara | Madushi200310 / wijesekarahansi85@gmail.com | Scheduling |
-| Kavishka Dewduni | kavishka608 / kavishkadewduni@gmail.com | Weather, mapping and yield |
+| Shashin Sandeepa  | Foundation and final wiring |
+| Chamodyha Peshan  | Authentication |
+| Sachintha Dilshan | Dashboard and privacy |
+| Sudeesha Ravisara  | Crop management |
+| Madushi Wijesekara | Scheduling |
+| Kavishka Dewduni | Weather, mapping and yield |
 | Member 8 | All details pending | Farm business |
 | Member 9 | All details pending | Settings and knowledge |
 

@@ -68,15 +68,12 @@ const homeFeatureEntries = <HomeFeatureEntry>[
     label: 'Crop Advisor',
     icon: Icons.lightbulb_outline,
     color: Color(0xFFEF6C00),
-    disabledReason: 'Crop recommendations are not available yet.',
   ),
   HomeFeatureEntry(
     destination: HomeFeatureDestination.cropLibrary,
     label: 'Crop Library',
     icon: Icons.menu_book_outlined,
     color: Color(0xFF00897B),
-    disabledReason:
-        'The Knowledge Base has articles, not a searchable crop catalog.',
   ),
   HomeFeatureEntry(
     destination: HomeFeatureDestination.fertilizerSchedule,

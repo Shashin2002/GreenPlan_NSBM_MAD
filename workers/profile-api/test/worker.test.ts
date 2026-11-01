@@ -327,7 +327,7 @@ describe('profile worker', () => {
     expect(responses[10].status).toBe(429);
   });
 
-  it('fails closed without a trusted client address', async () => {
+  it('continues auth when Wrangler local omits the trusted edge address', async () => {
     const response = await application().fetch(
       new Request('https://worker.test/v1/profile-image/upload-signature', {
         method: 'POST',
@@ -335,6 +335,18 @@ describe('profile worker', () => {
       }),
       env,
     );
+    expect(response.status).toBe(200);
+  });
+
+  it('fails closed at the Cloudflare edge without its trusted client address', async () => {
+    const request = new Request(
+      'https://worker.test/v1/profile-image/upload-signature',
+      { method: 'POST' },
+    );
+    Object.defineProperty(request, 'cf', { value: {} });
+
+    const response = await application().fetch(request, env);
+
     expect(response.status).toBe(503);
   });
 });

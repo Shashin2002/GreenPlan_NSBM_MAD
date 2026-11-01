@@ -200,22 +200,33 @@ export function createApp(options: AppOptions = {}) {
         return json({ error: 'service_unavailable' }, 503, headers);
       }
 
+      // Cloudflare supplies this header at the edge; never trust a substitute
+      // client header. Local Wrangler requests omit it and still run auth/user limits.
+      const requestHost = new URL(request.url).hostname;
+      const isLocalLoopback = requestHost === '127.0.0.1' || requestHost === 'localhost';
       const clientIp = request.headers.get('cf-connecting-ip');
-      if (!clientIp || clientIp.length > 64) {
-        return json({ error: 'service_unavailable' }, 503, headers);
-      }
-      const edgeLimiter = makeRateLimiter(options, `ip:${clientIp}`, env);
-      if (!edgeLimiter) {
-        return json({ error: 'service_unavailable' }, 503, headers);
-      }
-      let edgeDecision;
-      try {
-        edgeDecision = await edgeLimiter.consume('unauthenticated', now(), 120);
-      } catch {
-        return json({ error: 'service_unavailable' }, 503, headers);
-      }
-      if (!edgeDecision.allowed) {
-        return rateLimited(edgeDecision.retryAfterSeconds, headers);
+      const isCloudflareEdge = Boolean(
+        (request as Request & { cf?: unknown }).cf,
+      );
+      if (isCloudflareEdge && !isLocalLoopback) {
+        if (!clientIp) {
+          return json({ error: 'service_unavailable' }, 503, headers);
+        }
+        if (clientIp.length > 64) {
+          return json({ error: 'invalid_request' }, 400, headers);
+        }
+        const edgeLimiter = makeRateLimiter(options, `ip:${clientIp}`, env);
+        if (!edgeLimiter) {
+          return json({ error: 'service_unavailable' }, 503, headers);
+        }
+        try {
+          const edgeDecision = await edgeLimiter.consume('unauthenticated', now(), 120);
+          if (!edgeDecision.allowed) {
+            return rateLimited(edgeDecision.retryAfterSeconds, headers);
+          }
+        } catch {
+          return json({ error: 'service_unavailable' }, 503, headers);
+        }
       }
 
       const rawToken = bearerToken(request);

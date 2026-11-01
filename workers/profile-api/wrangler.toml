@@ -23,8 +23,8 @@ tag = "v1"
 new_sqlite_classes = ["ProfileUploadDurableObject"]
 
 [env.staging.vars]
-# Staging only. Secrets remain separately configured encrypted Worker secrets.
-FIREBASE_PROJECT_ID = "smart-gebere-d230e"
+# Keep profile operations disabled until an approved non-production project is configured.
+FIREBASE_PROJECT_ID = "REPLACE_WITH_APPROVED_NON_PRODUCTION_FIREBASE_PROJECT_ID"
 ALLOWED_ORIGINS = "http://localhost:8080"
 
 # Configure non-secret deployment values per environment. Do not put credentials here.

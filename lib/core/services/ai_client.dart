@@ -1,21 +1,38 @@
+import 'dart:convert';
+
 import 'package:http/http.dart' as http;
 
 /// Replays buffered Gemini requests on temporary server failures.
 class AIClient extends http.BaseClient {
-  AIClient({http.Client? inner}) : _inner = inner ?? http.Client();
+  AIClient({http.Client? inner, this.lowLatency = false})
+      : _inner = inner ?? http.Client();
+
+  final bool lowLatency;
 
   final http.Client _inner;
 
   @override
   Future<http.StreamedResponse> send(http.BaseRequest request) async {
-    final body = await request.finalize().toBytes();
+    var body = await request.finalize().toBytes();
+    if (lowLatency &&
+        request.url.host == 'generativelanguage.googleapis.com' &&
+        RegExp(r'/models/gemini-3(?:\.1)?-flash(?:-lite)?(?:-preview)?:')
+            .hasMatch(request.url.path)) {
+      final data = jsonDecode(utf8.decode(body)) as Map<String, dynamic>;
+      final config = Map<String, dynamic>.from(
+        data['generationConfig'] as Map? ?? const {},
+      );
+      config['thinkingConfig'] = {'thinkingLevel': 'minimal'};
+      data['generationConfig'] = config;
+      body = utf8.encode(jsonEncode(data));
+    }
     var url = request.url;
     for (var attempt = 0; attempt < 3; attempt++) {
       final replay = http.Request(request.method, url)
         ..headers.addAll(request.headers)
         ..bodyBytes = body;
       final response = await _inner.send(replay).timeout(
-            const Duration(seconds: 45),
+            const Duration(seconds: 60),
           );
       final retryable = response.statusCode == 404 ||
           response.statusCode == 500 ||

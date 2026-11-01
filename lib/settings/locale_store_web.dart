@@ -17,7 +17,7 @@ class LocaleStoreImpl implements LocaleStore {
     try {
       html.window.localStorage[kLocaleStorageKey] = code;
     } catch (_) {
-      // ignore
+      // Ignore storage errors.
     }
   }
 }

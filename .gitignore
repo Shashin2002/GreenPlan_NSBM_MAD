@@ -64,6 +64,8 @@ linux/flutter/ephemeral/
 windows/flutter/ephemeral/
 .env.*
 !.env.example
+config/env/*.json
+!config/env/*.json.example
 *.jks
 *.keystore
 .vscode/

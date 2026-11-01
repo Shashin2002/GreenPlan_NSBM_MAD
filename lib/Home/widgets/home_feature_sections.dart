@@ -114,15 +114,12 @@ const homeFeatureEntries = <HomeFeatureEntry>[
     label: 'Harvest Calendar',
     icon: Icons.event_available_outlined,
     color: Color(0xFFF9A825),
-    disabledReason: 'A harvest calendar is not available yet.',
   ),
   HomeFeatureEntry(
     destination: HomeFeatureDestination.logHarvest,
     label: 'Log Harvest',
     icon: Icons.agriculture_outlined,
     color: Color(0xFF8D6E63),
-    disabledReason:
-        'Harvest entry needs a selected crop; that workflow is not available yet.',
   ),
   HomeFeatureEntry(
     destination: HomeFeatureDestination.incomeTracker,

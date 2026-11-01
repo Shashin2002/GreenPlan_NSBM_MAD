@@ -29,6 +29,8 @@ import 'package:smart_gebere/features/knowledge_base/knowledge_base_page.dart';
 import 'package:smart_gebere/features/market_prices/market_prices_page.dart';
 import 'package:smart_gebere/features/personal_profile/personal_profile.dart';
 import 'package:smart_gebere/features/privacy/privacy_page.dart';
+import 'package:smart_gebere/features/harvest/harvest_calendar_page.dart';
+import 'package:smart_gebere/features/harvest/log_harvest_page.dart';
 import 'package:smart_gebere/features/weather_advisor/weather_advisor_page.dart';
 import 'package:smart_gebere/features/yield_prediction/yield_prediction_page.dart';
 import 'package:smart_gebere/l10n/app_localizations.dart';
@@ -671,9 +673,13 @@ class _Home_ScreenState extends State<Home_Screen>
       case HomeFeatureDestination.inventory:
       case HomeFeatureDestination.plantingLog:
       case HomeFeatureDestination.growthCalendar:
-      case HomeFeatureDestination.harvestCalendar:
-      case HomeFeatureDestination.logHarvest:
         return;
+      case HomeFeatureDestination.harvestCalendar:
+        page = const HarvestCalendarPage();
+        break;
+      case HomeFeatureDestination.logHarvest:
+        page = const LogHarvestPage();
+        break;
     }
     Navigator.push(context, MaterialPageRoute<void>(builder: (_) => page));
   }

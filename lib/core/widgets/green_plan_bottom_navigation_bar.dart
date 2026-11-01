@@ -18,10 +18,10 @@ class GreenPlanBottomNavigationBar extends StatelessWidget {
   static const Color inactive = Color(0xFF7A837C);
 
   static const List<GreenPlanNavigationDestination> destinations = [
-    GreenPlanNavigationDestination('Home', Icons.home_rounded),
-    GreenPlanNavigationDestination('Designer', Icons.agriculture_rounded),
+    GreenPlanNavigationDestination('Home', Icons.home_outlined),
+    GreenPlanNavigationDestination('Designer', Icons.agriculture_outlined),
     GreenPlanNavigationDestination('AI Bot', Icons.smart_toy_outlined),
-    GreenPlanNavigationDestination('Calendar', Icons.calendar_month_rounded),
+    GreenPlanNavigationDestination('Calendar', Icons.calendar_month_outlined),
     GreenPlanNavigationDestination('Analytics', Icons.analytics_outlined),
   ];
 
@@ -30,7 +30,8 @@ class GreenPlanBottomNavigationBar extends StatelessWidget {
     return Material(
       color: Colors.white,
       elevation: 8,
-      shadowColor: Colors.black26,
+      shadowColor: const Color(0x1A2E7D32),
+      borderRadius: const BorderRadius.vertical(top: Radius.circular(22)),
       child: SafeArea(
         top: false,
         child: SizedBox(
@@ -51,18 +52,10 @@ class GreenPlanBottomNavigationBar extends StatelessWidget {
                     child: Padding(
                       padding: const EdgeInsets.only(top: 8, bottom: 6),
                       child: Column(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        mainAxisAlignment: MainAxisAlignment.center,
                         children: [
-                          AnimatedContainer(
-                            duration: const Duration(milliseconds: 160),
-                            height: 3,
-                            width: selected ? 22 : 0,
-                            decoration: BoxDecoration(
-                              color: green,
-                              borderRadius: BorderRadius.circular(99),
-                            ),
-                          ),
                           Icon(destination.icon, color: color, size: 25),
+                          const SizedBox(height: 4),
                           Text(
                             destination.label,
                             maxLines: 1,
@@ -73,6 +66,16 @@ class GreenPlanBottomNavigationBar extends StatelessWidget {
                               fontSize: 11,
                               fontWeight:
                                   selected ? FontWeight.w700 : FontWeight.w500,
+                            ),
+                          ),
+                          const SizedBox(height: 3),
+                          AnimatedContainer(
+                            duration: const Duration(milliseconds: 160),
+                            height: 4,
+                            width: selected ? 4 : 0,
+                            decoration: const BoxDecoration(
+                              color: green,
+                              shape: BoxShape.circle,
                             ),
                           ),
                         ],

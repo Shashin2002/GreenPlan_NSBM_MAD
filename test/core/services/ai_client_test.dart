@@ -18,16 +18,19 @@ void main() {
     addTearDown(client.close);
     await client.post(
       Uri.parse(
-          'https://generativelanguage.googleapis.com/v1beta/models/gemini-3.1-flash-lite:streamGenerateContent?alt=sse'),
+        'https://generativelanguage.googleapis.com/v1beta/models/gemini-3.1-flash-lite:streamGenerateContent?alt=sse',
+      ),
       body: jsonEncode({
         'contents': <Object>[],
-        'generationConfig': {'maxOutputTokens': 1024}
+        'generationConfig': {'maxOutputTokens': 1024},
       }),
     );
     expect(sent['contents'], isEmpty);
     expect(sent['generationConfig']['maxOutputTokens'], 1024);
     expect(
-        sent['generationConfig']['thinkingConfig']['thinkingLevel'], 'minimal');
+      sent['generationConfig']['thinkingConfig']['thinkingLevel'],
+      'minimal',
+    );
   });
   test('retries overload and preserves request when switching models',
       () async {

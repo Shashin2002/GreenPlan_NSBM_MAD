@@ -1,5 +1,6 @@
-import 'package:flutter/foundation.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:flutter/foundation.dart';
+
 import '../models/knowledge_article.dart';
 import '../models/market_price.dart';
 import 'offline_storage.dart';
@@ -46,7 +47,8 @@ class ContentService {
   String get aiModelName => getConfig('aiModel', 'gemini-1.5-flash');
 
   /// Get supported languages
-  List<String> get supportedLanguages => const ['en'];
+  List<String> get supportedLanguages =>
+      List<String>.from(getConfig('supportedLanguages', ['en', 'am', 'om', 'ta']));
 
   /// Get minimum app version for force update
   String get minAppVersion => getConfig('minAppVersion', '1.0.0');

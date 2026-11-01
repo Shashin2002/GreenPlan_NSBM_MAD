@@ -59,7 +59,7 @@ Future<void> main() async {
     ),
     (
       'English switch',
-      'Reply in English. Can you see my saved greenhouse dimensions or check today\'s tomato prices?',
+      "Reply in English. Can you see my saved greenhouse dimensions or check today's tomato prices?",
       'en'
     ),
   ];
@@ -71,9 +71,11 @@ Future<void> main() async {
       final output = StringBuffer();
       try {
         await for (final chunk in chat
-            .sendMessageStream(Content.text(
-              '$question\n\n${greenhouseReplyInstruction(question, 'English')}',
-            ))
+            .sendMessageStream(
+              Content.text(
+                '$question\n\n${greenhouseReplyInstruction(question, 'English')}',
+              ),
+            )
             .timeout(const Duration(seconds: 60))) {
           final text = chunk.text ?? '';
           if (text.isEmpty) continue;
@@ -94,25 +96,28 @@ Future<void> main() async {
           'languagePass': passed,
           'firstTokenMs': firstTokenMs,
           'totalMs': timer.elapsedMilliseconds,
-          'response': response
+          'response': response,
         });
         stdout.writeln(
-            '$name: language=$passed first=${firstTokenMs}ms total=${timer.elapsedMilliseconds}ms');
+          '$name: language=$passed first=${firstTokenMs}ms total=${timer.elapsedMilliseconds}ms',
+        );
       } on Object catch (error) {
         // Avoid logging request objects or credentials.
         report.add({
           'case': name,
           'errorType': error.runtimeType.toString(),
-          'totalMs': timer.elapsedMilliseconds
+          'totalMs': timer.elapsedMilliseconds,
         });
         stdout.writeln('$name: failed (${error.runtimeType})');
       }
     }
     final file = File('build/greenhouse_ai_live_report.json');
     await file.parent.create(recursive: true);
-    await file.writeAsString(const JsonEncoder.withIndent('  ').convert(
-      {'configuredModel': modelName, 'results': report},
-    ));
+    await file.writeAsString(
+      const JsonEncoder.withIndent('  ').convert(
+        {'configuredModel': modelName, 'results': report},
+      ),
+    );
     if (report.any((row) => row['languagePass'] != true)) exitCode = 1;
   } finally {
     client.close();

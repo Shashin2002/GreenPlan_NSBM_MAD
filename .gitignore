@@ -2,6 +2,8 @@
 *.class
 *.log
 .env
+.dev.vars
+.dev.vars.*
 *.pyc
 *.swp
 .DS_Store

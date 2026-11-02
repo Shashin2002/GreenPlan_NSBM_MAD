@@ -1,11 +1,11 @@
+import 'package:google_fonts/google_fonts.dart';
+import 'package:geolocator/geolocator.dart';
+import 'package:flutter/material.dart';
 import 'dart:math' as math;
 
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
-import 'package:flutter/material.dart';
-import 'package:geolocator/geolocator.dart';
-import 'package:google_fonts/google_fonts.dart';
-import '../../l10n/localized_text.dart';
+import 'package:smart_gebere/l10n/app_localizations.dart';
 
 class FieldMappingPage extends StatefulWidget {
   const FieldMappingPage({super.key});
@@ -59,7 +59,9 @@ class _FieldMappingPageState extends State<FieldMappingPage>
       if (!serviceEnabled) {
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(content: Text(localizedText(context, 'Please enable location services', 'தயவுசெய்து இருப்பிடச் சேவைகளை இயக்கவும்'))),
+            SnackBar(
+                content: Text(AppLocalizations.of(context)
+                    .text('enableLocationServices'))),
           );
         }
         return;
@@ -138,13 +140,18 @@ class _FieldMappingPageState extends State<FieldMappingPage>
 
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text('Point ${_fieldPoints.length} added'),
+          content: Text(AppLocalizations.of(context)
+              .text('pointAdded')
+              .replaceFirst('{point}', '${_fieldPoints.length}')),
           duration: const Duration(seconds: 1),
         ),
       );
     } catch (e) {
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Error getting location: $e')),
+        SnackBar(
+            content: Text(AppLocalizations.of(context)
+                .text('errorGettingLocation')
+                .replaceFirst('{error}', '$e'))),
       );
     }
   }
@@ -179,14 +186,15 @@ class _FieldMappingPageState extends State<FieldMappingPage>
     if (_fieldPoints.length < 3) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-            content: Text(localizedText(context, 'Add at least 3 points to create a field', 'வயலை உருவாக்க குறைந்தது 3 புள்ளிகளைச் சேர்க்கவும்'))),
+            content: Text(AppLocalizations.of(context).text('addThreePoints'))),
       );
       return;
     }
 
     if (_fieldName.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(localizedText(context, 'Please enter a field name', 'வயலின் பெயரை உள்ளிடவும்'))),
+        SnackBar(
+            content: Text(AppLocalizations.of(context).text('enterFieldName'))),
       );
       return;
     }
@@ -223,12 +231,16 @@ class _FieldMappingPageState extends State<FieldMappingPage>
 
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(localizedText(context, 'Field saved successfully!', 'வயல் வெற்றிகரமாகச் சேமிக்கப்பட்டது!'))),
+          SnackBar(
+              content: Text(AppLocalizations.of(context).text('fieldSaved'))),
         );
       }
     } catch (e) {
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Error saving field: $e')),
+        SnackBar(
+            content: Text(AppLocalizations.of(context)
+                .text('errorSavingField')
+                .replaceFirst('{error}', '$e'))),
       );
     }
   }
@@ -253,7 +265,7 @@ class _FieldMappingPageState extends State<FieldMappingPage>
             ),
             const SizedBox(width: 12),
             Text(
-              'Field Mapping',
+              AppLocalizations.of(context).text('fieldMapping'),
               style: GoogleFonts.poppins(
                 fontSize: 18,
                 fontWeight: FontWeight.bold,
@@ -283,7 +295,7 @@ class _FieldMappingPageState extends State<FieldMappingPage>
 
                   // Saved Fields
                   Text(
-                    'My Fields',
+                    AppLocalizations.of(context).text('myFields'),
                     style: GoogleFonts.poppins(
                       fontSize: 20,
                       fontWeight: FontWeight.bold,
@@ -351,7 +363,7 @@ class _FieldMappingPageState extends State<FieldMappingPage>
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'Current Location',
+                  AppLocalizations.of(context).text('currentLocation'),
                   style: GoogleFonts.poppins(
                     color: Colors.white70,
                     fontSize: 12,
@@ -369,7 +381,7 @@ class _FieldMappingPageState extends State<FieldMappingPage>
                   )
                 else
                   Text(
-                    'Fetching location...',
+                    AppLocalizations.of(context).text('fetchingLocation'),
                     style: GoogleFonts.poppins(
                       color: Colors.white70,
                       fontSize: 14,
@@ -382,7 +394,10 @@ class _FieldMappingPageState extends State<FieldMappingPage>
                       const Icon(Icons.height, color: Colors.white70, size: 14),
                       const SizedBox(width: 4),
                       Text(
-                        'Altitude: ${_currentPosition!.altitude.toStringAsFixed(0)}m',
+                        AppLocalizations.of(context)
+                            .text('altitudeMeters')
+                            .replaceAll('{n}',
+                                _currentPosition!.altitude.toStringAsFixed(0)),
                         style: GoogleFonts.poppins(
                           color: Colors.white70,
                           fontSize: 11,
@@ -432,7 +447,7 @@ class _FieldMappingPageState extends State<FieldMappingPage>
           ),
           const SizedBox(height: 16),
           Text(
-            'Map Your Field',
+            AppLocalizations.of(context).text('mapYourField'),
             style: GoogleFonts.poppins(
               fontSize: 20,
               fontWeight: FontWeight.bold,
@@ -441,7 +456,7 @@ class _FieldMappingPageState extends State<FieldMappingPage>
           ),
           const SizedBox(height: 8),
           Text(
-            'Walk around your field boundaries and mark corner points to calculate the exact area',
+            AppLocalizations.of(context).text('mapFieldGuidance'),
             style: GoogleFonts.poppins(
               color: Colors.grey[600],
               fontSize: 13,
@@ -455,7 +470,7 @@ class _FieldMappingPageState extends State<FieldMappingPage>
               onPressed: () => setState(() => _isRecording = true),
               icon: const Icon(Icons.play_arrow),
               label: Text(
-                'Start Mapping',
+                AppLocalizations.of(context).text('startMapping'),
                 style: GoogleFonts.poppins(fontWeight: FontWeight.w600),
               ),
               style: ElevatedButton.styleFrom(
@@ -493,7 +508,7 @@ class _FieldMappingPageState extends State<FieldMappingPage>
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                'Field Details',
+                AppLocalizations.of(context).text('fieldDetails'),
                 style: GoogleFonts.poppins(
                   fontSize: 16,
                   fontWeight: FontWeight.bold,
@@ -502,8 +517,9 @@ class _FieldMappingPageState extends State<FieldMappingPage>
               const SizedBox(height: 12),
               TextField(
                 decoration: InputDecoration(
-                  labelText: localizedText(context, 'Field Name', 'வயலின் பெயர்'),
-                  hintText: localizedText(context, 'e.g., North Plot, Teff Field', 'எ.கா., வடக்கு நிலம், வயல்'),
+                  labelText: AppLocalizations.of(context).text('fieldName'),
+                  hintText:
+                      AppLocalizations.of(context).text('fieldNameExample'),
                   border: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(12),
                   ),
@@ -514,7 +530,7 @@ class _FieldMappingPageState extends State<FieldMappingPage>
               DropdownButtonFormField<String>(
                 initialValue: _soilType,
                 decoration: InputDecoration(
-                  labelText: localizedText(context, 'Soil Type', 'மண் வகை'),
+                  labelText: AppLocalizations.of(context).soilType,
                   border: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(12),
                   ),
@@ -591,7 +607,7 @@ class _FieldMappingPageState extends State<FieldMappingPage>
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'Boundary Points',
+                  AppLocalizations.of(context).text('boundaryPoints'),
                   style: GoogleFonts.poppins(fontWeight: FontWeight.bold),
                 ),
                 const SizedBox(height: 8),
@@ -600,7 +616,9 @@ class _FieldMappingPageState extends State<FieldMappingPage>
                   runSpacing: 8,
                   children: _fieldPoints.asMap().entries.map((e) {
                     return Chip(
-                      label: Text('P${e.key + 1}'),
+                      label: Text(AppLocalizations.of(context)
+                          .text('pointNumber')
+                          .replaceAll('{n}', '${e.key + 1}')),
                       deleteIcon: const Icon(Icons.close, size: 16),
                       onDeleted: () {
                         setState(() {
@@ -629,7 +647,7 @@ class _FieldMappingPageState extends State<FieldMappingPage>
                 onPressed: _addCurrentPoint,
                 icon: const Icon(Icons.add_location),
                 label: Text(
-                  'Add Point',
+                  AppLocalizations.of(context).text('addPoint'),
                   style: GoogleFonts.poppins(fontWeight: FontWeight.w600),
                 ),
                 style: ElevatedButton.styleFrom(
@@ -648,7 +666,7 @@ class _FieldMappingPageState extends State<FieldMappingPage>
                 onPressed: _fieldPoints.length >= 3 ? _saveField : null,
                 icon: const Icon(Icons.save),
                 label: Text(
-                  'Save Field',
+                  AppLocalizations.of(context).text('saveField'),
                   style: GoogleFonts.poppins(fontWeight: FontWeight.w600),
                 ),
                 style: ElevatedButton.styleFrom(
@@ -674,7 +692,7 @@ class _FieldMappingPageState extends State<FieldMappingPage>
             });
           },
           child: Text(
-            'Cancel',
+            AppLocalizations.of(context).cancel,
             style: GoogleFonts.poppins(color: Colors.red),
           ),
         ),
@@ -724,7 +742,7 @@ class _FieldMappingPageState extends State<FieldMappingPage>
           Icon(Icons.map, size: 48, color: Colors.grey[400]),
           const SizedBox(height: 12),
           Text(
-            'No fields mapped yet',
+            AppLocalizations.of(context).text('noFieldsMapped'),
             style: GoogleFonts.poppins(
               color: Colors.grey[600],
               fontSize: 14,
@@ -791,7 +809,9 @@ class _FieldMappingPageState extends State<FieldMappingPage>
                     Icon(Icons.place, size: 14, color: Colors.grey[600]),
                     const SizedBox(width: 4),
                     Text(
-                      '${points.length} points',
+                      AppLocalizations.of(context)
+                          .text('pointsCount')
+                          .replaceAll('{n}', '${points.length}'),
                       style: GoogleFonts.poppins(
                         color: Colors.grey[600],
                         fontSize: 12,
@@ -806,7 +826,9 @@ class _FieldMappingPageState extends State<FieldMappingPage>
             crossAxisAlignment: CrossAxisAlignment.end,
             children: [
               Text(
-                '${(area as num).toStringAsFixed(2)} ha',
+                AppLocalizations.of(context)
+                    .text('areaHectares')
+                    .replaceAll('{n}', (area as num).toStringAsFixed(2)),
                 style: GoogleFonts.poppins(
                   fontWeight: FontWeight.bold,
                   fontSize: 16,
@@ -814,7 +836,9 @@ class _FieldMappingPageState extends State<FieldMappingPage>
                 ),
               ),
               Text(
-                '${(area * 2.471).toStringAsFixed(2)} acres',
+                AppLocalizations.of(context)
+                    .text('areaAcres')
+                    .replaceAll('{n}', (area * 2.471).toStringAsFixed(2)),
                 style: GoogleFonts.poppins(
                   color: Colors.grey[600],
                   fontSize: 11,

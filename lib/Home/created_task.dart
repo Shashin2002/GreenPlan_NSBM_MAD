@@ -155,7 +155,7 @@ class _SlideableCreatedTasksState extends State<SlideableCreatedTasks> {
                   }
                   return Transform.scale(
                     scale: Curves.easeOut.transform(value),
-                    child: _buildCropCard(cropsData[index]),
+                    child: _buildCropCard(context, cropsData[index]),
                   );
                 },
               );
@@ -218,7 +218,7 @@ class _SlideableCreatedTasksState extends State<SlideableCreatedTasks> {
     );
   }
 
-  Widget _buildCropCard(Map<String, dynamic> crop) {
+  Widget _buildCropCard(BuildContext context, Map<String, dynamic> crop) {
     final daysSincePlanted =
         (crop['daysSinceFirstPlanting'] as num?)?.toInt() ?? 0;
     final progressPercentage =
@@ -344,7 +344,7 @@ class _SlideableCreatedTasksState extends State<SlideableCreatedTasks> {
                                   ),
                                   const SizedBox(width: 6),
                                   Text(
-                                    '$daysSincePlanted days',
+                                    AppLocalizations.of(context).text('daysCount').replaceAll('{n}', '$daysSincePlanted'),
                                     style: GoogleFonts.poppins(
                                       fontSize: 13,
                                       fontWeight: FontWeight.w600,
@@ -419,7 +419,7 @@ class _SlideableCreatedTasksState extends State<SlideableCreatedTasks> {
                                 ),
                               ),
                               Text(
-                                'progress',
+                                AppLocalizations.of(context).text('progressLabel'),
                                 style: GoogleFonts.poppins(
                                   fontSize: 9,
                                   color: Colors.white70,

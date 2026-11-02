@@ -23,6 +23,14 @@ rootProject.buildDir = "../build"
 subprojects {
     project.buildDir = "${rootProject.buildDir}/${project.name}"
     evaluationDependsOn(":app")
+
+    // rive_common 0.4.15 pins minSdkVersion 19, below the minimum supported
+    // by the project's NDK. Raise only that plugin module after its DSL loads.
+    if (project.name == "rive_common") {
+        project.afterEvaluate {
+            project.extensions.getByName("android").defaultConfig.minSdkVersion = 21
+        }
+    }
 }
 
 tasks.register("clean", Delete) {

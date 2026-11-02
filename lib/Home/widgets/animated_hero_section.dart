@@ -187,8 +187,8 @@ class _AnimatedHeroSectionState extends State<AnimatedHeroSection>
             children: [
               const Icon(Icons.cloud_off, color: Colors.orange, size: 16),
               const SizedBox(width: 4),
-              Text(AppLocalizations.of(context).offline,
-                  style: const TextStyle(color: Colors.orange, fontSize: 12)),
+              Text(AppLocalizations.of(context).text('offline'),
+                  style: TextStyle(color: Colors.orange, fontSize: 12)),
             ],
           ),
         ),

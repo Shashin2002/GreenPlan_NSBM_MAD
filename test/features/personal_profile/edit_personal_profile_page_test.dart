@@ -1,3 +1,4 @@
+import 'package:smart_gebere/features/personal_profile/profile_photo.dart';
 import 'dart:async';
 import 'dart:typed_data';
 
@@ -5,7 +6,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:smart_gebere/features/personal_profile/edit_personal_profile_page.dart';
 import 'package:smart_gebere/features/personal_profile/personal_profile.dart';
-import 'package:smart_gebere/features/personal_profile/profile_photo.dart';
+import 'package:smart_gebere/l10n/app_localizations.dart';
 
 class FakeProfileGateway implements PersonalProfileGateway {
   FakeProfileGateway(
@@ -168,9 +169,10 @@ void main() {
         country: 'Sri Lanka',
       ),
     );
-    await tester.pumpWidget(
-      MaterialApp(home: EditPersonalProfilePage(repository: fake)),
-    );
+    await tester.pumpWidget(MaterialApp(
+        localizationsDelegates: const [AppLocalizations.delegate],
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: EditPersonalProfilePage(repository: fake)));
     await tester.pump();
     expect(find.text('ada@example.com'), findsOneWidget);
     final save = find.text('Save Changes', skipOffstage: false);
@@ -228,11 +230,10 @@ void main() {
   });
   testWidgets('shows read-only legacy state for a missing document',
       (tester) async {
-    await tester.pumpWidget(
-      MaterialApp(
-        home: EditPersonalProfilePage(repository: FakeProfileGateway(null)),
-      ),
-    );
+    await tester.pumpWidget(MaterialApp(
+        localizationsDelegates: const [AppLocalizations.delegate],
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: EditPersonalProfilePage(repository: FakeProfileGateway(null))));
     await tester.pump();
     expect(find.textContaining('setup is required'), findsOneWidget);
   });
@@ -287,7 +288,11 @@ void main() {
       fail: true,
     );
     await tester.pumpWidget(
-      MaterialApp(home: EditPersonalProfilePage(repository: fake)),
+      MaterialApp(
+        localizationsDelegates: const [AppLocalizations.delegate],
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: EditPersonalProfilePage(repository: fake),
+      ),
     );
     await tester.pump();
 

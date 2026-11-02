@@ -80,6 +80,37 @@ class WeatherService {
     }
   }
 
+  /// Fetches current conditions for manually entered farm coordinates.
+  ///
+  /// Unlike [getCurrentWeather], this method never requests device location
+  /// and reports network/API errors to the caller instead of substituting a
+  /// placeholder response.
+  Future<Map<String, dynamic>> getWeatherAtCoordinates(
+    double latitude,
+    double longitude, {
+    bool forceRefresh = false,
+  }) async {
+    if (!latitude.isFinite ||
+        !longitude.isFinite ||
+        latitude < -90 ||
+        latitude > 90 ||
+        longitude < -180 ||
+        longitude > 180) {
+      throw ArgumentError('Valid latitude and longitude are required.');
+    }
+
+    final cacheKey =
+        'greenhouse_${latitude.toStringAsFixed(4)}_${longitude.toStringAsFixed(4)}';
+    if (!forceRefresh) {
+      final cached = OfflineStorage.getCachedWeather(cacheKey);
+      if (cached != null) return cached;
+    }
+
+    final weather = await _fetchFromOpenMeteo(latitude, longitude);
+    await OfflineStorage.cacheWeather(cacheKey, weather);
+    return weather;
+  }
+
   Future<Position> _getCurrentPosition() async {
     final serviceEnabled = await Geolocator.isLocationServiceEnabled();
     if (!serviceEnabled) {

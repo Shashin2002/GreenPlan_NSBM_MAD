@@ -6,8 +6,10 @@ import 'package:smart_gebere/settings/app_settings.dart';
 import 'package:smart_gebere/settings/locale_store.dart';
 
 void main() {
-  test('uses My Greenhouse for the greenhouse-management label', () {
-    expect(AppLocalizations(const Locale('en')).farmProfile, 'My Greenhouse');
+  test('labels the greenhouse list and existing farm profile separately', () {
+    final english = AppLocalizations(const Locale('en'));
+    expect(english.myGreenhouses, 'My Greenhouses');
+    expect(english.farmProfile, 'Farm Profile');
   });
 
   test('supports configured interface languages', () {

@@ -24,11 +24,15 @@ class GreenhouseDesignerModule extends StatefulWidget {
   const GreenhouseDesignerModule({
     required this.ownerUid,
     this.repository,
+    this.initialPlanId,
+    this.openCreateFlow = false,
     super.key,
-  });
+  }) : assert(initialPlanId == null || !openCreateFlow);
 
   final String? ownerUid;
   final GreenhousePlanRepository? repository;
+  final String? initialPlanId;
+  final bool openCreateFlow;
 
   @override
   State<GreenhouseDesignerModule> createState() =>
@@ -52,6 +56,9 @@ class _GreenhouseDesignerModuleState extends State<GreenhouseDesignerModule> {
   void initState() {
     super.initState();
     _repository = widget.repository ?? GreenhousePlanRepository();
+    if (widget.openCreateFlow) {
+      _view = _GreenhouseDesignerView.setup;
+    }
     _loadPlans();
   }
 
@@ -95,6 +102,19 @@ class _GreenhouseDesignerModuleState extends State<GreenhouseDesignerModule> {
         _plans = result.plans;
         _isLoading = false;
         _pendingSyncPlanIds = result.pendingSyncPlanIds;
+        if (widget.initialPlanId case final planId?) {
+          final selected = result.plans
+              .where((plan) => plan.id == planId)
+              .firstOrNull;
+          if (selected == null) {
+            _loadError = 'This greenhouse is no longer available.';
+          } else {
+            _selectedPlan = selected;
+            _view = _GreenhouseDesignerView.dashboard;
+          }
+        } else if (widget.openCreateFlow) {
+          _view = _GreenhouseDesignerView.setup;
+        }
         if (result.errorCode != null) {
           _pendingSyncPlanIds = result.plans.map((plan) => plan.id).toSet();
           _syncStatus =
@@ -142,6 +162,9 @@ class _GreenhouseDesignerModuleState extends State<GreenhouseDesignerModule> {
     if (_loadError != null) {
       return Scaffold(
         backgroundColor: const Color(0xFFF4F8F1),
+        appBar: AppBar(
+          title: const Text('Greenhouse Designer'),
+        ),
         body: Center(
           child: Padding(
             padding: const EdgeInsets.all(24),

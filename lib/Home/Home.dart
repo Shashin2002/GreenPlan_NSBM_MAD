@@ -15,6 +15,7 @@ import 'package:smart_gebere/Home/created_task.dart';
 import 'package:smart_gebere/Home/expected_event.dart';
 import 'package:smart_gebere/settings/settings_page.dart';
 import 'package:smart_gebere/features/farm_profile/farm_profile_page.dart';
+import 'package:smart_gebere/features/farm_records/farm_records_page.dart';
 import 'package:smart_gebere/features/market_prices/market_prices_page.dart';
 import 'package:smart_gebere/features/weather_advisor/weather_advisor_page.dart';
 import 'package:smart_gebere/features/knowledge_base/knowledge_base_page.dart';
@@ -1380,6 +1381,13 @@ class _Home_ScreenState extends State<Home_Screen>
                     title: l10n.farmProfile,
                     color: const Color(0xFF2E7D32),
                     page: const FarmProfilePage(),
+                  ),
+                  _buildDrawerItem(
+                    context,
+                    icon: Icons.book_outlined,
+                    title: l10n.farmRecords,
+                    color: const Color(0xFF6A1B9A),
+                    page: const FarmRecordsPage(),
                   ),
                   _buildDrawerItem(
                     context,

@@ -99,6 +99,14 @@ class AppLocalizations {
 
   // Farm Profile
   String get farmProfile => _t('farmProfile');
+  String get farmRecords => _t('farmRecords');
+  String get records => _t('records');
+  String get analytics => _t('analytics');
+  String get summary => _t('summary');
+  String get addRecord => _t('addRecord');
+  String get noRecords => _t('noRecords');
+  String get tapToAddRecord => _t('tapToAddRecord');
+
   String get myGreenhouses => _t('myGreenhouses');
   String get myGreenhousesSubtitle => _t('myGreenhousesSubtitle');
   String get searchGreenhouses => _t('searchGreenhouses');
@@ -925,14 +933,14 @@ class AppLocalizations {
       "ofTotal": "{a} of {b}",
       'activeCrops': 'activeCrops',
       'add': 'add',
-      'addRecord': 'addRecord',
+      'addRecord': 'Add Record',
       'aiDoctor': 'aiDoctor',
-      'analytics': 'analytics',
+      'analytics': 'Analytics',
       'cropLabel': 'cropLabel',
       'cropsNav': 'cropsNav',
       'dashboardError': 'dashboardError',
       'dashboardLoadError': 'dashboardLoadError',
-      'farmRecords': 'farmRecords',
+      'farmRecords': 'Farm Records',
       'farmer': 'farmer',
       'fieldMap': 'fieldMap',
       'greetingAfternoon': 'greetingAfternoon',
@@ -941,14 +949,14 @@ class AppLocalizations {
       'home': 'home',
       'knowledge': 'knowledge',
       'languageTamil': 'languageTamil',
-      'noRecords': 'noRecords',
+      'noRecords': 'No records yet',
       'prices': 'prices',
       'profileNav': 'profileNav',
-      'records': 'records',
+      'records': 'Records',
       'scanDisease': 'scanDisease',
       'startFirstCropPlan': 'startFirstCropPlan',
-      'summary': 'summary',
-      'tapToAddRecord': 'tapToAddRecord',
+      'summary': 'Summary',
+      'tapToAddRecord': 'Tap + to add your first record',
       'totalTasks': 'totalTasks',
       'verifyPhone': 'verifyPhone',
       'weather': 'weather',

@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:smart_gebere/auth/phone_verification/phone_verification.dart';
 import 'package:smart_gebere/features/chamoth/presentation/widgets/green_plan_auth_scaffold.dart';
 import 'package:smart_gebere/features/chamoth/presentation/widgets/green_plan_primary_button.dart';
+import 'package:smart_gebere/l10n/localized_text.dart';
 
 class VerifyOtpPage extends StatefulWidget {
   const VerifyOtpPage({
@@ -126,29 +127,25 @@ class _VerifyOtpPageState extends State<VerifyOtpPage> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Align(
-              alignment: Alignment.centerLeft,
-              child: IconButton(
-                tooltip: 'Back',
-                onPressed: () => Navigator.maybePop(context),
-                icon: const Icon(Icons.arrow_back_rounded),
-              ),
-            ),
+                alignment: Alignment.centerLeft,
+                child: IconButton(
+                    tooltip: localizedText(context, 'Back', 'பின்செல்'),
+                    onPressed: () => Navigator.maybePop(context),
+                    icon: const Icon(Icons.arrow_back_rounded))),
             const SizedBox(height: 16),
             const Icon(Icons.sms_outlined, size: 48, color: Color(0xFF1F5D3B)),
             const SizedBox(height: 16),
-            Text(
-              'Verify your phone',
-              textAlign: TextAlign.center,
-              style: Theme.of(context).textTheme.headlineSmall?.copyWith(
+            Text(localizedText(context, 'Verify your phone', 'உங்கள் தொலைபேசியைச் சரிபார்க்கவும்'),
+                textAlign: TextAlign.center,
+                style: Theme.of(context).textTheme.headlineSmall?.copyWith(
                     color: const Color(0xFF163625),
                     fontWeight: FontWeight.w700,
                   ),
             ),
             const SizedBox(height: 8),
-            const Text(
-              'Enter the verification code sent to your mobile number.',
-              textAlign: TextAlign.center,
-            ),
+            Text(
+                localizedText(context, 'Enter the verification code sent to your mobile number.', 'உங்கள் கைப்பேசி எண்ணுக்கு அனுப்பப்பட்ட சரிபார்ப்புக் குறியீட்டை உள்ளிடவும்.'),
+                textAlign: TextAlign.center),
             const SizedBox(height: 8),
             Text(
               _masked,
@@ -193,24 +190,18 @@ class _VerifyOtpPageState extends State<VerifyOtpPage> {
                 style: const TextStyle(color: Colors.red),
               ),
             GreenPlanPrimaryButton(
-              label: _verifying ? 'Verifying…' : 'Verify',
-              onPressed:
-                  _sent && _code.length == 6 && !_verifying ? _verify : null,
-            ),
+                label: _verifying ? localizedText(context, 'Verifying…', 'சரிபார்க்கிறது…') : localizedText(context, 'Verify', 'சரிபார்க்கவும்'),
+                onPressed:
+                    _sent && _code.length == 6 && !_verifying ? _verify : null),
             const SizedBox(height: 12),
             TextButton(
-              onPressed: _remaining == 0 && !_verifying ? _start : null,
-              child: Text(
-                _remaining == 0
-                    ? 'Resend code'
-                    : 'Resend code in $_remaining s',
-              ),
-            ),
+                onPressed: _remaining == 0 && !_verifying ? _start : null,
+                child: Text(_remaining == 0
+                    ? localizedText(context, 'Resend code', 'குறியீட்டை மீண்டும் அனுப்பவும்')
+                    : localizedText(context, 'Resend code in $_remaining s', '$_remaining வினாடிகளில் குறியீட்டை மீண்டும் அனுப்பவும்'))),
             const SizedBox(height: 12),
-            const Text(
-              'For your security, never share this code with anyone.',
-              textAlign: TextAlign.center,
-            ),
+            Text(localizedText(context, 'For your security, never share this code with anyone.', 'உங்கள் பாதுகாப்பிற்காக, இந்தக் குறியீட்டை யாரிடமும் பகிர வேண்டாம்.'),
+                textAlign: TextAlign.center),
           ],
         ),
       );

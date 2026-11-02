@@ -16,7 +16,12 @@ import 'package:smart_gebere/l10n/app_localizations.dart';
 import 'package:smart_gebere/settings/ai_language.dart';
 
 class ImageAnalyzer extends StatefulWidget {
-  const ImageAnalyzer({super.key});
+  const ImageAnalyzer({
+    super.key,
+    this.onDetectionSaved,
+  });
+
+  final ValueChanged<DetectionEntry>? onDetectionSaved;
 
   @override
   State<ImageAnalyzer> createState() => ImageAnalyzerState();
@@ -127,6 +132,7 @@ class ImageAnalyzerState extends State<ImageAnalyzer>
       }
     });
     await _saveHistory();
+    widget.onDetectionSaved?.call(entry);
   }
 
   Future<void> _clearHistory() async {

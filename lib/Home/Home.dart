@@ -26,10 +26,13 @@ import 'package:smart_gebere/features/farm_profile/farm_profile_page.dart';
 import 'package:smart_gebere/features/field_mapping/field_mapping_page.dart';
 import 'package:smart_gebere/features/finance/finance_page.dart';
 import 'package:smart_gebere/features/growing_operations/data/firestore_fertilizer_recipe_repository.dart';
+import 'package:smart_gebere/features/greenhouse_designer/presentation/greenhouse_designer_module.dart';
 import 'package:smart_gebere/features/growing_operations/presentation/fertilizer_mix_calculator_page.dart';
 import 'package:smart_gebere/features/knowledge_base/knowledge_base_page.dart';
 import 'package:smart_gebere/features/personal_profile/personal_profile.dart';
 import 'package:smart_gebere/features/privacy/privacy_page.dart';
+import 'package:smart_gebere/features/harvest/harvest_calendar_page.dart';
+import 'package:smart_gebere/features/harvest/log_harvest_page.dart';
 import 'package:smart_gebere/features/weather_advisor/weather_advisor_page.dart';
 import 'package:smart_gebere/features/yield_prediction/yield_prediction_page.dart';
 import 'package:smart_gebere/l10n/app_localizations.dart';
@@ -146,7 +149,8 @@ class _Home_ScreenState extends State<Home_Screen>
       if (!_isCurrentDashboardRequest(userId, request)) return;
       debugPrint('[Home] Error loading dashboard data: $error');
       setState(() {
-        _dashboardError = AppLocalizations.of(context).dashboardLoadError;
+        _dashboardError =
+            AppLocalizations.of(context).dashboardLoadError;
         _isLoading = false;
       });
     }
@@ -297,7 +301,11 @@ class _Home_ScreenState extends State<Home_Screen>
       case 0:
         return _buildHomePage(l10n, connectivity);
       case 1:
-        return const AgriculturePage();
+        return GreenhouseDesignerModule(
+          key:
+              ValueKey(_activeUserId ?? FirebaseAuth.instance.currentUser?.uid),
+          ownerUid: _activeUserId ?? FirebaseAuth.instance.currentUser?.uid,
+        );
       case 2:
         return const AICropDoctorPage();
       case 3:
@@ -559,7 +567,8 @@ class _Home_ScreenState extends State<Home_Screen>
                   ),
                 ),
               ),
-              TextButton(onPressed: _retryDashboard, child: Text(l10n.retry)),
+              TextButton(
+                  onPressed: _retryDashboard, child: Text(l10n.retry)),
             ],
           ),
         ),
@@ -675,9 +684,13 @@ class _Home_ScreenState extends State<Home_Screen>
       case HomeFeatureDestination.inventory:
       case HomeFeatureDestination.plantingLog:
       case HomeFeatureDestination.growthCalendar:
-      case HomeFeatureDestination.harvestCalendar:
-      case HomeFeatureDestination.logHarvest:
         return;
+      case HomeFeatureDestination.harvestCalendar:
+        page = const HarvestCalendarPage();
+        break;
+      case HomeFeatureDestination.logHarvest:
+        page = const LogHarvestPage();
+        break;
     }
     _openDestination(page);
   }

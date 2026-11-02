@@ -7,8 +7,10 @@ import 'package:provider/provider.dart';
 import 'package:smart_gebere/core/services/offline_storage.dart';
 import 'package:smart_gebere/features/personal_profile/edit_personal_profile_page.dart';
 import 'package:smart_gebere/l10n/app_localizations.dart';
+import 'package:smart_gebere/l10n/localized_text.dart';
 import 'package:smart_gebere/settings/app_settings.dart';
 import 'package:smart_gebere/settings/about_us_page.dart';
+import 'package:smart_gebere/settings/settings_card.dart';
 
 class SettingsPage extends StatefulWidget {
   const SettingsPage({super.key});
@@ -565,20 +567,7 @@ class _SettingsPageState extends State<SettingsPage>
   }
 
   Widget _buildSettingsCard(List<Widget> children) {
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(16),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.05),
-            blurRadius: 10,
-            offset: const Offset(0, 4),
-          ),
-        ],
-      ),
-      child: Column(children: children),
-    );
+    return SettingsCard(children: children);
   }
 
   Widget _buildDivider() {
@@ -676,6 +665,33 @@ class _SettingsPageState extends State<SettingsPage>
                   children: [
                     const Text('🇬🇧 '),
                     Text(l10n.languageEnglish),
+                  ],
+                ),
+              ),
+              DropdownMenuItem(
+                value: 'am',
+                child: Row(
+                  children: [
+                    const Text('🇪🇹 '),
+                    Text(l10n.languageAmharic),
+                  ],
+                ),
+              ),
+              DropdownMenuItem(
+                value: 'om',
+                child: Row(
+                  children: [
+                    const Text('🇪🇹 '),
+                    Text(l10n.languageAfanOromo),
+                  ],
+                ),
+              ),
+              DropdownMenuItem(
+                value: 'ta',
+                child: const Row(
+                  children: [
+                    Text('🇱🇰 '),
+                    Text('தமிழ்'),
                   ],
                 ),
               ),

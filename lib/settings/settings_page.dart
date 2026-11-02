@@ -9,6 +9,7 @@ import 'package:smart_gebere/l10n/app_localizations.dart';
 import 'package:smart_gebere/l10n/localized_text.dart';
 import 'package:smart_gebere/settings/app_settings.dart';
 import 'package:smart_gebere/settings/about_us_page.dart';
+import 'package:smart_gebere/settings/settings_card.dart';
 
 class SettingsPage extends StatefulWidget {
   const SettingsPage({super.key});
@@ -183,14 +184,22 @@ class _SettingsPageState extends State<SettingsPage>
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    _buildSectionHeader('👤', localizedText(context, 'Account', 'கணக்கு'), localizedText(context, 'Manage your profile', 'உங்கள் சுயவிவரத்தை நிர்வகிக்கவும்')),
+                    _buildSectionHeader(
+                        '👤',
+                        localizedText(context, 'Account', 'கணக்கு'),
+                        localizedText(context, 'Manage your profile',
+                            'உங்கள் சுயவிவரத்தை நிர்வகிக்கவும்')),
                     _buildSettingsCard([
                       _buildAccountTile(user),
                       _buildDivider(),
                       _buildNavigationTile(
                         icon: Icons.person_outline,
-                        title: localizedText(context, 'Edit Profile', 'சுயவிவரத்தைத் திருத்தவும்'),
-                        subtitle: localizedText(context, 'Update your personal information', 'உங்கள் தனிப்பட்ட தகவல்களைப் புதுப்பிக்கவும்'),
+                        title: localizedText(context, 'Edit Profile',
+                            'சுயவிவரத்தைத் திருத்தவும்'),
+                        subtitle: localizedText(
+                            context,
+                            'Update your personal information',
+                            'உங்கள் தனிப்பட்ட தகவல்களைப் புதுப்பிக்கவும்'),
                         onTap: () => Navigator.push(
                           context,
                           MaterialPageRoute<void>(
@@ -201,14 +210,22 @@ class _SettingsPageState extends State<SettingsPage>
                       _buildDivider(),
                       _buildNavigationTile(
                         icon: Icons.lock_outline,
-                        title: localizedText(context, 'Change Password', 'கடவுச்சொல்லை மாற்றவும்'),
-                        subtitle: localizedText(context, 'Update your security credentials', 'உங்கள் பாதுகாப்புத் தகவல்களைப் புதுப்பிக்கவும்'),
+                        title: localizedText(context, 'Change Password',
+                            'கடவுச்சொல்லை மாற்றவும்'),
+                        subtitle: localizedText(
+                            context,
+                            'Update your security credentials',
+                            'உங்கள் பாதுகாப்புத் தகவல்களைப் புதுப்பிக்கவும்'),
                         onTap: _showChangePasswordDialog,
                       ),
                     ]),
                     const SizedBox(height: 24),
                     _buildSectionHeader(
-                        '🌍', localizedText(context, 'Language & Region', 'மொழி மற்றும் பிராந்தியம்'), localizedText(context, 'Localization settings', 'மொழி அமைப்புகள்')),
+                        '🌍',
+                        localizedText(context, 'Language & Region',
+                            'மொழி மற்றும் பிராந்தியம்'),
+                        localizedText(context, 'Localization settings',
+                            'மொழி அமைப்புகள்')),
                     _buildSettingsCard([
                       _buildLanguageSelector(settings, l10n),
                       ListTile(
@@ -238,8 +255,10 @@ class _SettingsPageState extends State<SettingsPage>
                       _buildDivider(),
                       _buildDropdownTile(
                         icon: Icons.straighten,
-                        title: localizedText(context, 'Measurement Unit', 'அளவீட்டு அலகு'),
-                        subtitle: localizedText(context, 'For field sizes', 'நிலத்தின் அளவுகளுக்கு'),
+                        title: localizedText(
+                            context, 'Measurement Unit', 'அளவீட்டு அலகு'),
+                        subtitle: localizedText(context, 'For field sizes',
+                            'நிலத்தின் அளவுகளுக்கு'),
                         value: _measurementUnit,
                         items: const [
                           DropdownMenuItem(
@@ -264,8 +283,10 @@ class _SettingsPageState extends State<SettingsPage>
                       _buildDivider(),
                       _buildDropdownTile(
                         icon: Icons.thermostat,
-                        title: localizedText(context, 'Temperature Unit', 'வெப்பநிலை அலகு'),
-                        subtitle: localizedText(context, 'For weather display', 'வானிலை காட்டுவதற்கு'),
+                        title: localizedText(
+                            context, 'Temperature Unit', 'வெப்பநிலை அலகு'),
+                        subtitle: localizedText(context, 'For weather display',
+                            'வானிலை காட்டுவதற்கு'),
                         value: _temperatureUnit,
                         items: const [
                           DropdownMenuItem(
@@ -545,20 +566,7 @@ class _SettingsPageState extends State<SettingsPage>
   }
 
   Widget _buildSettingsCard(List<Widget> children) {
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(16),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.05),
-            blurRadius: 10,
-            offset: const Offset(0, 4),
-          ),
-        ],
-      ),
-      child: Column(children: children),
-    );
+    return SettingsCard(children: children);
   }
 
   Widget _buildDivider() {

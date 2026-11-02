@@ -4,5 +4,6 @@
   "STAGING_FIREBASE_MESSAGING_SENDER_ID": "replace-with-approved-staging-sender-id",
   "STAGING_FIREBASE_PROJECT_ID": "replace-with-approved-staging-project-id",
   "STAGING_FIREBASE_STORAGE_BUCKET": "replace-with-approved-staging-storage-bucket",
-  "STAGING_API_BASE_URL": ""
+  "STAGING_API_BASE_URL": "",
+  "PROFILE_IMAGE_API_BASE_URL": ""
 }

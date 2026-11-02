@@ -52,6 +52,51 @@ service cloud.firestore {
     // Farmer/crop data (some screens read from here today)
     match /Farmers/{uid} {
       allow read, write: if isOwner(uid);
+      match /fertilizer_entries/{entryId} {
+        function validEntry() {
+          let d = request.resource.data;
+          let parent = get(/databases/$(database)/documents/Farmers/$(uid)).data;
+          return d.keys().hasAll(['cropId', 'cropIndex', 'product', 'scheduledAt',
+              'utcOffsetMinutes', 'plantCount', 'waterPerPlantMl',
+              'concentrationGramsPerLitre', 'tankCapacityLitres', 'status',
+              'notes', 'createdAt', 'updatedAt', 'completedAt'])
+            && d.keys().hasOnly(['cropId', 'cropIndex', 'product', 'scheduledAt',
+              'utcOffsetMinutes', 'plantCount', 'waterPerPlantMl',
+              'concentrationGramsPerLitre', 'tankCapacityLitres', 'status',
+              'notes', 'createdAt', 'updatedAt', 'completedAt'])
+            && d.cropId is string && d.cropId.size() > 0
+            && d.cropIndex is int && d.cropIndex >= 0
+            && parent.crops is list && d.cropIndex < parent.crops.size()
+            && parent.crops[d.cropIndex].id == d.cropId
+            && d.product in ['npk202020', 'calciumNitrate', 'potassiumSulfate']
+            && d.scheduledAt is timestamp
+            && d.utcOffsetMinutes is int && d.utcOffsetMinutes >= -840 && d.utcOffsetMinutes <= 840
+            && d.plantCount is int && d.plantCount > 0
+            && d.waterPerPlantMl is number && d.waterPerPlantMl > 0
+            && d.waterPerPlantMl - d.waterPerPlantMl == 0
+            && d.concentrationGramsPerLitre is number
+            && d.concentrationGramsPerLitre >= 0.5 && d.concentrationGramsPerLitre <= 4
+            && d.tankCapacityLitres is number && d.tankCapacityLitres > 0
+            && d.tankCapacityLitres - d.tankCapacityLitres == 0
+            && d.notes is string && d.notes.size() <= 2000
+            && d.createdAt is timestamp && d.updatedAt == request.time
+            && d.status in ['scheduled', 'completed', 'cancelled']
+            && ((d.status == 'completed' && d.completedAt == request.time)
+              || (d.status != 'completed' && d.completedAt == null));
+        }
+        allow read: if isOwner(uid);
+        allow create: if isOwner(uid) && validEntry()
+          && request.resource.data.status == 'scheduled'
+          && request.resource.data.createdAt == request.time;
+        allow update: if isOwner(uid) && validEntry()
+          && resource.data.status == 'scheduled'
+          && request.resource.data.cropId == resource.data.cropId
+          && request.resource.data.createdAt == resource.data.createdAt
+          && (request.resource.data.status == 'scheduled'
+            || request.resource.data.diff(resource.data).affectedKeys()
+              .hasOnly(['status', 'updatedAt', 'completedAt', 'cropIndex']));
+        allow delete: if false;
+      }
     }
     match /farmers/{uid} {
       allow read, write: if isOwner(uid);

@@ -142,7 +142,6 @@ const homeFeatureEntries = <HomeFeatureEntry>[
     label: 'Fertilizer Schedule',
     icon: Icons.event_note,
     color: Color(0xFF689F38),
-    disabledReason: 'A fertilizer schedule is not available yet.',
   ),
   HomeFeatureEntry(
     destination: HomeFeatureDestination.mixCalculator,

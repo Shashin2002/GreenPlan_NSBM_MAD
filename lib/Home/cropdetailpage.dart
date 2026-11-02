@@ -3,6 +3,8 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:smart_gebere/Home/weeklydetailpage.dart';
+import 'package:smart_gebere/features/growing_operations/data/firestore_fertilizer_schedule_repository.dart';
+import 'package:smart_gebere/features/growing_operations/presentation/fertilizer_schedule_page.dart';
 
 class CropDetailPage extends StatefulWidget {
   const CropDetailPage({required this.event, super.key});
@@ -131,6 +133,20 @@ class _CropDetailPageState extends State<CropDetailPage>
                 onPressed: () => Navigator.pop(context),
               ),
               actions: [
+                IconButton(
+                  tooltip: 'Fertilizer Schedule',
+                  icon: const Icon(Icons.event_note, color: Colors.white),
+                  onPressed: () {
+                    final uid = FirebaseAuth.instance.currentUser?.uid;
+                    if (uid == null) return;
+                    Navigator.of(context).push<void>(MaterialPageRoute(
+                        builder: (_) => FertilizerSchedulePage(
+                              repository: FirestoreFertilizerScheduleRepository(
+                                  ownerUid: uid),
+                              initialCropId: widget.event['id']?.toString(),
+                            )));
+                  },
+                ),
                 IconButton(
                   icon: Container(
                     padding: const EdgeInsets.all(8),

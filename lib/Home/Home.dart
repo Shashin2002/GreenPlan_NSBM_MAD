@@ -656,6 +656,9 @@ class _Home_ScreenState extends State<Home_Screen>
   void _openHomeFeature(HomeFeatureDestination destination) {
     final Widget page;
     switch (destination) {
+      case HomeFeatureDestination.myGreenhouses:
+        unawaited(_openMyGreenhouses());
+        return;
       case HomeFeatureDestination.mixCalculator:
         page = const FertilizerMixCalculatorPage();
         break;
@@ -672,7 +675,6 @@ class _Home_ScreenState extends State<Home_Screen>
         page = const CropLibraryPage();
         break;
       case HomeFeatureDestination.newPlan:
-      case HomeFeatureDestination.myGreenhouses:
       case HomeFeatureDestination.fertilizerSchedule:
       case HomeFeatureDestination.inventory:
       case HomeFeatureDestination.plantingLog:
@@ -682,6 +684,11 @@ class _Home_ScreenState extends State<Home_Screen>
         return;
     }
     Navigator.push(context, MaterialPageRoute<void>(builder: (_) => page));
+  }
+
+  Future<void> _openMyGreenhouses() {
+    final ownerUid = FirebaseAuth.instance.currentUser?.uid;
+    return _openDestination(MyGreenhousesPage.forOwner(ownerUid));
   }
 
   Widget _buildEnhancedSectionCard({
@@ -1338,14 +1345,7 @@ class _Home_ScreenState extends State<Home_Screen>
                     icon: Icons.warehouse_outlined,
                     title: l10n.myGreenhouses,
                     color: const Color(0xFF2E7D32),
-                    page: MyGreenhousesPage(
-                      key: ValueKey(
-                        _activeUserId ??
-                            FirebaseAuth.instance.currentUser?.uid,
-                      ),
-                      ownerUid: _activeUserId ??
-                          FirebaseAuth.instance.currentUser?.uid,
-                    ),
+                    onTap: () => unawaited(_openMyGreenhouses()),
                   ),
                   _buildDrawerItem(
                     context,
@@ -1457,8 +1457,10 @@ class _Home_ScreenState extends State<Home_Screen>
     required IconData icon,
     required String title,
     required Color color,
-    required Widget page,
+    Widget? page,
+    VoidCallback? onTap,
   }) {
+    assert(page != null || onTap != null);
     return Container(
       margin: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
       decoration: BoxDecoration(
@@ -1483,10 +1485,14 @@ class _Home_ScreenState extends State<Home_Screen>
         trailing: Icon(Icons.chevron_right, color: Colors.grey[400]),
         onTap: () {
           Navigator.pop(context);
-          Navigator.push(
-            context,
-            MaterialPageRoute<Widget>(builder: (_) => page),
-          );
+          if (onTap != null) {
+            onTap();
+          } else {
+            Navigator.push(
+              context,
+              MaterialPageRoute<Widget>(builder: (_) => page!),
+            );
+          }
         },
       ),
     );

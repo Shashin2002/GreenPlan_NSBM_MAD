@@ -32,14 +32,6 @@ class _OnboardingPageState extends State<OnboardingPage> {
       image: 'disease',
     ),
     _OnboardingItem(
-      title: 'Market Prices',
-      description:
-          'Track real-time market prices for Teff, Wheat, Coffee, and more. Know the best time to sell.',
-      icon: Icons.trending_up,
-      color: const Color(0xFF2196F3),
-      image: 'market',
-    ),
-    _OnboardingItem(
       title: 'Weather Alerts',
       description:
           'Get weather forecasts and farming advice. Protect your crops from extreme weather.',

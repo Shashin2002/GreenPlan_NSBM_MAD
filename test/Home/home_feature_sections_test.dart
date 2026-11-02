@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/semantics.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:smart_gebere/Home/widgets/home_feature_sections.dart';
+import 'package:smart_gebere/l10n/app_localizations.dart';
 
 Widget _quickActions({
   required List<HomeFeatureDestination> opened,
@@ -22,20 +23,10 @@ Widget _quickActions({
         child: Padding(
           padding: const EdgeInsets.all(16),
           child: HomeQuickActions(
-            existingActions: [
-              HomeQuickAction(
-                label: 'Create Task',
-                icon: Icons.add,
-                color: Colors.green,
-                onTap: () => existingOpened.add('Create Task'),
-              ),
-              HomeQuickAction(
-                label: 'Weather',
-                icon: Icons.cloud,
-                color: Colors.blue,
-                onTap: () => existingOpened.add('Weather'),
-              ),
-            ],
+            existingActions: homePrimaryActions(
+              l10n: AppLocalizations(const Locale('en')),
+              onOpen: (destination) => existingOpened.add(destination.name),
+            ),
             onOpenFeature: opened.add,
           ),
         ),
@@ -45,6 +36,37 @@ Widget _quickActions({
 }
 
 void main() {
+  testWidgets(
+      'production primary actions omit Prices and keep every destination',
+      (tester) async {
+    final opened = <HomeFeatureDestination>[];
+    final primaryOpened = <String>[];
+    await tester.pumpWidget(
+      _quickActions(opened: opened, existingOpened: primaryOpened),
+    );
+    final labels = [
+      'Create Task',
+      'Scan Disease',
+      'Weather',
+      'Knowledge',
+      'AI Doctor',
+      'Yield Prediction',
+      'Field Map',
+    ];
+    for (final label in labels) {
+      final action = find.text(label);
+      expect(action, findsOneWidget);
+      await tester.ensureVisible(action);
+      await tester.tap(action);
+    }
+    expect(
+      primaryOpened,
+      HomePrimaryDestination.values.map((value) => value.name),
+    );
+    expect(find.textContaining('Prices'), findsNothing);
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('existing and available actions dispatch without duplicates',
       (tester) async {
     final opened = <HomeFeatureDestination>[];
@@ -55,6 +77,8 @@ void main() {
 
     expect(find.text('Create Task'), findsOneWidget);
     expect(find.text('Weather'), findsOneWidget);
+    expect(find.text('Prices'), findsNothing);
+    expect(find.text('Market Prices'), findsNothing);
     expect(find.text('Mix Calculator'), findsOneWidget);
     expect(find.text('Income Tracker'), findsOneWidget);
     expect(find.text('Cost Analysis'), findsOneWidget);
@@ -62,9 +86,16 @@ void main() {
     expect(find.text('Show all'), findsOneWidget);
 
     await tester.tap(find.text('Create Task'));
+    await tester.tap(find.text('Weather'));
     await tester.tap(find.text('Mix Calculator'));
-    expect(existingOpened, ['Create Task']);
-    expect(opened, [HomeFeatureDestination.mixCalculator]);
+    await tester.tap(find.text('Income Tracker'));
+    await tester.tap(find.text('Cost Analysis'));
+    expect(existingOpened, ['createTask', 'weather']);
+    expect(opened, [
+      HomeFeatureDestination.mixCalculator,
+      HomeFeatureDestination.incomeTracker,
+      HomeFeatureDestination.costAnalysis,
+    ]);
   });
 
   testWidgets('show all reveals disabled accessible cards and show less hides',
@@ -80,6 +111,7 @@ void main() {
       await tester.tap(find.byKey(const Key('quick-actions-toggle')));
       await tester.pumpAndSettle();
       expect(find.text('Show less'), findsOneWidget);
+      expect(find.textContaining('Prices'), findsNothing);
       expect(find.text('New Plan'), findsOneWidget);
       expect(find.text('Coming soon'), findsNWidgets(8));
       final newPlanSemantics = tester
@@ -130,7 +162,7 @@ void main() {
     expect(tester.takeException(), isNull);
     expect(find.text('Cost Analysis'), findsOneWidget);
     final taskCard = tester.getRect(find.text('Create Task'));
-    final weatherCard = tester.getRect(find.text('Weather'));
+    final weatherCard = tester.getRect(find.text('Scan Disease'));
     expect(taskCard.left, lessThan(weatherCard.left));
   });
 }

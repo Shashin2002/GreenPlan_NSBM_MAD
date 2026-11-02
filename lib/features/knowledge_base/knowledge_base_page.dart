@@ -576,7 +576,13 @@ class ArticleDetailPage extends StatelessWidget {
                         // Open video URL
                       },
                       icon: const Icon(Icons.play_circle_outline),
-                      label: Text(localizedText(context, 'Watch Video Guide', 'வழிகாட்டி காணொளியைப் பார்க்கவும்')),
+                      label: Text(
+                        localizedText(
+                          context,
+                          'Watch Video Guide',
+                          'வழிகாட்டி காணொளியைப் பார்க்கவும்',
+                        ),
+                      ),
                       style: OutlinedButton.styleFrom(
                         foregroundColor: const Color(0xFF00695C),
                       ),

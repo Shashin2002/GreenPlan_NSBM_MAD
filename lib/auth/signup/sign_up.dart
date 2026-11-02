@@ -122,7 +122,9 @@ class _SignupPageState extends State<SignupPage> {
                 const Center(child: GreenPlanLogo(size: 56)),
                 const SizedBox(height: 20),
                 Text(
-                  (_isTamil ? 'உங்கள் கணக்கை உருவாக்குங்கள் 🌱' : 'Create your account 🌱'),
+                  (_isTamil
+                      ? 'உங்கள் கணக்கை உருவாக்குங்கள் 🌱'
+                      : 'Create your account 🌱'),
                   textAlign: TextAlign.center,
                   style: GoogleFonts.poppins(
                     color: const Color(0xFF17452D),
@@ -133,7 +135,9 @@ class _SignupPageState extends State<SignupPage> {
                 ),
                 const SizedBox(height: 8),
                 Text(
-                  (_isTamil ? 'GreenPlan-இல் இணைந்து உங்கள் பயிர் பருவத்தை எளிதாகத் திட்டமிடுங்கள்.' : 'Join GreenPlan and make planning your growing season easier.'),
+                  (_isTamil
+                      ? 'GreenPlan-இல் இணைந்து உங்கள் பயிர் பருவத்தை எளிதாகத் திட்டமிடுங்கள்.'
+                      : 'Join GreenPlan and make planning your growing season easier.'),
                   textAlign: TextAlign.center,
                   style: GoogleFonts.poppins(
                     color: const Color(0xFF66776B),
@@ -145,12 +149,16 @@ class _SignupPageState extends State<SignupPage> {
                 _buildTextField(
                   controller: _fullNameController,
                   label: (_isTamil ? 'முழுப் பெயர்' : 'Full Name'),
-                  hint: (_isTamil ? 'உங்கள் முழுப் பெயரை உள்ளிடவும்' : 'Enter your full name'),
+                  hint: (_isTamil
+                      ? 'உங்கள் முழுப் பெயரை உள்ளிடவும்'
+                      : 'Enter your full name'),
                   icon: Icons.person_outline,
                   textCapitalization: TextCapitalization.words,
                   validator: (value) {
                     if (value?.trim().isEmpty ?? true) {
-                      return (_isTamil ? 'முழுப் பெயர் தேவை' : 'Full name is required');
+                      return (_isTamil
+                          ? 'முழுப் பெயர் தேவை'
+                          : 'Full name is required');
                     }
                     return null;
                   },
@@ -238,10 +246,15 @@ class _SignupPageState extends State<SignupPage> {
                   keyboardType: TextInputType.emailAddress,
                   validator: (value) {
                     final email = value?.trim() ?? '';
-                    if (email.isEmpty) return (_isTamil ? 'மின்னஞ்சல் தேவை' : 'Email is required');
+                    if (email.isEmpty)
+                      return (_isTamil
+                          ? 'மின்னஞ்சல் தேவை'
+                          : 'Email is required');
                     if (!RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$')
                         .hasMatch(email)) {
-                      return (_isTamil ? 'சரியான மின்னஞ்சலை உள்ளிடவும்' : 'Enter a valid email');
+                      return (_isTamil
+                          ? 'சரியான மின்னஞ்சலை உள்ளிடவும்'
+                          : 'Enter a valid email');
                     }
                     return null;
                   },
@@ -250,7 +263,9 @@ class _SignupPageState extends State<SignupPage> {
                 _buildTextField(
                   controller: _passwordController,
                   label: (_isTamil ? 'கடவுச்சொல்' : 'Password'),
-                  hint: (_isTamil ? 'கடவுச்சொல்லை உருவாக்கவும்' : 'Create a password'),
+                  hint: (_isTamil
+                      ? 'கடவுச்சொல்லை உருவாக்கவும்'
+                      : 'Create a password'),
                   icon: Icons.lock_outline,
                   obscureText: !_isPasswordVisible,
                   keyboardType: TextInputType.visiblePassword,
@@ -258,9 +273,14 @@ class _SignupPageState extends State<SignupPage> {
                     () => _isPasswordVisible = !_isPasswordVisible,
                   ),
                   validator: (value) {
-                    if (value?.isEmpty ?? true) return (_isTamil ? 'கடவுச்சொல் தேவை' : 'Password is required');
+                    if (value?.isEmpty ?? true)
+                      return (_isTamil
+                          ? 'கடவுச்சொல் தேவை'
+                          : 'Password is required');
                     if (value!.length < 8) {
-                      return (_isTamil ? 'கடவுச்சொல்லில் குறைந்தது 8 எழுத்துகள் இருக்க வேண்டும்' : 'Password must be at least 8 characters');
+                      return (_isTamil
+                          ? 'கடவுச்சொல்லில் குறைந்தது 8 எழுத்துகள் இருக்க வேண்டும்'
+                          : 'Password must be at least 8 characters');
                     }
                     return null;
                   },
@@ -320,8 +340,12 @@ class _SignupPageState extends State<SignupPage> {
                 const SizedBox(height: 18),
                 _buildTextField(
                   controller: _confirmPasswordController,
-                  label: (_isTamil ? 'கடவுச்சொல்லை உறுதிப்படுத்தவும்' : 'Confirm Password'),
-                  hint: (_isTamil ? 'கடவுச்சொல்லை மீண்டும் உள்ளிடவும்' : 'Re-enter your password'),
+                  label: (_isTamil
+                      ? 'கடவுச்சொல்லை உறுதிப்படுத்தவும்'
+                      : 'Confirm Password'),
+                  hint: (_isTamil
+                      ? 'கடவுச்சொல்லை மீண்டும் உள்ளிடவும்'
+                      : 'Re-enter your password'),
                   icon: Icons.lock_outline,
                   obscureText: !_isConfirmPasswordVisible,
                   keyboardType: TextInputType.visiblePassword,
@@ -331,10 +355,14 @@ class _SignupPageState extends State<SignupPage> {
                   ),
                   validator: (value) {
                     if (value?.isEmpty ?? true) {
-                      return (_isTamil ? 'உங்கள் கடவுச்சொல்லை உறுதிப்படுத்தவும்' : 'Please confirm your password');
+                      return (_isTamil
+                          ? 'உங்கள் கடவுச்சொல்லை உறுதிப்படுத்தவும்'
+                          : 'Please confirm your password');
                     }
                     if (value != _passwordController.text) {
-                      return (_isTamil ? 'கடவுச்சொற்கள் பொருந்தவில்லை' : 'Passwords do not match');
+                      return (_isTamil
+                          ? 'கடவுச்சொற்கள் பொருந்தவில்லை'
+                          : 'Passwords do not match');
                     }
                     return null;
                   },
@@ -360,7 +388,9 @@ class _SignupPageState extends State<SignupPage> {
                       children: [
                         TextSpan(text: 'I agree to the '),
                         TextSpan(
-                          text: (_isTamil ? 'சேவை விதிமுறைகள்' : 'Terms of Service'),
+                          text: (_isTamil
+                              ? 'சேவை விதிமுறைகள்'
+                              : 'Terms of Service'),
                           style: TextStyle(
                             color: Color(0xFF1F5D3B),
                             fontWeight: FontWeight.w600,
@@ -368,7 +398,9 @@ class _SignupPageState extends State<SignupPage> {
                         ),
                         TextSpan(text: ' and '),
                         TextSpan(
-                          text: (_isTamil ? 'தனியுரிமைக் கொள்கை' : 'Privacy Policy'),
+                          text: (_isTamil
+                              ? 'தனியுரிமைக் கொள்கை'
+                              : 'Privacy Policy'),
                           style: TextStyle(
                             color: Color(0xFF1F5D3B),
                             fontWeight: FontWeight.w600,
@@ -383,7 +415,9 @@ class _SignupPageState extends State<SignupPage> {
                   Padding(
                     padding: const EdgeInsets.only(left: 12, bottom: 8),
                     child: Text(
-                      (_isTamil ? 'சேவை விதிமுறைகள் மற்றும் தனியுரிமைக் கொள்கையை ஏற்கவும்.' : 'Please agree to the Terms of Service and Privacy Policy.'),
+                      (_isTamil
+                          ? 'சேவை விதிமுறைகள் மற்றும் தனியுரிமைக் கொள்கையை ஏற்கவும்.'
+                          : 'Please agree to the Terms of Service and Privacy Policy.'),
                       style: GoogleFonts.poppins(
                         color: Colors.red.shade700,
                         fontSize: 12,
@@ -401,7 +435,9 @@ class _SignupPageState extends State<SignupPage> {
                   activeColor: const Color(0xFF1F5D3B),
                   controlAffinity: ListTileControlAffinity.leading,
                   title: Text(
-                    (_isTamil ? 'விவசாயப் புதுப்பிப்புகளை எனக்கு அனுப்பவும்' : 'Send me optional farming updates'),
+                    (_isTamil
+                        ? 'விவசாயப் புதுப்பிப்புகளை எனக்கு அனுப்பவும்'
+                        : 'Send me optional farming updates'),
                     style: GoogleFonts.poppins(
                       color: const Color(0xFF53645A),
                       fontSize: 13,
@@ -450,7 +486,9 @@ class _SignupPageState extends State<SignupPage> {
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
                     Text(
-                      (_isTamil ? 'ஏற்கனவே கணக்கு உள்ளதா? ' : 'Already have an account? '),
+                      (_isTamil
+                          ? 'ஏற்கனவே கணக்கு உள்ளதா? '
+                          : 'Already have an account? '),
                       style: GoogleFonts.poppins(
                         color: const Color(0xFF66776B),
                         fontSize: 13,
@@ -539,7 +577,13 @@ class _SignupPageState extends State<SignupPage> {
             suffixIcon: onToggleVisibility == null
                 ? null
                 : IconButton(
-                    tooltip: obscureText ? (_isTamil ? 'கடவுச்சொல்லைக் காட்டவும்' : 'Show password') : (_isTamil ? 'கடவுச்சொல்லை மறைக்கவும்' : 'Hide password'),
+                    tooltip: obscureText
+                        ? (_isTamil
+                            ? 'கடவுச்சொல்லைக் காட்டவும்'
+                            : 'Show password')
+                        : (_isTamil
+                            ? 'கடவுச்சொல்லை மறைக்கவும்'
+                            : 'Hide password'),
                     onPressed: onToggleVisibility,
                     icon: Icon(
                       obscureText ? Icons.visibility : Icons.visibility_off,
@@ -687,8 +731,9 @@ class _SignupPageState extends State<SignupPage> {
     } on Object catch (_) {
       if (mounted) {
         setState(
-          () =>
-              _errorMessage = (_isTamil ? 'எதிர்பாராத பிழை ஏற்பட்டது. மீண்டும் முயற்சிக்கவும்.' : 'An unexpected error occurred. Please try again.'),
+          () => _errorMessage = (_isTamil
+              ? 'எதிர்பாராத பிழை ஏற்பட்டது. மீண்டும் முயற்சிக்கவும்.'
+              : 'An unexpected error occurred. Please try again.'),
         );
       }
     } finally {
@@ -725,15 +770,25 @@ class _SignupPageState extends State<SignupPage> {
   String _getErrorMessage(String code) {
     switch (code) {
       case 'email-already-in-use':
-        return (_isTamil ? 'இந்த மின்னஞ்சலுக்கு ஏற்கனவே கணக்கு உள்ளது. உள்நுழையவும்.' : 'An account already exists with this email. Please login instead.');
+        return (_isTamil
+            ? 'இந்த மின்னஞ்சலுக்கு ஏற்கனவே கணக்கு உள்ளது. உள்நுழையவும்.'
+            : 'An account already exists with this email. Please login instead.');
       case 'invalid-email':
-        return (_isTamil ? 'சரியான மின்னஞ்சல் முகவரியை உள்ளிடவும்.' : 'Please enter a valid email address.');
+        return (_isTamil
+            ? 'சரியான மின்னஞ்சல் முகவரியை உள்ளிடவும்.'
+            : 'Please enter a valid email address.');
       case 'weak-password':
-        return (_isTamil ? 'கடவுச்சொல் பலவீனமாக உள்ளது. வலுவான கடவுச்சொல்லைப் பயன்படுத்தவும்.' : 'Password is too weak. Please use a stronger password.');
+        return (_isTamil
+            ? 'கடவுச்சொல் பலவீனமாக உள்ளது. வலுவான கடவுச்சொல்லைப் பயன்படுத்தவும்.'
+            : 'Password is too weak. Please use a stronger password.');
       case 'operation-not-allowed':
-        return (_isTamil ? 'தற்போது கணக்கு உருவாக்கம் முடக்கப்பட்டுள்ளது.' : 'Account creation is currently disabled.');
+        return (_isTamil
+            ? 'தற்போது கணக்கு உருவாக்கம் முடக்கப்பட்டுள்ளது.'
+            : 'Account creation is currently disabled.');
       default:
-        return (_isTamil ? 'பதிவு தோல்வியடைந்தது. மீண்டும் முயற்சிக்கவும்.' : 'Signup failed. Please try again.');
+        return (_isTamil
+            ? 'பதிவு தோல்வியடைந்தது. மீண்டும் முயற்சிக்கவும்.'
+            : 'Signup failed. Please try again.');
     }
   }
 }

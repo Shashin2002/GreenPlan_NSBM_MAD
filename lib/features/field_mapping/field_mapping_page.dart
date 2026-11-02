@@ -59,7 +59,11 @@ class _FieldMappingPageState extends State<FieldMappingPage>
       if (!serviceEnabled) {
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(content: Text(localizedText(context, 'Please enable location services', 'தயவுசெய்து இருப்பிடச் சேவைகளை இயக்கவும்'))),
+            SnackBar(
+                content: Text(localizedText(
+                    context,
+                    'Please enable location services',
+                    'தயவுசெய்து இருப்பிடச் சேவைகளை இயக்கவும்'))),
           );
         }
         return;
@@ -179,14 +183,19 @@ class _FieldMappingPageState extends State<FieldMappingPage>
     if (_fieldPoints.length < 3) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-            content: Text(localizedText(context, 'Add at least 3 points to create a field', 'வயலை உருவாக்க குறைந்தது 3 புள்ளிகளைச் சேர்க்கவும்'))),
+            content: Text(localizedText(
+                context,
+                'Add at least 3 points to create a field',
+                'வயலை உருவாக்க குறைந்தது 3 புள்ளிகளைச் சேர்க்கவும்'))),
       );
       return;
     }
 
     if (_fieldName.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(localizedText(context, 'Please enter a field name', 'வயலின் பெயரை உள்ளிடவும்'))),
+        SnackBar(
+            content: Text(localizedText(context, 'Please enter a field name',
+                'வயலின் பெயரை உள்ளிடவும்'))),
       );
       return;
     }
@@ -223,7 +232,9 @@ class _FieldMappingPageState extends State<FieldMappingPage>
 
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(localizedText(context, 'Field saved successfully!', 'வயல் வெற்றிகரமாகச் சேமிக்கப்பட்டது!'))),
+          SnackBar(
+              content: Text(localizedText(context, 'Field saved successfully!',
+                  'வயல் வெற்றிகரமாகச் சேமிக்கப்பட்டது!'))),
         );
       }
     } catch (e) {
@@ -502,8 +513,12 @@ class _FieldMappingPageState extends State<FieldMappingPage>
               const SizedBox(height: 12),
               TextField(
                 decoration: InputDecoration(
-                  labelText: localizedText(context, 'Field Name', 'வயலின் பெயர்'),
-                  hintText: localizedText(context, 'e.g., North Plot, Teff Field', 'எ.கா., வடக்கு நிலம், வயல்'),
+                  labelText:
+                      localizedText(context, 'Field Name', 'வயலின் பெயர்'),
+                  hintText: localizedText(
+                      context,
+                      'e.g., North Plot, Teff Field',
+                      'எ.கா., வடக்கு நிலம், வயல்'),
                   border: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(12),
                   ),

@@ -118,13 +118,6 @@ class AppLocalizations {
   String get hasTransport => _t('hasTransport');
   String get saveProfile => _t('saveProfile');
 
-  // Market Prices
-  String get marketPrices => _t('marketPrices');
-  String get currentPrices => _t('currentPrices');
-  String get priceHistory => _t('priceHistory');
-  String get sellRecommendation => _t('sellRecommendation');
-  String get getRecommendation => _t('getRecommendation');
-
   // Weather
   String get weatherAdvisor => _t('weatherAdvisor');
   String get currentWeather => _t('currentWeather');
@@ -392,11 +385,6 @@ class AppLocalizations {
       'distanceToMarketKm': 'Distance to Market (km)',
       'hasTransport': 'Has Transport',
       'saveProfile': 'Save Profile',
-      'marketPrices': 'Market Prices',
-      'currentPrices': 'Current Prices',
-      'priceHistory': 'Price History',
-      'sellRecommendation': 'Sell Recommendation',
-      'getRecommendation': 'Get Recommendation',
       'weatherAdvisor': 'Weather Advisor',
       'currentWeather': 'Current Weather',
       'humidity': 'Humidity',

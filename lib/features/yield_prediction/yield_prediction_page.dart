@@ -5,8 +5,6 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:fl_chart/fl_chart.dart';
 import 'package:google_generative_ai/google_generative_ai.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
-import 'package:provider/provider.dart';
-import 'package:smart_gebere/settings/app_settings.dart';
 import 'package:smart_gebere/l10n/app_localizations.dart';
 
 class YieldPredictionPage extends StatefulWidget {
@@ -229,7 +227,10 @@ Respond ONLY with valid JSON, no additional text.
       setState(() => _isPredicting = false);
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(AppLocalizations.of(context).text('errorGeneratingPrediction').replaceFirst('{error}', '$e'))),
+          SnackBar(
+              content: Text(AppLocalizations.of(context)
+                  .text('errorGeneratingPrediction')
+                  .replaceFirst('{error}', '$e'))),
         );
       }
     }
@@ -315,7 +316,8 @@ Respond ONLY with valid JSON, no additional text.
                     child: Padding(
                       padding: const EdgeInsets.all(20),
                       child: Text(
-                        AppLocalizations.of(context).text('noCropPlanPrediction'),
+                        AppLocalizations.of(context)
+                            .text('noCropPlanPrediction'),
                         style: GoogleFonts.poppins(color: Colors.grey[600]),
                       ),
                     ),
@@ -389,7 +391,8 @@ Respond ONLY with valid JSON, no additional text.
                         controller: _landSizeController,
                         keyboardType: TextInputType.number,
                         decoration: InputDecoration(
-                          labelText: AppLocalizations.of(context).text('landSize'),
+                          labelText:
+                              AppLocalizations.of(context).text('landSize'),
                           labelStyle: GoogleFonts.poppins(),
                           border: OutlineInputBorder(
                             borderRadius: BorderRadius.circular(12),
@@ -419,7 +422,8 @@ Respond ONLY with valid JSON, no additional text.
                 TextField(
                   controller: _seedAmountController,
                   decoration: InputDecoration(
-                    labelText: AppLocalizations.of(context).text('seedAmountOptional'),
+                    labelText:
+                        AppLocalizations.of(context).text('seedAmountOptional'),
                     labelStyle: GoogleFonts.poppins(),
                     border: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(12),
@@ -430,7 +434,8 @@ Respond ONLY with valid JSON, no additional text.
                 TextField(
                   controller: _fertilizerController,
                   decoration: InputDecoration(
-                    labelText: AppLocalizations.of(context).text('fertilizerUsedOptional'),
+                    labelText: AppLocalizations.of(context)
+                        .text('fertilizerUsedOptional'),
                     labelStyle: GoogleFonts.poppins(),
                     border: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(12),
@@ -559,7 +564,10 @@ Respond ONLY with valid JSON, no additional text.
                           ),
                         ),
                         Text(
-            AppLocalizations.of(context).text('yieldKgRange').replaceAll('{min}', _formatNumber(yieldMin)).replaceAll('{max}', _formatNumber(yieldMax)),
+                          AppLocalizations.of(context)
+                              .text('yieldKgRange')
+                              .replaceAll('{min}', _formatNumber(yieldMin))
+                              .replaceAll('{max}', _formatNumber(yieldMax)),
                           style: GoogleFonts.poppins(
                             color: Colors.white,
                             fontSize: 24,
@@ -593,7 +601,8 @@ Respond ONLY with valid JSON, no additional text.
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
                       Text(
-                        AppLocalizations.of(context).text('predictionConfidence'),
+                        AppLocalizations.of(context)
+                            .text('predictionConfidence'),
                         style: GoogleFonts.poppins(
                           color: Colors.white70,
                           fontSize: 12,
@@ -935,7 +944,9 @@ Respond ONLY with valid JSON, no additional text.
                               ),
                             ),
                             Text(
-                              AppLocalizations.of(context).text('weeksPlanned').replaceAll('{n}', '${weeks.length}'),
+                              AppLocalizations.of(context)
+                                  .text('weeksPlanned')
+                                  .replaceAll('{n}', '${weeks.length}'),
                               style: GoogleFonts.poppins(
                                 color: Colors.grey[600],
                                 fontSize: 12,
@@ -998,7 +1009,8 @@ Respond ONLY with valid JSON, no additional text.
           ElevatedButton.icon(
             onPressed: () => _tabController.animateTo(0),
             icon: const Icon(Icons.add),
-            label: Text(AppLocalizations.of(context).text('makeFirstPrediction')),
+            label:
+                Text(AppLocalizations.of(context).text('makeFirstPrediction')),
             style: ElevatedButton.styleFrom(
               backgroundColor: const Color(0xFF1565C0),
               foregroundColor: Colors.white,

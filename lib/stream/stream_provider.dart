@@ -105,6 +105,18 @@ class AuthSessionGate extends StatelessWidget {
               ),
             );
           }
+          if (user != null &&
+              readiness.state == RegistrationReadiness.verificationPending &&
+              readiness.uid == user.uid) {
+            return const Scaffold(
+              body: Center(
+                child: Padding(
+                  padding: EdgeInsets.all(24),
+                  child: Text('Finish account verification to continue.'),
+                ),
+              ),
+            );
+          }
           if (user != null) {
             return (dashboardBuilder ?? (_) => const Home_Screen())(context);
           }

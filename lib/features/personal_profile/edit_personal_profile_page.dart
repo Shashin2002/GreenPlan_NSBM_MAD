@@ -51,7 +51,8 @@ class _EditPersonalProfilePageState extends State<EditPersonalProfilePage> {
       if (mounted) Navigator.pop(context, true);
     } on Object {
       if (mounted)
-        setState(() => _error = AppLocalizations.of(context).text('profileSaveError'));
+        setState(() =>
+            _error = AppLocalizations.of(context).text('profileSaveError'));
     } finally {
       if (mounted) setState(() => _saving = false);
     }
@@ -59,7 +60,8 @@ class _EditPersonalProfilePageState extends State<EditPersonalProfilePage> {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-      appBar: AppBar(title: Text(AppLocalizations.of(context).text('editProfile'))),
+      appBar:
+          AppBar(title: Text(AppLocalizations.of(context).text('editProfile'))),
       body: StreamBuilder<PersonalProfile?>(
           stream: _repository.watchCurrent(),
           builder: (context, snapshot) {
@@ -70,7 +72,8 @@ class _EditPersonalProfilePageState extends State<EditPersonalProfilePage> {
               return Center(
                   child: Padding(
                       padding: EdgeInsets.all(24),
-                      child: Text(AppLocalizations.of(context).text('profileSetupRequiredToEdit'))));
+                      child: Text(AppLocalizations.of(context)
+                          .text('profileSetupRequiredToEdit'))));
             _prefill(profile);
             return SafeArea(
                 child: Form(
@@ -79,36 +82,45 @@ class _EditPersonalProfilePageState extends State<EditPersonalProfilePage> {
                         ListView(padding: const EdgeInsets.all(20), children: [
                       TextFormField(
                           controller: _first,
-                          decoration:
-                              InputDecoration(labelText: AppLocalizations.of(context).text('firstNameLabel')),
+                          decoration: InputDecoration(
+                              labelText: AppLocalizations.of(context)
+                                  .text('firstNameLabel')),
                           validator: (v) => v == null || v.trim().isEmpty
-                              ? AppLocalizations.of(context).text('firstNameRequired')
+                              ? AppLocalizations.of(context)
+                                  .text('firstNameRequired')
                               : null),
                       TextFormField(
                           controller: _last,
-                          decoration:
-                              InputDecoration(labelText: AppLocalizations.of(context).text('lastNameLabel')),
+                          decoration: InputDecoration(
+                              labelText: AppLocalizations.of(context)
+                                  .text('lastNameLabel')),
                           validator: (v) => v == null || v.trim().isEmpty
-                              ? AppLocalizations.of(context).text('lastNameRequired')
+                              ? AppLocalizations.of(context)
+                                  .text('lastNameRequired')
                               : null),
                       TextFormField(
                           initialValue: profile.email,
                           readOnly: true,
-                          decoration:
-                              InputDecoration(labelText: AppLocalizations.of(context).text('emailLabel'))),
+                          decoration: InputDecoration(
+                              labelText: AppLocalizations.of(context)
+                                  .text('emailLabel'))),
                       TextFormField(
                           controller: _phone,
                           keyboardType: TextInputType.phone,
-                          decoration: InputDecoration(labelText: AppLocalizations.of(context).text('phoneLabel')),
+                          decoration: InputDecoration(
+                              labelText: AppLocalizations.of(context)
+                                  .text('phoneLabel')),
                           validator: (v) => v != null &&
                                   v.isNotEmpty &&
                                   !RegExp(r'^[+0-9 ()-]{7,}$').hasMatch(v)
-                              ? AppLocalizations.of(context).text('validPhoneRequired')
+                              ? AppLocalizations.of(context)
+                                  .text('validPhoneRequired')
                               : null),
                       TextFormField(
                           controller: _country,
-                          decoration:
-                              InputDecoration(labelText: AppLocalizations.of(context).text('countryLabel'))),
+                          decoration: InputDecoration(
+                              labelText: AppLocalizations.of(context)
+                                  .text('countryLabel'))),
                       if (_error != null)
                         Padding(
                             padding: const EdgeInsets.only(top: 12),
@@ -119,7 +131,8 @@ class _EditPersonalProfilePageState extends State<EditPersonalProfilePage> {
                           onPressed: _saving ? null : _save,
                           child: _saving
                               ? const CircularProgressIndicator()
-                              : Text(AppLocalizations.of(context).text('saveChanges')))
+                              : Text(AppLocalizations.of(context)
+                                  .text('saveChanges')))
                     ])));
           }));
 }

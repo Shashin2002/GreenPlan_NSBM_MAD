@@ -720,7 +720,8 @@ Please respond in **$language**.
                       child: TextField(
                         controller: _messageController,
                         decoration: InputDecoration(
-                          hintText: AppLocalizations.of(context).text('askAboutCrops'),
+                          hintText: AppLocalizations.of(context)
+                              .text('askAboutCrops'),
                           hintStyle: GoogleFonts.poppins(
                             color: Colors.grey[500],
                             fontSize: 14,
@@ -787,10 +788,16 @@ Please respond in **$language**.
             children: [
               _buildTip(
                   '📸', AppLocalizations.of(context).text('tipPhotoCloseup')),
-              _buildTip('🌡️', AppLocalizations.of(context).text('tipMentionLocationWeather')),
-              _buildTip('📅', AppLocalizations.of(context).text('tipProblemStarted')),
-              _buildTip('🌱', AppLocalizations.of(context).text('tipCropStage')),
-              _buildTip('💊', AppLocalizations.of(context).text('tipTreatmentsTried')),
+              _buildTip(
+                  '🌡️',
+                  AppLocalizations.of(context)
+                      .text('tipMentionLocationWeather')),
+              _buildTip(
+                  '📅', AppLocalizations.of(context).text('tipProblemStarted')),
+              _buildTip(
+                  '🌱', AppLocalizations.of(context).text('tipCropStage')),
+              _buildTip('💊',
+                  AppLocalizations.of(context).text('tipTreatmentsTried')),
               _buildTip(
                   '📍', AppLocalizations.of(context).text('tipWidespread')),
             ],

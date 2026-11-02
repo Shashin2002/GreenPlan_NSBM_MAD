@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:smart_gebere/geo_Location/location.dart';
 import 'package:smart_gebere/l10n/app_localizations.dart';
 import 'package:smart_gebere/task_management/list_suggestion.dart';
 
@@ -155,9 +154,11 @@ class _AgriculturePageState extends State<AgriculturePage> {
                   context: context,
                   builder: (BuildContext context) {
                     return AlertDialog(
-                      title: Text(AppLocalizations.of(context).text('detailedInformation')),
+                      title: Text(AppLocalizations.of(context)
+                          .text('detailedInformation')),
                       content: Text(
-                        AppLocalizations.of(context).text('precisionFarmingBenefits'),
+                        AppLocalizations.of(context)
+                            .text('precisionFarmingBenefits'),
                       ),
                       actions: <Widget>[
                         TextButton(

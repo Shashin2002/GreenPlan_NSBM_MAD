@@ -2,6 +2,7 @@
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:provider/provider.dart';
 import 'package:smart_gebere/auth/signup/sign_up.dart';
 import 'package:smart_gebere/core/services/offline_storage.dart';
 
@@ -9,6 +10,7 @@ import 'package:smart_gebere/features/chamoth/presentation/widgets/green_plan_au
 import 'package:smart_gebere/features/chamoth/presentation/widgets/green_plan_logo.dart';
 import 'package:smart_gebere/features/chamoth/presentation/widgets/green_plan_primary_button.dart';
 import 'package:smart_gebere/l10n/app_localizations.dart';
+import 'package:smart_gebere/settings/app_settings.dart';
 
 abstract interface class LoginAuthGateway {
   Future<void> signIn({required String email, required String password});
@@ -61,6 +63,7 @@ class LoginPage extends StatefulWidget {
 }
 
 class _LoginPageState extends State<LoginPage> {
+  bool get _isTamil => Localizations.localeOf(context).languageCode == 'ta';
   final _formKey = GlobalKey<FormState>();
   final _emailController = TextEditingController();
   final _passwordController = TextEditingController();
@@ -217,6 +220,24 @@ class _LoginPageState extends State<LoginPage> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Align(
+              alignment: Alignment.centerRight,
+              child: DropdownButton<String>(
+                value: Localizations.localeOf(context).languageCode,
+                underline: const SizedBox.shrink(),
+                items: const [
+                  DropdownMenuItem(value: 'en', child: Text('English')),
+                  DropdownMenuItem(value: 'si', child: Text('?????')),
+                  DropdownMenuItem(value: 'ta', child: Text('?????')),
+                ],
+                onChanged: (code) {
+                  if (code == null) return;
+                  context.read<AppSettings>().setLocale(
+                        code == 'si' ? const Locale('si', 'LK') : Locale(code),
+                      );
+                },
+              ),
+            ),
+            Align(
               alignment: Alignment.centerLeft,
               child: IconButton(
                 tooltip: AppLocalizations.of(context).text('back'),
@@ -226,7 +247,8 @@ class _LoginPageState extends State<LoginPage> {
             ),
             const Center(child: GreenPlanLogo(size: 56)),
             const SizedBox(height: 24),
-            Text(AppLocalizations.of(context).text('welcomeBack'), style: _headingStyle),
+            Text(AppLocalizations.of(context).text('welcomeBack'),
+                style: _headingStyle),
             const SizedBox(height: 8),
             Text(
               AppLocalizations.of(context).text('loginDescription'),
@@ -301,7 +323,9 @@ class _LoginPageState extends State<LoginPage> {
             ],
             const SizedBox(height: 20),
             GreenPlanPrimaryButton(
-              label: _isLoading ? 'Logging in…' : 'Log In',
+              label: _isLoading
+                  ? (_isTamil ? 'உள்நுழைகிறது…' : 'Logging in…')
+                  : (_isTamil ? 'உள்நுழைக' : 'Log In'),
               onPressed: _isLoading ? null : _signIn,
             ),
             if (_isLoading) ...[

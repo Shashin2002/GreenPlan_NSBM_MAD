@@ -115,6 +115,31 @@ void main() {
     expect(find.text('Other greenhouse'), findsNothing);
   });
 
+  testWidgets("unauthenticated page cannot display another owner's plans",
+      (tester) async {
+    final firestore = FakeFirebaseFirestore();
+    await firestore.collection('Farmers').doc('someone-else').set({
+      'greenhousePlans': [
+        _plan(
+          id: 'private-plan',
+          ownerUid: 'someone-else',
+          name: 'Private greenhouse',
+        ).toJson(),
+      ],
+    });
+    final repository = _repository(firestore);
+
+    await _pumpPage(
+      tester,
+      repository: repository,
+      ownerUid: '',
+    );
+    await _settle(tester);
+
+    expect(find.text('Sign in to manage your greenhouses'), findsOneWidget);
+    expect(find.text('Private greenhouse'), findsNothing);
+  });
+
   testWidgets('plans without crops do not invent crop progress',
       (tester) async {
     final firestore = FakeFirebaseFirestore();
@@ -125,8 +150,10 @@ void main() {
     await _pumpPage(tester, repository: repository);
     await _settle(tester);
 
-    expect(find.text('No active crop · Add a crop to start tracking'),
-        findsOneWidget);
+    expect(
+      find.text('No active crop · Add a crop to start tracking'),
+      findsOneWidget,
+    );
     expect(find.byType(LinearProgressIndicator), findsNothing);
   });
 

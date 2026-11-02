@@ -16,6 +16,13 @@ class MyGreenhousesPage extends StatefulWidget {
     super.key,
   });
 
+  MyGreenhousesPage.forOwner(String? ownerUid, {GreenhousePlanRepository? repository})
+      : this(
+          key: ValueKey<String?>(ownerUid),
+          ownerUid: ownerUid,
+          repository: repository,
+        );
+
   final String? ownerUid;
   final GreenhousePlanRepository? repository;
 

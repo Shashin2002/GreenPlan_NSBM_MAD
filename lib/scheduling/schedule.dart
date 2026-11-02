@@ -9,9 +9,9 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:google_generative_ai/google_generative_ai.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:smart_gebere/Home/Home.dart';
-import 'package:timeline_tile/timeline_tile.dart';
-import 'package:smart_gebere/settings/locale_store.dart';
 import 'package:smart_gebere/l10n/app_localizations.dart';
+import 'package:smart_gebere/settings/ai_language.dart';
+import 'package:timeline_tile/timeline_tile.dart';
 
 class WeekTask {
   WeekTask({
@@ -86,7 +86,7 @@ class WeekTask {
 }
 
 class CropPlantingScreen extends StatefulWidget {
-  const CropPlantingScreen({super.key, required this.crop, this.fieldData});
+  const CropPlantingScreen({required this.crop, super.key, this.fieldData});
   final String crop;
   final Map<String, dynamic>? fieldData;
 
@@ -120,7 +120,7 @@ class _CropPlantingScreenState extends State<CropPlantingScreen>
       duration: const Duration(milliseconds: 500),
       vsync: this,
     );
-    _fadeAnim = Tween<double>(begin: 0.0, end: 1.0).animate(
+    _fadeAnim = Tween<double>(begin: 0, end: 1).animate(
       CurvedAnimation(parent: _animController, curve: Curves.easeIn),
     );
     initializeModel();
@@ -134,7 +134,7 @@ class _CropPlantingScreenState extends State<CropPlantingScreen>
   }
 
   void initializeModel() {
-    final String apiKey = dotenv.env['API_KEY'] ?? '';
+    final apiKey = dotenv.env['API_KEY'] ?? '';
     final preferredModel = dotenv.env['GEMINI_MODEL'] ?? 'gemini-2.5-flash';
 
     if (apiKey.isEmpty) {
@@ -152,13 +152,7 @@ class _CropPlantingScreenState extends State<CropPlantingScreen>
   }
 
   Future<String> _aiLanguageName() async {
-    final code = normalizeLocaleCode(await getLocaleStore().readLocaleCode());
-    switch (code) {
-      case 'ta':
-        return 'Tamil';
-      default:
-        return 'English';
-    }
+    return AiLanguage.responseLanguage();
   }
 
   Future<void> _saveTaskProgress() async {
@@ -264,7 +258,8 @@ Respond in $language.
         final msg = e.toString();
         if (msg.contains('is not found') || msg.contains('not supported')) {
           debugPrint(
-              '[CropPlan] Preferred model unavailable; falling back to gemini-1.5-flash. Error: $e');
+            '[CropPlan] Preferred model unavailable; falling back to gemini-1.5-flash. Error: $e',
+          );
           final apiKey = dotenv.env['API_KEY'] ?? '';
           model = GenerativeModel(
             model: 'gemini-1.5-flash',
@@ -300,7 +295,7 @@ Respond in $language.
     } catch (e) {
       if (!mounted) return;
       setState(() {
-        errorMessage = 'Error fetching data: ${e}';
+        errorMessage = 'Error fetching data: $e';
         isLoading = false;
       });
     }
@@ -368,14 +363,17 @@ Respond in $language.
   IconData _getStageIcon(String stage) {
     final lower = stage.toLowerCase();
     if (lower.contains('preparation')) return Icons.construction;
-    if (lower.contains('planting') || lower.contains('sowing'))
+    if (lower.contains('planting') || lower.contains('sowing')) {
       return Icons.grass;
-    if (lower.contains('growth') || lower.contains('vegetative'))
+    }
+    if (lower.contains('growth') || lower.contains('vegetative')) {
       return Icons.trending_up;
+    }
     if (lower.contains('flower')) return Icons.local_florist;
     if (lower.contains('harvest')) return Icons.agriculture;
-    if (lower.contains('care') || lower.contains('maintenance'))
+    if (lower.contains('care') || lower.contains('maintenance')) {
       return Icons.eco;
+    }
     return Icons.check_circle_outline;
   }
 
@@ -386,7 +384,6 @@ Respond in $language.
     final l10n = AppLocalizations.of(context);
     showDialog(
       context: context,
-      barrierDismissible: true,
       builder: (context) {
         return AlertDialog(
           content: Column(
@@ -402,7 +399,7 @@ Respond in $language.
     );
 
     try {
-      var user = FirebaseAuth.instance.currentUser;
+      final user = FirebaseAuth.instance.currentUser;
       if (user == null) {
         if (mounted) Navigator.pop(context);
         _showSuccessPopup(
@@ -412,15 +409,14 @@ Respond in $language.
         return;
       }
 
-      final String uid = user.uid;
-      var firestore = FirebaseFirestore.instance;
+      final uid = user.uid;
+      final firestore = FirebaseFirestore.instance;
 
-      var userDocRef = firestore.collection('Farmers').doc(uid);
+      final userDocRef = firestore.collection('Farmers').doc(uid);
 
-      final String cropId =
-          FirebaseFirestore.instance.collection('Farmers').doc().id;
+      final cropId = FirebaseFirestore.instance.collection('Farmers').doc().id;
 
-      var cropDataMap = <String, dynamic>{
+      final cropDataMap = <String, dynamic>{
         'id': cropId,
         'name': cropName,
         'weeks': farmingGuide.map((week) => week.toMap()).toList(),
@@ -533,7 +529,7 @@ Respond in $language.
         borderRadius: BorderRadius.circular(20),
         boxShadow: [
           BoxShadow(
-            color: Colors.green.withOpacity(0.3),
+            color: Colors.green.withValues(alpha: 0.3),
             blurRadius: 15,
             offset: const Offset(0, 8),
           ),
@@ -571,7 +567,7 @@ Respond in $language.
                 height: 80,
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
-                  color: Colors.white.withOpacity(0.2),
+                  color: Colors.white.withValues(alpha: 0.2),
                 ),
                 child: Center(
                   child: Stack(
@@ -635,7 +631,7 @@ Respond in $language.
       child: Container(
         padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 16),
         decoration: BoxDecoration(
-          color: Colors.white.withOpacity(0.15),
+          color: Colors.white.withValues(alpha: 0.15),
           borderRadius: BorderRadius.circular(12),
         ),
         child: Row(
@@ -657,7 +653,7 @@ Respond in $language.
                   label,
                   style: GoogleFonts.poppins(
                     fontSize: 11,
-                    color: color.withOpacity(0.8),
+                    color: color.withValues(alpha: 0.8),
                   ),
                 ),
               ],
@@ -690,7 +686,7 @@ Respond in $language.
             indicatorStyle: IndicatorStyle(
               width: 40,
               height: 40,
-              indicator: Container(
+              indicator: DecoratedBox(
                 decoration: BoxDecoration(
                   color: task.isCompleted
                       ? Colors.green
@@ -702,7 +698,7 @@ Respond in $language.
                   boxShadow: isCurrent
                       ? [
                           BoxShadow(
-                            color: stageColor.withOpacity(0.4),
+                            color: stageColor.withValues(alpha: 0.4),
                             blurRadius: 8,
                             spreadRadius: 2,
                           ),
@@ -747,7 +743,7 @@ Respond in $language.
                       : null,
                   boxShadow: [
                     BoxShadow(
-                      color: Colors.grey.withOpacity(0.15),
+                      color: Colors.grey.withValues(alpha: 0.15),
                       blurRadius: 10,
                       offset: const Offset(0, 4),
                     ),
@@ -760,7 +756,7 @@ Respond in $language.
                     Container(
                       padding: const EdgeInsets.all(16),
                       decoration: BoxDecoration(
-                        color: stageColor.withOpacity(0.1),
+                        color: stageColor.withValues(alpha: 0.1),
                         borderRadius: const BorderRadius.vertical(
                           top: Radius.circular(16),
                         ),
@@ -770,7 +766,7 @@ Respond in $language.
                           Container(
                             padding: const EdgeInsets.all(8),
                             decoration: BoxDecoration(
-                              color: stageColor.withOpacity(0.2),
+                              color: stageColor.withValues(alpha: 0.2),
                               borderRadius: BorderRadius.circular(8),
                             ),
                             child: Icon(
@@ -810,8 +806,8 @@ Respond in $language.
                             ),
                             decoration: BoxDecoration(
                               color: task.isCompleted
-                                  ? Colors.green.withOpacity(0.1)
-                                  : Colors.grey.withOpacity(0.1),
+                                  ? Colors.green.withValues(alpha: 0.1)
+                                  : Colors.grey.withValues(alpha: 0.1),
                               borderRadius: BorderRadius.circular(20),
                             ),
                             child: Text(
@@ -903,13 +899,13 @@ Respond in $language.
                                   padding: const EdgeInsets.all(12),
                                   decoration: BoxDecoration(
                                     color: isCompleted
-                                        ? Colors.green.withOpacity(0.1)
-                                        : Colors.grey.withOpacity(0.05),
+                                        ? Colors.green.withValues(alpha: 0.1)
+                                        : Colors.grey.withValues(alpha: 0.05),
                                     borderRadius: BorderRadius.circular(10),
                                     border: Border.all(
                                       color: isCompleted
-                                          ? Colors.green.withOpacity(0.3)
-                                          : Colors.grey.withOpacity(0.2),
+                                          ? Colors.green.withValues(alpha: 0.3)
+                                          : Colors.grey.withValues(alpha: 0.2),
                                     ),
                                   ),
                                   child: Row(
@@ -995,7 +991,7 @@ Respond in $language.
                 borderRadius: BorderRadius.circular(12),
                 boxShadow: [
                   BoxShadow(
-                    color: Colors.grey.withOpacity(0.1),
+                    color: Colors.grey.withValues(alpha: 0.1),
                     blurRadius: 8,
                     offset: const Offset(0, 2),
                   ),
@@ -1007,7 +1003,7 @@ Respond in $language.
                   width: 48,
                   height: 48,
                   decoration: BoxDecoration(
-                    color: stageColor.withOpacity(0.1),
+                    color: stageColor.withValues(alpha: 0.1),
                     borderRadius: BorderRadius.circular(12),
                   ),
                   child: Center(
@@ -1236,7 +1232,7 @@ Respond in $language.
             boxShadow: isSelected
                 ? [
                     BoxShadow(
-                      color: Colors.grey.withOpacity(0.2),
+                      color: Colors.grey.withValues(alpha: 0.2),
                       blurRadius: 4,
                       offset: const Offset(0, 2),
                     ),

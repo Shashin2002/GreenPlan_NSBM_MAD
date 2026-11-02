@@ -1,10 +1,10 @@
+import 'package:smart_gebere/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:smart_gebere/geo_Location/wetherdata.dart';
-import 'package:smart_gebere/l10n/app_localizations.dart';
 
 class WeekDetailPage extends StatefulWidget {
-  const WeekDetailPage({super.key, required this.week});
+  const WeekDetailPage({required this.week, super.key});
   final Map<String, dynamic> week;
 
   @override
@@ -28,7 +28,7 @@ class _WeekDetailPageState extends State<WeekDetailPage>
       vsync: this,
       duration: const Duration(milliseconds: 600),
     );
-    _fadeAnim = Tween<double>(begin: 0.0, end: 1.0).animate(
+    _fadeAnim = Tween<double>(begin: 0, end: 1).animate(
       CurvedAnimation(parent: _animController, curve: Curves.easeOut),
     );
     _animController.forward();
@@ -123,14 +123,17 @@ class _WeekDetailPageState extends State<WeekDetailPage>
   Color _getStageColor(String stage) {
     final lower = stage.toLowerCase();
     if (lower.contains('preparation')) return const Color(0xFF795548);
-    if (lower.contains('planting') || lower.contains('sowing'))
+    if (lower.contains('planting') || lower.contains('sowing')) {
       return const Color(0xFF4CAF50);
-    if (lower.contains('growth') || lower.contains('vegetative'))
+    }
+    if (lower.contains('growth') || lower.contains('vegetative')) {
       return const Color(0xFF8BC34A);
+    }
     if (lower.contains('flower')) return const Color(0xFFE91E63);
     if (lower.contains('harvest')) return const Color(0xFFFF9800);
-    if (lower.contains('care') || lower.contains('maintenance'))
+    if (lower.contains('care') || lower.contains('maintenance')) {
       return const Color(0xFF2196F3);
+    }
     return const Color(0xFF009688);
   }
 
@@ -162,11 +165,14 @@ class _WeekDetailPageState extends State<WeekDetailPage>
                 icon: Container(
                   padding: const EdgeInsets.all(8),
                   decoration: BoxDecoration(
-                    color: Colors.white.withOpacity(0.2),
+                    color: Colors.white.withValues(alpha: 0.2),
                     shape: BoxShape.circle,
                   ),
-                  child: const Icon(Icons.arrow_back,
-                      color: Colors.white, size: 20),
+                  child: const Icon(
+                    Icons.arrow_back,
+                    color: Colors.white,
+                    size: 20,
+                  ),
                 ),
                 onPressed: () => Navigator.pop(context),
               ),
@@ -180,7 +186,10 @@ class _WeekDetailPageState extends State<WeekDetailPage>
                         gradient: LinearGradient(
                           begin: Alignment.topLeft,
                           end: Alignment.bottomRight,
-                          colors: [stageColor.withOpacity(0.8), stageColor],
+                          colors: [
+                            stageColor.withValues(alpha: 0.8),
+                            stageColor,
+                          ],
                         ),
                       ),
                     ),
@@ -191,7 +200,7 @@ class _WeekDetailPageState extends State<WeekDetailPage>
                       child: Icon(
                         Icons.calendar_today,
                         size: 180,
-                        color: Colors.white.withOpacity(0.1),
+                        color: Colors.white.withValues(alpha: 0.1),
                       ),
                     ),
                     // Content
@@ -208,11 +217,13 @@ class _WeekDetailPageState extends State<WeekDetailPage>
                                 vertical: 6,
                               ),
                               decoration: BoxDecoration(
-                                color: Colors.white.withOpacity(0.2),
+                                color: Colors.white.withValues(alpha: 0.2),
                                 borderRadius: BorderRadius.circular(20),
                               ),
                               child: Text(
-                                AppLocalizations.of(context).text('weekNumber').replaceAll('{n}', '$weekNum'),
+                                AppLocalizations.of(context)
+                                    .text('weekNumber')
+                                    .replaceAll('{n}', '$weekNum'),
                                 style: GoogleFonts.poppins(
                                   color: Colors.white,
                                   fontWeight: FontWeight.bold,
@@ -293,7 +304,7 @@ class _WeekDetailPageState extends State<WeekDetailPage>
         borderRadius: BorderRadius.circular(24),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(0.05),
+            color: Colors.black.withValues(alpha: 0.05),
             blurRadius: 20,
             offset: const Offset(0, 8),
           ),
@@ -307,7 +318,7 @@ class _WeekDetailPageState extends State<WeekDetailPage>
               Container(
                 padding: const EdgeInsets.all(10),
                 decoration: BoxDecoration(
-                  color: const Color(0xFF2196F3).withOpacity(0.1),
+                  color: const Color(0xFF2196F3).withValues(alpha: 0.1),
                   borderRadius: BorderRadius.circular(12),
                 ),
                 child: const Icon(Icons.cloud, color: Color(0xFF2196F3)),
@@ -340,7 +351,8 @@ class _WeekDetailPageState extends State<WeekDetailPage>
                     Icon(Icons.cloud_off, size: 48, color: Colors.grey[400]),
                     const SizedBox(height: 12),
                     Text(
-                      AppLocalizations.of(context).text('weatherDataUnavailable'),
+                      AppLocalizations.of(context)
+                          .text('weatherDataUnavailable'),
                       style: GoogleFonts.poppins(color: Colors.grey[600]),
                     ),
                   ],
@@ -356,7 +368,7 @@ class _WeekDetailPageState extends State<WeekDetailPage>
                 itemCount: weatherData.length > 7 ? 7 : weatherData.length,
                 itemBuilder: (context, index) {
                   final data = weatherData[index];
-                  var weatherCode = data['weathercode'].toString();
+                  final weatherCode = data['weathercode'].toString();
                   final weatherEmoji = getWeatherEmoji(weatherCode);
                   final weatherColor = _getWeatherColor(weatherCode);
 
@@ -368,13 +380,13 @@ class _WeekDetailPageState extends State<WeekDetailPage>
                         begin: Alignment.topCenter,
                         end: Alignment.bottomCenter,
                         colors: [
-                          weatherColor.withOpacity(0.1),
-                          weatherColor.withOpacity(0.2),
+                          weatherColor.withValues(alpha: 0.1),
+                          weatherColor.withValues(alpha: 0.2),
                         ],
                       ),
                       borderRadius: BorderRadius.circular(16),
                       border: Border.all(
-                        color: weatherColor.withOpacity(0.3),
+                        color: weatherColor.withValues(alpha: 0.3),
                       ),
                     ),
                     child: Column(
@@ -430,7 +442,8 @@ class _WeekDetailPageState extends State<WeekDetailPage>
     );
   }
 
-  Widget _buildTasksSection(BuildContext context, List<dynamic> tasks, Color accentColor) {
+  Widget _buildTasksSection(
+      BuildContext context, List<dynamic> tasks, Color accentColor) {
     final completedCount = _completedTasks.length;
     final totalCount = tasks.length;
     final progress = totalCount > 0 ? completedCount / totalCount : 0.0;
@@ -442,7 +455,7 @@ class _WeekDetailPageState extends State<WeekDetailPage>
         borderRadius: BorderRadius.circular(24),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(0.05),
+            color: Colors.black.withValues(alpha: 0.05),
             blurRadius: 20,
             offset: const Offset(0, 8),
           ),
@@ -456,7 +469,7 @@ class _WeekDetailPageState extends State<WeekDetailPage>
               Container(
                 padding: const EdgeInsets.all(10),
                 decoration: BoxDecoration(
-                  color: accentColor.withOpacity(0.1),
+                  color: accentColor.withValues(alpha: 0.1),
                   borderRadius: BorderRadius.circular(12),
                 ),
                 child: Icon(Icons.checklist, color: accentColor),
@@ -475,7 +488,10 @@ class _WeekDetailPageState extends State<WeekDetailPage>
                       ),
                     ),
                     Text(
-                      AppLocalizations.of(context).text('completedOfTotal').replaceAll('{a}', '$completedCount').replaceAll('{b}', '$totalCount'),
+                      AppLocalizations.of(context)
+                          .text('completedOfTotal')
+                          .replaceAll('{a}', '$completedCount')
+                          .replaceAll('{b}', '$totalCount'),
                       style: GoogleFonts.poppins(
                         fontSize: 12,
                         color: Colors.grey[500],
@@ -544,12 +560,12 @@ class _WeekDetailPageState extends State<WeekDetailPage>
                 padding: const EdgeInsets.all(16),
                 decoration: BoxDecoration(
                   color: isCompleted
-                      ? accentColor.withOpacity(0.1)
+                      ? accentColor.withValues(alpha: 0.1)
                       : Colors.grey[50],
                   borderRadius: BorderRadius.circular(14),
                   border: Border.all(
                     color: isCompleted
-                        ? accentColor.withOpacity(0.3)
+                        ? accentColor.withValues(alpha: 0.3)
                         : Colors.grey[200]!,
                   ),
                 ),
@@ -570,15 +586,18 @@ class _WeekDetailPageState extends State<WeekDetailPage>
                         boxShadow: isCompleted
                             ? [
                                 BoxShadow(
-                                  color: accentColor.withOpacity(0.4),
+                                  color: accentColor.withValues(alpha: 0.4),
                                   blurRadius: 8,
                                 ),
                               ]
                             : null,
                       ),
                       child: isCompleted
-                          ? const Icon(Icons.check,
-                              color: Colors.white, size: 16)
+                          ? const Icon(
+                              Icons.check,
+                              color: Colors.white,
+                              size: 16,
+                            )
                           : null,
                     ),
                     const SizedBox(width: 14),
@@ -612,14 +631,14 @@ class _WeekDetailPageState extends State<WeekDetailPage>
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
         gradient: LinearGradient(
-          colors: [accentColor.withOpacity(0.8), accentColor],
+          colors: [accentColor.withValues(alpha: 0.8), accentColor],
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
         ),
         borderRadius: BorderRadius.circular(24),
         boxShadow: [
           BoxShadow(
-            color: accentColor.withOpacity(0.4),
+            color: accentColor.withValues(alpha: 0.4),
             blurRadius: 20,
             offset: const Offset(0, 8),
           ),
@@ -633,7 +652,7 @@ class _WeekDetailPageState extends State<WeekDetailPage>
               Container(
                 padding: const EdgeInsets.all(10),
                 decoration: BoxDecoration(
-                  color: Colors.white.withOpacity(0.2),
+                  color: Colors.white.withValues(alpha: 0.2),
                   borderRadius: BorderRadius.circular(12),
                 ),
                 child: const Icon(Icons.lightbulb_outline, color: Colors.white),
@@ -660,7 +679,7 @@ class _WeekDetailPageState extends State<WeekDetailPage>
                     margin: const EdgeInsets.only(top: 6),
                     width: 8,
                     height: 8,
-                    decoration: BoxDecoration(
+                    decoration: const BoxDecoration(
                       color: Colors.white,
                       shape: BoxShape.circle,
                     ),
@@ -670,7 +689,7 @@ class _WeekDetailPageState extends State<WeekDetailPage>
                     child: Text(
                       tip,
                       style: GoogleFonts.poppins(
-                        color: Colors.white.withOpacity(0.95),
+                        color: Colors.white.withValues(alpha: 0.95),
                         fontSize: 13,
                         height: 1.5,
                       ),

@@ -1,11 +1,12 @@
-import 'package:flutter/material.dart';
-import 'package:firebase_auth/firebase_auth.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:firebase_auth/firebase_auth.dart';
+import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-import '../../core/services/offline_storage.dart';
-import '../../core/services/connectivity_service.dart';
-import '../../l10n/app_localizations.dart';
+
 import '../../auth/login/login.dart';
+import '../../core/services/connectivity_service.dart';
+import '../../core/services/offline_storage.dart';
+import '../../l10n/app_localizations.dart';
 
 class PrivacyPage extends StatefulWidget {
   const PrivacyPage({super.key});
@@ -227,7 +228,7 @@ class _PrivacyPageState extends State<PrivacyPage> {
         subtitle: Text(subtitle, style: const TextStyle(fontSize: 12)),
         value: value,
         onChanged: onChanged,
-        activeColor: const Color(0xFF37474F),
+        activeThumbColor: const Color(0xFF37474F),
       ),
     );
   }
@@ -296,7 +297,7 @@ class _PrivacyPageState extends State<PrivacyPage> {
       ),
     );
 
-    if (confirmed == true) {
+    if (confirmed ?? false) {
       // Clear all Hive boxes
       await OfflineStorage.clearBox(OfflineStorage.cropSuggestionsBox);
       await OfflineStorage.clearBox(OfflineStorage.diseaseResultsBox);
@@ -364,7 +365,7 @@ class _PrivacyPageState extends State<PrivacyPage> {
       ),
     );
 
-    if (confirmed == true && passwordController.text.isNotEmpty) {
+    if ((confirmed ?? false) && passwordController.text.isNotEmpty) {
       await _deleteAccount(passwordController.text);
     }
   }
@@ -453,7 +454,7 @@ class _PrivacyPageState extends State<PrivacyPage> {
       context: context,
       builder: (context) => AlertDialog(
         title: Text(AppLocalizations.of(context).privacyPolicy),
-        content: SingleChildScrollView(
+        content: const SingleChildScrollView(
           child: Text(_privacyPolicyText),
         ),
         actions: [
@@ -471,7 +472,7 @@ class _PrivacyPageState extends State<PrivacyPage> {
       context: context,
       builder: (context) => AlertDialog(
         title: Text(AppLocalizations.of(context).termsOfService),
-        content: SingleChildScrollView(
+        content: const SingleChildScrollView(
           child: Text(_termsOfServiceText),
         ),
         actions: [

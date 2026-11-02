@@ -209,10 +209,12 @@ class AuthRepositoryImpl implements AuthRepository {
 
       _logger.info('Profile updated successfully', tag: 'AUTH');
       if (updatedUser == null) {
-        return const Left(AuthFailure(
-          message: 'Profile update completed but no user is signed in.',
-          code: 'USER_NULL',
-        ));
+        return const Left(
+          AuthFailure(
+            message: 'Profile update completed but no user is signed in.',
+            code: 'USER_NULL',
+          ),
+        );
       }
       return Right(_mapFirebaseUser(updatedUser));
     } catch (e, stack) {

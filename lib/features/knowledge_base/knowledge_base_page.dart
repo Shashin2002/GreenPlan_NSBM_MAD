@@ -1,13 +1,14 @@
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_markdown/flutter_markdown.dart';
 import 'package:provider/provider.dart';
-import 'package:cloud_firestore/cloud_firestore.dart';
+
 import '../../core/models/knowledge_article.dart';
-import '../../core/services/offline_storage.dart';
 import '../../core/services/connectivity_service.dart';
-import '../../settings/app_settings.dart';
+import '../../core/services/offline_storage.dart';
 import '../../l10n/app_localizations.dart';
 import '../../l10n/localized_text.dart';
+import '../../settings/app_settings.dart';
 
 class KnowledgeBasePage extends StatefulWidget {
   const KnowledgeBasePage({super.key});
@@ -63,7 +64,9 @@ class _KnowledgeBasePageState extends State<KnowledgeBasePage> {
           // Update local cache
           for (final article in _articles) {
             await OfflineStorage.cacheKnowledgeArticle(
-                article.id, article.toJson());
+              article.id,
+              article.toJson(),
+            );
           }
         }
       } catch (e) {
@@ -77,7 +80,9 @@ class _KnowledgeBasePageState extends State<KnowledgeBasePage> {
       // Cache them locally
       for (final article in _articles) {
         await OfflineStorage.cacheKnowledgeArticle(
-            article.id, article.toJson());
+          article.id,
+          article.toJson(),
+        );
       }
     }
 
@@ -140,7 +145,7 @@ class _KnowledgeBasePageState extends State<KnowledgeBasePage> {
                 // Search Bar
                 Container(
                   padding: const EdgeInsets.all(16),
-                  color: const Color(0xFF00695C).withOpacity(0.1),
+                  color: const Color(0xFF00695C).withValues(alpha: 0.1),
                   child: Column(
                     children: [
                       TextField(
@@ -192,13 +197,18 @@ class _KnowledgeBasePageState extends State<KnowledgeBasePage> {
                           child: Column(
                             mainAxisAlignment: MainAxisAlignment.center,
                             children: [
-                              Icon(Icons.book_outlined,
-                                  size: 80, color: Colors.grey[300]),
+                              Icon(
+                                Icons.book_outlined,
+                                size: 80,
+                                color: Colors.grey[300],
+                              ),
                               const SizedBox(height: 16),
                               Text(
                                 loc.noArticlesFound,
                                 style: TextStyle(
-                                    color: Colors.grey[600], fontSize: 18),
+                                  color: Colors.grey[600],
+                                  fontSize: 18,
+                                ),
                               ),
                             ],
                           ),
@@ -256,10 +266,13 @@ class _KnowledgeBasePageState extends State<KnowledgeBasePage> {
                 fit: BoxFit.cover,
                 errorBuilder: (context, error, stackTrace) => Container(
                   height: 100,
-                  color: const Color(0xFF00695C).withOpacity(0.1),
+                  color: const Color(0xFF00695C).withValues(alpha: 0.1),
                   child: const Center(
-                    child: Icon(Icons.image_not_supported,
-                        size: 40, color: Colors.grey),
+                    child: Icon(
+                      Icons.image_not_supported,
+                      size: 40,
+                      color: Colors.grey,
+                    ),
                   ),
                 ),
               )
@@ -270,8 +283,8 @@ class _KnowledgeBasePageState extends State<KnowledgeBasePage> {
                 decoration: BoxDecoration(
                   gradient: LinearGradient(
                     colors: [
-                      const Color(0xFF00695C).withOpacity(0.1),
-                      const Color(0xFF00695C).withOpacity(0.2),
+                      const Color(0xFF00695C).withValues(alpha: 0.1),
+                      const Color(0xFF00695C).withValues(alpha: 0.2),
                     ],
                   ),
                 ),
@@ -294,7 +307,9 @@ class _KnowledgeBasePageState extends State<KnowledgeBasePage> {
                     Container(
                       margin: const EdgeInsets.only(bottom: 8),
                       padding: const EdgeInsets.symmetric(
-                          horizontal: 8, vertical: 2),
+                        horizontal: 8,
+                        vertical: 2,
+                      ),
                       decoration: BoxDecoration(
                         color: Colors.amber,
                         borderRadius: BorderRadius.circular(10),
@@ -302,7 +317,9 @@ class _KnowledgeBasePageState extends State<KnowledgeBasePage> {
                       child: const Text(
                         '★ Featured',
                         style: TextStyle(
-                            fontSize: 10, fontWeight: FontWeight.bold),
+                          fontSize: 10,
+                          fontWeight: FontWeight.bold,
+                        ),
                       ),
                     ),
 
@@ -323,9 +340,11 @@ class _KnowledgeBasePageState extends State<KnowledgeBasePage> {
                     children: [
                       Container(
                         padding: const EdgeInsets.symmetric(
-                            horizontal: 8, vertical: 4),
+                          horizontal: 8,
+                          vertical: 4,
+                        ),
                         decoration: BoxDecoration(
-                          color: const Color(0xFF00695C).withOpacity(0.1),
+                          color: const Color(0xFF00695C).withValues(alpha: 0.1),
                           borderRadius: BorderRadius.circular(8),
                         ),
                         child: Text(
@@ -354,7 +373,9 @@ class _KnowledgeBasePageState extends State<KnowledgeBasePage> {
                     children: article.tags.take(4).map((tag) {
                       return Container(
                         padding: const EdgeInsets.symmetric(
-                            horizontal: 8, vertical: 2),
+                          horizontal: 8,
+                          vertical: 2,
+                        ),
                         decoration: BoxDecoration(
                           color: Colors.grey[200],
                           borderRadius: BorderRadius.circular(10),
@@ -415,7 +436,7 @@ class _KnowledgeBasePageState extends State<KnowledgeBasePage> {
 
 // Article Detail Page
 class ArticleDetailPage extends StatelessWidget {
-  const ArticleDetailPage({super.key, required this.article});
+  const ArticleDetailPage({required this.article, super.key});
   final KnowledgeArticle article;
 
   @override
@@ -455,7 +476,7 @@ class ArticleDetailPage extends StatelessWidget {
                               end: Alignment.bottomCenter,
                               colors: [
                                 Colors.transparent,
-                                Colors.black.withOpacity(0.7),
+                                Colors.black.withValues(alpha: 0.7),
                               ],
                             ),
                           ),
@@ -478,7 +499,9 @@ class ArticleDetailPage extends StatelessWidget {
                     children: [
                       Container(
                         padding: const EdgeInsets.symmetric(
-                            horizontal: 12, vertical: 6),
+                          horizontal: 12,
+                          vertical: 6,
+                        ),
                         decoration: BoxDecoration(
                           color: const Color(0xFF00695C),
                           borderRadius: BorderRadius.circular(20),
@@ -486,7 +509,9 @@ class ArticleDetailPage extends StatelessWidget {
                         child: Text(
                           article.category.displayName,
                           style: const TextStyle(
-                              color: Colors.white, fontSize: 12),
+                            color: Colors.white,
+                            fontSize: 12,
+                          ),
                         ),
                       ),
                       const Spacer(),
@@ -506,7 +531,9 @@ class ArticleDetailPage extends StatelessWidget {
                     children: article.tags.map((tag) {
                       return Container(
                         padding: const EdgeInsets.symmetric(
-                            horizontal: 12, vertical: 6),
+                          horizontal: 12,
+                          vertical: 6,
+                        ),
                         decoration: BoxDecoration(
                           color: Colors.grey[200],
                           borderRadius: BorderRadius.circular(20),
@@ -570,15 +597,15 @@ class ArticleDetailPage extends StatelessWidget {
   }
 
   Widget _buildPlaceholderBackground() {
-    return Container(
-      decoration: const BoxDecoration(
+    return const DecoratedBox(
+      decoration: BoxDecoration(
         gradient: LinearGradient(
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
           colors: [Color(0xFF00695C), Color(0xFF004D40)],
         ),
       ),
-      child: const Center(
+      child: Center(
         child: Icon(Icons.book, size: 80, color: Colors.white24),
       ),
     );

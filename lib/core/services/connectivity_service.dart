@@ -1,12 +1,13 @@
 import 'dart:async';
-import 'package:flutter/foundation.dart';
+
 import 'package:cloud_firestore/cloud_firestore.dart';
-import 'offline_storage.dart';
+import 'package:flutter/foundation.dart';
 
 // Conditional imports for platform-specific connectivity
 import 'connectivity_stub.dart'
     if (dart.library.io) 'connectivity_io.dart'
     if (dart.library.html) 'connectivity_web.dart' as platform;
+import 'offline_storage.dart';
 
 /// Connectivity service that monitors network status and syncs data when online.
 class ConnectivityService with ChangeNotifier {
@@ -35,7 +36,8 @@ class ConnectivityService with ChangeNotifier {
         _isOnline = isOnline;
 
         debugPrint(
-            '[Connectivity] Status changed: $_isOnline (was: $wasOnline)');
+          '[Connectivity] Status changed: $_isOnline (was: $wasOnline)',
+        );
 
         if (_isOnline && !wasOnline) {
           // Came back online - trigger sync

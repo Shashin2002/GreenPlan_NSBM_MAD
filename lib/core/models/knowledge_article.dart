@@ -3,25 +3,33 @@ class KnowledgeArticle {
   KnowledgeArticle({
     required this.id,
     required this.titleEn,
-    required this.titleTa,
     required this.contentEn,
-    required this.contentTa,
     required this.category,
     required this.tags,
+    required this.createdAt,
+    required this.updatedAt,
+    this.titleAm = '',
+    this.titleOm = '',
+    this.titleTa = '',
+    this.contentAm = '',
+    this.contentOm = '',
+    this.contentTa = '',
     this.imageUrl,
     this.videoUrl,
     this.viewCount = 0,
     this.isFeatured = false,
-    required this.createdAt,
-    required this.updatedAt,
   });
 
   factory KnowledgeArticle.fromJson(Map<String, dynamic> json) {
     return KnowledgeArticle(
       id: _asString(json['id'], ''),
       titleEn: _asString(json['titleEn'] ?? json['title'], ''),
+      titleAm: _asString(json['titleAm'], ''),
+      titleOm: _asString(json['titleOm'], ''),
       titleTa: _asString(json['titleTa'], ''),
       contentEn: _asString(json['contentEn'] ?? json['content'], ''),
+      contentAm: _asString(json['contentAm'], ''),
+      contentOm: _asString(json['contentOm'], ''),
       contentTa: _asString(json['contentTa'], ''),
       category:
           ArticleCategory.fromString(_asString(json['category'], 'general')),
@@ -36,8 +44,12 @@ class KnowledgeArticle {
   }
   final String id;
   final String titleEn;
+  final String titleAm;
+  final String titleOm;
   final String titleTa;
   final String contentEn;
+  final String contentAm;
+  final String contentOm;
   final String contentTa;
   final ArticleCategory category;
   final List<String> tags;
@@ -51,6 +63,10 @@ class KnowledgeArticle {
   /// Get title by language code
   String getTitle(String languageCode) {
     switch (languageCode) {
+      case 'am':
+        return titleAm.isNotEmpty ? titleAm : titleEn;
+      case 'om':
+        return titleOm.isNotEmpty ? titleOm : titleEn;
       case 'ta':
         return titleTa.isNotEmpty ? titleTa : titleEn;
       default:
@@ -61,6 +77,10 @@ class KnowledgeArticle {
   /// Get content by language code
   String getContent(String languageCode) {
     switch (languageCode) {
+      case 'am':
+        return contentAm.isNotEmpty ? contentAm : contentEn;
+      case 'om':
+        return contentOm.isNotEmpty ? contentOm : contentEn;
       case 'ta':
         return contentTa.isNotEmpty ? contentTa : contentEn;
       default:
@@ -72,8 +92,12 @@ class KnowledgeArticle {
     return {
       'id': id,
       'titleEn': titleEn,
+      'titleAm': titleAm,
+      'titleOm': titleOm,
       'titleTa': titleTa,
       'contentEn': contentEn,
+      'contentAm': contentAm,
+      'contentOm': contentOm,
       'contentTa': contentTa,
       'category': category.name,
       'tags': tags,
@@ -154,6 +178,8 @@ class EthiopianCropGuides {
       KnowledgeArticle(
         id: 'teff-guide',
         titleEn: 'Complete Guide to Growing Teff',
+        titleAm: 'ጤፍ ማብቀል ሙሉ መመሪያ',
+        titleOm: 'Xaafii Biqilchuu Qajeelfama Guutuu',
         titleTa: 'டெஃப் பயிரிடுவதற்கான முழு வழிகாட்டி',
         contentEn: '''
 # Teff Growing Guide
@@ -196,6 +222,85 @@ Teff (Eragrostis tef) is Ethiopia's most important crop, used to make injera. It
 - Lodging: Avoid excess nitrogen
 - Rust: Use resistant varieties
 - Birds: Guard during grain filling
+''',
+        contentAm: '''
+# ጤፍ ማብቀል መመሪያ
+
+## መግቢያ
+ጤፍ የኢትዮጵያ ዋነኛ ሰብል ሲሆን ለእንጀራ ማምረት ይጠቀማል። በጣም አልሚ፣ ድርቅ መቋቋም የሚችል እና ግሉተን አልባ ነው።
+
+## የመዝራት ወቅት
+- ዋና ወቅት: ሰኔ እስከ ነሐሴ (መኸር)
+- አጭር ዝናብ: መጋቢት እስከ ግንቦት (በልግ) በአንዳንድ አካባቢዎች
+
+## የአፈር ፍላጎቶች
+- ቨርቲሶል (ጥቁር ጥጥ አፈር) ይመርጣል ነገር ግን ለብዙ የአፈር ዓይነቶች ይስማማል
+- pH 5.5-7.5
+- ጥሩ ፍሳሽ አስፈላጊ ነው
+
+## መሬት ማዘጋጀት
+1. ከመዝራት በፊት 3-4 ጊዜ ማረስ
+2. ክምር መስበር እና ማስተካከል
+3. ተገቢ የፍሳሽ ቦይዎችን መፍጠር
+
+## የዘር መጠን
+- በመበተን: 25-30 ኪ.ግ/ሄ
+- በመስመር: 15-20 ኪ.ግ/ሄ
+
+## ማዳበሪያ ማድረግ
+- DAP: 100 ኪ.ግ/ሄ በሚዘራበት ጊዜ
+- ዩሪያ: 50-75 ኪ.ግ/ሄ በተክል ወቅት (ከተዘራ 30-35 ቀናት በኋላ)
+
+## አረም ማስተዳደር
+- የመጀመሪያ አረም ማስወገድ: ከብቅለት 20-25 ቀናት በኋላ
+- ሁለተኛ አረም ማስወገድ: ከብቅለት 40-45 ቀናት በኋላ
+
+## ማጨድ
+- 90% እህል ወደ ቢጫ-ቡናማ ሲቀየር ማጨድ
+- ቆርጠው ያስሩ እና ከመውቃት በፊት ለ5-7 ቀናት ያስቀምጡ
+- የሚጠበቀው ምርት: በጥሩ አያያዝ 1.5-2.5 ቶን/ሄ
+
+## የተለመዱ ችግሮች
+- መውደቅ: ከመጠን ያለፈ ናይትሮጅን ያስወግዱ
+- ዝገት: የሚቋቋሙ ዝርያዎችን ይጠቀሙ
+- ወፎች: በእህል ሙሌት ወቅት ይጠብቁ
+''',
+        contentOm: '''
+# Qajeelfama Xaafii Biqilchuu
+
+## Seensa
+Xaafiin (Eragrostis tef) midhaan Itoophiyaa isa baay'ee barbaachisaa ta'ee fi injeeraa dhahuu ta'a. Baay'ee soorataa, gogiinsa kan dandamatu fi giliitanii bilisaa dha.
+
+## Yeroo Facaasuu
+- Yeroo duraa: Waxabajjii hanga Hagayya (Meher)
+- Rooba gabaabaa: Bitootessa hanga Caamsaa (Belg) naannoo tokko tokkotti
+
+## Barbaachisummaa Biyyee
+- Vartiisoolii (biyyee xiqqaa gurraacha) filata garuu gosa biyyee hedduuf ni mijata
+- pH 5.5-7.5
+- Dhangala'uu gaarii barbaachisaa dha
+
+## Lafa Qopheessuu
+1. Facaasuu dura si'a 3-4 qotuu
+2. Kubbaa cabsuu fi sirreessuu
+3. Karaa bishaan baasu sirrii uumuu
+
+## Hanga Sanyii
+- Facaasuu: 25-30 kg/hek
+- Sararaan: 15-20 kg/hek
+
+## Xaa'oo Naquu
+- DAP: 100 kg/hek yeroo facaafamu
+- Yuriiyaa: 50-75 kg/hek yeroo magariisummaa (guyyaa 30-35 facaasuu booda)
+
+## Aramaa To'achuu
+- Aramaa jalqabaa: Guyyaa 20-25 biqiluu booda
+- Aramaa lammaffaa: Guyyaa 40-45 biqiluu booda
+
+## Haammachuu
+- Firii %90 yeroo magaalaa-burtukaanaa ta'u haammachuu
+- Muruu, hidhuun guyyaa 5-7 tumuu dura kuusuu
+- Oomisha eegamu: Qooda gaarii waliin 1.5-2.5 toona/hek
 ''',
         contentTa: '''
 # டெஃப் பயிரிடும் வழிகாட்டி
@@ -248,6 +353,8 @@ Teff (Eragrostis tef) is Ethiopia's most important crop, used to make injera. It
       KnowledgeArticle(
         id: 'fall-armyworm',
         titleEn: 'Managing Fall Armyworm in Maize',
+        titleAm: 'በበቆሎ ውስጥ የመኸር ጦር ትል መቆጣጠር',
+        titleOm: "Boqqolloo Keessatti Raamoo Waraanaa Badhaasaa To'achuu",
         titleTa: 'மக்காச்சோளத்தில் படைப்புழு கட்டுப்பாடு',
         contentEn: '''
 # Fall Armyworm Management
@@ -289,6 +396,78 @@ Teff (Eragrostis tef) is Ethiopia's most important crop, used to make injera. It
 ## Scouting
 - Check 20-30 plants per field weekly
 - Act when 5-10% of plants show damage
+''',
+        contentAm: '''
+# የመኸር ጦር ትል አያያዝ
+
+## ማወቅ
+- በራስ ላይ የተገለበጠ Y ቅርጽ
+- በመጨረሻው የሰውነት ክፍል ላይ 4 ጥቁር ነጠብጣቦች በካሬ ንድፍ
+- ነጭ የኋላ ክንፎች ያሉት ግራጫማ-ቡናማ የእሳት ብራች
+
+## የጉዳት ምልክቶች
+- በቅጠሎች ላይ የተበጣጠሱ ቀዳዳዎች
+- ከወርል አጠገብ የመጋዝ ብናኝ
+- የተበላሹ ታስልስ እና ጆሮዎች
+- በግንዶች ውስጥ መቆፈር
+
+## መከላከል
+1. ዝናብ ሲጀምር ቀድሞ መዝራት
+2. ከባቄላ ወይም ከምስር ጋር ማደባለቅ
+3. ማስወገጃ ማጋራት ሰብሎችን መትከል
+4. የሰብል ቅሪቶችን ማስወገድ እና ማጥፋት
+
+## የመቆጣጠሪያ ዘዴዎች
+
+### ባህላዊ ቁጥጥር
+- በትንንሽ እርሻዎች ውስጥ በእጅ መልቀም
+- የእንቁላል ክምችቶችን መደምሰስ
+- በወርል ውስጥ አመድ ወይም አፈር መጨመር
+
+### ባዮሎጂካል ቁጥጥር
+- ተፈጥሯዊ አዳኞችን ማበረታታት (ወፎች, ጉንዳን, ተርብ)
+- በኒም ላይ የተመሰረቱ ምርቶች
+- ባሲለስ ቱሪንጂንሲስ (Bt)
+
+### ኬሚካል ቁጥጥር (የመጨረሻ አማራጭ)
+- ማለዳ ወይም ምሽት ይተግብሩ
+- ትንንሽ ላርቫዎችን ያነጣጥሩ
+- የኬሚካል ክፍሎችን ያቀያይሩ
+''',
+        contentOm: '''
+# Raamoo Waraanaa Badhaasaa To'achuu
+
+## Adda Baasuu
+- Mataa irratti bifti Y garagalchame
+- Tuqaalee gurraacha 4 karaa iskuweerii irratti
+- Billachi halluu diimaa-burtukaanaa koola duubaa adii qabu
+
+## Mallattoolee Miidhaa
+- Baala irratti holqa bittinnaa'e
+- Naannoo whorloo irratti hookoo sawdustii fakkaatu
+- Taasalii fi gurraa miidhame
+
+## Ittisuu
+1. Roobni yeroo jalqabu dafanii facaasuu
+2. Baaqelaa ykn ater waliin makuu
+3. Midhaan push-pull dhaabuu
+4. Haftee midhaanii balleessuu
+
+## Maloota To'annoo
+
+### To'annoo Aadaa
+- Dirree xiqqaa keessatti harkaan funaanuu
+- Kuusaa hanqaaquu caccabsuu
+- Daara ykn biyyee whorloo keessa naquu
+
+### To'annoo Baayolojikaalaa
+- Adamsituu uumamaa jajjabeessuu
+- Oomishaalee neem irratti hundaa'an
+- Bacillus thuringiensis (Bt)
+
+### To'annoo Keemikaalaa (filannoo dhumaa)
+- Ganama ykn galgala fayyadamuu
+- Raamoo xixiqqaa irratti xiyyeeffachuu
 ''',
         contentTa: '''
 # படைப்புழு (Fall Armyworm) மேலாண்மை
@@ -340,6 +519,8 @@ Teff (Eragrostis tef) is Ethiopia's most important crop, used to make injera. It
       KnowledgeArticle(
         id: 'soil-fertility',
         titleEn: 'Improving Soil Fertility Naturally',
+        titleAm: 'የአፈር ለምነትን በተፈጥሮ ማሻሻል',
+        titleOm: 'Uumamaan Jiraatummaa Biyyee Fooyyessuu',
         titleTa: 'மண் வளத்தை இயற்கையாக மேம்படுத்துதல்',
         contentEn: '''
 # Natural Soil Fertility Improvement
@@ -387,6 +568,72 @@ Year 4: Fallow with legume cover
 - Observe plant health
 - Check for earthworms (sign of healthy soil)
 - Professional testing available at regional offices
+''',
+        contentAm: '''
+# የአፈር ለምነትን በተፈጥሮ ማሻሻል
+
+## የአፈር ጤና አስፈላጊነት
+ጤናማ አፈር ለምርታማ እርሻ መሰረት ነው። ደካማ አፈር ውድ ግብዓት ቢኖርም እንኳን ወደ ደካማ ምርት ይመራል።
+
+## ኦርጋኒክ ቁስ
+### ጥቅሞች
+- የውሃ ማቆየትን ያሻሽላል
+- ቀስ በቀስ ንጥረ ነገሮችን ያቀርባል
+- ጠቃሚ ፍጥረታትን ይደግፋል
+- የአፈር መዋቅርን ያሻሽላል
+
+### ምንጮች
+1. **ኮምፖስት**: የበሰበሰ የእፅዋት ቁሳቁስ እና ፍግ
+2. **አረንጓዴ ፍግ**: በአፈር ውስጥ የተቀላቀሉ ጥራጥሬዎች
+3. **የሰብል ቅሪቶች**: ግንድ, ቅጠሎች በእርሻ ላይ የቀሩ
+4. **የእንስሳት ፍግ**: በደንብ የበሰበሰ (2-3 ወር)
+
+## የሰብል ሽግግር
+- ጥራጥሬዎችን ከእህሎች ጋር ቀያይር
+- የተባይ ዑደቶችን ለማቋረጥ ይረዳል
+- ጥራጥሬዎች ናይትሮጅንን በተፈጥሮ ያስተካክላሉ
+
+### የሽግግር ምሳሌ
+ዓመት 1: በቆሎ ወይም ማሽላ
+ዓመት 2: ባቄላ ወይም ሽምብራ
+ዓመት 3: ጤፍ ወይም ስንዴ
+ዓመት 4: በጥራጥሬ መሸፈኛ ማረፍ
+
+## መሸፈኛ ሰብሎች
+- በአነስተኛ ወቅት ይትከሉ
+- መሸርሸርን ይከላከላል
+- ኦርጋኒክ ቁስ ይጨምራል
+- ምሳሌዎች: ቬች, ክሎቨር, ማስር
+''',
+        contentOm: '''
+# Uumamaan Jiraatummaa Biyyee Fooyyessuu
+
+## Barbaachisummaa Fayyummaa Biyyee
+Biyyeen fayyaa qabu bu'ura qonnaa oomishaa ti. Biyyeen dadhabaan galii xinnaa fida, galii mi'aawaa waliin iyyuu.
+
+## Wanta Orgaanikii
+### Bu'aalee
+- Bishaanii qabachuu fooyyessa
+- Soorata suuta kenna
+- Lubbu-qabeeyyii fayyadamoo deggera
+- Sirna biyyee fooyyessa
+
+### Madda
+1. **Koomppostii**: Wantoota biqiltuu fi kosii tortoran
+2. **Kosii magariisa**: Midhaan agadaa biyyee keessa qotaman
+3. **Haftee midhaanii**: Qamphee, baala lafa irratti hafan
+4. **Kosii beeyladaa**: Sirriitti tortore (ji'a 2-3)
+
+## Jijjiirraa Midhaanii
+- Gosa midhaanii midhaan agadaa waliin jijjiiri
+- Marsaa dhukkubaa cabsuuf gargaara
+- Midhaan agadaa naaytiroojinii uumamaan sirreessu
+
+### Fakkeenya Jijjiirraa
+Waggaa 1: Boqqolloo ykn Mishingaa
+Waggaa 2: Baaqela ykn Shumbura
+Waggaa 3: Xaafii ykn Qamadii
+Waggaa 4: Midhaan agadaan uwwisuu
 ''',
         contentTa: '''
 # இயற்கை முறையில் மண் வள மேம்பாடு

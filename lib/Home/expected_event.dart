@@ -1,9 +1,9 @@
-import 'package:cloud_firestore/cloud_firestore.dart';
-import 'package:flutter/material.dart';
-import 'package:intl/intl.dart';
-import 'package:firebase_auth/firebase_auth.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:smart_gebere/l10n/app_localizations.dart';
+import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:firebase_auth/firebase_auth.dart';
+import 'package:flutter/material.dart';
+import 'package:google_fonts/google_fonts.dart';
+import 'package:intl/intl.dart';
 
 class SlideableExpectedEvents extends StatefulWidget {
   const SlideableExpectedEvents({super.key});
@@ -45,12 +45,12 @@ class _SlideableExpectedEventsState extends State<SlideableExpectedEvents> {
       final user = FirebaseAuth.instance.currentUser;
       if (user == null) return [];
 
-      final String userId = user.uid;
+      final userId = user.uid;
       final userDoc = await _firestore.collection('Farmers').doc(userId).get();
 
       if (!userDoc.exists) return [];
 
-      final data = userDoc.data() as Map<String, dynamic>?;
+      final data = userDoc.data();
       final crops =
           data?['crops'] is List ? data!['crops'] as List : <dynamic>[];
       final today = DateTime.now();
@@ -103,7 +103,8 @@ class _SlideableExpectedEventsState extends State<SlideableExpectedEvents> {
               'start_date': dateFormat.format(startDate),
               'end_date': dateFormat.format(endDate),
               'daysLeft': endDate.difference(today).inDays,
-              '?? ${AppLocalizations.of(context).inProgress}': today.isAfter(startDate) && today.isBefore(endDate),
+              '?? ${AppLocalizations.of(context).inProgress}':
+                  today.isAfter(startDate) && today.isBefore(endDate),
             });
           }
         }
@@ -198,7 +199,7 @@ class _SlideableExpectedEventsState extends State<SlideableExpectedEvents> {
           Container(
             padding: const EdgeInsets.all(16),
             decoration: BoxDecoration(
-              color: const Color(0xFFF57C00).withOpacity(0.1),
+              color: const Color(0xFFF57C00).withValues(alpha: 0.1),
               shape: BoxShape.circle,
             ),
             child: const Icon(
@@ -224,7 +225,9 @@ class _SlideableExpectedEventsState extends State<SlideableExpectedEvents> {
   Widget _buildEventCard(Map<String, dynamic> event, int index) {
     final gradient = _gradients[index % _gradients.length];
     final daysLeft = event['daysLeft'] as int? ?? 0;
-    final isOngoing = event['?? ${AppLocalizations.of(context).inProgress}'] as bool? ?? false;
+    final isOngoing =
+        event['?? ${AppLocalizations.of(context).inProgress}'] as bool? ??
+            false;
     final tasks = event['tasks'] as List<dynamic>? ?? [];
     final completedTasks = event['completedTasks'] as Set<int>? ?? <int>{};
     final completedCount = completedTasks.length;
@@ -243,10 +246,9 @@ class _SlideableExpectedEventsState extends State<SlideableExpectedEvents> {
           borderRadius: BorderRadius.circular(24),
           boxShadow: [
             BoxShadow(
-              color: gradient[0].withOpacity(0.4),
+              color: gradient[0].withValues(alpha: 0.4),
               offset: const Offset(0, 8),
               blurRadius: 16,
-              spreadRadius: 0,
             ),
           ],
         ),
@@ -259,7 +261,7 @@ class _SlideableExpectedEventsState extends State<SlideableExpectedEvents> {
               child: Icon(
                 Icons.event,
                 size: 120,
-                color: Colors.white.withOpacity(0.08),
+                color: Colors.white.withValues(alpha: 0.08),
               ),
             ),
             // Content
@@ -294,15 +296,15 @@ class _SlideableExpectedEventsState extends State<SlideableExpectedEvents> {
                               ),
                               decoration: BoxDecoration(
                                 color: isOngoing
-                                    ? Colors.greenAccent.withOpacity(0.3)
-                                    : Colors.white.withOpacity(0.2),
+                                    ? Colors.greenAccent.withValues(alpha: 0.3)
+                                    : Colors.white.withValues(alpha: 0.2),
                                 borderRadius: BorderRadius.circular(12),
                               ),
                               child: Text(
                                 isOngoing
                                     ? '?? ${AppLocalizations.of(context).inProgress}'
                                     : daysLeft > 0
-                                            ? '📅 ${AppLocalizations.of(context).text('daysUntil').replaceAll('{n}', '$daysLeft')}'
+                                        ? '📅 ${AppLocalizations.of(context).text('daysUntil').replaceAll('{n}', '$daysLeft')}'
                                         : '? ${AppLocalizations.of(context).completed}',
                                 style: GoogleFonts.poppins(
                                   fontSize: 11,
@@ -326,9 +328,11 @@ class _SlideableExpectedEventsState extends State<SlideableExpectedEvents> {
                                   ? completedCount / totalTasks
                                   : 0,
                               strokeWidth: 5,
-                              backgroundColor: Colors.white.withOpacity(0.3),
+                              backgroundColor:
+                                  Colors.white.withValues(alpha: 0.3),
                               valueColor: const AlwaysStoppedAnimation<Color>(
-                                  Colors.white),
+                                Colors.white,
+                              ),
                             ),
                             Column(
                               mainAxisSize: MainAxisSize.min,
@@ -368,7 +372,7 @@ class _SlideableExpectedEventsState extends State<SlideableExpectedEvents> {
                       borderRadius: BorderRadius.circular(14),
                       boxShadow: [
                         BoxShadow(
-                          color: Colors.black.withOpacity(0.1),
+                          color: Colors.black.withValues(alpha: 0.1),
                           blurRadius: 4,
                           offset: const Offset(0, 2),
                         ),
@@ -384,7 +388,8 @@ class _SlideableExpectedEventsState extends State<SlideableExpectedEvents> {
                         const SizedBox(width: 8),
                         Expanded(
                           child: Text(
-                            AppLocalizations.of(context).text('tapToManageTasks'),
+                            AppLocalizations.of(context)
+                                .text('tapToManageTasks'),
                             style: GoogleFonts.poppins(
                               fontSize: 13,
                               fontWeight: FontWeight.w600,
@@ -496,10 +501,11 @@ class _SlideableExpectedEventsState extends State<SlideableExpectedEvents> {
                                   value: progress,
                                   strokeWidth: 6,
                                   backgroundColor:
-                                      Colors.white.withOpacity(0.3),
+                                      Colors.white.withValues(alpha: 0.3),
                                   valueColor:
                                       const AlwaysStoppedAnimation<Color>(
-                                          Colors.white),
+                                    Colors.white,
+                                  ),
                                 ),
                                 Column(
                                   mainAxisSize: MainAxisSize.min,
@@ -527,14 +533,17 @@ class _SlideableExpectedEventsState extends State<SlideableExpectedEvents> {
                           vertical: 10,
                         ),
                         decoration: BoxDecoration(
-                          color: Colors.white.withOpacity(0.2),
+                          color: Colors.white.withValues(alpha: 0.2),
                           borderRadius: BorderRadius.circular(12),
                         ),
                         child: Row(
                           mainAxisSize: MainAxisSize.min,
                           children: [
-                            const Icon(Icons.date_range,
-                                color: Colors.white, size: 18),
+                            const Icon(
+                              Icons.date_range,
+                              color: Colors.white,
+                              size: 18,
+                            ),
                             const SizedBox(width: 8),
                             Text(
                               "${event['start_date']} - ${event['end_date']}",
@@ -586,12 +595,12 @@ class _SlideableExpectedEventsState extends State<SlideableExpectedEvents> {
                           padding: const EdgeInsets.all(16),
                           decoration: BoxDecoration(
                             color: isCompleted
-                                ? gradient[0].withOpacity(0.1)
+                                ? gradient[0].withValues(alpha: 0.1)
                                 : Colors.grey[50],
                             borderRadius: BorderRadius.circular(16),
                             border: Border.all(
                               color: isCompleted
-                                  ? gradient[0].withOpacity(0.3)
+                                  ? gradient[0].withValues(alpha: 0.3)
                                   : Colors.grey[200]!,
                               width: 2,
                             ),
@@ -616,15 +625,19 @@ class _SlideableExpectedEventsState extends State<SlideableExpectedEvents> {
                                   boxShadow: isCompleted
                                       ? [
                                           BoxShadow(
-                                            color: gradient[0].withOpacity(0.4),
+                                            color: gradient[0]
+                                                .withValues(alpha: 0.4),
                                             blurRadius: 8,
                                           ),
                                         ]
                                       : null,
                                 ),
                                 child: isCompleted
-                                    ? const Icon(Icons.check,
-                                        color: Colors.white, size: 20)
+                                    ? const Icon(
+                                        Icons.check,
+                                        color: Colors.white,
+                                        size: 20,
+                                      )
                                     : null,
                               ),
                               const SizedBox(width: 14),
@@ -753,22 +766,18 @@ class _SlideableExpectedEventsState extends State<SlideableExpectedEvents> {
 
       if (!doc.exists) return;
 
-      final data = doc.data() as Map<String, dynamic>;
+      final data = doc.data()!;
       final rawCrops = data['crops'];
       if (rawCrops is! List) return;
-      final crops = rawCrops
-          .whereType<Map>()
-          .map((crop) => Map<String, dynamic>.from(crop))
-          .toList();
+      final crops =
+          rawCrops.whereType<Map>().map(Map<String, dynamic>.from).toList();
 
       if (cropIndex >= crops.length) return;
 
       final rawWeeks = crops[cropIndex]['weeks'];
       if (rawWeeks is! List) return;
-      final weeks = rawWeeks
-          .whereType<Map>()
-          .map((week) => Map<String, dynamic>.from(week))
-          .toList();
+      final weeks =
+          rawWeeks.whereType<Map>().map(Map<String, dynamic>.from).toList();
 
       if (weekIndex >= weeks.length) return;
 

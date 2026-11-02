@@ -45,7 +45,9 @@ class SplashScreen extends StatelessWidget {
             l10n.text('yourGreenhouseCompanion'),
             textAlign: TextAlign.center,
             style: GoogleFonts.poppins(
-                color: const Color(0xFF607568), fontSize: 13),
+              color: const Color(0xFF607568),
+              fontSize: 13,
+            ),
           ),
           const SizedBox(height: 28),
           Text(

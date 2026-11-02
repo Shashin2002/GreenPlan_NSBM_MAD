@@ -1,13 +1,13 @@
-import 'package:flutter/material.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:smart_gebere/Home/Home.dart';
 import 'package:smart_gebere/Home/weeklydetailpage.dart';
 import 'package:smart_gebere/l10n/app_localizations.dart';
 
 class CropDetailPage extends StatefulWidget {
-  const CropDetailPage({super.key, required this.event});
+  const CropDetailPage({required this.event, super.key});
   final Map<String, dynamic> event;
 
   @override
@@ -27,7 +27,7 @@ class _CropDetailPageState extends State<CropDetailPage>
       vsync: this,
       duration: const Duration(milliseconds: 600),
     );
-    _fadeAnim = Tween<double>(begin: 0.0, end: 1.0).animate(
+    _fadeAnim = Tween<double>(begin: 0, end: 1).animate(
       CurvedAnimation(parent: _animController, curve: Curves.easeOut),
     );
     _animController.forward();
@@ -64,14 +64,17 @@ class _CropDetailPageState extends State<CropDetailPage>
   IconData _getStageIcon(String stage) {
     final lower = stage.toLowerCase();
     if (lower.contains('preparation')) return Icons.construction;
-    if (lower.contains('planting') || lower.contains('sowing'))
+    if (lower.contains('planting') || lower.contains('sowing')) {
       return Icons.grass;
-    if (lower.contains('growth') || lower.contains('vegetative'))
+    }
+    if (lower.contains('growth') || lower.contains('vegetative')) {
       return Icons.trending_up;
+    }
     if (lower.contains('flower')) return Icons.local_florist;
     if (lower.contains('harvest')) return Icons.agriculture;
-    if (lower.contains('care') || lower.contains('maintenance'))
+    if (lower.contains('care') || lower.contains('maintenance')) {
       return Icons.eco;
+    }
     return Icons.check_circle_outline;
   }
 
@@ -118,11 +121,14 @@ class _CropDetailPageState extends State<CropDetailPage>
                 icon: Container(
                   padding: const EdgeInsets.all(8),
                   decoration: BoxDecoration(
-                    color: Colors.white.withOpacity(0.2),
+                    color: Colors.white.withValues(alpha: 0.2),
                     shape: BoxShape.circle,
                   ),
-                  child: const Icon(Icons.arrow_back,
-                      color: Colors.white, size: 20),
+                  child: const Icon(
+                    Icons.arrow_back,
+                    color: Colors.white,
+                    size: 20,
+                  ),
                 ),
                 onPressed: () => Navigator.pop(context),
               ),
@@ -131,7 +137,7 @@ class _CropDetailPageState extends State<CropDetailPage>
                   icon: Container(
                     padding: const EdgeInsets.all(8),
                     decoration: BoxDecoration(
-                      color: Colors.white.withOpacity(0.2),
+                      color: Colors.white.withValues(alpha: 0.2),
                       shape: BoxShape.circle,
                     ),
                     child:
@@ -143,11 +149,14 @@ class _CropDetailPageState extends State<CropDetailPage>
                   icon: Container(
                     padding: const EdgeInsets.all(8),
                     decoration: BoxDecoration(
-                      color: Colors.red.withOpacity(0.2),
+                      color: Colors.red.withValues(alpha: 0.2),
                       shape: BoxShape.circle,
                     ),
-                    child: const Icon(Icons.delete_outline,
-                        color: Colors.white, size: 20),
+                    child: const Icon(
+                      Icons.delete_outline,
+                      color: Colors.white,
+                      size: 20,
+                    ),
                   ),
                   onPressed: () => _showDeleteConfirmation(context),
                 ),
@@ -173,7 +182,7 @@ class _CropDetailPageState extends State<CropDetailPage>
                       child: Icon(
                         Icons.eco,
                         size: 250,
-                        color: Colors.white.withOpacity(0.1),
+                        color: Colors.white.withValues(alpha: 0.1),
                       ),
                     ),
                     // Content
@@ -188,7 +197,7 @@ class _CropDetailPageState extends State<CropDetailPage>
                             Container(
                               padding: const EdgeInsets.all(16),
                               decoration: BoxDecoration(
-                                color: Colors.white.withOpacity(0.2),
+                                color: Colors.white.withValues(alpha: 0.2),
                                 borderRadius: BorderRadius.circular(20),
                               ),
                               child: const Icon(
@@ -309,7 +318,7 @@ class _CropDetailPageState extends State<CropDetailPage>
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
       decoration: BoxDecoration(
-        color: Colors.white.withOpacity(0.2),
+        color: Colors.white.withValues(alpha: 0.2),
         borderRadius: BorderRadius.circular(12),
       ),
       child: Row(
@@ -343,19 +352,20 @@ class _CropDetailPageState extends State<CropDetailPage>
     );
   }
 
-  Widget _buildProgressCard(BuildContext context, int progress, int totalWeeks, int currentWeek) {
+  Widget _buildProgressCard(
+      BuildContext context, int progress, int totalWeeks, int currentWeek) {
     return Container(
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
-        gradient: LinearGradient(
-          colors: [const Color(0xFF43A047), const Color(0xFF66BB6A)],
+        gradient: const LinearGradient(
+          colors: [Color(0xFF43A047), Color(0xFF66BB6A)],
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
         ),
         borderRadius: BorderRadius.circular(24),
         boxShadow: [
           BoxShadow(
-            color: const Color(0xFF43A047).withOpacity(0.4),
+            color: const Color(0xFF43A047).withValues(alpha: 0.4),
             blurRadius: 20,
             offset: const Offset(0, 10),
           ),
@@ -378,7 +388,7 @@ class _CropDetailPageState extends State<CropDetailPage>
                       child: CircularProgressIndicator(
                         value: progress / 100,
                         strokeWidth: 10,
-                        backgroundColor: Colors.white.withOpacity(0.3),
+                        backgroundColor: Colors.white.withValues(alpha: 0.3),
                         valueColor:
                             const AlwaysStoppedAnimation<Color>(Colors.white),
                         strokeCap: StrokeCap.round,
@@ -396,7 +406,7 @@ class _CropDetailPageState extends State<CropDetailPage>
                           ),
                         ),
                         Text(
-                      AppLocalizations.of(context).text('complete'),
+                          AppLocalizations.of(context).text('complete'),
                           style: GoogleFonts.poppins(
                             fontSize: 11,
                             color: Colors.white70,
@@ -424,7 +434,10 @@ class _CropDetailPageState extends State<CropDetailPage>
                     const SizedBox(height: 12),
                     _buildProgressStat(
                       AppLocalizations.of(context).text('currentWeekLabel'),
-                      AppLocalizations.of(context).text('ofTotal').replaceAll('{a}', '${currentWeek + 1}').replaceAll('{b}', '$totalWeeks'),
+                      AppLocalizations.of(context)
+                          .text('ofTotal')
+                          .replaceAll('{a}', '${currentWeek + 1}')
+                          .replaceAll('{b}', '$totalWeeks'),
                       Icons.calendar_today,
                     ),
                     const SizedBox(height: 8),
@@ -445,7 +458,7 @@ class _CropDetailPageState extends State<CropDetailPage>
             child: LinearProgressIndicator(
               value: progress / 100,
               minHeight: 10,
-              backgroundColor: Colors.white.withOpacity(0.3),
+              backgroundColor: Colors.white.withValues(alpha: 0.3),
               valueColor: const AlwaysStoppedAnimation<Color>(Colors.white),
             ),
           ),
@@ -509,8 +522,8 @@ class _CropDetailPageState extends State<CropDetailPage>
           boxShadow: [
             BoxShadow(
               color: isCurrentWeek
-                  ? stageColor.withOpacity(0.3)
-                  : Colors.black.withOpacity(0.05),
+                  ? stageColor.withValues(alpha: 0.3)
+                  : Colors.black.withValues(alpha: 0.05),
               blurRadius: isCurrentWeek ? 15 : 10,
               offset: const Offset(0, 4),
             ),
@@ -529,14 +542,14 @@ class _CropDetailPageState extends State<CropDetailPage>
                     height: 50,
                     decoration: BoxDecoration(
                       gradient: LinearGradient(
-                        colors: [stageColor.withOpacity(0.8), stageColor],
+                        colors: [stageColor.withValues(alpha: 0.8), stageColor],
                         begin: Alignment.topLeft,
                         end: Alignment.bottomRight,
                       ),
                       borderRadius: BorderRadius.circular(14),
                       boxShadow: [
                         BoxShadow(
-                          color: stageColor.withOpacity(0.4),
+                          color: stageColor.withValues(alpha: 0.4),
                           blurRadius: 8,
                           offset: const Offset(0, 3),
                         ),
@@ -562,7 +575,9 @@ class _CropDetailPageState extends State<CropDetailPage>
                         Row(
                           children: [
                             Text(
-                              AppLocalizations.of(context).text('weekNumber').replaceAll('{n}', '${index + 1}'),
+                              AppLocalizations.of(context)
+                                  .text('weekNumber')
+                                  .replaceAll('{n}', '${index + 1}'),
                               style: GoogleFonts.poppins(
                                 fontWeight: FontWeight.bold,
                                 fontSize: 16,
@@ -577,11 +592,13 @@ class _CropDetailPageState extends State<CropDetailPage>
                                   vertical: 2,
                                 ),
                                 decoration: BoxDecoration(
-                                  color: stageColor.withOpacity(0.1),
+                                  color: stageColor.withValues(alpha: 0.1),
                                   borderRadius: BorderRadius.circular(10),
                                 ),
                                 child: Text(
-                                  AppLocalizations.of(context).text('current').toUpperCase(),
+                                  AppLocalizations.of(context)
+                                      .text('current')
+                                      .toUpperCase(),
                                   style: GoogleFonts.poppins(
                                     fontSize: 9,
                                     fontWeight: FontWeight.bold,
@@ -627,7 +644,9 @@ class _CropDetailPageState extends State<CropDetailPage>
                           borderRadius: BorderRadius.circular(10),
                         ),
                         child: Text(
-                          AppLocalizations.of(context).text('taskCount').replaceAll('{n}', '${tasks.length}'),
+                          AppLocalizations.of(context)
+                              .text('taskCount')
+                              .replaceAll('{n}', '${tasks.length}'),
                           style: GoogleFonts.poppins(
                             fontSize: 11,
                             color: Colors.grey[600],
@@ -701,10 +720,10 @@ class _CropDetailPageState extends State<CropDetailPage>
                         margin: const EdgeInsets.only(bottom: 8),
                         padding: const EdgeInsets.all(12),
                         decoration: BoxDecoration(
-                          color: stageColor.withOpacity(0.05),
+                          color: stageColor.withValues(alpha: 0.05),
                           borderRadius: BorderRadius.circular(12),
                           border: Border.all(
-                            color: stageColor.withOpacity(0.2),
+                            color: stageColor.withValues(alpha: 0.2),
                           ),
                         ),
                         child: Row(
@@ -713,7 +732,7 @@ class _CropDetailPageState extends State<CropDetailPage>
                               width: 24,
                               height: 24,
                               decoration: BoxDecoration(
-                                color: stageColor.withOpacity(0.2),
+                                color: stageColor.withValues(alpha: 0.2),
                                 shape: BoxShape.circle,
                               ),
                               child: Center(
@@ -755,7 +774,8 @@ class _CropDetailPageState extends State<CropDetailPage>
                           );
                         },
                         icon: const Icon(Icons.visibility, size: 18),
-                        label: Text(AppLocalizations.of(context).text('viewFullDetails')),
+                        label: Text(AppLocalizations.of(context)
+                            .text('viewFullDetails')),
                         style: ElevatedButton.styleFrom(
                           backgroundColor: stageColor,
                           foregroundColor: Colors.white,
@@ -780,18 +800,22 @@ class _CropDetailPageState extends State<CropDetailPage>
     try {
       final user = FirebaseAuth.instance.currentUser;
       if (user == null) {
-        _showSnackbar(context, AppLocalizations.of(context).text('noAuthenticatedUser'), isError: true);
+        _showSnackbar(
+            context, AppLocalizations.of(context).text('noAuthenticatedUser'),
+            isError: true);
         return;
       }
 
-      final String uid = user.uid;
+      final uid = user.uid;
       final firestore = FirebaseFirestore.instance;
       final userDocRef = firestore.collection('Farmers').doc(uid);
 
       final userDoc = await userDocRef.get();
       if (!userDoc.exists ||
           !(userDoc.data() as Map<String, dynamic>).containsKey('crops')) {
-        _showSnackbar(context, AppLocalizations.of(context).text('noCropsToDelete'), isError: true);
+        _showSnackbar(
+            context, AppLocalizations.of(context).text('noCropsToDelete'),
+            isError: true);
         return;
       }
 
@@ -810,7 +834,12 @@ class _CropDetailPageState extends State<CropDetailPage>
         );
       }
     } catch (e) {
-      _showSnackbar(context, AppLocalizations.of(context).text('failedDeleteCrop').replaceFirst('{error}', '$e'), isError: true);
+      _showSnackbar(
+          context,
+          AppLocalizations.of(context)
+              .text('failedDeleteCrop')
+              .replaceFirst('{error}', '$e'),
+          isError: true);
     }
   }
 
@@ -827,7 +856,7 @@ class _CropDetailPageState extends State<CropDetailPage>
               Container(
                 padding: const EdgeInsets.all(8),
                 decoration: BoxDecoration(
-                  color: Colors.red.withOpacity(0.1),
+                  color: Colors.red.withValues(alpha: 0.1),
                   shape: BoxShape.circle,
                 ),
                 child: const Icon(Icons.delete_outline, color: Colors.red),
@@ -840,13 +869,15 @@ class _CropDetailPageState extends State<CropDetailPage>
             ],
           ),
           content: Text(
-            AppLocalizations.of(context).text('confirmDeleteCrop').replaceFirst('{crop}', widget.event['cropName']?.toString() ?? ''),
+            AppLocalizations.of(context).text('confirmDeleteCrop').replaceFirst(
+                '{crop}', widget.event['cropName']?.toString() ?? ''),
             style: GoogleFonts.poppins(),
           ),
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(context),
-              child: Text(AppLocalizations.of(context).cancel, style: GoogleFonts.poppins()),
+              child: Text(AppLocalizations.of(context).cancel,
+                  style: GoogleFonts.poppins()),
             ),
             ElevatedButton(
               onPressed: () {
@@ -868,8 +899,11 @@ class _CropDetailPageState extends State<CropDetailPage>
     );
   }
 
-  void _showSnackbar(BuildContext context, String message,
-      {bool isError = false}) {
+  void _showSnackbar(
+    BuildContext context,
+    String message, {
+    bool isError = false,
+  }) {
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         content: Text(message),

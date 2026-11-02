@@ -1,10 +1,13 @@
+import 'package:smart_gebere/settings/settings_card.dart';
+import 'package:smart_gebere/settings/about_us_page.dart';
+import 'package:smart_gebere/settings/app_settings.dart';
+import 'package:smart_gebere/l10n/localized_text.dart';
+import 'package:smart_gebere/l10n/app_localizations.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
-import 'package:firebase_auth/firebase_auth.dart';
-import 'package:smart_gebere/settings/app_settings.dart';
-import 'package:smart_gebere/l10n/app_localizations.dart';
 import 'package:smart_gebere/core/services/offline_storage.dart';
 import 'package:smart_gebere/features/personal_profile/edit_personal_profile_page.dart';
 
@@ -39,7 +42,7 @@ class _SettingsPageState extends State<SettingsPage>
       vsync: this,
       duration: const Duration(milliseconds: 600),
     );
-    _fadeAnimation = Tween<double>(begin: 0.0, end: 1.0).animate(
+    _fadeAnimation = Tween<double>(begin: 0, end: 1).animate(
       CurvedAnimation(parent: _animationController, curve: Curves.easeOut),
     );
     _animationController.forward();
@@ -107,7 +110,6 @@ class _SettingsPageState extends State<SettingsPage>
         slivers: [
           SliverAppBar(
             expandedHeight: 180,
-            floating: false,
             pinned: true,
             backgroundColor: const Color(0xFF2E7D32),
             leading: IconButton(
@@ -115,7 +117,7 @@ class _SettingsPageState extends State<SettingsPage>
               onPressed: () => Navigator.pop(context),
             ),
             flexibleSpace: FlexibleSpaceBar(
-              background: Container(
+              background: DecoratedBox(
                 decoration: const BoxDecoration(
                   gradient: LinearGradient(
                     begin: Alignment.topLeft,
@@ -135,7 +137,7 @@ class _SettingsPageState extends State<SettingsPage>
                             Container(
                               padding: const EdgeInsets.all(12),
                               decoration: BoxDecoration(
-                                color: Colors.white.withOpacity(0.2),
+                                color: Colors.white.withValues(alpha: 0.2),
                                 borderRadius: BorderRadius.circular(16),
                               ),
                               child: const Icon(
@@ -218,6 +220,30 @@ class _SettingsPageState extends State<SettingsPage>
                         l10n.text('localizationSettings')),
                     _buildSettingsCard([
                       _buildLanguageSelector(settings, l10n),
+                      ListTile(
+                        leading: const Icon(
+                          Icons.auto_awesome,
+                          color: Color(0xFF2E7D32),
+                        ),
+                        title: const Text('AI response language'),
+                        subtitle: const Text('Language for new AI replies'),
+                        trailing: DropdownButton<String>(
+                          value: settings.aiLanguageCode,
+                          items: const [
+                            DropdownMenuItem(
+                              value: 'en',
+                              child: Text('English'),
+                            ),
+                            DropdownMenuItem(value: 'si', child: Text('සිංහල')),
+                            DropdownMenuItem(value: 'ta', child: Text('தமிழ்')),
+                          ],
+                          onChanged: (code) async {
+                            if (code != null) {
+                              await settings.setAiLanguage(code);
+                            }
+                          },
+                        ),
+                      ),
                       _buildDivider(),
                       _buildDropdownTile(
                         icon: Icons.straighten,
@@ -362,7 +388,10 @@ class _SettingsPageState extends State<SettingsPage>
                     ]),
                     const SizedBox(height: 24),
                     _buildSectionHeader(
-                        '🔒', 'Privacy & Security', 'Data protection'),
+                      '🔒',
+                      'Privacy & Security',
+                      'Data protection',
+                    ),
                     _buildSettingsCard([
                       _buildSwitchTile(
                         icon: Icons.location_on,
@@ -448,6 +477,18 @@ class _SettingsPageState extends State<SettingsPage>
                         'ℹ️', l10n.text('about'), l10n.text('appInformation')),
                     _buildSettingsCard([
                       _buildNavigationTile(
+                        icon: Icons.groups_outlined,
+                        title: 'About Us',
+                        subtitle: 'Meet GreenPlan and our purpose',
+                        onTap: () => Navigator.push<void>(
+                          context,
+                          MaterialPageRoute<void>(
+                            builder: (_) => const AboutUsPage(),
+                          ),
+                        ),
+                      ),
+                      _buildDivider(),
+                      _buildNavigationTile(
                         icon: Icons.info_outline,
                         title: l10n.text('appVersion'),
                         subtitle: l10n.text('appVersionSubtitle'),
@@ -521,20 +562,7 @@ class _SettingsPageState extends State<SettingsPage>
   }
 
   Widget _buildSettingsCard(List<Widget> children) {
-    return Container(
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(16),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withOpacity(0.05),
-            blurRadius: 10,
-            offset: const Offset(0, 4),
-          ),
-        ],
-      ),
-      child: Column(children: children),
-    );
+    return SettingsCard(children: children);
   }
 
   Widget _buildDivider() {
@@ -581,7 +609,7 @@ class _SettingsPageState extends State<SettingsPage>
       trailing: Container(
         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
         decoration: BoxDecoration(
-          color: const Color(0xFF4CAF50).withOpacity(0.1),
+          color: const Color(0xFF4CAF50).withValues(alpha: 0.1),
           borderRadius: BorderRadius.circular(12),
         ),
         child: Text(
@@ -603,7 +631,7 @@ class _SettingsPageState extends State<SettingsPage>
         width: 44,
         height: 44,
         decoration: BoxDecoration(
-          color: const Color(0xFF4CAF50).withOpacity(0.1),
+          color: const Color(0xFF4CAF50).withValues(alpha: 0.1),
           borderRadius: BorderRadius.circular(12),
         ),
         child: const Icon(Icons.language, color: Color(0xFF2E7D32)),
@@ -680,7 +708,7 @@ class _SettingsPageState extends State<SettingsPage>
         width: 44,
         height: 44,
         decoration: BoxDecoration(
-          color: const Color(0xFF4CAF50).withOpacity(0.1),
+          color: const Color(0xFF4CAF50).withValues(alpha: 0.1),
           borderRadius: BorderRadius.circular(12),
         ),
         child: Icon(icon, color: const Color(0xFF2E7D32)),
@@ -696,7 +724,7 @@ class _SettingsPageState extends State<SettingsPage>
       trailing: Switch(
         value: value,
         onChanged: onChanged,
-        activeColor: const Color(0xFF2E7D32),
+        activeThumbColor: const Color(0xFF2E7D32),
       ),
     );
   }
@@ -714,7 +742,7 @@ class _SettingsPageState extends State<SettingsPage>
         width: 44,
         height: 44,
         decoration: BoxDecoration(
-          color: const Color(0xFF4CAF50).withOpacity(0.1),
+          color: const Color(0xFF4CAF50).withValues(alpha: 0.1),
           borderRadius: BorderRadius.circular(12),
         ),
         child: Icon(icon, color: const Color(0xFF2E7D32)),
@@ -746,7 +774,7 @@ class _SettingsPageState extends State<SettingsPage>
         width: 44,
         height: 44,
         decoration: BoxDecoration(
-          color: const Color(0xFF4CAF50).withOpacity(0.1),
+          color: const Color(0xFF4CAF50).withValues(alpha: 0.1),
           borderRadius: BorderRadius.circular(12),
         ),
         child: Icon(icon, color: const Color(0xFF2E7D32)),
@@ -783,9 +811,9 @@ class _SettingsPageState extends State<SettingsPage>
         width: double.infinity,
         padding: const EdgeInsets.symmetric(vertical: 16),
         decoration: BoxDecoration(
-          color: Colors.red.withOpacity(0.1),
+          color: Colors.red.withValues(alpha: 0.1),
           borderRadius: BorderRadius.circular(16),
-          border: Border.all(color: Colors.red.withOpacity(0.3)),
+          border: Border.all(color: Colors.red.withValues(alpha: 0.3)),
         ),
         child: Row(
           mainAxisAlignment: MainAxisAlignment.center,
@@ -956,7 +984,7 @@ class _SettingsPageState extends State<SettingsPage>
             Container(
               padding: const EdgeInsets.all(8),
               decoration: BoxDecoration(
-                color: Colors.red.withOpacity(0.1),
+                color: Colors.red.withValues(alpha: 0.1),
                 shape: BoxShape.circle,
               ),
               child: const Icon(Icons.logout, color: Colors.red),

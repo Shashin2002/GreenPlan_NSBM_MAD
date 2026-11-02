@@ -2,6 +2,8 @@
 *.class
 *.log
 .env
+.dev.vars
+.dev.vars.*
 *.pyc
 *.swp
 .DS_Store
@@ -64,6 +66,8 @@ linux/flutter/ephemeral/
 windows/flutter/ephemeral/
 .env.*
 !.env.example
+config/env/*.json
+!config/env/*.json.example
 *.jks
 *.keystore
 .vscode/
@@ -95,3 +99,5 @@ firebase-debug.log*
 # versioned with the application. Never commit service-account credentials.
 **/GoogleService-Info.plist
 GreenPlan-madushi/
+# Locally generated APKs can contain private test configuration.
+/dist/apk/

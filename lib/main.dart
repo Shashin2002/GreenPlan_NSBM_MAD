@@ -4,9 +4,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:provider/provider.dart';
+import 'package:smart_gebere/core/config/app_environment.dart';
+import 'package:smart_gebere/core/config/environment_configs.dart';
+import 'package:smart_gebere/core/config/service_environment.dart';
 import 'package:smart_gebere/core/services/connectivity_service.dart';
 import 'package:smart_gebere/core/services/offline_storage.dart';
-import 'package:smart_gebere/firebase_options.dart';
 import 'package:smart_gebere/l10n/app_localizations.dart';
 import 'package:smart_gebere/l10n/fallback_localizations.dart';
 import 'package:smart_gebere/settings/app_settings.dart';
@@ -14,6 +16,10 @@ import 'package:smart_gebere/stream/stream_provider.dart';
 import 'package:smart_gebere/utils/theme/app_theme.dart';
 
 Future<void> main() async {
+  await initializeGreenPlan(productionEnvironmentConfig());
+}
+
+Future<void> initializeGreenPlan(EnvironmentConfig config) async {
   WidgetsFlutterBinding.ensureInitialized();
 
   try {
@@ -24,8 +30,24 @@ Future<void> main() async {
       return;
     }
 
-    final firebaseOptions = DefaultFirebaseOptions.currentPlatform;
-    await dotenv.load(fileName: '.env.example');
+    config.validate();
+    final firebaseOptions = config.firebase.options;
+    await dotenv.load(
+      // Load the local environment file on every platform by default.
+      // ignore: avoid_redundant_argument_values
+      fileName: '.env',
+      mergeWith: Map<String, String>.fromEntries(
+        const <String, String>{
+          'GEMINI_API_KEY': String.fromEnvironment('GEMINI_API_KEY'),
+          'API_KEY': String.fromEnvironment('API_KEY'),
+          'GOOGLE_API_KEY': String.fromEnvironment('GOOGLE_API_KEY'),
+          'GEMINI_MODEL': String.fromEnvironment('GEMINI_MODEL'),
+          'OPENWEATHER_API_KEY': String.fromEnvironment('OPENWEATHER_API_KEY'),
+          'apiKeyW': String.fromEnvironment('apiKeyW'),
+        }.entries.where((entry) => entry.value.trim().isNotEmpty),
+      ),
+    );
+    dotenv.env.addAll(serviceEnvironment(dotenv.env));
     final firebaseApp = Firebase.apps.isEmpty
         ? await Firebase.initializeApp(options: firebaseOptions)
         : Firebase.app();
@@ -47,7 +69,7 @@ Future<void> main() async {
           ChangeNotifierProvider.value(value: appSettings),
           ChangeNotifierProvider.value(value: connectivityService),
         ],
-        child: const GreenPlanApp(),
+        child: GreenPlanApp(config: config),
       ),
     );
   } on Object catch (error, stackTrace) {
@@ -63,14 +85,16 @@ Future<void> main() async {
 }
 
 class GreenPlanApp extends StatelessWidget {
-  const GreenPlanApp({super.key});
+  const GreenPlanApp({required this.config, super.key});
+
+  final EnvironmentConfig config;
 
   @override
   Widget build(BuildContext context) {
     final settings = context.watch<AppSettings>();
 
     return MaterialApp(
-      title: 'GreenPlan',
+      title: config.displayName,
       debugShowCheckedModeBanner: false,
       theme: TAppTheme.lightTheme,
       locale: settings.locale,
@@ -84,7 +108,13 @@ class GreenPlanApp extends StatelessWidget {
         FallbackWidgetsLocalizationsDelegate(),
         FallbackCupertinoLocalizationsDelegate(),
       ],
-      home: const StreamProviderClass(),
+      home: config.isNonProduction
+          ? Banner(
+              message: config.environment.name.toUpperCase(),
+              location: BannerLocation.topEnd,
+              child: const StreamProviderClass(),
+            )
+          : const StreamProviderClass(),
     );
   }
 }

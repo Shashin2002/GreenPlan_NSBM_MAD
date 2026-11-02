@@ -1,4 +1,4 @@
-﻿import 'package:flutter/material.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:smart_gebere/l10n/app_localizations.dart';
@@ -10,21 +10,23 @@ void main() {
     final locales = <Locale>[
       const Locale('en'),
       const Locale('si', 'LK'),
-      const Locale('am'),
-      const Locale('om'),
+      const Locale('ta'),
     ];
     final expected = AppLocalizations.keysFor(locales.first);
     for (final locale in locales.skip(1)) {
       expect(AppLocalizations.keysFor(locale), expected,
-          reason: '${locale.toLanguageTag()} has a different localization key set');
+          reason:
+              '${locale.toLanguageTag()} has a different localization key set');
     }
   });
 
   for (final locale in <Locale>[
     const Locale('en'),
     const Locale('si', 'LK'),
+    const Locale('ta'),
   ]) {
-    testWidgets('onboarding screen resolves strings for ${locale.toLanguageTag()}',
+    testWidgets(
+        'onboarding screen resolves strings for ${locale.toLanguageTag()}',
         (tester) async {
       await tester.pumpWidget(MaterialApp(
         locale: locale,
@@ -46,7 +48,8 @@ void main() {
       expect(find.text(l10n.text('skip')), findsOneWidget);
     });
 
-    testWidgets('localized catalog resolves core screen labels for ${locale.toLanguageTag()}',
+    testWidgets(
+        'localized catalog resolves core screen labels for ${locale.toLanguageTag()}',
         (tester) async {
       await tester.pumpWidget(MaterialApp(
         locale: locale,

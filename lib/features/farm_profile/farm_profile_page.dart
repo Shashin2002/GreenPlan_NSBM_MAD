@@ -1,11 +1,12 @@
-import 'package:flutter/material.dart';
-import 'package:firebase_auth/firebase_auth.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:firebase_auth/firebase_auth.dart';
+import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:uuid/uuid.dart';
+
 import '../../core/models/farm_profile.dart';
-import '../../core/services/offline_storage.dart';
 import '../../core/services/connectivity_service.dart';
+import '../../core/services/offline_storage.dart';
 import '../../l10n/app_localizations.dart';
 
 class FarmProfilePage extends StatefulWidget {
@@ -270,7 +271,10 @@ class _FarmProfilePageState extends State<FarmProfilePage> {
             _buildSectionHeader(loc.basicInfo, Icons.person),
             const SizedBox(height: 8),
             _buildTextField(
-                _nameController, loc.farmerName, Icons.person_outline),
+              _nameController,
+              loc.farmerName,
+              Icons.person_outline,
+            ),
             const SizedBox(height: 12),
             _buildTextField(
               _phoneController,
@@ -341,7 +345,8 @@ class _FarmProfilePageState extends State<FarmProfilePage> {
               label: loc.irrigationType,
               items: IrrigationType.values.map((i) => i.displayName).toList(),
               onChanged: (v) => setState(
-                  () => _selectedIrrigationType = v ?? _selectedIrrigationType),
+                () => _selectedIrrigationType = v ?? _selectedIrrigationType,
+              ),
             ),
             const SizedBox(height: 12),
             _buildSwitch(
@@ -361,7 +366,8 @@ class _FarmProfilePageState extends State<FarmProfilePage> {
               items: const ['subsistence', 'commercial', 'mixed'],
               itemLabels: [loc.subsistence, loc.commercial, loc.mixed],
               onChanged: (v) => setState(
-                  () => _selectedFarmingType = v ?? _selectedFarmingType),
+                () => _selectedFarmingType = v ?? _selectedFarmingType,
+              ),
             ),
             const SizedBox(height: 12),
             _buildDropdown(
@@ -371,10 +377,11 @@ class _FarmProfilePageState extends State<FarmProfilePage> {
                 '< 1 year',
                 '1-5 years',
                 '5-10 years',
-                '> 10 years'
+                '> 10 years',
               ],
               onChanged: (v) => setState(
-                  () => _selectedExperience = v ?? _selectedExperience),
+                () => _selectedExperience = v ?? _selectedExperience,
+              ),
             ),
             const SizedBox(height: 12),
             _buildSwitch(
@@ -425,7 +432,10 @@ class _FarmProfilePageState extends State<FarmProfilePage> {
             _buildSectionHeader(loc.marketAccess, Icons.store),
             const SizedBox(height: 8),
             _buildTextField(
-                _marketController, loc.nearestMarket, Icons.storefront),
+              _marketController,
+              loc.nearestMarket,
+              Icons.storefront,
+            ),
             const SizedBox(height: 12),
             _buildTextField(
               _marketDistanceController,
@@ -451,18 +461,25 @@ class _FarmProfilePageState extends State<FarmProfilePage> {
                   backgroundColor: const Color(0xFF2E7D32),
                   foregroundColor: Colors.white,
                   shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(12)),
+                    borderRadius: BorderRadius.circular(12),
+                  ),
                 ),
                 child: _isSaving
                     ? const SizedBox(
                         height: 24,
                         width: 24,
                         child: CircularProgressIndicator(
-                            strokeWidth: 2, color: Colors.white),
+                          strokeWidth: 2,
+                          color: Colors.white,
+                        ),
                       )
-                    : Text(loc.saveProfile,
+                    : Text(
+                        loc.saveProfile,
                         style: const TextStyle(
-                            fontSize: 16, fontWeight: FontWeight.bold)),
+                          fontSize: 16,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
               ),
             ),
 
@@ -522,7 +539,7 @@ class _FarmProfilePageState extends State<FarmProfilePage> {
     final safeValue = items.contains(value) ? value : items.first;
 
     return DropdownButtonFormField<String>(
-      value: safeValue,
+      initialValue: safeValue,
       decoration: InputDecoration(
         labelText: label,
         border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
@@ -534,9 +551,11 @@ class _FarmProfilePageState extends State<FarmProfilePage> {
         final item = entry.value;
         return DropdownMenuItem(
           value: item,
-          child: Text(itemLabels != null && idx < itemLabels.length
-              ? itemLabels[idx]
-              : item),
+          child: Text(
+            itemLabels != null && idx < itemLabels.length
+                ? itemLabels[idx]
+                : item,
+          ),
         );
       }).toList(),
       onChanged: onChanged,
@@ -548,7 +567,7 @@ class _FarmProfilePageState extends State<FarmProfilePage> {
       title: Text(label),
       value: value,
       onChanged: onChanged,
-      activeColor: const Color(0xFF2E7D32),
+      activeThumbColor: const Color(0xFF2E7D32),
       contentPadding: EdgeInsets.zero,
     );
   }
@@ -581,7 +600,7 @@ class _FarmProfilePageState extends State<FarmProfilePage> {
                 }
                 onChanged(newList);
               },
-              selectedColor: const Color(0xFF2E7D32).withOpacity(0.2),
+              selectedColor: const Color(0xFF2E7D32).withValues(alpha: 0.2),
               checkmarkColor: const Color(0xFF2E7D32),
             );
           }).toList(),

@@ -1,6 +1,6 @@
 # GreenPlan
 
-GreenPlan is a Flutter agriculture assistant adapted from the Smart Gebere codebase. It combines crop recommendations, schedules, disease diagnosis, weather advice, field mapping, yield estimates, farm records, market information and a knowledge library. Features require configured services and data; this repository does not claim that every remote collection is populated or every workflow has been production validated.
+GreenPlan is a Flutter agriculture assistant adapted from the Smart Gebere codebase. It combines crop recommendations, schedules, disease diagnosis, weather advice, field mapping, yield estimates, market information and a knowledge library. Features require configured services and data; this repository does not claim that every remote collection is populated or every workflow has been production validated.
 
 Repository: https://github.com/Shashin2002/GreenPlan_NSBM_MAD
 
@@ -33,14 +33,11 @@ For the Firebase configuration required to use authenticated features, follow
 options, the app displays a setup screen rather than connecting to a guessed
 project.
 
-The app loads the tracked, blank `.env.example` template. It deliberately does
-not bundle the ignored local `.env`; client-side environment values cannot be
-kept secret in a distributed Flutter app.
-
-AI and weather integrations still expect API keys in client-side code; no
-trusted backend replacement is available yet. Do not put real keys in tracked
-assets or client build arguments. Those integrations remain blocked until a
-secure backend/key-management approach is approved.
+The app automatically loads the local `.env` asset on Android and Chrome,
+including release builds. On a fresh checkout, copy `.env.example` to `.env`
+and fill in your settings. The `.env` file stays ignored by Git. Nonempty
+`--dart-define` values can override its settings when needed. Bundled client
+configuration is readable from the APK or web assets.
 
 After reviewing the rules, the authorized project administrator may deploy them:
 
@@ -56,7 +53,7 @@ Current collections include `user_data`, `users`, `Farmers`, `farmers`, and nest
 flutter devices
 flutter run -d chrome
 # Or select a connected Android device/emulator:
-flutter run -d DEVICE_ID
+flutter run -d DEVICE_ID --flavor production
 ```
 
 If the Flutter command is missing, add your installation's bin folder to PATH. First builds can take several minutes. Android requires compatible Java/Gradle/SDK tooling. Native iOS/macOS builds cannot run on Windows.

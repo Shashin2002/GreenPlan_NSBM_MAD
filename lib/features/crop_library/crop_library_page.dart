@@ -638,8 +638,12 @@ class _CropLibraryPageState extends State<CropLibraryPage> {
           color: Colors.white,
           borderRadius: BorderRadius.vertical(top: Radius.circular(30)),
         ),
+        constraints: BoxConstraints(
+          maxHeight: MediaQuery.sizeOf(context).height * 0.88,
+        ),
         child: SafeArea(
-          child: Column(
+          child: SingleChildScrollView(
+            child: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -710,6 +714,30 @@ class _CropLibraryPageState extends State<CropLibraryPage> {
                 ),
               ),
               const SizedBox(height: 20),
+              _guideSection('Greenhouse conditions', [
+                ('Temperature', crop.temperature),
+                ('Water', crop.water),
+                ('Environment', crop.environment),
+              ]),
+              const SizedBox(height: 16),
+              _guideSection('Harvest and market outlook', [
+                ('Harvest pattern', crop.harvest),
+                ('Income potential', crop.market),
+              ]),
+              const SizedBox(height: 16),
+              _guideSection('Variety ideas', [
+                ('Suggested varieties', crop.varieties),
+              ]),
+              const SizedBox(height: 12),
+              const Text(
+                'Planning estimates only. Actual yield and profit depend on the greenhouse, season, input costs, pest pressure, and confirmed buyers. Check local availability and suitability with your Agriculture Instructor before planting.',
+                style: TextStyle(
+                  fontSize: 12,
+                  height: 1.45,
+                  color: Color(0xFF77827A),
+                ),
+              ),
+              const SizedBox(height: 20),
               SizedBox(
                 width: double.infinity,
                 child: FilledButton.icon(
@@ -740,8 +768,39 @@ class _CropLibraryPageState extends State<CropLibraryPage> {
           ),
         ),
       ),
+    ),
     );
   }
+
+  Widget _guideSection(String title, List<(String, String)> rows) =>
+      Container(
+        width: double.infinity,
+        padding: const EdgeInsets.all(16),
+        decoration: BoxDecoration(
+          color: const Color(0xFFF4F8F2),
+          borderRadius: BorderRadius.circular(18),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(title, style: const TextStyle(
+              fontSize: 16, fontWeight: FontWeight.w800, color: _green,
+            )),
+            const SizedBox(height: 10),
+            for (final row in rows) ...[
+              Text(row.$1, style: const TextStyle(
+                fontSize: 12, fontWeight: FontWeight.w700,
+                color: Color(0xFF77827A),
+              )),
+              const SizedBox(height: 3),
+              Text(row.$2, style: const TextStyle(
+                fontSize: 13, height: 1.4, color: Color(0xFF39443B),
+              )),
+              const SizedBox(height: 9),
+            ],
+          ],
+        ),
+      );
 }
 
 class _CropItem {
@@ -765,4 +824,48 @@ class _CropItem {
   final String difficulty;
   final String variety;
   final String guide;
+
+  String get temperature => switch (name) {
+        'Tomato' => 'About 21–27°C; ventilate during hot afternoons.',
+        'Cucumber' => 'About 25–30°C; avoid prolonged heat above 35°C.',
+        'Bell Pepper' => 'About 22–30°C; protect flowers from excess heat.',
+        'Lettuce' => 'About 18–23°C; choose heat-tolerant types for warm sites.',
+        'Brinjal' => 'About 25–30°C; warm conditions support fruiting.',
+        'Strawberry' => 'About 20–26°C; warm lowland sites may need cooling.',
+        _ => 'Use a locally suitable warm-season range; monitor greenhouse temperature and ventilate as needed.',
+      };
+
+  String get water => switch (name) {
+        'Tomato' || 'Bell Pepper' || 'Brinjal' => 'Keep root-zone moisture even, especially during flowering and fruit set. Use well-drained media and avoid waterlogging.',
+        'Cucumber' => 'Needs steady, frequent moisture during rapid growth and fruiting. Avoid drought swings and waterlogging.',
+        'Lettuce' || 'Kale' || 'Spinach' => 'Keep the shallow root zone consistently moist; avoid waterlogging and wet foliage late in the day.',
+        'Strawberry' => 'Maintain even moisture at the roots; avoid standing water and prolonged wet leaves or fruit.',
+        _ => 'Water when the root zone begins to dry; keep moisture steady and ensure excess water can drain.',
+      };
+
+  String get environment => switch (name) {
+        'Tomato' => 'Bright light, good airflow, and a well-drained growing medium. Sri Lankan DOA lists tomato as suitable for many zones, with some exceptions; greenhouse heat still needs management.',
+        'Cucumber' => 'Bright light, trellising, airflow, and a well-drained root zone. Greenhouse types may require pollination management; follow the seed supplier’s guidance.',
+        'Bell Pepper' => 'Bright light, airflow, and support for fruiting branches. Avoid excessive heat and humidity around flowering.',
+        'Lettuce' || 'Kale' || 'Spinach' => 'Prefer cooler conditions; use shade and ventilation in hot periods. Heat can cause bolting or poor leaf quality.',
+        _ => 'Provide good light, airflow, fertile well-drained media, and monitor pests and humidity.',
+      };
+
+  String get harvest => switch (name) {
+        'Tomato' || 'Cucumber' || 'Bell Pepper' || 'Brinjal' || 'Green Chili' => 'Repeated picking over the harvest period; regular harvest can support continued production.',
+        'Lettuce' || 'Kale' || 'Spinach' || 'Basil' || 'Coriander' => 'Leaf harvest; some types allow repeated picking if plants are managed well.',
+        _ => 'Harvest timing and total output vary by variety, system, and crop management.',
+      };
+
+  String get market => switch (name) {
+        'Tomato' || 'Cucumber' || 'Bell Pepper' => 'Potentially attractive where a reliable buyer and suitable price are confirmed. Compare expected sale price with seed, structure, labor, water, and transport costs.',
+        _ => 'Market opportunity varies by location and season. Check local demand and buyer prices before investing in this crop.',
+      };
+
+  String get varieties => switch (name) {
+        'Tomato' => 'Protected-cultivation options reported in Sri Lanka include Aegean and Sylviana. DOA also lists local released varieties such as Thilina, KWR, and T245; confirm greenhouse suitability with the supplier.',
+        'Cucumber' => 'Lamees is reported as a protected-cultivation option in Sri Lanka. Confirm seed availability, pollination type, and greenhouse fit with the supplier.',
+        'Bell Pepper' => 'Olympus and Mildred are reported as protected-cultivation options in Sri Lanka. Confirm availability and suitability for your site with the supplier.',
+        _ => '$variety is an example variety in this catalog. Ask a local seed supplier or Agriculture Instructor which currently available varieties suit protected cultivation.',
+      };
 }

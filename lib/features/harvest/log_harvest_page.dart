@@ -1,16 +1,18 @@
-import 'package:cloud_firestore/cloud_firestore.dart';
-import 'package:firebase_auth/firebase_auth.dart';
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
-import 'package:smart_gebere/core/models/farm_record.dart';
-import 'package:smart_gebere/core/services/offline_storage.dart';
-import 'package:smart_gebere/core/widgets/green_plan_bottom_navigation_bar.dart';
-import 'package:smart_gebere/features/harvest/harvest_calendar_page.dart';
 import 'package:smart_gebere/features/harvest/harvest_ui.dart';
-import 'package:uuid/uuid.dart';
+
+import 'data/harvest_models.dart';
+import 'data/harvest_prediction_engine.dart';
+import 'data/harvest_repository.dart';
 
 class LogHarvestPage extends StatefulWidget {
-  const LogHarvestPage({super.key});
+  const LogHarvestPage({super.key, this.initialDate, this.harvest});
+
+  final DateTime? initialDate;
+  final Harvest? harvest;
 
   @override
   State<LogHarvestPage> createState() => _LogHarvestPageState();
@@ -18,33 +20,235 @@ class LogHarvestPage extends StatefulWidget {
 
 class _LogHarvestPageState extends State<LogHarvestPage> {
   final _formKey = GlobalKey<FormState>();
-  final _weightController = TextEditingController(text: '18');
-  final _crateController = TextEditingController(text: '2');
+  late final TextEditingController _weightController;
+  late final TextEditingController _crateController;
   final _notesController = TextEditingController();
-
-  static const _cropOptions = ['Tomato', 'Cucumber', 'Pepper'];
-  static const _cropEmojis = ['🍅', '🥒', '🫑'];
-  static const _greenhouseOptions = [
-    'North Plot',
-    'Home Garden',
-    'Market house',
-    'Pack house',
-  ];
-
-  String _selectedCrop = 'Tomato';
-  String _selectedGreenhouse = 'North Plot';
+  final HarvestRepository _repository = HarvestRepository.instance;
+  final List<GreenhousePlot> _plots = [];
+  final List<CropLibraryCrop> _crops = [];
+  final List<Harvest> _harvests = [];
+  late DateTime _harvestDate;
+  late TimeOfDay _harvestTime;
+  String _selectedCrop = '';
+  String? _selectedCropId;
+  String _selectedCropEmoji = '🌱';
+  String? _cropLoadError;
+  String? _cropError;
+  String _selectedGreenhouse = '';
   String _quality = 'Excellent';
-  DateTime _harvestDate = DateTime(2026, 10, 4);
-  TimeOfDay _harvestTime = const TimeOfDay(hour: 7, minute: 30);
   bool _isSubmitting = false;
+  bool _allowPop = false;
   String? _photoLabel;
+  XFile? _pickedPhoto;
+  late final StreamSubscription<List<CropLibraryCrop>> _cropsSubscription;
+  late final StreamSubscription<List<GreenhousePlot>> _plotsSubscription;
+  late final StreamSubscription<List<Harvest>> _harvestsSubscription;
+  String? _initialCropName;
+  String? _initialCropId;
+  late final String _initialPlot;
+  late final DateTime _initialDate;
+  late final TimeOfDay _initialTime;
+  late final String _initialWeight;
+  late final String _initialCrates;
+  late final String _initialQuality;
+  late final String _initialNotes;
+
+  @override
+  void initState() {
+    super.initState();
+    final existing = widget.harvest;
+    final initial = existing?.dateTime ?? widget.initialDate ?? DateTime.now();
+    _harvestDate = DateTime(initial.year, initial.month, initial.day);
+    _harvestTime = TimeOfDay(hour: initial.hour, minute: initial.minute);
+    _selectedCrop = existing?.cropType ?? '';
+    _selectedCropId = existing?.cropId;
+    _selectedCropEmoji = existing?.displayCropEmoji ?? '🌱';
+    _selectedGreenhouse = existing?.plotName ?? '';
+    _quality = existing?.quality ?? 'Excellent';
+    _weightController = TextEditingController(
+      text: existing?.weightKg.toString() ?? '',
+    );
+    _crateController = TextEditingController(
+      text: existing?.crates.toString() ?? '',
+    );
+    _notesController.text = existing?.notes ?? '';
+    _initialCropName = existing?.cropType;
+    _initialCropId = existing?.cropId;
+    _initialPlot = _selectedGreenhouse;
+    _initialDate = _harvestDate;
+    _initialTime = _harvestTime;
+    _initialWeight = _weightController.text;
+    _initialCrates = _crateController.text;
+    _initialQuality = _quality;
+    _initialNotes = _notesController.text;
+    _photoLabel = existing?.photoUrls.isNotEmpty == true
+        ? '${existing!.photoUrls.length} photo(s) attached'
+        : null;
+    _cropsSubscription = _repository.watchCropLibrary().listen(
+      (crops) {
+        if (!mounted) return;
+        setState(() {
+          _cropLoadError = null;
+          _crops
+            ..clear()
+            ..addAll(crops);
+          if (_selectedCrop.isEmpty) {
+            final preferred = _preferredDefaultCrop(crops);
+            if (preferred != null) _selectCrop(preferred);
+          } else {
+            final selected = _findSelectedCrop(crops);
+            if (selected != null) {
+              _selectedCrop = selected.name;
+              _selectedCropId = selected.id;
+              _selectedCropEmoji = selected.emoji;
+            }
+          }
+          if (_initialCropName == null && _selectedCrop.isNotEmpty) {
+            _initialCropName = _selectedCrop;
+            _initialCropId = _selectedCropId;
+          }
+        });
+      },
+      onError: (Object error) {
+        if (!mounted) return;
+        setState(() => _cropLoadError = error.toString());
+      },
+    );
+    _plotsSubscription = _repository.watchPlots().listen(
+      (plots) {
+        if (!mounted) return;
+        setState(() {
+          _plots
+            ..clear()
+            ..addAll(plots);
+          if (_selectedGreenhouse.isEmpty &&
+              _selectedCrop.isEmpty &&
+              plots.isNotEmpty &&
+              plots.first.cropType.isNotEmpty) {
+            final crop = _crops.where((item) =>
+                item.name.toLowerCase() == plots.first.cropType.toLowerCase());
+            if (crop.isNotEmpty) _selectCrop(crop.first);
+          }
+        });
+      },
+      onError: (Object error) {
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(content: Text('Could not load plots: $error')),
+          );
+        }
+      },
+    );
+    _harvestsSubscription = _repository.watchHarvests().listen(
+      (harvests) {
+        if (!mounted) return;
+        setState(() {
+          _harvests
+            ..clear()
+            ..addAll(harvests);
+        });
+      },
+      onError: (Object error) {
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(content: Text('Could not load harvest history: $error')),
+          );
+        }
+      },
+    );
+  }
 
   @override
   void dispose() {
+    _cropsSubscription.cancel();
+    _plotsSubscription.cancel();
+    _harvestsSubscription.cancel();
     _weightController.dispose();
     _crateController.dispose();
     _notesController.dispose();
     super.dispose();
+  }
+
+  CropLibraryCrop? _preferredDefaultCrop(List<CropLibraryCrop> crops) {
+    for (final term in ['tomato', 'cucumber', 'pepper']) {
+      final matches = crops.where(
+        (crop) => crop.name.trim().toLowerCase() == term,
+      );
+      if (matches.isNotEmpty) return matches.first;
+    }
+    return crops.firstOrNull;
+  }
+
+  CropLibraryCrop? _findSelectedCrop(List<CropLibraryCrop> crops) {
+    if (_selectedCropId != null) {
+      final byId = crops.where((crop) => crop.id == _selectedCropId);
+      if (byId.isNotEmpty) return byId.first;
+    }
+    final byName = crops.where(
+      (crop) => crop.name.toLowerCase() == _selectedCrop.toLowerCase(),
+    );
+    return byName.firstOrNull;
+  }
+
+  void _selectCrop(CropLibraryCrop crop) {
+    _selectedCrop = crop.name;
+    _selectedCropId = crop.id.isEmpty ? null : crop.id;
+    _selectedCropEmoji = crop.emoji.isEmpty ? '🌱' : crop.emoji;
+    _cropError = null;
+    if (!_availablePlots.any((plot) => plot.name == _selectedGreenhouse)) {
+      _selectedGreenhouse = '';
+    }
+  }
+
+  List<GreenhousePlot> get _availablePlots => _plots
+      .where((plot) =>
+          plot.cropType.isEmpty ||
+          plot.cropType.toLowerCase() == _selectedCrop.toLowerCase())
+      .toList();
+
+  bool get _hasUnsavedChanges {
+    final cropChanged = _initialCropName == null
+        ? _selectedCrop.isNotEmpty
+        : _selectedCrop.toLowerCase() != _initialCropName!.toLowerCase() ||
+            (_initialCropId != null && _selectedCropId != _initialCropId);
+    return cropChanged ||
+        _selectedGreenhouse != _initialPlot ||
+        _harvestDate != _initialDate ||
+        _harvestTime != _initialTime ||
+        _weightController.text != _initialWeight ||
+        _crateController.text != _initialCrates ||
+        _quality != _initialQuality ||
+        _notesController.text != _initialNotes ||
+        _pickedPhoto != null;
+  }
+
+  Future<void> _requestClose() async {
+    if (!_hasUnsavedChanges) {
+      Navigator.of(context).maybePop();
+      return;
+    }
+    final discard = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('Discard changes?'),
+        content: const Text('Your harvest changes have not been saved.'),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: const Text('Keep editing'),
+          ),
+          TextButton(
+            onPressed: () => Navigator.pop(context, true),
+            child: const Text('Discard'),
+          ),
+        ],
+      ),
+    );
+    if (discard == true && mounted) {
+      setState(() => _allowPop = true);
+      await WidgetsBinding.instance.endOfFrame;
+      if (mounted) Navigator.of(context).maybePop();
+    }
   }
 
   Future<void> _pickDate() async {
@@ -65,11 +269,63 @@ class _LogHarvestPageState extends State<LogHarvestPage> {
     if (time != null) setState(() => _harvestTime = time);
   }
 
+  Future<void> _addPlot() async {
+    final controller = TextEditingController();
+    final name = await showDialog<String>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('Add a greenhouse or plot'),
+        content: TextField(
+          controller: controller,
+          autofocus: true,
+          decoration: const InputDecoration(labelText: 'Plot name'),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context),
+            child: const Text('Cancel'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(context, controller.text.trim()),
+            child: const Text('Save plot'),
+          ),
+        ],
+      ),
+    );
+    controller.dispose();
+    if (name == null || name.isEmpty) return;
+    try {
+      await _repository.savePlot(
+        GreenhousePlot(
+          id: '',
+          userId: _repository.userId,
+          name: name,
+          cropType: _selectedCrop,
+          plantCount: 0,
+        ),
+      );
+      if (mounted) setState(() => _selectedGreenhouse = name);
+    } on Object catch (error) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Unable to save plot: $error')),
+        );
+      }
+    }
+  }
+
   Future<void> _pickPhoto() async {
     try {
-      final picked = await ImagePicker().pickImage(source: ImageSource.gallery);
+      final picked = await ImagePicker().pickImage(
+        source: ImageSource.gallery,
+        maxWidth: 1600,
+        imageQuality: 80,
+      );
       if (picked != null && mounted) {
-        setState(() => _photoLabel = picked.name);
+        setState(() {
+          _pickedPhoto = picked;
+          _photoLabel = picked.name;
+        });
       }
     } on Exception catch (error) {
       if (mounted) {
@@ -81,62 +337,78 @@ class _LogHarvestPageState extends State<LogHarvestPage> {
   }
 
   Future<void> _saveHarvest() async {
-    if (_isSubmitting || !_formKey.currentState!.validate()) return;
+    if (_isSubmitting) return;
+    if (_selectedCrop.isEmpty) {
+      setState(() => _cropError = 'Select a crop.');
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Select a crop before saving.')),
+      );
+      return;
+    }
+    if (!_formKey.currentState!.validate()) return;
+    if (_selectedGreenhouse.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Select or add a greenhouse or plot.')),
+      );
+      return;
+    }
     setState(() => _isSubmitting = true);
 
     try {
       final weight = double.parse(_weightController.text);
       final crateCount = int.parse(_crateController.text);
-      final user = FirebaseAuth.instance.currentUser;
       final now = DateTime.now();
-      final details = [
-        _selectedGreenhouse,
-        '$crateCount ${crateCount == 1 ? 'crate' : 'crates'}',
-        '$_quality quality',
-      ].join(' • ');
       final notes = _notesController.text.trim();
-      final record = FarmRecord(
-        id: const Uuid().v4(),
-        userId: user?.uid ?? 'local-user',
-        type: RecordType.harvest,
-        cropName: _selectedCrop,
-        date: DateTime(
-          _harvestDate.year,
-          _harvestDate.month,
-          _harvestDate.day,
-          _harvestTime.hour,
-          _harvestTime.minute,
+      final date = DateTime(_harvestDate.year, _harvestDate.month,
+          _harvestDate.day, _harvestTime.hour, _harvestTime.minute);
+      final old = widget.harvest;
+      final photos = [
+        ...?old?.photoUrls,
+        if (_pickedPhoto != null) await _repository.uploadPhoto(_pickedPhoto!),
+      ];
+      final record = await _repository.saveHarvest(
+        Harvest(
+          id: old?.id ?? '',
+          userId: _repository.userId,
+          cropType: _selectedCrop,
+          cropId: _selectedCropId,
+          cropEmoji: _selectedCropEmoji,
+          plotName: _selectedGreenhouse,
+          dateTime: date,
+          weightKg: weight,
+          crates: crateCount,
+          quality: _quality,
+          grade: switch (_quality) {
+            'Excellent' => 'A',
+            'Good' => 'B',
+            _ => 'C',
+          },
+          notes: notes,
+          photoUrls: photos,
+          status: old?.status ?? 'Collected',
+          buyerId: old?.buyerId,
+          pricePerKg: old?.pricePerKg ?? 0,
+          totalValue: old?.totalValue ?? 0,
+          paymentStatus: old?.paymentStatus ?? 'Pending',
+          paymentMethod: old?.paymentMethod ?? '',
+          cycleNumber: old?.cycleNumber ?? 0,
+          avgPerPlantGrams: old?.avgPerPlantGrams ?? 0,
+          createdAt: old?.createdAt ?? now,
+          updatedAt: now,
         ),
-        description: '$details • Harvest recorded for $_selectedCrop',
-        harvestQuantity: weight,
-        harvestUnit: 'kg',
-        qualityRating: switch (_quality) {
-          'Excellent' => 5,
-          'Good' => 4,
-          _ => 3,
-        },
-        notes: notes.isEmpty ? 'No additional notes.' : notes,
-        imageUrls: const [],
-        createdAt: now,
-        updatedAt: now,
       );
-
-      await OfflineStorage.saveFarmRecord(record.id, record.toJson());
-      final userId = user?.uid;
-      if (userId != null && userId.isNotEmpty) {
-        await FirebaseFirestore.instance
-            .collection('farmers')
-            .doc(userId)
-            .collection('records')
-            .doc(record.id)
-            .set(record.toJson());
-      }
 
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Harvest saved successfully.')),
+        SnackBar(
+          content: Text(
+            old == null ? 'Harvest saved successfully.' : 'Harvest updated.',
+          ),
+        ),
       );
-      Navigator.of(context).maybePop();
+      setState(() => _allowPop = true);
+      await WidgetsBinding.instance.endOfFrame;
+      if (mounted) Navigator.of(context).pop(record);
     } on Object catch (error) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
@@ -150,70 +422,110 @@ class _LogHarvestPageState extends State<LogHarvestPage> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: HarvestUi.backgroundTop,
-      body: HarvestPageBackground(
-        child: SafeArea(
-          bottom: false,
-          child: Column(
-            children: [
-              HarvestAppHeader(
-                title: 'Log Harvest',
-                subtitle: "Record today's collection",
-                onBack: () => Navigator.of(context).maybePop(),
-              ),
-              Expanded(
-                child: Form(
-                  key: _formKey,
-                  child: ListView(
-                    padding: const EdgeInsets.fromLTRB(16, 0, 16, 22),
-                    children: [
-                      _banner(),
-                      const SizedBox(height: 20),
-                      _cropSection(),
-                      const SizedBox(height: 20),
-                      _formCard(),
-                      const SizedBox(height: 20),
-                      _qualitySection(),
-                      const SizedBox(height: 20),
-                      _photoSection(),
-                      const SizedBox(height: 20),
-                      _yieldCard(),
-                      const SizedBox(height: 16),
-                    ],
+    return PopScope<Object?>(
+      canPop: _allowPop || !_hasUnsavedChanges,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop) _requestClose();
+      },
+      child: Scaffold(
+        backgroundColor: HarvestUi.backgroundTop,
+        body: HarvestPageBackground(
+          child: SafeArea(
+            bottom: false,
+            child: Column(
+              children: [
+                HarvestAppHeader(
+                  title: 'Log Harvest',
+                  subtitle: "Record today's collection",
+                  onBack: _requestClose,
+                ),
+                Expanded(
+                  child: Form(
+                    key: _formKey,
+                    child: ListView(
+                      padding: const EdgeInsets.fromLTRB(16, 0, 16, 22),
+                      children: [
+                        _banner(),
+                        const SizedBox(height: 20),
+                        _cropSection(),
+                        const SizedBox(height: 20),
+                        _formCard(),
+                        const SizedBox(height: 20),
+                        _qualitySection(),
+                        const SizedBox(height: 20),
+                        _photoSection(),
+                        const SizedBox(height: 20),
+                        _yieldCard(),
+                        const SizedBox(height: 16),
+                      ],
+                    ),
                   ),
                 ),
-              ),
-              _bottomActions(),
-            ],
+                _bottomActions(),
+              ],
+            ),
           ),
         ),
-      ),
-      bottomNavigationBar: GreenPlanBottomNavigationBar(
-        currentIndex: 2,
-        onDestinationSelected: (index) {
-          if (index == 3) {
-            Navigator.of(context).push(
-              MaterialPageRoute<void>(
-                builder: (_) => const HarvestCalendarPage(),
-              ),
-            );
-          } else if (index != 2) {
-            Navigator.of(context).popUntil((route) => route.isFirst);
-          }
-        },
       ),
     );
   }
 
+  HarvestForecast? get _pendingForecast {
+    final old = widget.harvest;
+    final now = DateTime.now();
+    final date = DateTime(
+      _harvestDate.year,
+      _harvestDate.month,
+      _harvestDate.day,
+      _harvestTime.hour,
+      _harvestTime.minute,
+    );
+    final pending = Harvest(
+      id: old?.id ?? '__pending__',
+      userId: _repository.userId,
+      cropType: _selectedCrop,
+      cropId: _selectedCropId,
+      cropEmoji: _selectedCropEmoji,
+      plotName: _selectedGreenhouse,
+      dateTime: date,
+      weightKg: double.tryParse(_weightController.text) ?? 0,
+      crates: int.tryParse(_crateController.text) ?? 0,
+      quality: _quality,
+      grade: '',
+      notes: '',
+      photoUrls: const [],
+      status: 'Collected',
+      buyerId: null,
+      pricePerKg: 0,
+      totalValue: 0,
+      paymentStatus: 'Pending',
+      paymentMethod: '',
+      cycleNumber: 0,
+      avgPerPlantGrams: 0,
+      createdAt: old?.createdAt ?? now,
+      updatedAt: now,
+    );
+    return HarvestPredictionEngine.forecast([
+      ..._harvests.where((item) => item.id != old?.id),
+      pending,
+    ])
+        .where((item) =>
+            item.cropType == pending.cropType &&
+            item.plotName == pending.plotName)
+        .firstOrNull;
+  }
+
   Widget _banner() {
-    return const HarvestHeroCard(
+    return HarvestHeroCard(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          HarvestSmallCaps('TODAY • SUNDAY, OCT 4', color: Colors.white),
-          SizedBox(height: 8),
-          Text(
+          HarvestSmallCaps(
+            '${_harvestDate.year == DateTime.now().year && _harvestDate.month == DateTime.now().month && _harvestDate.day == DateTime.now().day ? 'TODAY' : 'HARVEST'} • ${_isoDate(_harvestDate)}',
+            color: Colors.white,
+          ),
+          const SizedBox(height: 8),
+          const Text(
             'New harvest entry',
             style: TextStyle(
               color: Colors.white,
@@ -221,8 +533,8 @@ class _LogHarvestPageState extends State<LogHarvestPage> {
               fontWeight: FontWeight.w800,
             ),
           ),
-          SizedBox(height: 4),
-          Text(
+          const SizedBox(height: 4),
+          const Text(
             'Fill in the details below to save this collection.',
             style: TextStyle(color: Colors.white, fontSize: 12),
           ),
@@ -232,53 +544,198 @@ class _LogHarvestPageState extends State<LogHarvestPage> {
   }
 
   Widget _cropSection() {
+    final visible = _visibleCropCards;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         const HarvestSectionHeading(title: 'Which crop?'),
         Row(
-          children: List.generate(_cropOptions.length, (index) {
-            final crop = _cropOptions[index];
-            final selected = crop == _selectedCrop;
-            return Expanded(
-              child: Padding(
-                padding: EdgeInsets.only(right: index == 2 ? 0 : 8),
-                child: GestureDetector(
-                  onTap: () => setState(() => _selectedCrop = crop),
-                  child: Container(
-                    height: 94,
-                    decoration: BoxDecoration(
-                      color: selected ? HarvestUi.green : Colors.white,
-                      borderRadius: BorderRadius.circular(18),
-                      boxShadow: selected ? null : const [HarvestUi.cardShadow],
-                    ),
-                    child: Column(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        Text(
-                          _cropEmojis[index],
-                          style: const TextStyle(fontSize: 26),
-                        ),
-                        const SizedBox(height: 7),
-                        Text(
-                          crop,
-                          style: TextStyle(
-                            color:
-                                selected ? Colors.white : HarvestUi.greenDark,
-                            fontSize: 12,
-                            fontWeight: FontWeight.w700,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
+          children: [
+            for (var index = 0; index < visible.length; index++)
+              Expanded(
+                child: Padding(
+                  padding: const EdgeInsets.only(right: 7),
+                  child: _cropTile(visible[index]),
                 ),
               ),
-            );
-          }),
+            Expanded(child: _moreCropTile()),
+          ],
         ),
+        if (_cropError != null) ...[
+          const SizedBox(height: 5),
+          Text(
+            _cropError!,
+            style: const TextStyle(color: Colors.red, fontSize: 11),
+          ),
+        ],
+        if (_cropLoadError != null) ...[
+          const SizedBox(height: 7),
+          Row(
+            children: [
+              Expanded(
+                child: Text(
+                  'Could not load crops: $_cropLoadError',
+                  style: const TextStyle(color: Colors.red, fontSize: 11),
+                ),
+              ),
+              TextButton(
+                onPressed: _reloadCrops,
+                child: const Text('Retry'),
+              ),
+            ],
+          ),
+        ],
       ],
     );
+  }
+
+  List<CropLibraryCrop> get _visibleCropCards {
+    final visible = _crops.take(3).toList();
+    var selected = _findSelectedCrop(_crops);
+    if (selected == null && _selectedCrop.isNotEmpty) {
+      selected = CropLibraryCrop(
+        id: _selectedCropId ?? '',
+        name: _selectedCrop,
+        emoji: _selectedCropEmoji,
+        userId: _repository.userId,
+      );
+    }
+    if (selected != null && !visible.any((crop) => crop.id == selected!.id)) {
+      if (visible.length == 3) {
+        visible[2] = selected;
+      } else {
+        visible.add(selected);
+      }
+    }
+    return visible;
+  }
+
+  Widget _cropTile(CropLibraryCrop crop) {
+    final selected = crop.id == _selectedCropId ||
+        (_findSelectedCrop(_crops) == null &&
+            crop.name.toLowerCase() == _selectedCrop.toLowerCase());
+    return GestureDetector(
+      onTap: () => setState(() => _selectCrop(crop)),
+      child: Container(
+        height: 94,
+        decoration: BoxDecoration(
+          color: selected ? HarvestUi.green : Colors.white,
+          borderRadius: BorderRadius.circular(18),
+          boxShadow: selected ? null : const [HarvestUi.cardShadow],
+        ),
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Text(crop.emoji, style: const TextStyle(fontSize: 26)),
+            const SizedBox(height: 7),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 3),
+              child: Text(
+                crop.name,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(
+                  color: selected ? Colors.white : HarvestUi.greenDark,
+                  fontSize: 11,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _moreCropTile() => GestureDetector(
+        onTap: _openCropPicker,
+        child: CustomPaint(
+          painter: _DashedRoundedBorderPainter(),
+          child: Container(
+            height: 94,
+            decoration: BoxDecoration(
+              color: Colors.white.withValues(alpha: 0.6),
+              borderRadius: BorderRadius.circular(18),
+            ),
+            child: const Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Icon(Icons.add_rounded, color: HarvestUi.green, size: 25),
+                SizedBox(height: 5),
+                Text(
+                  'More',
+                  style: TextStyle(
+                    color: HarvestUi.green,
+                    fontSize: 11,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      );
+
+  Future<void> _reloadCrops() async {
+    try {
+      final crops = await _repository.loadCropLibrary();
+      if (!mounted) return;
+      setState(() {
+        _cropLoadError = null;
+        _crops
+          ..clear()
+          ..addAll(crops);
+      });
+    } on Object catch (error) {
+      if (mounted) setState(() => _cropLoadError = error.toString());
+    }
+  }
+
+  Future<void> _openCropPicker() async {
+    final choices = [..._crops];
+    final selected = _findSelectedCrop(choices);
+    if (selected == null && _selectedCrop.isNotEmpty) {
+      choices.add(
+        CropLibraryCrop(
+          id: _selectedCropId ?? '',
+          name: _selectedCrop,
+          emoji: _selectedCropEmoji,
+          userId: _repository.userId,
+        ),
+      );
+    }
+    final crop = await showModalBottomSheet<CropLibraryCrop>(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: Colors.transparent,
+      builder: (context) => _CropPickerSheet(
+        crops: choices,
+        selectedId: _selectedCropId,
+        selectedName: _selectedCrop,
+        onAddCustom: () async {
+          Navigator.of(context).pop();
+          await _addCustomCrop();
+        },
+      ),
+    );
+    if (crop != null && mounted) {
+      setState(() => _selectCrop(crop));
+    }
+  }
+
+  Future<void> _addCustomCrop() async {
+    final crop = await showDialog<CropLibraryCrop>(
+      context: context,
+      builder: (context) => _CustomCropDialog(
+        existingNames: _crops.map((item) => item.name).toList(),
+        saveCrop: _repository.saveCustomCrop,
+      ),
+    );
+    if (crop == null || !mounted) return;
+    setState(() {
+      if (!_crops.any((item) => item.id == crop.id)) _crops.add(crop);
+      _selectCrop(crop);
+    });
   }
 
   Widget _formCard() {
@@ -286,42 +743,86 @@ class _LogHarvestPageState extends State<LogHarvestPage> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          _fieldLabel('Greenhouse'),
-          Container(
-            height: 48,
-            padding: const EdgeInsets.symmetric(horizontal: 12),
-            decoration: BoxDecoration(
-              color: HarvestUi.greenLight,
-              borderRadius: BorderRadius.circular(14),
-            ),
-            child: DropdownButtonHideUnderline(
-              child: DropdownButton<String>(
-                value: _selectedGreenhouse,
-                isExpanded: true,
-                icon: const Icon(
-                  Icons.keyboard_arrow_down,
-                  color: HarvestUi.green,
-                ),
-                style: const TextStyle(
-                  color: HarvestUi.greenDark,
-                  fontSize: 12,
-                  fontWeight: FontWeight.w700,
-                ),
-                items: _greenhouseOptions
-                    .map(
-                      (place) => DropdownMenuItem(
-                        value: place,
-                        child: Text('$place • $_selectedCrop'),
+          _fieldLabel('Greenhouse / plot'),
+          Row(
+            children: [
+              Expanded(
+                child: Container(
+                  height: 48,
+                  padding: const EdgeInsets.symmetric(horizontal: 12),
+                  decoration: BoxDecoration(
+                    color: HarvestUi.greenLight,
+                    borderRadius: BorderRadius.circular(14),
+                  ),
+                  child: DropdownButtonHideUnderline(
+                    child: DropdownButton<String>(
+                      value: _availablePlots.any(
+                        (plot) => plot.name == _selectedGreenhouse,
+                      )
+                          ? _selectedGreenhouse
+                          : null,
+                      hint: Text(
+                        _selectedGreenhouse.isEmpty
+                            ? 'Select or add a plot'
+                            : _selectedGreenhouse,
+                        overflow: TextOverflow.ellipsis,
                       ),
-                    )
-                    .toList(),
-                onChanged: (value) {
-                  if (value != null) {
-                    setState(() => _selectedGreenhouse = value);
-                  }
-                },
+                      isExpanded: true,
+                      icon: const Icon(
+                        Icons.keyboard_arrow_down,
+                        color: HarvestUi.green,
+                      ),
+                      style: const TextStyle(
+                        color: HarvestUi.greenDark,
+                        fontSize: 12,
+                        fontWeight: FontWeight.w700,
+                      ),
+                      items: [
+                        ..._availablePlots.map(
+                          (plot) => DropdownMenuItem(
+                            value: plot.name,
+                            child: Text(
+                              plot.cropType.isEmpty
+                                  ? plot.name
+                                  : '${plot.name} • ${plot.cropType}',
+                            ),
+                          ),
+                        ),
+                        const DropdownMenuItem(
+                          value: '__add_new_plot__',
+                          child: Text('+ Add new plot'),
+                        ),
+                      ],
+                      onChanged: (value) {
+                        if (value == null) return;
+                        if (value == '__add_new_plot__') {
+                          _addPlot();
+                          return;
+                        }
+                        final plot = _availablePlots.firstWhere(
+                          (item) => item.name == value,
+                        );
+                        setState(() {
+                          _selectedGreenhouse = value;
+                          if (plot.cropType.isNotEmpty) {
+                            final crop = _crops.where((item) =>
+                                item.name.toLowerCase() ==
+                                plot.cropType.toLowerCase());
+                            if (crop.isNotEmpty) _selectCrop(crop.first);
+                          }
+                        });
+                      },
+                    ),
+                  ),
+                ),
               ),
-            ),
+              IconButton(
+                tooltip: 'Add greenhouse or plot',
+                onPressed: _addPlot,
+                icon: const Icon(Icons.add_circle_outline,
+                    color: HarvestUi.green),
+              ),
+            ],
           ),
           const SizedBox(height: 14),
           Row(
@@ -352,6 +853,7 @@ class _LogHarvestPageState extends State<LogHarvestPage> {
                   controller: _weightController,
                   suffix: 'kg',
                   decimal: true,
+                  onChanged: (_) => setState(() {}),
                 ),
               ),
               const SizedBox(width: 10),
@@ -507,6 +1009,7 @@ class _LogHarvestPageState extends State<LogHarvestPage> {
   }
 
   Widget _yieldCard() {
+    final forecast = _pendingForecast;
     return HarvestCard(
       color: HarvestUi.cream,
       child: Row(
@@ -522,7 +1025,7 @@ class _LogHarvestPageState extends State<LogHarvestPage> {
             child: const Icon(Icons.bar_chart_rounded, color: HarvestUi.amber),
           ),
           const SizedBox(width: 10),
-          const Expanded(
+          Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -544,19 +1047,25 @@ class _LogHarvestPageState extends State<LogHarvestPage> {
                     ),
                     children: [
                       TextSpan(
-                        text:
-                            "Based on today's 18 kg, we predict the next harvest will be around ",
+                        text: forecast == null
+                            ? 'Record another $_selectedCrop harvest in this plot '
+                                'before a cycle-based prediction is available.'
+                            : 'Based on ${forecast.sampleCount} '
+                                '$_selectedCrop harvest(s), the next collection is estimated for ',
                       ),
-                      TextSpan(
-                        text: 'Oct 11',
-                        style: TextStyle(fontWeight: FontWeight.w800),
-                      ),
-                      TextSpan(text: ' with '),
-                      TextSpan(
-                        text: '~22 kg',
-                        style: TextStyle(fontWeight: FontWeight.w800),
-                      ),
-                      TextSpan(text: '.'),
+                      if (forecast != null) ...[
+                        TextSpan(
+                          text: _isoDate(forecast.nextDate),
+                          style: const TextStyle(fontWeight: FontWeight.w800),
+                        ),
+                        const TextSpan(text: ' with '),
+                        TextSpan(
+                          text:
+                              '~${forecast.averageYieldKg.toStringAsFixed(1)} kg',
+                          style: const TextStyle(fontWeight: FontWeight.w800),
+                        ),
+                        const TextSpan(text: '.'),
+                      ],
                     ],
                   ),
                 ),
@@ -583,7 +1092,7 @@ class _LogHarvestPageState extends State<LogHarvestPage> {
               width: 48,
               height: 48,
               child: OutlinedButton(
-                onPressed: () => Navigator.of(context).maybePop(),
+                onPressed: _requestClose,
                 style: OutlinedButton.styleFrom(
                   padding: EdgeInsets.zero,
                   foregroundColor: HarvestUi.green,
@@ -661,6 +1170,7 @@ class _LogHarvestPageState extends State<LogHarvestPage> {
     required TextEditingController controller,
     required String suffix,
     required bool decimal,
+    ValueChanged<String>? onChanged,
   }) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -668,6 +1178,7 @@ class _LogHarvestPageState extends State<LogHarvestPage> {
         _fieldLabel(label),
         TextFormField(
           controller: controller,
+          onChanged: onChanged,
           keyboardType: TextInputType.numberWithOptions(decimal: decimal),
           validator: (value) {
             final parsed = decimal
@@ -765,4 +1276,321 @@ class _DashedRoundedBorderPainter extends CustomPainter {
   @override
   bool shouldRepaint(covariant _DashedRoundedBorderPainter oldDelegate) =>
       false;
+}
+
+class _CropPickerSheet extends StatefulWidget {
+  const _CropPickerSheet({
+    required this.crops,
+    required this.selectedId,
+    required this.selectedName,
+    required this.onAddCustom,
+  });
+
+  final List<CropLibraryCrop> crops;
+  final String? selectedId;
+  final String selectedName;
+  final Future<void> Function() onAddCustom;
+
+  @override
+  State<_CropPickerSheet> createState() => _CropPickerSheetState();
+}
+
+class _CropPickerSheetState extends State<_CropPickerSheet> {
+  final _searchController = TextEditingController();
+  String _query = '';
+
+  @override
+  void dispose() {
+    _searchController.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final screenHeight = MediaQuery.sizeOf(context).height;
+    final availableHeight =
+        screenHeight - MediaQuery.viewInsetsOf(context).bottom;
+    final filtered = widget.crops
+        .where((crop) => crop.name.toLowerCase().contains(_query.toLowerCase()))
+        .toList();
+    return SafeArea(
+      child: Container(
+        height: availableHeight < screenHeight * 0.82
+            ? availableHeight
+            : screenHeight * 0.82,
+        padding: const EdgeInsets.fromLTRB(18, 12, 18, 16),
+        decoration: const BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+        ),
+        child: Column(
+          children: [
+            Container(
+              width: 42,
+              height: 4,
+              decoration: BoxDecoration(
+                color: const Color(0xFFDDE5DD),
+                borderRadius: BorderRadius.circular(4),
+              ),
+            ),
+            const SizedBox(height: 15),
+            const Text(
+              'Browse all crops',
+              style: TextStyle(
+                color: HarvestUi.greenDark,
+                fontSize: 18,
+                fontWeight: FontWeight.w800,
+              ),
+            ),
+            const SizedBox(height: 12),
+            TextField(
+              key: const Key('cropLibrarySearch'),
+              controller: _searchController,
+              onChanged: (value) => setState(() => _query = value),
+              decoration: InputDecoration(
+                hintText: 'Search crops',
+                prefixIcon: const Icon(Icons.search),
+                suffixIcon: _query.isEmpty
+                    ? null
+                    : IconButton(
+                        onPressed: () {
+                          _searchController.clear();
+                          setState(() => _query = '');
+                        },
+                        icon: const Icon(Icons.close),
+                      ),
+                filled: true,
+                fillColor: HarvestUi.greenLight,
+                border: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(14),
+                  borderSide: BorderSide.none,
+                ),
+              ),
+            ),
+            const SizedBox(height: 10),
+            Align(
+              alignment: Alignment.centerLeft,
+              child: TextButton.icon(
+                onPressed: widget.onAddCustom,
+                icon: const Icon(Icons.add_circle_outline),
+                label: const Text('Add custom crop'),
+              ),
+            ),
+            Expanded(
+              child: filtered.isEmpty
+                  ? Center(
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          const Text(
+                            'No crops found',
+                            style: TextStyle(color: HarvestUi.muted),
+                          ),
+                          const SizedBox(height: 8),
+                          FilledButton.tonal(
+                            onPressed: widget.onAddCustom,
+                            child: const Text('Add custom crop'),
+                          ),
+                        ],
+                      ),
+                    )
+                  : ListView.separated(
+                      itemCount: filtered.length,
+                      separatorBuilder: (_, __) =>
+                          const Divider(height: 1, color: HarvestUi.greenLight),
+                      itemBuilder: (context, index) {
+                        final crop = filtered[index];
+                        final selected = crop.id == widget.selectedId ||
+                            (widget.selectedId == null &&
+                                crop.name.toLowerCase() ==
+                                    widget.selectedName.toLowerCase());
+                        return Material(
+                          color: Colors.white,
+                          child: ListTile(
+                            contentPadding:
+                                const EdgeInsets.symmetric(horizontal: 6),
+                            leading: Text(
+                              crop.emoji,
+                              style: const TextStyle(fontSize: 25),
+                            ),
+                            title: Text(
+                              crop.name,
+                              style: TextStyle(
+                                color: selected
+                                    ? HarvestUi.green
+                                    : HarvestUi.greenDark,
+                                fontWeight: FontWeight.w700,
+                              ),
+                            ),
+                            trailing: selected
+                                ? const Icon(Icons.check_circle,
+                                    color: HarvestUi.green)
+                                : null,
+                            onTap: () => Navigator.pop(context, crop),
+                          ),
+                        );
+                      },
+                    ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _CustomCropDialog extends StatefulWidget {
+  const _CustomCropDialog({
+    required this.existingNames,
+    required this.saveCrop,
+  });
+
+  final List<String> existingNames;
+  final Future<CropLibraryCrop> Function({
+    required String name,
+    required String emoji,
+  }) saveCrop;
+
+  @override
+  State<_CustomCropDialog> createState() => _CustomCropDialogState();
+}
+
+class _CustomCropDialogState extends State<_CustomCropDialog> {
+  static const _emojis = [
+    '🌱',
+    '🍅',
+    '🥒',
+    '🫑',
+    '🥬',
+    '🌶️',
+    '🍆',
+    '🌿',
+    '🍓',
+    '🫚',
+    '🌽',
+    '🥕',
+    '🫘',
+  ];
+
+  final _nameController = TextEditingController();
+  final _formKey = GlobalKey<FormState>();
+  String _emoji = '🌱';
+  String? _saveError;
+  bool _saving = false;
+
+  @override
+  void dispose() {
+    _nameController.dispose();
+    super.dispose();
+  }
+
+  String? _validateName(String? value) {
+    final name = (value ?? '').trim();
+    if (name.length < 2 || name.length > 30) {
+      return 'Enter a crop name between 2 and 30 characters.';
+    }
+    if (widget.existingNames.any(
+      (existing) => existing.trim().toLowerCase() == name.toLowerCase(),
+    )) {
+      return 'A crop with this name already exists.';
+    }
+    return null;
+  }
+
+  Future<void> _save() async {
+    if (_saving || !_formKey.currentState!.validate()) return;
+    setState(() {
+      _saving = true;
+      _saveError = null;
+    });
+    try {
+      final crop = await widget.saveCrop(
+        name: _nameController.text.trim(),
+        emoji: _emoji,
+      );
+      if (mounted) Navigator.pop(context, crop);
+    } on Object catch (error) {
+      if (mounted) setState(() => _saveError = 'Could not save crop: $error');
+    } finally {
+      if (mounted) setState(() => _saving = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) => AlertDialog(
+        title: const Text('Add custom crop'),
+        content: SingleChildScrollView(
+          child: SizedBox(
+            width: 360,
+            child: Form(
+              key: _formKey,
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  TextFormField(
+                    key: const Key('customCropName'),
+                    controller: _nameController,
+                    autofocus: true,
+                    maxLength: 30,
+                    onChanged: (_) => setState(() => _saveError = null),
+                    validator: _validateName,
+                    decoration: const InputDecoration(
+                      labelText: 'Crop name',
+                      hintText: 'Enter a name',
+                    ),
+                  ),
+                  const SizedBox(height: 5),
+                  const Text(
+                    'Choose an emoji (optional)',
+                    style: TextStyle(
+                      color: HarvestUi.greenDark,
+                      fontSize: 12,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                  Wrap(
+                    spacing: 7,
+                    runSpacing: 7,
+                    children: [
+                      for (final emoji in _emojis)
+                        ChoiceChip(
+                          label: Text(emoji),
+                          selected: _emoji == emoji,
+                          onSelected: (_) => setState(() => _emoji = emoji),
+                          showCheckmark: false,
+                          selectedColor: HarvestUi.greenLight,
+                        ),
+                    ],
+                  ),
+                  if (_saveError != null) ...[
+                    const SizedBox(height: 10),
+                    Text(
+                      _saveError!,
+                      style: const TextStyle(color: Colors.red, fontSize: 12),
+                    ),
+                  ],
+                ],
+              ),
+            ),
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: _saving ? null : () => Navigator.pop(context),
+            child: const Text('Cancel'),
+          ),
+          FilledButton(
+            onPressed: _saving ? null : _save,
+            child: _saving
+                ? const SizedBox(
+                    width: 18,
+                    height: 18,
+                    child: CircularProgressIndicator(strokeWidth: 2),
+                  )
+                : Text(_saveError == null ? 'Save crop' : 'Retry'),
+          ),
+        ],
+      );
 }

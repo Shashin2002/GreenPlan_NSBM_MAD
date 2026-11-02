@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
@@ -7,6 +9,8 @@ import 'package:uuid/uuid.dart';
 import '../../core/models/farm_profile.dart';
 import '../../core/services/connectivity_service.dart';
 import '../../core/services/offline_storage.dart';
+import '../harvest/data/harvest_models.dart';
+import '../harvest/data/harvest_repository.dart';
 import '../../l10n/app_localizations.dart';
 
 class FarmProfilePage extends StatefulWidget {
@@ -45,6 +49,8 @@ class _FarmProfilePageState extends State<FarmProfilePage> {
   List<String> _preferredCrops = [];
   List<String> _currentCrops = [];
   List<String> _availableEquipment = [];
+  List<String> _libraryCropNames = [];
+  late final StreamSubscription<List<CropLibraryCrop>> _cropSubscription;
 
   final List<String> _allCrops = [
     'Teff',
@@ -65,8 +71,6 @@ class _FarmProfilePageState extends State<FarmProfilePage> {
     'Haricot Bean',
     'Potato',
     'Onion',
-    'Tomato',
-    'Pepper',
     'Cabbage',
     'Carrot',
     'Enset',
@@ -96,6 +100,18 @@ class _FarmProfilePageState extends State<FarmProfilePage> {
   @override
   void initState() {
     super.initState();
+    _cropSubscription = HarvestRepository.instance.watchCropLibrary().listen(
+      (crops) {
+        if (mounted) {
+          setState(() {
+            _libraryCropNames = crops.map((crop) => crop.name).toList();
+          });
+        }
+      },
+      onError: (Object error) {
+        debugPrint('[FarmProfile] Could not load Crop Library: $error');
+      },
+    );
     _loadProfile();
   }
 
@@ -106,7 +122,18 @@ class _FarmProfilePageState extends State<FarmProfilePage> {
     _farmSizeController.dispose();
     _marketController.dispose();
     _marketDistanceController.dispose();
+    _cropSubscription.cancel();
     super.dispose();
+  }
+
+  List<String> get _allCropOptions {
+    final seen = <String>{};
+    return [
+      ..._allCrops,
+      ..._libraryCropNames,
+      ..._currentCrops,
+      ..._preferredCrops,
+    ].where((crop) => seen.add(crop.toLowerCase())).toList();
   }
 
   Future<void> _loadProfile() async {
@@ -403,14 +430,14 @@ class _FarmProfilePageState extends State<FarmProfilePage> {
             _buildChipSelector(
               label: loc.currentCrops,
               selected: _currentCrops,
-              options: _allCrops,
+              options: _allCropOptions,
               onChanged: (crops) => setState(() => _currentCrops = crops),
             ),
             const SizedBox(height: 12),
             _buildChipSelector(
               label: loc.preferredCrops,
               selected: _preferredCrops,
-              options: _allCrops,
+              options: _allCropOptions,
               onChanged: (crops) => setState(() => _preferredCrops = crops),
             ),
 

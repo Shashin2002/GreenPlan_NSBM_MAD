@@ -9,7 +9,6 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:smart_gebere/Home/created_task.dart';
 import 'package:smart_gebere/Home/expected_event.dart';
-import 'package:smart_gebere/Home/task_creation.dart';
 import 'package:smart_gebere/settings/settings_page.dart';
 import 'package:smart_gebere/features/farm_profile/farm_profile_page.dart';
 import 'package:smart_gebere/features/market_prices/market_prices_page.dart';
@@ -19,7 +18,6 @@ import 'package:smart_gebere/features/knowledge_base/knowledge_base_page.dart';
 import 'package:smart_gebere/features/privacy/privacy_page.dart';
 import 'package:smart_gebere/features/ai_doctor/ai_crop_doctor_page.dart';
 import 'package:smart_gebere/features/harvest/harvest_calendar_page.dart';
-import 'package:smart_gebere/features/harvest/harvest_prediction_page.dart';
 import 'package:smart_gebere/features/harvest/log_harvest_page.dart';
 import 'package:smart_gebere/features/yield_prediction/yield_prediction_page.dart';
 import 'package:smart_gebere/features/field_mapping/field_mapping_page.dart';
@@ -266,6 +264,14 @@ class _Home_ScreenState extends State<Home_Screen>
   }
 
   void _selectPrimaryDestination(int index) {
+    if (index == 3) {
+      Navigator.of(context, rootNavigator: true).push(
+        MaterialPageRoute<void>(
+          builder: (_) => const HarvestCalendarPage(),
+        ),
+      );
+      return;
+    }
     // Re-selecting an item is deliberately a no-op: it avoids duplicate
     // routes while keeping the selected tab stable for Android back behavior.
     if (index == _selectedIndex) return;
@@ -660,7 +666,9 @@ class _Home_ScreenState extends State<Home_Screen>
         page = const LogHarvestPage();
         break;
     }
-    Navigator.push(context, MaterialPageRoute<void>(builder: (_) => page));
+    Navigator.of(context, rootNavigator: true).push(
+      MaterialPageRoute<void>(builder: (_) => page),
+    );
   }
 
   Widget _buildEnhancedSectionCard({

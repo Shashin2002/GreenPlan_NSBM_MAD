@@ -21,14 +21,13 @@ void main() {
     await hiveDirectory.delete(recursive: true);
   });
 
-  Widget buildSubject({VoidCallback? onGetStarted, VoidCallback? onLogIn}) {
-    return MaterialApp(
-      home: SplashScreen(
-        onGetStarted: onGetStarted,
-        onLogIn: onLogIn,
-      ),
-    );
-  }
+  Widget buildSubject({VoidCallback? onGetStarted, VoidCallback? onLogIn}) =>
+      MaterialApp(
+        home: SplashScreen(
+          onGetStarted: onGetStarted,
+          onLogIn: onLogIn,
+        ),
+      );
 
   Future<void> tapWhenVisible(WidgetTester tester, Finder finder) async {
     await tester.ensureVisible(finder);
@@ -39,10 +38,9 @@ void main() {
   testWidgets('renders the GreenPlan welcome content and benefit cards',
       (tester) async {
     await tester.pumpWidget(buildSubject());
-
     expect(find.bySemanticsLabel('GreenPlan logo'), findsOneWidget);
     expect(
-      find.text('Plan, grow and harvest with confidence \u{1F331}'),
+      find.text('Plan, grow and harvest with confidence 🌱'),
       findsOneWidget,
     );
     expect(find.text('BOM & Layout'), findsOneWidget);
@@ -53,75 +51,43 @@ void main() {
   testWidgets('runs the supplied Get Started action', (tester) async {
     var opened = false;
     await tester.pumpWidget(buildSubject(onGetStarted: () => opened = true));
-
     await tapWhenVisible(tester, find.text('Get Started'));
-
     expect(opened, isTrue);
   });
 
   testWidgets('runs the supplied Log In action', (tester) async {
     var opened = false;
     await tester.pumpWidget(buildSubject(onLogIn: () => opened = true));
-
     await tapWhenVisible(tester, find.text('Log In'));
-
     expect(opened, isTrue);
   });
 
   testWidgets('opens the existing signup screen by default', (tester) async {
     await tester.pumpWidget(buildSubject());
-
     await tapWhenVisible(tester, find.text('Get Started'));
     await tester.pumpAndSettle();
-
     expect(find.byType(SignupPage), findsOneWidget);
   });
 
   testWidgets('opens the existing login screen by default', (tester) async {
     await tester.pumpWidget(buildSubject());
-
     await tapWhenVisible(tester, find.text('Log In'));
     await tester.pumpAndSettle();
-
     expect(find.byType(LoginPage), findsOneWidget);
   });
 
-  testWidgets('shows unsupported local languages as unavailable',
-      (tester) async {
+  testWidgets('offers Tamil and omits unsupported Sinhala', (tester) async {
     await tester.pumpWidget(buildSubject());
     expect(
-      find.text('\u{0DC3}\u{0DD2}\u{0D82}\u{0DC4} · Soon'),
+      find.text('\u{0BA4}\u{0BAE}\u{0BBF}\u{0BB4}\u{0BCD}'),
       findsOneWidget,
     );
-    expect(
-      find.text('\u{0BA4}\u{0BAE}\u{0BBF}\u{0BB4}\u{0BCD} · Soon'),
-      findsOneWidget,
-    );
-    for (final language in [
-      '\u{0DC3}\u{0DD2}\u{0D82}\u{0DC4}',
-      '\u{0BA4}\u{0BAE}\u{0BBF}\u{0BB4}\u{0BCD}',
-    ]) {
-      final unavailableLanguage = find.bySemanticsLabel(
-        RegExp('$language language, coming soon'),
-      );
-
-      expect(unavailableLanguage, findsOneWidget);
-      expect(
-        tester.getSemantics(unavailableLanguage),
-        isSemantics(
-          isButton: true,
-          hasEnabledState: true,
-          isEnabled: false,
-          hasTapAction: false,
-        ),
-      );
-    }
+    expect(find.text('\u{0DC3}\u{0DD2}\u{0D82}\u{0DC4}'), findsNothing);
   });
 
   testWidgets('does not overflow across supported viewport sizes',
       (tester) async {
     addTearDown(() => tester.binding.setSurfaceSize(null));
-
     for (final size in [
       const Size(320, 568),
       const Size(360, 640),

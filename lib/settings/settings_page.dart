@@ -1,12 +1,15 @@
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
-import 'package:firebase_auth/firebase_auth.dart';
-import 'package:smart_gebere/settings/app_settings.dart';
-import 'package:smart_gebere/l10n/app_localizations.dart';
 import 'package:smart_gebere/core/services/offline_storage.dart';
 import 'package:smart_gebere/features/personal_profile/edit_personal_profile_page.dart';
+import 'package:smart_gebere/l10n/app_localizations.dart';
+import 'package:smart_gebere/l10n/localized_text.dart';
+import 'package:smart_gebere/settings/app_settings.dart';
+import 'package:smart_gebere/settings/about_us_page.dart';
+import 'package:smart_gebere/settings/settings_card.dart';
 
 class SettingsPage extends StatefulWidget {
   const SettingsPage({super.key});
@@ -39,7 +42,7 @@ class _SettingsPageState extends State<SettingsPage>
       vsync: this,
       duration: const Duration(milliseconds: 600),
     );
-    _fadeAnimation = Tween<double>(begin: 0.0, end: 1.0).animate(
+    _fadeAnimation = Tween<double>(begin: 0, end: 1).animate(
       CurvedAnimation(parent: _animationController, curve: Curves.easeOut),
     );
     _animationController.forward();
@@ -53,7 +56,6 @@ class _SettingsPageState extends State<SettingsPage>
   }
 
   Future<void> _loadSettings() async {
-    // Load saved settings from local storage
     final notifications =
         OfflineStorage.getUserPref<bool>('notifications_enabled');
     final darkMode = OfflineStorage.getUserPref<bool>('dark_mode');
@@ -78,16 +80,14 @@ class _SettingsPageState extends State<SettingsPage>
       });
     }
 
-    // Calculate cache size (simplified)
     _calculateCacheSize();
   }
 
   Future<void> _calculateCacheSize() async {
-    // Simplified cache size calculation
     await Future.delayed(const Duration(milliseconds: 300));
     if (mounted) {
       setState(() {
-        _cacheSize = 12.5; // MB - placeholder
+        _cacheSize = 12.5;
       });
     }
   }
@@ -108,10 +108,8 @@ class _SettingsPageState extends State<SettingsPage>
       body: CustomScrollView(
         physics: const BouncingScrollPhysics(),
         slivers: [
-          // Beautiful header
           SliverAppBar(
             expandedHeight: 180,
-            floating: false,
             pinned: true,
             backgroundColor: const Color(0xFF2E7D32),
             leading: IconButton(
@@ -119,7 +117,7 @@ class _SettingsPageState extends State<SettingsPage>
               onPressed: () => Navigator.pop(context),
             ),
             flexibleSpace: FlexibleSpaceBar(
-              background: Container(
+              background: DecoratedBox(
                 decoration: const BoxDecoration(
                   gradient: LinearGradient(
                     begin: Alignment.topLeft,
@@ -139,7 +137,7 @@ class _SettingsPageState extends State<SettingsPage>
                             Container(
                               padding: const EdgeInsets.all(12),
                               decoration: BoxDecoration(
-                                color: Colors.white.withOpacity(0.2),
+                                color: Colors.white.withValues(alpha: 0.2),
                                 borderRadius: BorderRadius.circular(16),
                               ),
                               child: const Icon(
@@ -178,8 +176,6 @@ class _SettingsPageState extends State<SettingsPage>
               ),
             ),
           ),
-
-          // Settings content
           SliverToBoxAdapter(
             child: FadeTransition(
               opacity: _fadeAnimation,
@@ -188,17 +184,22 @@ class _SettingsPageState extends State<SettingsPage>
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    // ═══════════════════════════════════════════════════════
-                    // Account Section
-                    // ═══════════════════════════════════════════════════════
-                    _buildSectionHeader('👤', 'Account', 'Manage your profile'),
+                    _buildSectionHeader(
+                        '👤',
+                        localizedText(context, 'Account', 'கணக்கு'),
+                        localizedText(context, 'Manage your profile',
+                            'உங்கள் சுயவிவரத்தை நிர்வகிக்கவும்')),
                     _buildSettingsCard([
                       _buildAccountTile(user),
                       _buildDivider(),
                       _buildNavigationTile(
                         icon: Icons.person_outline,
-                        title: 'Edit Profile',
-                        subtitle: 'Update your personal information',
+                        title: localizedText(context, 'Edit Profile',
+                            'சுயவிவரத்தைத் திருத்தவும்'),
+                        subtitle: localizedText(
+                            context,
+                            'Update your personal information',
+                            'உங்கள் தனிப்பட்ட தகவல்களைப் புதுப்பிக்கவும்'),
                         onTap: () => Navigator.push(
                           context,
                           MaterialPageRoute<void>(
@@ -209,67 +210,107 @@ class _SettingsPageState extends State<SettingsPage>
                       _buildDivider(),
                       _buildNavigationTile(
                         icon: Icons.lock_outline,
-                        title: 'Change Password',
-                        subtitle: 'Update your security credentials',
+                        title: localizedText(context, 'Change Password',
+                            'கடவுச்சொல்லை மாற்றவும்'),
+                        subtitle: localizedText(
+                            context,
+                            'Update your security credentials',
+                            'உங்கள் பாதுகாப்புத் தகவல்களைப் புதுப்பிக்கவும்'),
                         onTap: _showChangePasswordDialog,
                       ),
                     ]),
-
                     const SizedBox(height: 24),
-
-                    // ═══════════════════════════════════════════════════════
-                    // Language & Region
-                    // ═══════════════════════════════════════════════════════
                     _buildSectionHeader(
-                        '🌍', 'Language & Region', 'Localization settings'),
+                        '🌍',
+                        localizedText(context, 'Language & Region',
+                            'மொழி மற்றும் பிராந்தியம்'),
+                        localizedText(context, 'Localization settings',
+                            'மொழி அமைப்புகள்')),
                     _buildSettingsCard([
                       _buildLanguageSelector(settings, l10n),
+                      ListTile(
+                        leading: const Icon(
+                          Icons.auto_awesome,
+                          color: Color(0xFF2E7D32),
+                        ),
+                        title: const Text('AI response language'),
+                        subtitle: const Text('Language for new AI replies'),
+                        trailing: DropdownButton<String>(
+                          value: settings.aiLanguageCode,
+                          items: const [
+                            DropdownMenuItem(
+                              value: 'en',
+                              child: Text('English'),
+                            ),
+                            DropdownMenuItem(value: 'si', child: Text('සිංහල')),
+                            DropdownMenuItem(value: 'ta', child: Text('தமிழ்')),
+                          ],
+                          onChanged: (code) async {
+                            if (code != null) {
+                              await settings.setAiLanguage(code);
+                            }
+                          },
+                        ),
+                      ),
                       _buildDivider(),
                       _buildDropdownTile(
                         icon: Icons.straighten,
-                        title: 'Measurement Unit',
-                        subtitle: 'For field sizes',
+                        title: localizedText(
+                            context, 'Measurement Unit', 'அளவீட்டு அலகு'),
+                        subtitle: localizedText(context, 'For field sizes',
+                            'நிலத்தின் அளவுகளுக்கு'),
                         value: _measurementUnit,
                         items: const [
                           DropdownMenuItem(
-                              value: 'hectares', child: Text('Hectares')),
+                            value: 'hectares',
+                            child: Text('Hectares'),
+                          ),
                           DropdownMenuItem(
-                              value: 'acres', child: Text('Acres')),
+                            value: 'acres',
+                            child: Text('Acres'),
+                          ),
                           DropdownMenuItem(
-                              value: 'timad', child: Text('Timad (Ethiopian)')),
+                            value: 'timad',
+                            child: Text('Timad (Ethiopian)'),
+                          ),
                         ],
                         onChanged: (value) async {
-                          setState(() => _measurementUnit = value!);
+                          if (value == null) return;
+                          setState(() => _measurementUnit = value);
                           await _saveSetting('measurement_unit', value);
                         },
                       ),
                       _buildDivider(),
                       _buildDropdownTile(
                         icon: Icons.thermostat,
-                        title: 'Temperature Unit',
-                        subtitle: 'For weather display',
+                        title: localizedText(
+                            context, 'Temperature Unit', 'வெப்பநிலை அலகு'),
+                        subtitle: localizedText(context, 'For weather display',
+                            'வானிலை காட்டுவதற்கு'),
                         value: _temperatureUnit,
                         items: const [
                           DropdownMenuItem(
-                              value: 'celsius', child: Text('Celsius (°C)')),
+                            value: 'celsius',
+                            child: Text('Celsius (°C)'),
+                          ),
                           DropdownMenuItem(
-                              value: 'fahrenheit',
-                              child: Text('Fahrenheit (°F)')),
+                            value: 'fahrenheit',
+                            child: Text('Fahrenheit (°F)'),
+                          ),
                         ],
                         onChanged: (value) async {
-                          setState(() => _temperatureUnit = value!);
+                          if (value == null) return;
+                          setState(() => _temperatureUnit = value);
                           await _saveSetting('temperature_unit', value);
                         },
                       ),
                     ]),
-
                     const SizedBox(height: 24),
-
-                    // ═══════════════════════════════════════════════════════
-                    // Notifications
-                    // ═══════════════════════════════════════════════════════
                     _buildSectionHeader(
-                        '🔔', 'Notifications', 'Alert preferences'),
+                      '🔔',
+                      'Notifications',
+                      'Alert preferences',
+                    ),
                     _buildSettingsCard([
                       _buildSwitchTile(
                         icon: Icons.notifications_active,
@@ -305,14 +346,12 @@ class _SettingsPageState extends State<SettingsPage>
                         ),
                       ],
                     ]),
-
                     const SizedBox(height: 24),
-
-                    // ═══════════════════════════════════════════════════════
-                    // Data & Storage
-                    // ═══════════════════════════════════════════════════════
                     _buildSectionHeader(
-                        '💾', 'Data & Storage', 'Manage app data'),
+                      '💾',
+                      'Data & Storage',
+                      'Manage app data',
+                    ),
                     _buildSettingsCard([
                       _buildSwitchTile(
                         icon: Icons.wifi_off,
@@ -360,14 +399,12 @@ class _SettingsPageState extends State<SettingsPage>
                         onTap: () => _showComingSoon('Export Data'),
                       ),
                     ]),
-
                     const SizedBox(height: 24),
-
-                    // ═══════════════════════════════════════════════════════
-                    // Privacy & Security
-                    // ═══════════════════════════════════════════════════════
                     _buildSectionHeader(
-                        '🔒', 'Privacy & Security', 'Data protection'),
+                      '🔒',
+                      'Privacy & Security',
+                      'Data protection',
+                    ),
                     _buildSettingsCard([
                       _buildSwitchTile(
                         icon: Icons.location_on,
@@ -405,14 +442,12 @@ class _SettingsPageState extends State<SettingsPage>
                         onTap: () => _showComingSoon('Terms of Service'),
                       ),
                     ]),
-
                     const SizedBox(height: 24),
-
-                    // ═══════════════════════════════════════════════════════
-                    // AI Settings
-                    // ═══════════════════════════════════════════════════════
                     _buildSectionHeader(
-                        '🤖', 'AI Assistant', 'Configure AI features'),
+                      '🤖',
+                      'AI Assistant',
+                      'Configure AI features',
+                    ),
                     _buildSettingsCard([
                       _buildNavigationTile(
                         icon: Icons.psychology,
@@ -442,14 +477,21 @@ class _SettingsPageState extends State<SettingsPage>
                         onTap: () => _showComingSoon('Report AI Issue'),
                       ),
                     ]),
-
                     const SizedBox(height: 24),
-
-                    // ═══════════════════════════════════════════════════════
-                    // About
-                    // ═══════════════════════════════════════════════════════
                     _buildSectionHeader('ℹ️', 'About', 'App information'),
                     _buildSettingsCard([
+                      _buildNavigationTile(
+                        icon: Icons.groups_outlined,
+                        title: 'About Us',
+                        subtitle: 'Meet GreenPlan and our purpose',
+                        onTap: () => Navigator.push<void>(
+                          context,
+                          MaterialPageRoute<void>(
+                            builder: (_) => const AboutUsPage(),
+                          ),
+                        ),
+                      ),
+                      _buildDivider(),
                       _buildNavigationTile(
                         icon: Icons.info_outline,
                         title: 'App Version',
@@ -478,12 +520,8 @@ class _SettingsPageState extends State<SettingsPage>
                         onTap: () => _showComingSoon('Help & Support'),
                       ),
                     ]),
-
                     const SizedBox(height: 32),
-
-                    // Logout button
                     _buildLogoutButton(),
-
                     const SizedBox(height: 40),
                   ],
                 ),
@@ -494,10 +532,6 @@ class _SettingsPageState extends State<SettingsPage>
       ),
     );
   }
-
-  // ═══════════════════════════════════════════════════════════════════════════
-  // Widget Builders
-  // ═══════════════════════════════════════════════════════════════════════════
 
   Widget _buildSectionHeader(String emoji, String title, String subtitle) {
     return Padding(
@@ -532,20 +566,7 @@ class _SettingsPageState extends State<SettingsPage>
   }
 
   Widget _buildSettingsCard(List<Widget> children) {
-    return Container(
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(16),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withOpacity(0.05),
-            blurRadius: 10,
-            offset: const Offset(0, 4),
-          ),
-        ],
-      ),
-      child: Column(children: children),
-    );
+    return SettingsCard(children: children);
   }
 
   Widget _buildDivider() {
@@ -592,7 +613,7 @@ class _SettingsPageState extends State<SettingsPage>
       trailing: Container(
         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
         decoration: BoxDecoration(
-          color: const Color(0xFF4CAF50).withOpacity(0.1),
+          color: const Color(0xFF4CAF50).withValues(alpha: 0.1),
           borderRadius: BorderRadius.circular(12),
         ),
         child: Text(
@@ -614,7 +635,7 @@ class _SettingsPageState extends State<SettingsPage>
         width: 44,
         height: 44,
         decoration: BoxDecoration(
-          color: const Color(0xFF4CAF50).withOpacity(0.1),
+          color: const Color(0xFF4CAF50).withValues(alpha: 0.1),
           borderRadius: BorderRadius.circular(12),
         ),
         child: const Icon(Icons.language, color: Color(0xFF2E7D32)),
@@ -664,6 +685,15 @@ class _SettingsPageState extends State<SettingsPage>
                   ],
                 ),
               ),
+              DropdownMenuItem(
+                value: 'ta',
+                child: const Row(
+                  children: [
+                    Text('🇱🇰 '),
+                    Text('தமிழ்'),
+                  ],
+                ),
+              ),
             ],
             onChanged: (code) async {
               if (code == null) return;
@@ -689,7 +719,7 @@ class _SettingsPageState extends State<SettingsPage>
         width: 44,
         height: 44,
         decoration: BoxDecoration(
-          color: const Color(0xFF4CAF50).withOpacity(0.1),
+          color: const Color(0xFF4CAF50).withValues(alpha: 0.1),
           borderRadius: BorderRadius.circular(12),
         ),
         child: Icon(icon, color: const Color(0xFF2E7D32)),
@@ -705,7 +735,7 @@ class _SettingsPageState extends State<SettingsPage>
       trailing: Switch(
         value: value,
         onChanged: onChanged,
-        activeColor: const Color(0xFF2E7D32),
+        activeThumbColor: const Color(0xFF2E7D32),
       ),
     );
   }
@@ -723,7 +753,7 @@ class _SettingsPageState extends State<SettingsPage>
         width: 44,
         height: 44,
         decoration: BoxDecoration(
-          color: const Color(0xFF4CAF50).withOpacity(0.1),
+          color: const Color(0xFF4CAF50).withValues(alpha: 0.1),
           borderRadius: BorderRadius.circular(12),
         ),
         child: Icon(icon, color: const Color(0xFF2E7D32)),
@@ -755,7 +785,7 @@ class _SettingsPageState extends State<SettingsPage>
         width: 44,
         height: 44,
         decoration: BoxDecoration(
-          color: const Color(0xFF4CAF50).withOpacity(0.1),
+          color: const Color(0xFF4CAF50).withValues(alpha: 0.1),
           borderRadius: BorderRadius.circular(12),
         ),
         child: Icon(icon, color: const Color(0xFF2E7D32)),
@@ -792,9 +822,9 @@ class _SettingsPageState extends State<SettingsPage>
         width: double.infinity,
         padding: const EdgeInsets.symmetric(vertical: 16),
         decoration: BoxDecoration(
-          color: Colors.red.withOpacity(0.1),
+          color: Colors.red.withValues(alpha: 0.1),
           borderRadius: BorderRadius.circular(16),
-          border: Border.all(color: Colors.red.withOpacity(0.3)),
+          border: Border.all(color: Colors.red.withValues(alpha: 0.3)),
         ),
         child: Row(
           mainAxisAlignment: MainAxisAlignment.center,
@@ -814,10 +844,6 @@ class _SettingsPageState extends State<SettingsPage>
       ),
     );
   }
-
-  // ═══════════════════════════════════════════════════════════════════════════
-  // Dialogs & Actions
-  // ═══════════════════════════════════════════════════════════════════════════
 
   void _showComingSoon(String feature) {
     ScaffoldMessenger.of(context).showSnackBar(
@@ -863,9 +889,7 @@ class _SettingsPageState extends State<SettingsPage>
                 );
               }
             },
-            style: ElevatedButton.styleFrom(
-              backgroundColor: Colors.red,
-            ),
+            style: ElevatedButton.styleFrom(backgroundColor: Colors.red),
             child: const Text('Clear'),
           ),
         ],
@@ -966,7 +990,7 @@ class _SettingsPageState extends State<SettingsPage>
             Container(
               padding: const EdgeInsets.all(8),
               decoration: BoxDecoration(
-                color: Colors.red.withOpacity(0.1),
+                color: Colors.red.withValues(alpha: 0.1),
                 shape: BoxShape.circle,
               ),
               child: const Icon(Icons.logout, color: Colors.red),
@@ -986,14 +1010,10 @@ class _SettingsPageState extends State<SettingsPage>
               await FirebaseAuth.instance.signOut();
               if (mounted) {
                 Navigator.pop(context);
-                // AuthSessionGate owns the signed-out screen. Pop the
-                // protected Settings route instead of adding an ad-hoc route.
                 Navigator.of(context).popUntil((route) => route.isFirst);
               }
             },
-            style: ElevatedButton.styleFrom(
-              backgroundColor: Colors.red,
-            ),
+            style: ElevatedButton.styleFrom(backgroundColor: Colors.red),
             child: const Text('Sign Out'),
           ),
         ],

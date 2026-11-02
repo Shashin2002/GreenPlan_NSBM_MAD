@@ -1,8 +1,9 @@
 import 'dart:convert';
+
 import 'package:flutter/foundation.dart';
-import 'package:http/http.dart' as http;
-import 'package:geolocator/geolocator.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
+import 'package:geolocator/geolocator.dart';
+import 'package:http/http.dart' as http;
 import 'package:smart_gebere/core/services/offline_storage.dart';
 
 /// Comprehensive weather service with caching and fallback mechanisms
@@ -13,8 +14,9 @@ class WeatherService {
 
   /// Fetches current weather with caching
   /// Uses Open-Meteo (free, no API key required) as primary source
-  Future<Map<String, dynamic>> getCurrentWeather(
-      {bool forceRefresh = false}) async {
+  Future<Map<String, dynamic>> getCurrentWeather({
+    bool forceRefresh = false,
+  }) async {
     // Try cached data first if not forcing refresh
     if (!forceRefresh) {
       final cached = OfflineStorage.getCachedWeather('current');
@@ -53,8 +55,9 @@ class WeatherService {
   }
 
   /// Fetches 7-day weather forecast
-  Future<Map<String, dynamic>> getWeatherForecast(
-      {bool forceRefresh = false}) async {
+  Future<Map<String, dynamic>> getWeatherForecast({
+    bool forceRefresh = false,
+  }) async {
     if (!forceRefresh) {
       final cached = OfflineStorage.getCachedWeather('forecast');
       if (cached != null) {
@@ -65,7 +68,9 @@ class WeatherService {
     try {
       final position = await _getCurrentPosition();
       final forecast = await _fetchForecastFromOpenMeteo(
-          position.latitude, position.longitude);
+        position.latitude,
+        position.longitude,
+      );
 
       await OfflineStorage.cacheWeather('forecast', forecast);
       return forecast;
@@ -75,8 +80,39 @@ class WeatherService {
     }
   }
 
+  /// Fetches current conditions for manually entered farm coordinates.
+  ///
+  /// Unlike [getCurrentWeather], this method never requests device location
+  /// and reports network/API errors to the caller instead of substituting a
+  /// placeholder response.
+  Future<Map<String, dynamic>> getWeatherAtCoordinates(
+    double latitude,
+    double longitude, {
+    bool forceRefresh = false,
+  }) async {
+    if (!latitude.isFinite ||
+        !longitude.isFinite ||
+        latitude < -90 ||
+        latitude > 90 ||
+        longitude < -180 ||
+        longitude > 180) {
+      throw ArgumentError('Valid latitude and longitude are required.');
+    }
+
+    final cacheKey =
+        'greenhouse_${latitude.toStringAsFixed(4)}_${longitude.toStringAsFixed(4)}';
+    if (!forceRefresh) {
+      final cached = OfflineStorage.getCachedWeather(cacheKey);
+      if (cached != null) return cached;
+    }
+
+    final weather = await _fetchFromOpenMeteo(latitude, longitude);
+    await OfflineStorage.cacheWeather(cacheKey, weather);
+    return weather;
+  }
+
   Future<Position> _getCurrentPosition() async {
-    final bool serviceEnabled = await Geolocator.isLocationServiceEnabled();
+    final serviceEnabled = await Geolocator.isLocationServiceEnabled();
     if (!serviceEnabled) {
       throw Exception('Location services are disabled');
     }
@@ -93,7 +129,7 @@ class WeatherService {
       throw Exception('Location permission permanently denied');
     }
 
-    return await Geolocator.getCurrentPosition(
+    return Geolocator.getCurrentPosition(
       desiredAccuracy: LocationAccuracy.medium,
       timeLimit: const Duration(seconds: 10),
     );
@@ -101,7 +137,9 @@ class WeatherService {
 
   /// Fetch weather from Open-Meteo (free, no API key required)
   Future<Map<String, dynamic>> _fetchFromOpenMeteo(
-      double lat, double lon) async {
+    double lat,
+    double lon,
+  ) async {
     final url = Uri.parse('https://api.open-meteo.com/v1/forecast'
         '?latitude=$lat'
         '&longitude=$lon'
@@ -135,7 +173,9 @@ class WeatherService {
 
   /// Fetch 7-day forecast from Open-Meteo
   Future<Map<String, dynamic>> _fetchForecastFromOpenMeteo(
-      double lat, double lon) async {
+    double lat,
+    double lon,
+  ) async {
     final url = Uri.parse('https://api.open-meteo.com/v1/forecast'
         '?latitude=$lat'
         '&longitude=$lon'
@@ -175,13 +215,16 @@ class WeatherService {
       };
     } else {
       throw Exception(
-          'Open-Meteo forecast API returned ${response.statusCode}');
+        'Open-Meteo forecast API returned ${response.statusCode}',
+      );
     }
   }
 
   /// Fallback to OpenWeatherMap if configured
   Future<Map<String, dynamic>> _fetchFromOpenWeatherMap(
-      double lat, double lon) async {
+    double lat,
+    double lon,
+  ) async {
     final apiKey = dotenv.env['OPENWEATHER_API_KEY'] ?? '';
     if (apiKey.isEmpty) {
       throw Exception('OpenWeatherMap API key not configured');

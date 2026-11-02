@@ -6,8 +6,11 @@ import 'package:smart_gebere/auth/login/login.dart';
 import 'package:smart_gebere/auth/signup/sign_up.dart';
 
 class FakeLoginAuthGateway implements LoginAuthGateway {
-  FakeLoginAuthGateway(
-      {this.signInError, this.resetError, this.signInCompleter});
+  FakeLoginAuthGateway({
+    this.signInError,
+    this.resetError,
+    this.signInCompleter,
+  });
 
   final Object? signInError;
   final Object? resetError;
@@ -138,8 +141,10 @@ void main() {
     await enterCredentials(tester);
     await tapWhenVisible(tester, find.text('Log In'));
     await tester.pump();
-    expect(find.text('Unable to log in. Check your connection and try again.'),
-        findsOneWidget);
+    expect(
+      find.text('Unable to log in. Check your connection and try again.'),
+      findsOneWidget,
+    );
   });
 
   testWidgets('prevents duplicate login submissions while loading',
@@ -196,16 +201,20 @@ void main() {
   testWidgets('can navigate back', (tester) async {
     final auth = FakeLoginAuthGateway();
     final store = FakeLoginEmailStore();
-    await tester.pumpWidget(MaterialApp(
-      home: Builder(
-        builder: (context) => ElevatedButton(
-          onPressed: () => Navigator.of(context).push(MaterialPageRoute<void>(
-            builder: (_) => LoginPage(authGateway: auth, emailStore: store),
-          )),
-          child: const Text('Open login'),
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Builder(
+          builder: (context) => ElevatedButton(
+            onPressed: () => Navigator.of(context).push(
+              MaterialPageRoute<void>(
+                builder: (_) => LoginPage(authGateway: auth, emailStore: store),
+              ),
+            ),
+            child: const Text('Open login'),
+          ),
         ),
       ),
-    ));
+    );
     await tester.tap(find.text('Open login'));
     await tester.pumpAndSettle();
     await tester.tap(find.byTooltip('Back'));
@@ -218,7 +227,9 @@ void main() {
     addTearDown(() => tester.binding.setSurfaceSize(null));
     await tester.pumpWidget(buildSubject());
     await tester.drag(
-        find.byType(SingleChildScrollView), const Offset(0, -500));
+      find.byType(SingleChildScrollView),
+      const Offset(0, -500),
+    );
     await tester.pumpAndSettle();
     expect(tester.takeException(), isNull);
     expect(find.text('Create an account'), findsOneWidget);

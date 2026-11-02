@@ -9,9 +9,6 @@ class FarmProfile {
     required this.zone,
     required this.woreda,
     required this.kebele,
-    this.latitude,
-    this.longitude,
-    this.elevation,
     required this.farmSizeHectares,
     required this.soilType,
     required this.irrigationType,
@@ -28,6 +25,9 @@ class FarmProfile {
     required this.hasTransport,
     required this.createdAt,
     required this.updatedAt,
+    this.latitude,
+    this.longitude,
+    this.elevation,
   });
 
   factory FarmProfile.fromJson(Map<String, dynamic> json) {
@@ -43,7 +43,7 @@ class FarmProfile {
       latitude: _asDoubleNullable(json['latitude']),
       longitude: _asDoubleNullable(json['longitude']),
       elevation: _asDoubleNullable(json['elevation']),
-      farmSizeHectares: _asDouble(json['farmSizeHectares'], 0.0),
+      farmSizeHectares: _asDouble(json['farmSizeHectares'], 0),
       soilType: _asString(json['soilType'], 'Unknown'),
       irrigationType: _asString(json['irrigationType'], 'Rain-fed'),
       hasAccessToWater: _asBool(json['hasAccessToWater'], false),
@@ -55,7 +55,7 @@ class FarmProfile {
       usesChemicalFertilizers: _asBool(json['usesChemicalFertilizers'], false),
       usesOrganic: _asBool(json['usesOrganic'], true),
       nearestMarket: _asString(json['nearestMarket'], ''),
-      distanceToMarketKm: _asDouble(json['distanceToMarketKm'], 0.0),
+      distanceToMarketKm: _asDouble(json['distanceToMarketKm'], 0),
       hasTransport: _asBool(json['hasTransport'], false),
       createdAt: _asDateTime(json['createdAt']),
       updatedAt: _asDateTime(json['updatedAt']),

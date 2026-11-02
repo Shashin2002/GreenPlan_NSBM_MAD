@@ -24,6 +24,7 @@ import 'package:smart_gebere/features/ai_doctor/ai_crop_doctor_page.dart';
 import 'package:smart_gebere/features/farm_profile/farm_profile_page.dart';
 import 'package:smart_gebere/features/field_mapping/field_mapping_page.dart';
 import 'package:smart_gebere/features/finance/finance_page.dart';
+import 'package:smart_gebere/features/greenhouse_designer/presentation/greenhouse_designer_module.dart';
 import 'package:smart_gebere/features/growing_operations/presentation/fertilizer_mix_calculator_page.dart';
 import 'package:smart_gebere/features/knowledge_base/knowledge_base_page.dart';
 import 'package:smart_gebere/features/market_prices/market_prices_page.dart';
@@ -254,7 +255,11 @@ class _Home_ScreenState extends State<Home_Screen>
       case 0:
         return _buildHomePage(l10n, connectivity);
       case 1:
-        return const AgriculturePage();
+        return GreenhouseDesignerModule(
+          key:
+              ValueKey(_activeUserId ?? FirebaseAuth.instance.currentUser?.uid),
+          ownerUid: _activeUserId ?? FirebaseAuth.instance.currentUser?.uid,
+        );
       case 2:
         return const AICropDoctorPage();
       case 3:

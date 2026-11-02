@@ -2,7 +2,12 @@ import 'package:flutter/material.dart';
 import 'package:smart_gebere/features/crop_recommendation/crop_recommendation_page.dart';
 
 class CropLibraryPage extends StatefulWidget {
-  const CropLibraryPage({super.key});
+  const CropLibraryPage({
+    super.key,
+    this.onCropSelected,
+  });
+
+  final void Function(String cropName, int durationDays)? onCropSelected;
 
   @override
   State<CropLibraryPage> createState() => _CropLibraryPageState();
@@ -708,9 +713,23 @@ class _CropLibraryPageState extends State<CropLibraryPage> {
               SizedBox(
                 width: double.infinity,
                 child: FilledButton.icon(
-                  onPressed: () => Navigator.pop(context),
-                  icon: const Icon(Icons.check),
-                  label: const Text('Got it'),
+                  onPressed: () {
+                    Navigator.pop(context);
+                    if (widget.onCropSelected != null) {
+                      Navigator.of(this.context).pop();
+                      widget.onCropSelected!(crop.name, crop.days);
+                    }
+                  },
+                  icon: Icon(
+                    widget.onCropSelected == null
+                        ? Icons.check
+                        : Icons.add_circle_outline,
+                  ),
+                  label: Text(
+                    widget.onCropSelected == null
+                        ? 'Got it'
+                        : 'Use crop in this greenhouse',
+                  ),
                   style: FilledButton.styleFrom(
                     backgroundColor: _green,
                     padding: const EdgeInsets.symmetric(vertical: 14),

@@ -4,6 +4,7 @@ import 'package:smart_gebere/auth/phone_verification/phone_verification.dart';
 import 'package:smart_gebere/l10n/app_localizations.dart';
 import 'package:smart_gebere/features/chamoth/presentation/widgets/green_plan_auth_scaffold.dart';
 import 'package:smart_gebere/features/chamoth/presentation/widgets/green_plan_primary_button.dart';
+import 'package:smart_gebere/l10n/localized_text.dart';
 
 class VerifyOtpPage extends StatefulWidget {
   const VerifyOtpPage(
@@ -58,7 +59,11 @@ class _VerifyOtpPageState extends State<VerifyOtpPage> {
     });
     try {
       await _gateway.start(
-          phoneNumber: normalizeSriLankanPhone(widget.phoneNumber),
+          // Signup/Profile now pass an already validated E.164 value. Keep
+          // legacy Sri Lankan local input support for the existing profile UI.
+          phoneNumber: widget.phoneNumber.trim().startsWith('+')
+              ? widget.phoneNumber.trim()
+              : normalizeSriLankanPhone(widget.phoneNumber),
           onCodeSent: () {
             if (mounted)
               setState(() {
@@ -131,8 +136,7 @@ class _VerifyOtpPageState extends State<VerifyOtpPage> {
                     color: const Color(0xFF163625),
                     fontWeight: FontWeight.w700)),
             const SizedBox(height: 8),
-            Text(
-                AppLocalizations.of(context).text('verificationCodeSent'),
+            Text(AppLocalizations.of(context).text('verificationCodeSent'),
                 textAlign: TextAlign.center),
             const SizedBox(height: 8),
             Text(_masked,
@@ -181,7 +185,9 @@ class _VerifyOtpPageState extends State<VerifyOtpPage> {
                 onPressed: _remaining == 0 && !_verifying ? _start : null,
                 child: Text(_remaining == 0
                     ? AppLocalizations.of(context).text('resendCode')
-                    : AppLocalizations.of(context).text('resendCodeIn').replaceFirst('{seconds}', '$_remaining'))),
+                    : AppLocalizations.of(context)
+                        .text('resendCodeIn')
+                        .replaceFirst('{seconds}', '$_remaining'))),
             const SizedBox(height: 12),
             Text(AppLocalizations.of(context).text('otpSecurityNotice'),
                 textAlign: TextAlign.center),

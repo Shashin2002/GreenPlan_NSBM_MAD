@@ -18,9 +18,8 @@ class AppLocalizations {
 
   static const supportedLocales = <Locale>[
     Locale('en'),
-    Locale('am'),
-    Locale('om'),
     Locale('si', 'LK'),
+    Locale('ta'),
   ];
 
   String get _lang => locale.languageCode;
@@ -37,8 +36,10 @@ class AppLocalizations {
   String text(String key) => _t(key);
 
   /// Catalog keys used by parity tests and localization tooling.
-  static Set<String> keysFor(Locale locale) =>
-      Set.unmodifiable(_values[locale.languageCode]!.keys.toSet());
+  static Set<String> keysFor(Locale locale) {
+    final values = _values[locale.languageCode] ?? _values['en']!;
+    return Set.unmodifiable(values.keys.toSet());
+  }
 
   // Strings used in UI
   String get appName => _t('appName');
@@ -71,6 +72,7 @@ class AppLocalizations {
   String get languageAmharic => _t('languageAmharic');
   String get languageAfanOromo => _t('languageAfanOromo');
   String get languageSinhala => _t('languageSinhala');
+  String get languageTamil => _t('languageTamil');
   String get languageDescription => _t('languageDescription');
   String get save => _t('save');
 
@@ -282,6 +284,46 @@ class AppLocalizations {
   String get completed => _t('completed');
   String get notStarted => _t('notStarted');
 
+  String get dashboardError => _t('dashboardError');
+  String get dashboardLoadError => _t('dashboardLoadError');
+  String get quickActions => _t('quickActions');
+  String get startFarmingJourney => _t('startFarmingJourney');
+  String get trackCropProgress => _t('trackCropProgress');
+  String get upcomingFarmingActivities => _t('upcomingFarmingActivities');
+  String get activeCrops => _t('activeCrops');
+  String get totalTasks => _t('totalTasks');
+  String get weather => _t('weather');
+  String get retry => _t('retry');
+  String get scanDisease => _t('scanDisease');
+  String get prices => _t('prices');
+  String get knowledge => _t('knowledge');
+  String get aiDoctor => _t('aiDoctor');
+  String get yieldPrediction => _t('yieldPrediction');
+  String get fieldMap => _t('fieldMap');
+  String get noCropsYet => _t('noCropsYet');
+  String get signInToViewCropPlans => _t('signInToViewCropPlans');
+  String get backToHome => _t('backToHome');
+  String get myCrops => _t('myCrops');
+  String get unableToLoadCrops => _t('unableToLoadCrops');
+  String get checkConnectionRetry => _t('checkConnectionRetry');
+  String get startFirstCropPlan => _t('startFirstCropPlan');
+  String get cropLabel => _t('cropLabel');
+  String get farmer => _t('farmer');
+  String get phoneVerified => _t('phoneVerified');
+  String get verifyPhone => _t('verifyPhone');
+  String get greetingMorning => _t('greetingMorning');
+  String get greetingAfternoon => _t('greetingAfternoon');
+  String get greetingEvening => _t('greetingEvening');
+  String get home => _t('home');
+  String get cropsNav => _t('cropsNav');
+  String get add => _t('add');
+  String get profileNav => _t('profileNav');
+  String get aiCropDoctor => _t('aiCropDoctor');
+  String get fieldMapping => _t('fieldMapping');
+  String get aiPoweredGuidance => _t('aiPoweredGuidance');
+  String get detectDisease => _t('detectDisease');
+  String get scanPlantLeaves => _t('scanPlantLeaves');
+
   String aiRespondIn(String language) {
     final template = _t('aiRespondIn');
     return template.replaceAll('{language}', language);
@@ -342,7 +384,8 @@ class AppLocalizations {
       'enterValidEmail': 'Enter a valid email address.',
       'tooManyAttempts': 'Too many attempts. Please try again later.',
       'unableToLogIn': 'Unable to log in. Please try again.',
-      'unableToLogInConnection': 'Unable to log in. Check your connection and try again.',
+      'unableToLogInConnection':
+          'Unable to log in. Check your connection and try again.',
       'firstNameRequired': 'First name is required',
       'lastNameRequired': 'Last name is required',
       'validPhoneRequired': 'Enter a valid phone number',
@@ -483,9 +526,12 @@ class AppLocalizations {
       'cropDeleted': 'Crop deleted successfully!',
       'failedDeleteCrop': 'Failed to delete crop: {error}',
       'deleteCropTitle': 'Delete Crop',
-      'confirmDeleteCrop': 'Are you sure you want to delete "{crop}"? This action cannot be undone.',
-      'addSriLankanPhone': 'Add a Sri Lankan mobile number in Edit Profile first.',
-      'verificationCodeSent': 'Enter the verification code sent to your mobile number.',
+      'confirmDeleteCrop':
+          'Are you sure you want to delete "{crop}"? This action cannot be undone.',
+      'addSriLankanPhone':
+          'Add a Sri Lankan mobile number in Edit Profile first.',
+      'verificationCodeSent':
+          'Enter the verification code sent to your mobile number.',
       'sixDigitCode': 'Six digit verification code',
       'verify': 'Verify',
       'verifying': 'Verifying…',
@@ -699,7 +745,8 @@ class AppLocalizations {
       'farmingTips': 'Farming Tips',
       'skip': 'Skip',
       'profileSetupFailed': 'Profile setup failed.',
-      'joinGreenPlan': 'Join GreenPlan and make planning your growing season easier.',
+      'joinGreenPlan':
+          'Join GreenPlan and make planning your growing season easier.',
       'mapYourField': 'Map Your Field',
       'saveField': 'Save Field',
       'yieldPrediction': 'Yield Prediction',
@@ -708,30 +755,41 @@ class AppLocalizations {
       'emailLabel': 'Email',
       'phoneLabel': 'Phone',
       'countryLabel': 'Country',
-      'profileSetupRequiredToEdit': 'Personal profile setup is required before editing.',
-      'profileSaveError': 'Could not save your profile. Check your connection and try again.',
+      'profileSetupRequiredToEdit':
+          'Personal profile setup is required before editing.',
+      'profileSaveError':
+          'Could not save your profile. Check your connection and try again.',
       'innovateAgriculture': "Let's Innovate Our Agriculture!",
-      'modernFarmingDescription': 'Embrace modern farming techniques and improve productivity.',
+      'modernFarmingDescription':
+          'Embrace modern farming techniques and improve productivity.',
       'continue': 'Continue',
       'detailedInfo': 'Detailed Info',
-      'precisionFarmingBenefits': 'Discover the benefits of precision farming, crop rotation, and sustainable practices for better yields.',
+      'precisionFarmingBenefits':
+          'Discover the benefits of precision farming, crop rotation, and sustainable practices for better yields.',
       'next': 'Next',
       'unableToLoadCrops': 'Unable to load crops',
       'checkConnectionRetry': 'Check your connection and try again.',
       'createFirstCropPlan': 'Start by creating your first crop plan',
       'onboardingCropPlanning': 'Smart Crop Planning',
-      'onboardingCropPlanningDesc': 'Get AI-powered crop recommendations based on your location, soil type, and weather conditions in Ethiopia.',
+      'onboardingCropPlanningDesc':
+          'Get AI-powered crop recommendations based on your location, soil type, and weather conditions in Ethiopia.',
       'onboardingDiseaseDetection': 'Disease Detection',
-      'onboardingDiseaseDetectionDesc': 'Take a photo of your crops and instantly identify diseases with treatment recommendations.',
+      'onboardingDiseaseDetectionDesc':
+          'Take a photo of your crops and instantly identify diseases with treatment recommendations.',
       'onboardingMarketPrices': 'Market Prices',
-      'onboardingMarketPricesDesc': 'Track real-time market prices for Teff, Wheat, Coffee, and more. Know the best time to sell.',
+      'onboardingMarketPricesDesc':
+          'Track real-time market prices for Teff, Wheat, Coffee, and more. Know the best time to sell.',
       'onboardingWeatherAlerts': 'Weather Alerts',
-      'onboardingWeatherAlertsDesc': 'Get weather forecasts and farming advice. Protect your crops from extreme weather.',
+      'onboardingWeatherAlertsDesc':
+          'Get weather forecasts and farming advice. Protect your crops from extreme weather.',
       'onboardingWorksOffline': 'Works Offline',
-      'onboardingWorksOfflineDesc': 'Access your farm data even without internet. Sync automatically when connected.',
+      'onboardingWorksOfflineDesc':
+          'Access your farm data even without internet. Sync automatically when connected.',
       'appVersionSubtitle': 'Smart Gebere v2.0.0',
-      'registrationProfileIncomplete': 'Your account was created, but profile setup could not finish.',
-      'retryProfileSetupMessage': 'Profile setup still could not finish. Check your connection and retry.',
+      'registrationProfileIncomplete':
+          'Your account was created, but profile setup could not finish.',
+      'retryProfileSetupMessage':
+          'Profile setup still could not finish. Check your connection and retry.',
       'startFarmingJourney': 'Start your farming journey',
       'trackCropProgress': 'Track your crop progress',
       'upcomingFarmingActivities': 'Upcoming farming activities',
@@ -762,17 +820,21 @@ class AppLocalizations {
       "processingRequest": "We are processing your request...",
       "getCropRecommendations": "Get Crop Recommendations",
       "poweredByAiGps": "Powered by AI & GPS",
-      "selectMappedFieldHelp": "Select a mapped field for more accurate recommendations, or use your current GPS location.",
+      "selectMappedFieldHelp":
+          "Select a mapped field for more accurate recommendations, or use your current GPS location.",
       "selectFieldOptional": "Select a Field (Optional)",
       "noFieldsMapped": "No fields mapped yet",
-      "mapFieldsHelp": "Map your fields in Field Mapping for better recommendations",
+      "mapFieldsHelp":
+          "Map your fields in Field Mapping for better recommendations",
       "useCurrentGps": "Use Current GPS Location",
-      "currentLocationRecommendations": "Get recommendations based on your current location",
+      "currentLocationRecommendations":
+          "Get recommendations based on your current location",
       "getAiRecommendations": "Get AI Recommendations",
       "hectaresAbbrev": "{n} ha",
       "recommendationsFor": "Recommendations for: {field}",
       "addPhotoDiagnosis": "Add Photo for Diagnosis",
-      "closeupPhotoGuidance": "Take a close-up photo of the affected plant part",
+      "closeupPhotoGuidance":
+          "Take a close-up photo of the affected plant part",
       "aiCropDoctorTitle": "Dr. Gebere - AI Crop Doctor",
       "tipsBetterResults": "Tips for Better Results",
       "gotIt": "Got it!",
@@ -780,7 +842,8 @@ class AppLocalizations {
       "currentLocation": "Current Location",
       "fetchingLocation": "Fetching location...",
       "altitudeMeters": "Altitude: {n} m",
-      "mapFieldGuidance": "Walk around your field boundaries and mark corner points to calculate the exact area",
+      "mapFieldGuidance":
+          "Walk around your field boundaries and mark corner points to calculate the exact area",
       "startMapping": "Start Mapping",
       "fieldDetails": "Field Details",
       "boundaryPoints": "Boundary Points",
@@ -874,7 +937,8 @@ class AppLocalizations {
       'enterValidEmail': 'වලංගු ඊමේල් ලිපිනයක් ඇතුළත් කරන්න.',
       'tooManyAttempts': 'උත්සාහයන් වැඩිය. පසුව නැවත උත්සාහ කරන්න.',
       'unableToLogIn': 'පිවිසිය නොහැක. නැවත උත්සාහ කරන්න.',
-      'unableToLogInConnection': 'පිවිසිය නොහැක. ඔබගේ සම්බන්ධතාව පරීක්ෂා කර නැවත උත්සාහ කරන්න.',
+      'unableToLogInConnection':
+          'පිවිසිය නොහැක. ඔබගේ සම්බන්ධතාව පරීක්ෂා කර නැවත උත්සාහ කරන්න.',
       'firstNameRequired': 'මුල් නම ඇතුළත් කිරීම අවශ්‍යයි',
       'lastNameRequired': 'අවසන් නම ඇතුළත් කිරීම අවශ්‍යයි',
       'validPhoneRequired': 'වලංගු දුරකථන අංකයක් ඇතුළත් කරන්න',
@@ -1015,9 +1079,12 @@ class AppLocalizations {
       'cropDeleted': 'බෝගය සාර්ථකව මකා ඇත!',
       'failedDeleteCrop': 'බෝගය මැකීම අසාර්ථකයි: {error}',
       'deleteCropTitle': 'බෝගය මකන්න',
-      'confirmDeleteCrop': '"{crop}" බෝගය මැකීමට ඔබට විශ්වාසද? මෙම ක්‍රියාව ආපසු හැරවිය නොහැක.',
-      'addSriLankanPhone': 'පළමුව පැතිකඩ සංස්කරණයේදී ශ්‍රී ලාංකික ජංගම දුරකථන අංකයක් එක් කරන්න.',
-      'verificationCodeSent': 'ඔබගේ ජංගම දුරකථනයට එවූ තහවුරු කිරීමේ කේතය ඇතුළත් කරන්න.',
+      'confirmDeleteCrop':
+          '"{crop}" බෝගය මැකීමට ඔබට විශ්වාසද? මෙම ක්‍රියාව ආපසු හැරවිය නොහැක.',
+      'addSriLankanPhone':
+          'පළමුව පැතිකඩ සංස්කරණයේදී ශ්‍රී ලාංකික ජංගම දුරකථන අංකයක් එක් කරන්න.',
+      'verificationCodeSent':
+          'ඔබගේ ජංගම දුරකථනයට එවූ තහවුරු කිරීමේ කේතය ඇතුළත් කරන්න.',
       'sixDigitCode': 'ඉලක්කම් හයක තහවුරු කිරීමේ කේතය',
       'verify': 'තහවුරු කරන්න',
       'verifying': 'තහවුරු කරමින්…',
@@ -1232,7 +1299,8 @@ class AppLocalizations {
       'farmingTips': 'ගොවිතැන් උපදෙස්',
       'skip': 'මඟ හරින්න',
       'profileSetupFailed': 'පැතිකඩ සැකසීම අසාර්ථක විය.',
-      'joinGreenPlan': 'GreenPlan සමඟ එක්ව ඔබේ වගා සමය සැලසුම් කිරීම පහසු කරගන්න.',
+      'joinGreenPlan':
+          'GreenPlan සමඟ එක්ව ඔබේ වගා සමය සැලසුම් කිරීම පහසු කරගන්න.',
       'mapYourField': 'ඔබේ කෙත සිතියම්ගත කරන්න',
       'saveField': 'කෙත සුරකින්න',
       'yieldPrediction': 'අස්වැන්න පුරෝකථනය',
@@ -1241,30 +1309,41 @@ class AppLocalizations {
       'emailLabel': 'විද්‍යුත් තැපෑල',
       'phoneLabel': 'දුරකථනය',
       'countryLabel': 'රට',
-      'profileSetupRequiredToEdit': 'සංස්කරණය කිරීමට පෙර පුද්ගලික පැතිකඩ සකසා තිබිය යුතුය.',
-      'profileSaveError': 'ඔබේ පැතිකඩ සුරැකීමට නොහැකි විය. සම්බන්ධතාව පරීක්ෂා කර නැවත උත්සාහ කරන්න.',
+      'profileSetupRequiredToEdit':
+          'සංස්කරණය කිරීමට පෙර පුද්ගලික පැතිකඩ සකසා තිබිය යුතුය.',
+      'profileSaveError':
+          'ඔබේ පැතිකඩ සුරැකීමට නොහැකි විය. සම්බන්ධතාව පරීක්ෂා කර නැවත උත්සාහ කරන්න.',
       'innovateAgriculture': 'අපගේ කෘෂිකර්මාන්තය නවීකරණය කරමු!',
-      'modernFarmingDescription': 'නවීන ගොවිතැන් ක්‍රම භාවිත කර ඵලදායිතාව වැඩි කරගන්න.',
+      'modernFarmingDescription':
+          'නවීන ගොවිතැන් ක්‍රම භාවිත කර ඵලදායිතාව වැඩි කරගන්න.',
       'continue': 'ඉදිරියට යන්න',
       'detailedInfo': 'විස්තර',
-      'precisionFarmingBenefits': 'වඩා හොඳ අස්වැන්නක් සඳහා නිරවද්‍ය ගොවිතැන, බෝග මාරුව සහ තිරසාර ක්‍රමවල ප්‍රතිලාභ සොයා බලන්න.',
+      'precisionFarmingBenefits':
+          'වඩා හොඳ අස්වැන්නක් සඳහා නිරවද්‍ය ගොවිතැන, බෝග මාරුව සහ තිරසාර ක්‍රමවල ප්‍රතිලාභ සොයා බලන්න.',
       'next': 'ඊළඟ',
       'unableToLoadCrops': 'බෝග පූරණය කළ නොහැක',
       'checkConnectionRetry': 'ඔබේ සම්බන්ධතාව පරීක්ෂා කර නැවත උත්සාහ කරන්න.',
       'createFirstCropPlan': 'ඔබේ පළමු වගා සැලැස්ම සාදමින් ආරම්භ කරන්න',
       'onboardingCropPlanning': 'බුද්ධිමත් බෝග සැලසුම්කරණය',
-      'onboardingCropPlanningDesc': 'ඔබේ ස්ථානය, පස සහ කාලගුණය අනුව AI මඟින් බෝග නිර්දේශ ලබාගන්න.',
+      'onboardingCropPlanningDesc':
+          'ඔබේ ස්ථානය, පස සහ කාලගුණය අනුව AI මඟින් බෝග නිර්දේශ ලබාගන්න.',
       'onboardingDiseaseDetection': 'රෝග හඳුනාගැනීම',
-      'onboardingDiseaseDetectionDesc': 'ඔබේ බෝගයේ ඡායාරූපයක් ගෙන රෝග සහ ප්‍රතිකාර නිර්දේශ ක්ෂණිකව හඳුනාගන්න.',
+      'onboardingDiseaseDetectionDesc':
+          'ඔබේ බෝගයේ ඡායාරූපයක් ගෙන රෝග සහ ප්‍රතිකාර නිර්දේශ ක්ෂණිකව හඳුනාගන්න.',
       'onboardingMarketPrices': 'වෙළඳපොළ මිල',
-      'onboardingMarketPricesDesc': 'තේෆ්, තිරිඟු, කෝපි ඇතුළු බෝගවල වත්මන් මිල දැනගෙන විකිණීමට සුදුසු කාලය තීරණය කරන්න.',
+      'onboardingMarketPricesDesc':
+          'තේෆ්, තිරිඟු, කෝපි ඇතුළු බෝගවල වත්මන් මිල දැනගෙන විකිණීමට සුදුසු කාලය තීරණය කරන්න.',
       'onboardingWeatherAlerts': 'කාලගුණ අනතුරු ඇඟවීම්',
-      'onboardingWeatherAlertsDesc': 'කාලගුණ අනාවැකි සහ ගොවිතැන් උපදෙස් ලබාගෙන අයහපත් කාලගුණයෙන් බෝග ආරක්ෂා කරන්න.',
+      'onboardingWeatherAlertsDesc':
+          'කාලගුණ අනාවැකි සහ ගොවිතැන් උපදෙස් ලබාගෙන අයහපත් කාලගුණයෙන් බෝග ආරක්ෂා කරන්න.',
       'onboardingWorksOffline': 'අන්තර්ජාලය නොමැතිව ක්‍රියා කරයි',
-      'onboardingWorksOfflineDesc': 'අන්තර්ජාලය නොමැතිවත් ගොවිපළ දත්ත භාවිත කර සම්බන්ධ වූ විට ස්වයංක්‍රීයව සමමුහුර්ත කරන්න.',
+      'onboardingWorksOfflineDesc':
+          'අන්තර්ජාලය නොමැතිවත් ගොවිපළ දත්ත භාවිත කර සම්බන්ධ වූ විට ස්වයංක්‍රීයව සමමුහුර්ත කරන්න.',
       'appVersionSubtitle': 'Smart Gebere v2.0.0',
-      'registrationProfileIncomplete': 'ඔබේ ගිණුම සාදන ලදී, නමුත් පැතිකඩ සැකසීම අවසන් කළ නොහැකි විය.',
-      'retryProfileSetupMessage': 'පැතිකඩ සැකසීම අවසන් කළ නොහැකි විය. සම්බන්ධතාව පරීක්ෂා කර නැවත උත්සාහ කරන්න.',
+      'registrationProfileIncomplete':
+          'ඔබේ ගිණුම සාදන ලදී, නමුත් පැතිකඩ සැකසීම අවසන් කළ නොහැකි විය.',
+      'retryProfileSetupMessage':
+          'පැතිකඩ සැකසීම අවසන් කළ නොහැකි විය. සම්බන්ධතාව පරීක්ෂා කර නැවත උත්සාහ කරන්න.',
       'startFarmingJourney': 'ඔබේ ගොවිතැන් ගමන ආරම්භ කරන්න',
       'trackCropProgress': 'ඔබේ බෝග වර්ධනය නිරීක්ෂණය කරන්න',
       'upcomingFarmingActivities': 'ඉදිරි ගොවිතැන් කටයුතු',
@@ -1305,7 +1384,8 @@ class AppLocalizations {
       'hectaresAbbrev': 'හෙක්ටයාර',
       'recommendationsFor': 'නිර්දේශ සඳහා',
       'addPhotoDiagnosis': 'රෝග විනිශ්චය සඳහා ඡායාරූපයක් එක් කරන්න',
-      'closeupPhotoGuidance': 'රෝග විනිශ්චය සඳහා පැළ කොළවල ඡායාරූපයක් ලබා දීමෙන් වඩා හොඳ ප්‍රතිඵල ලබා ගත හැක.',
+      'closeupPhotoGuidance':
+          'රෝග විනිශ්චය සඳහා පැළ කොළවල ඡායාරූපයක් ලබා දීමෙන් වඩා හොඳ ප්‍රතිඵල ලබා ගත හැක.',
       'aiCropDoctorTitle': 'AI බෝග වෛද්‍යවරයා',
       'tipsBetterResults': 'වැඩි හොඳ ප්‍රතිඵල සඳහා උපදෙස්',
       'gotIt': 'මම තේරුම් ගත්තා',
@@ -1324,21 +1404,28 @@ class AppLocalizations {
       'quality': 'ගුණාත්මකභාවය',
       'optimalHarvest': 'උපරිම අස්වැන්න',
       'predictionHistory': 'පුරෝකථන ඉතිහාසය',
-      'pastPredictionsEmpty': 'පෙර පුරෝකථන ඉතිහාසය හිස්ව ඇත. ඔබේ වගා සැලැස්ම සඳහා පුරෝකථන ලබා ගැනීමට පළමු වගා සැලැස්ම සකසන්න.',
+      'pastPredictionsEmpty':
+          'පෙර පුරෝකථන ඉතිහාසය හිස්ව ඇත. ඔබේ වගා සැලැස්ම සඳහා පුරෝකථන ලබා ගැනීමට පළමු වගා සැලැස්ම සකසන්න.',
       'customizeExperience': 'අත්දැකීම් අභිරුචිකරණය කරන්න',
       'active': 'සක්‍රීය',
-      'cropPriceHistory':'බෝග මිල ඉතිහාසය',
+      'cropPriceHistory': 'බෝග මිල ඉතිහාසය',
       'quickActionsHeading': 'ඔබේ වගා සැලැස්ම සඳහා ක්ෂණික ක්‍රියා',
-      'tipPhotoCloseup': 'රෝග විනිශ්චය සඳහා පැළ කොළවල ඡායාරූපයක් ලබා දීමෙන් වඩා හොඳ ප්‍රතිඵල ලබා ගත හැක',
-      'tipMentionLocationWeather': 'ඔබේ වගා ස්ථානය සහ කාලගුණ තත්ත්වය සඳහන් කිරීමෙන් වඩා හොඳ ප්‍රතිඵල ලබා ගත හැක',
-      'tipProblemStarted': 'ඔබේ වගා ගැටලුව ආරම්භ වූ විට සහ එය කෙතරම් කාලයක් පැවතිද සඳහන් කිරීමෙන් වඩා හොඳ ප්‍රතිඵල ලබා ගත හැක',
-      'tipCropStage': 'ඔබේ වගා අදියර සඳහන් කිරීමෙන් වඩා හොඳ ප්‍රතිඵල ලබා ගත හැක',
-      'tipTreatmentsTried': 'ඔබේ වගා ගැටලුව සඳහා ඔබ විසින් උත්සාහ කළ ප්‍රතිකාර සඳහන් කිරීමෙන් වඩා හොඳ ප්‍රතිඵල ලබා ගත හැක',
-      'tipWidespread': 'ගැටලුව බොහෝ තැන්වල පැතිරී ඇත්ද, එක් ස්ථානයකට පමණක් සීමා වී ඇත්ද යන්න සඳහන් කරන්න',
+      'tipPhotoCloseup':
+          'රෝග විනිශ්චය සඳහා පැළ කොළවල ඡායාරූපයක් ලබා දීමෙන් වඩා හොඳ ප්‍රතිඵල ලබා ගත හැක',
+      'tipMentionLocationWeather':
+          'ඔබේ වගා ස්ථානය සහ කාලගුණ තත්ත්වය සඳහන් කිරීමෙන් වඩා හොඳ ප්‍රතිඵල ලබා ගත හැක',
+      'tipProblemStarted':
+          'ඔබේ වගා ගැටලුව ආරම්භ වූ විට සහ එය කෙතරම් කාලයක් පැවතිද සඳහන් කිරීමෙන් වඩා හොඳ ප්‍රතිඵල ලබා ගත හැක',
+      'tipCropStage':
+          'ඔබේ වගා අදියර සඳහන් කිරීමෙන් වඩා හොඳ ප්‍රතිඵල ලබා ගත හැක',
+      'tipTreatmentsTried':
+          'ඔබේ වගා ගැටලුව සඳහා ඔබ විසින් උත්සාහ කළ ප්‍රතිකාර සඳහන් කිරීමෙන් වඩා හොඳ ප්‍රතිඵල ලබා ගත හැක',
+      'tipWidespread':
+          'ගැටලුව බොහෝ තැන්වල පැතිරී ඇත්ද, එක් ස්ථානයකට පමණක් සීමා වී ඇත්ද යන්න සඳහන් කරන්න',
       'unnamedField': 'නම නොදත් ක්ෂේත්‍රය',
       'pointsCount': 'ලකුණු ගණන',
       'areaHectares': 'ප්‍රදේශය (හෙක්ටයාර)',
-      'areaAcres':'වපසරිය (අක්කර)',
+      'areaAcres': 'වපසරිය (අක්කර)',
       'sellRecommendationFor': 'සඳහා මිල නිර්දේශ',
       'predictTab': 'පුරෝකථන',
       'analyticsTab': 'විශ්ලේෂණය',
@@ -1604,29 +1691,37 @@ class AppLocalizations {
       'modernFarmingDescription': 'ዘመናዊ የእርሻ ዘዴዎችን በመጠቀም ምርታማነትን ያሻሽሉ።',
       'continue': 'ቀጥል',
       'detailedInfo': 'ዝርዝር መረጃ',
-      'precisionFarmingBenefits': 'ለተሻለ ምርት የትክክለኛ እርሻ፣ የሰብል ሽክርክር እና ዘላቂ አሰራሮች ጥቅሞችን ይወቁ።',
+      'precisionFarmingBenefits':
+          'ለተሻለ ምርት የትክክለኛ እርሻ፣ የሰብል ሽክርክር እና ዘላቂ አሰራሮች ጥቅሞችን ይወቁ።',
       'next': 'ቀጣይ',
       'unableToLoadCrops': 'ሰብሎችን መጫን አልተቻለም',
       'checkConnectionRetry': 'ግንኙነትዎን ያረጋግጡና እንደገና ይሞክሩ።',
       'createFirstCropPlan': 'የመጀመሪያ የሰብል እቅድዎን በመፍጠር ይጀምሩ',
       'onboardingCropPlanning': 'ብልጥ የሰብል እቅድ ማውጣት',
-      'onboardingCropPlanningDesc': 'በአካባቢዎ፣ በአፈር አይነት እና በአየር ሁኔታ ላይ የተመሰረቱ የAI የሰብል ምክሮችን ያግኙ።',
+      'onboardingCropPlanningDesc':
+          'በአካባቢዎ፣ በአፈር አይነት እና በአየር ሁኔታ ላይ የተመሰረቱ የAI የሰብል ምክሮችን ያግኙ።',
       'onboardingDiseaseDetection': 'የበሽታ መለየት',
-      'onboardingDiseaseDetectionDesc': 'የሰብሎችዎን ፎቶ በማንሳት በሽታዎችንና የሕክምና ምክሮችን ወዲያውኑ ይለዩ።',
+      'onboardingDiseaseDetectionDesc':
+          'የሰብሎችዎን ፎቶ በማንሳት በሽታዎችንና የሕክምና ምክሮችን ወዲያውኑ ይለዩ።',
       'onboardingMarketPrices': 'የገበያ ዋጋዎች',
-      'onboardingMarketPricesDesc': 'የጤፍ፣ የስንዴ፣ የቡና እና የሌሎች ሰብሎችን ዋጋ ይከታተሉ። ለመሸጥ ተስማሚውን ጊዜ ይወቁ።',
+      'onboardingMarketPricesDesc':
+          'የጤፍ፣ የስንዴ፣ የቡና እና የሌሎች ሰብሎችን ዋጋ ይከታተሉ። ለመሸጥ ተስማሚውን ጊዜ ይወቁ።',
       'onboardingWeatherAlerts': 'የአየር ሁኔታ ማስጠንቀቂያዎች',
-      'onboardingWeatherAlertsDesc': 'የአየር ሁኔታ ትንበያና የእርሻ ምክር ያግኙ። ሰብሎችዎን ከአደገኛ የአየር ሁኔታ ይጠብቁ።',
+      'onboardingWeatherAlertsDesc':
+          'የአየር ሁኔታ ትንበያና የእርሻ ምክር ያግኙ። ሰብሎችዎን ከአደገኛ የአየር ሁኔታ ይጠብቁ።',
       'onboardingWorksOffline': 'ያለ ኢንተርኔት ይሰራል',
-      'onboardingWorksOfflineDesc': 'ያለ ኢንተርኔትም የእርሻ ውሂብዎን ይጠቀሙ። ግንኙነት ሲኖር በራስ-ሰር ያመሳስሉ።',
+      'onboardingWorksOfflineDesc':
+          'ያለ ኢንተርኔትም የእርሻ ውሂብዎን ይጠቀሙ። ግንኙነት ሲኖር በራስ-ሰር ያመሳስሉ።',
       'locationServices': 'የአካባቢ አገልግሎቶች',
       'allowLocationAccess': 'አካባቢዎን እንዲጠቀም ፍቀድ',
       'helpImproveApp': 'መተግበሪያውን ለማሻሻል ይርዱ',
       'readPrivacyPolicy': 'የግላዊነት ፖሊሲያችንን ያንብቡ',
       'readTerms': 'ውሎቻችንን ያንብቡ',
       'appVersionSubtitle': 'Smart Gebere v2.0.0',
-      'registrationProfileIncomplete': 'መለያዎ ተፈጥሯል፣ ግን የመገለጫ ማዋቀር ማጠናቀቅ አልተቻለም።',
-      'retryProfileSetupMessage': 'የመገለጫ ማዋቀር ማጠናቀቅ አልተቻለም። ግንኙነትዎን ያረጋግጡና እንደገና ይሞክሩ።',
+      'registrationProfileIncomplete':
+          'መለያዎ ተፈጥሯል፣ ግን የመገለጫ ማዋቀር ማጠናቀቅ አልተቻለም።',
+      'retryProfileSetupMessage':
+          'የመገለጫ ማዋቀር ማጠናቀቅ አልተቻለም። ግንኙነትዎን ያረጋግጡና እንደገና ይሞክሩ።',
       'startFarmingJourney': 'የእርሻ ጉዞዎን ይጀምሩ',
       'trackCropProgress': 'የሰብልዎን እድገት ይከታተሉ',
       'upcomingFarmingActivities': 'የሚመጡ የእርሻ ተግባራት',
@@ -1657,7 +1752,8 @@ class AppLocalizations {
       "processingRequest": "????? ????? ??...",
       "getCropRecommendations": "???? ????? ???",
       "poweredByAiGps": "?AI ?? GPS ??????",
-      "selectMappedFieldHelp": "???? ????? ???? ????? ??? ????? ??? ???? ??? ????? GPS ?? ?????",
+      "selectMappedFieldHelp":
+          "???? ????? ???? ????? ??? ????? ??? ???? ??? ????? GPS ?? ?????",
       "selectFieldOptional": "??? ???? (????)",
       "noFieldsMapped": "????? ??? ??? ??? ???????",
       "mapFieldsHelp": "???? ???? ???? ??? ??? ??? ?????? ????",
@@ -1675,7 +1771,8 @@ class AppLocalizations {
       "currentLocation": "???? ??",
       "fetchingLocation": "??? ????? ??...",
       "altitudeMeters": "???? {n} ???",
-      "mapFieldGuidance": "????? ???? ????? ????? ???? ??? ?????? ????? ????? ??????",
+      "mapFieldGuidance":
+          "????? ???? ????? ????? ???? ??? ?????? ????? ????? ??????",
       "startMapping": "??? ???? ???",
       "fieldDetails": "???? ?????",
       "boundaryPoints": "????? ????",
@@ -1781,7 +1878,8 @@ class AppLocalizations {
       "forgotPassword": "???? ?? ???",
       "getHelpWithApp": "?? ??????? ??? ???",
       "getStarted": "????",
-      "greenPlanDescription": "GreenPlan ?????? ????? ??????? ???? ???? ?????? ?? ???? ?????? ??????",
+      "greenPlanDescription":
+          "GreenPlan ?????? ????? ??????? ???? ???? ?????? ?? ???? ?????? ??????",
       "hectares": "????",
       "helpImproveAiAccuracy": "?AI ???????? ????? ????",
       "helpSupport": "??? ?? ???",
@@ -2107,7 +2205,8 @@ class AppLocalizations {
       'farmingTips': 'Gorsa Qonnaa',
       'skip': 'Darbii',
       'profileSetupFailed': 'Qindaa’inni piroofaayilii hin milkoofne.',
-      'joinGreenPlan': 'GreenPlan makami, yeroo oomisha kee salphaatti karoorfadhu.',
+      'joinGreenPlan':
+          'GreenPlan makami, yeroo oomisha kee salphaatti karoorfadhu.',
       'mapYourField': 'Lafa kee kaartaa irratti kaa’i',
       'saveField': 'Lafa Olkaa’i',
       'yieldPrediction': 'Tilmaama Oomishaa',
@@ -2124,35 +2223,46 @@ class AppLocalizations {
       'firstNameRequired': 'Maqaan duraa barbaachisaadha',
       'lastNameRequired': 'Maqaan akaakayyuu barbaachisaadha',
       'validPhoneRequired': 'Lakkoofsa bilbilaa sirrii galchi',
-      'profileSetupRequiredToEdit': 'Osoo hin gulaalin dura piroofaayilii dhuunfaa qopheessuun barbaachisaadha.',
-      'profileSaveError': 'Piroofaayilii kee olkaa’uu hin dandeenye. Walqunnamtii kee mirkaneessii irra deebi’i.',
+      'profileSetupRequiredToEdit':
+          'Osoo hin gulaalin dura piroofaayilii dhuunfaa qopheessuun barbaachisaadha.',
+      'profileSaveError':
+          'Piroofaayilii kee olkaa’uu hin dandeenye. Walqunnamtii kee mirkaneessii irra deebi’i.',
       'innovateAgriculture': 'Qonna keenya haa haaromsinu!',
-      'modernFarmingDescription': 'Mala qonnaa ammayyaa fayyadamuun oomishtummaa fooyyessi.',
+      'modernFarmingDescription':
+          'Mala qonnaa ammayyaa fayyadamuun oomishtummaa fooyyessi.',
       'continue': 'Itti fufi',
       'detailedInfo': 'Odeeffannoo Bal’inaan',
-      'precisionFarmingBenefits': 'Oomisha fooyya’aaf faayidaa qonna sirrii, naannessa midhaanii fi mala itti fufiinsa qabu hubadhu.',
+      'precisionFarmingBenefits':
+          'Oomisha fooyya’aaf faayidaa qonna sirrii, naannessa midhaanii fi mala itti fufiinsa qabu hubadhu.',
       'next': 'Itti Aanu',
       'unableToLoadCrops': 'Midhaan fe’uu hin dandeenye',
       'checkConnectionRetry': 'Walqunnamtii kee mirkaneessii irra deebi’i.',
       'createFirstCropPlan': 'Karoora midhaan kee isa jalqabaa uumuun jalqabi',
       'onboardingCropPlanning': 'Karoora Midhaan Ogummaa Qabu',
-      'onboardingCropPlanningDesc': 'Gorsa midhaanii AI irratti hundaa’e bakka, gosa biyyee fi haala qilleensaa kee irraa argadhu.',
+      'onboardingCropPlanningDesc':
+          'Gorsa midhaanii AI irratti hundaa’e bakka, gosa biyyee fi haala qilleensaa kee irraa argadhu.',
       'onboardingDiseaseDetection': 'Dhukkuba Adda Baasuu',
-      'onboardingDiseaseDetectionDesc': 'Suuraa midhaan kee kaasiitii dhukkubaa fi gorsa yaalaa battalumatti adda baasi.',
+      'onboardingDiseaseDetectionDesc':
+          'Suuraa midhaan kee kaasiitii dhukkubaa fi gorsa yaalaa battalumatti adda baasi.',
       'onboardingMarketPrices': 'Gatii Gabaa',
-      'onboardingMarketPricesDesc': 'Gatii gabaa Teff, Qamadii, Buna fi kanneen biroo hordofi. Yeroo gurguruuf gaarii ta’e beeki.',
+      'onboardingMarketPricesDesc':
+          'Gatii gabaa Teff, Qamadii, Buna fi kanneen biroo hordofi. Yeroo gurguruuf gaarii ta’e beeki.',
       'onboardingWeatherAlerts': 'Akeekkachiisa Haala Qilleensaa',
-      'onboardingWeatherAlertsDesc': 'Tilmaama qilleensaa fi gorsa qonnaa argadhu. Midhaan kee haala qilleensaa hamaa irraa eegi.',
+      'onboardingWeatherAlertsDesc':
+          'Tilmaama qilleensaa fi gorsa qonnaa argadhu. Midhaan kee haala qilleensaa hamaa irraa eegi.',
       'onboardingWorksOffline': 'Intarneetii malee ni hojjeta',
-      'onboardingWorksOfflineDesc': 'Intarneetii malee odeeffannoo qonnaa kee fayyadami. Yeroo walqabatu ofumaan walsimsiisi.',
+      'onboardingWorksOfflineDesc':
+          'Intarneetii malee odeeffannoo qonnaa kee fayyadami. Yeroo walqabatu ofumaan walsimsiisi.',
       'locationServices': 'Tajaajila Bakka',
       'allowLocationAccess': 'Bakka kee akka fayyadamu hayyami',
       'helpImproveApp': 'Appicha fooyyessuuf gargaari',
       'readPrivacyPolicy': 'Imaammata iccitii keenya dubbisi',
       'readTerms': 'Ulaagaalee keenya dubbisi',
       'appVersionSubtitle': 'Smart Gebere v2.0.0',
-      'registrationProfileIncomplete': 'Herregni kee uumameera, garuu qophii piroofaayilii xumuruun hin danda’amne.',
-      'retryProfileSetupMessage': 'Qophii piroofaayilii xumuruun hin danda’amne. Walqunnamtii kee mirkaneessii irra deebi’i.',
+      'registrationProfileIncomplete':
+          'Herregni kee uumameera, garuu qophii piroofaayilii xumuruun hin danda’amne.',
+      'retryProfileSetupMessage':
+          'Qophii piroofaayilii xumuruun hin danda’amne. Walqunnamtii kee mirkaneessii irra deebi’i.',
       'startFarmingJourney': 'Imala qonnaa kee jalqabi',
       'trackCropProgress': 'Guddina midhaan kee hordofi',
       'upcomingFarmingActivities': 'Hojiiwwan qonnaa dhufan',
@@ -2183,12 +2293,15 @@ class AppLocalizations {
       "processingRequest": "Gaaffii kee hojjechaa jirra...",
       "getCropRecommendations": "Gorsa Midhaanii Argadhu",
       "poweredByAiGps": "AI fi GPS?n kan hojjetu",
-      "selectMappedFieldHelp": "Gorsa sirrii argachuuf lafa kaartaa irratti galmaa?e filadhu, yookaan bakka GPS ammaa fayyadami.",
+      "selectMappedFieldHelp":
+          "Gorsa sirrii argachuuf lafa kaartaa irratti galmaa?e filadhu, yookaan bakka GPS ammaa fayyadami.",
       "selectFieldOptional": "Lafa Filadhu (Filannoo)",
       "noFieldsMapped": "Ammaaf lafti kaartaa irratti hin galmoofne",
-      "mapFieldsHelp": "Gorsa fooyya?aaf kaartaa Lafa irratti lafa kee galmeessi",
+      "mapFieldsHelp":
+          "Gorsa fooyya?aaf kaartaa Lafa irratti lafa kee galmeessi",
       "useCurrentGps": "Bakka GPS Ammaa Fayyadami",
-      "currentLocationRecommendations": "Bakka kee ammaa irratti hundaa?uun gorsa argadhu",
+      "currentLocationRecommendations":
+          "Bakka kee ammaa irratti hundaa?uun gorsa argadhu",
       "getAiRecommendations": "Gorsa AI Argadhu",
       "hectaresAbbrev": "hektaara {n}",
       "recommendationsFor": "Gorsa: {field}",
@@ -2201,13 +2314,15 @@ class AppLocalizations {
       "currentLocation": "Bakka Ammaa",
       "fetchingLocation": "Bakka argachaa jira...",
       "altitudeMeters": "Olka?iinsa: meetira {n}",
-      "mapFieldGuidance": "Bal?ina sirrii shallaguuf daangaa lafa kee naanna?iitii golee irratti mallattoo kaa?i",
+      "mapFieldGuidance":
+          "Bal?ina sirrii shallaguuf daangaa lafa kee naanna?iitii golee irratti mallattoo kaa?i",
       "startMapping": "Kaartaa Jalqabi",
       "fieldDetails": "Bal?ina Lafa",
       "boundaryPoints": "Qabxiilee Daangaa",
       "pointNumber": "Qabxii {n}",
       "addPoint": "Qabxii Dabaladhu",
-      "noCropPlanPrediction": "Midhaan hin argamne. Jalqaba karoora midhaanii uumi.",
+      "noCropPlanPrediction":
+          "Midhaan hin argamne. Jalqaba karoora midhaanii uumi.",
       "predictionConfidence": "Amanamummaa Tilmaamaa",
       "quality": "Qulqullina",
       "optimalHarvest": "Yeroo Sassaabbii Gaarii",
@@ -2224,7 +2339,8 @@ class AppLocalizations {
       "tipProblemStarted": "Rakkoon yoom akka jalqabe himi",
       "tipCropStage": "Gosa midhaanii fi sadarkaa guddinaa ibsi",
       "tipTreatmentsTried": "Yaaliiwwan hanga ammaatti goote tarreessi",
-      "tipWidespread": "Rakkoon bal?inaan moo bakka muraasa qofa akka jiru ibsi",
+      "tipWidespread":
+          "Rakkoon bal?inaan moo bakka muraasa qofa akka jiru ibsi",
       "unnamedField": "Lafa Maqaa Hin Qabne",
       "pointsCount": "Qabxii {n}",
       "areaHectares": "hektaara {n}",
@@ -2244,7 +2360,8 @@ class AppLocalizations {
       "about": "Waa?ee",
       "account": "Herrega",
       "acres": "Ekeraa",
-      "addSriLankanPhone": "Jalqaba gulaallii piroofaayilii keessatti lakkoofsa bilbila Sri Lanka galchi.",
+      "addSriLankanPhone":
+          "Jalqaba gulaallii piroofaayilii keessatti lakkoofsa bilbila Sri Lanka galchi.",
       "addThreePoints": "Lafa uumuuf yoo xiqqaate qabxii 3 dabali",
       "aiAssistant": "Gargaaraa AI",
       "aiHistoryCleared": "Seenaan AI haqame",
@@ -2254,7 +2371,8 @@ class AppLocalizations {
       "appVersion": "Gosa Appii",
       "askAboutCrops": "Waa?ee midhaan kee gaafadhu...",
       "autoSync": "Ofumaan Walsimsiisuu",
-      "automaticallySyncWhenOnline": "Yeroo interneetii jirutti ofumaan walsimsiisi",
+      "automaticallySyncWhenOnline":
+          "Yeroo interneetii jirutti ofumaan walsimsiisi",
       "back": "Duubatti",
       "backToHome": "Gara jalqabaatti deebi?i",
       "bomLayout": "Tarree Meeshaalee fi Qindaa?ina",
@@ -2270,7 +2388,8 @@ class AppLocalizations {
       "clearCacheQuestion": "Kuusaa yeroo qulqulleessi?",
       "comingSoon": "{feature} - Yeroo dhiyootti ni dhufa!",
       "configureAiFeatures": "Amaloota AI qindeessi",
-      "confirmDeleteCrop": "\"{crop}\" haquu barbaaddaa? Kun deebisanii hin jijjiiramu.",
+      "confirmDeleteCrop":
+          "\"{crop}\" haquu barbaaddaa? Kun deebisanii hin jijjiiramu.",
       "confirmSignOut": "Dhugumaan keessaa bahuu barbaaddaa?",
       "createAnAccount": "Herrega Uumi",
       "cropDeleted": "Midhaan milkaa?inaan haqame!",
@@ -2281,7 +2400,8 @@ class AppLocalizations {
       "detailedInformation": "Odeeffannoo Bal?inaan",
       "diseaseScan": "Sakatta?iinsa Dhukkubaa",
       "downloadFarmData": "Odeeffannoo qonnaa kee buusi",
-      "downloadForOfflineUse": "Odeeffannoo interneetii malee fayyadamuuf buusi",
+      "downloadForOfflineUse":
+          "Odeeffannoo interneetii malee fayyadamuuf buusi",
       "editProfile": "Piroofaayilii Gulaali",
       "editProfilePage": "Piroofaayilii Gulaali",
       "emailAddress": "Teessoo Iimeelii",
@@ -2307,21 +2427,24 @@ class AppLocalizations {
       "forgotPassword": "Jecha darbii irraanfattee?",
       "getHelpWithApp": "Waa?ee appichaaf gargaarsa argadhu",
       "getStarted": "Jalqabi",
-      "greenPlanDescription": "GreenPlan qonnaan bultoota Sri Lankaaf qophii mana magariisaa, kunuunsa midhaanii fi murtii sassaabbii ni deeggera.",
+      "greenPlanDescription":
+          "GreenPlan qonnaan bultoota Sri Lankaaf qophii mana magariisaa, kunuunsa midhaanii fi murtii sassaabbii ni deeggera.",
       "hectares": "Hektaara",
       "helpImproveAiAccuracy": "Sirrii ta?uu AI fooyyessuuf nu gargaari",
       "helpSupport": "Gargaarsa fi Deeggarsa",
       "hidePassword": "Jecha Darbii Dhoksi",
       "incorrectEmailOrPassword": "Iimeelii yookaan jechi darbii sirrii miti.",
       "inviteFarmers": "Qonnaan bultoota biroo affeeri",
-      "keepAccountPrivate": "Meeshaa waliinii yeroo fayyadamtu odeeffannoo herrega kee icciitii godhi.",
+      "keepAccountPrivate":
+          "Meeshaa waliinii yeroo fayyadamtu odeeffannoo herrega kee icciitii godhi.",
       "landSize": "Bal?ina Lafa",
       "languageDescription": "Afaan appii filadhu",
       "languageForAiResponses": "Afaan deebii AI",
       "languageRegion": "Afaan fi Naannoo",
       "languageSinhala": "Sinhala",
       "leafPhotoGuidance": "Suuraa baala kaasiitii qajeelfama argadhu.",
-      "localGrowerSupport": "Deeggarsa qonnaa qonnaan bultoota naannoo irratti xiyyeeffate.",
+      "localGrowerSupport":
+          "Deeggarsa qonnaa qonnaan bultoota naannoo irratti xiyyeeffate.",
       "localizationSettings": "Qindaa?ina Afaanii",
       "locationPrivacy": "Bakka fi Iccitii",
       "logIn": "Seeni",
@@ -2330,7 +2453,8 @@ class AppLocalizations {
       "makeFirstPrediction": "Tilmaama Jalqabaa Uumi",
       "manageAppData": "Odeeffannoo appii bulchi",
       "manageYourProfile": "Piroofaayilii kee bulchi",
-      "materialsGreenhousePlanning": "Tarree meeshaalee fi karoora mana magariisaa sekondii muraasa keessatti.",
+      "materialsGreenhousePlanning":
+          "Tarree meeshaalee fi karoora mana magariisaa sekondii muraasa keessatti.",
       "measurementUnit": "Safartuu",
       "myCrops": "Midhaan Koo",
       "newConversation": "Haasaa Haaraa",
@@ -2339,20 +2463,26 @@ class AppLocalizations {
       "noCropsToDelete": "Midhaan haquuf hin jiru.",
       "noCropsYet": "Ammaaf midhaan hin jiru",
       "notifications": "Beeksisawwan",
-      "otpSecurityNotice": "Nageenya keetiif koodii kana nama kamiyyuu waliin hin qoodin.",
+      "otpSecurityNotice":
+          "Nageenya keetiif koodii kana nama kamiyyuu waliin hin qoodin.",
       "passwordRequired": "Jechi darbii barbaachisaadha.",
-      "passwordResetConfirmation": "Jecha darbii jijjiiruuf iimeelii siif erginaa?",
+      "passwordResetConfirmation":
+          "Jecha darbii jijjiiruuf iimeelii siif erginaa?",
       "passwordResetEmailSent": "Iimeeliin jecha darbii jijjiiruuf ergame",
       "passwordUpper": "JECHA DARBI",
       "permissionsPreferences": "Hayyama fi Filannoo",
       "phone": "Bilbila",
       "phoneVerified": "Lakkoofsi bilbilaa kee mirkanaa?eera.",
-      "planGrowHarvest": "Ofitti amanamummaadhaan karoorsi, biqilchi, sassaabi ??",
+      "planGrowHarvest":
+          "Ofitti amanamummaadhaan karoorsi, biqilchi, sassaabi ??",
       "pleaseLoginFirst": "Maaloo jalqaba seeni",
       "pointAdded": "Qabxiin {point} dabalame",
-      "profileLoadFailed": "Piroofaayilii kee fe?uun hin danda?amne. Irra deebi?i.",
-      "profileSaveFailed": "Piroofaayilii kee olkaa?uun hin danda?amne. Walqunnamtii kee mirkaneessii irra deebi?i.",
-      "profileSetupRequired": "Osoo hin gulaalin dura piroofaayilii dhuunfaa qopheessuun barbaachisaadha.",
+      "profileLoadFailed":
+          "Piroofaayilii kee fe?uun hin danda?amne. Irra deebi?i.",
+      "profileSaveFailed":
+          "Piroofaayilii kee olkaa?uun hin danda?amne. Walqunnamtii kee mirkaneessii irra deebi?i.",
+      "profileSetupRequired":
+          "Osoo hin gulaalin dura piroofaayilii dhuunfaa qopheessuun barbaachisaadha.",
       "pushNotifications": "Beeksisa Dhiibbaa",
       "rateApp": "Appicha Madaali",
       "receiveTaskReminders": "Yaadachiisa hojii argadhu",
@@ -2371,8 +2501,10 @@ class AppLocalizations {
       "selectCrop": "Midhaan Filadhu",
       "sendEmail": "Iimeelii Ergi",
       "sendLink": "Geessituu Ergi",
-      "sendPasswordResetConfirmation": "Jecha darbii jijjiiruuf iimeelii siif erginaa?",
-      "setDailyReminderTime": "Yeroo yaadachiisa guyyaa guyyaa argattu qindeessi",
+      "sendPasswordResetConfirmation":
+          "Jecha darbii jijjiiruuf iimeelii siif erginaa?",
+      "setDailyReminderTime":
+          "Yeroo yaadachiisa guyyaa guyyaa argattu qindeessi",
       "shareApp": "Appicha Qoodi",
       "shareFeedback": "Yaada kee qoodi",
       "showPassword": "Jecha Darbii Agarsiisi",
@@ -2384,11 +2516,14 @@ class AppLocalizations {
       "tooManyAttempts": "Yeroo baay?ee yaalte. Booda irra deebi?i.",
       "tryAgain": "Irra Deebi?i",
       "unableToLogIn": "Seenuun hin danda?amne. Irra deebi?i.",
-      "unableToLogInConnection": "Seenuun hin danda?amne. Walqunnamtii kee mirkaneessii irra deebi?i.",
-      "unableToSendResetEmail": "Iimeelii jecha darbii haaromsu erguun hin danda?amne.",
+      "unableToLogInConnection":
+          "Seenuun hin danda?amne. Walqunnamtii kee mirkaneessii irra deebi?i.",
+      "unableToSendResetEmail":
+          "Iimeelii jecha darbii haaromsu erguun hin danda?amne.",
       "updatePersonalInformation": "Odeeffannoo dhuunfaa kee haaromsi",
       "updateSecurityCredentials": "Ragaa nageenyaa kee haaromsi",
-      "verificationCodeSent": "Koodii mirkaneessaa lakkoofsa bilbila keetti ergame galchi.",
+      "verificationCodeSent":
+          "Koodii mirkaneessaa lakkoofsa bilbila keetti ergame galchi.",
       "verify": "Mirkaneessi",
       "verifyYourPhone": "Bilbila kee mirkaneessi",
       "verifying": "Mirkaneessaa jira?",
@@ -2396,8 +2531,145 @@ class AppLocalizations {
       "views": "Ilaalcha {count}",
       "watchVideoGuide": "Qajeelfama Viidiyoo Ilaali",
       "weatherAlertsSetting": "Akeekkachiisa Haala Qilleensaa",
-      "weatherChangesNotification": "Waa?ee jijjiirama haala qilleensaa beeksisa argadhu",
+      "weatherChangesNotification":
+          "Waa?ee jijjiirama haala qilleensaa beeksisa argadhu",
       "yourGreenhouseCompanion": "Hiriyaa mana magariisaa kee",
+    },
+    'ta': {
+      'appName': 'GreenPlan',
+      'logout': 'வெளியேறு',
+      'settings': 'அமைப்புகள்',
+      'confirmLogoutTitle': 'வெளியேறுவதை உறுதிப்படுத்து',
+      'confirmLogoutBody': 'நிச்சயமாக வெளியேற விரும்புகிறீர்களா?',
+      'cancel': 'ரத்து செய்',
+      'createTask': 'பணியை உருவாக்கு',
+      'createdTasks': 'உருவாக்கப்பட்ட பணிகள்',
+      'expectedEvents': 'எதிர்பார்க்கப்படும் நிகழ்வுகள்',
+      'welcomeToApp': 'GreenPlan-க்கு வரவேற்கிறோம்',
+      'tagline': 'இலங்கை விவசாயிகளுக்கான விவசாயத் திட்டமிடல்',
+      'createAccount': 'கணக்கை உருவாக்கு',
+      'firstName': 'முதல் பெயர்',
+      'lastName': 'கடைசி பெயர்',
+      'country': 'நாடு',
+      'phoneNumber': 'தொலைபேசி எண்',
+      'email': 'மின்னஞ்சல்',
+      'password': 'கடவுச்சொல்',
+      'confirmPassword': 'கடவுச்சொல்லை உறுதிப்படுத்து',
+      'signUp': 'பதிவு செய்',
+      'alreadyHaveAccount': 'ஏற்கனவே கணக்கு உள்ளதா?',
+      'login': 'உள்நுழை',
+      'dontHaveAccount': 'கணக்கு இல்லையா?',
+      'language': 'மொழி',
+      'languageEnglish': 'ஆங்கிலம்',
+      'languageAmharic': 'அம்ஹாரிக்',
+      'languageAfanOromo': 'அஃபான் ஓரோமோ',
+      'languageTamil': 'தமிழ்',
+      'save': 'சேமி',
+      'camera': 'கேமரா',
+      'detect': 'கண்டறி',
+      'week': 'வாரம்',
+      'days': 'நாட்கள்',
+      'noCropsFound': 'பயிர்கள் எதுவும் இல்லை. பயிர்களைச் சேர்க்கவும்.',
+      'plantingGuide': 'நடவு வழிகாட்டி',
+      'plantIt': 'நடவு செய்',
+      'agree': 'ஏற்கிறேன்',
+      'disagree': 'ஏற்கவில்லை',
+      'ok': 'சரி',
+      'profileSaved': 'சுயவிவரம் வெற்றிகரமாகச் சேமிக்கப்பட்டது!',
+      'farmProfile': 'பண்ணை சுயவிவரம்',
+      'basicInfo': 'அடிப்படை தகவல்',
+      'farmerName': 'விவசாயியின் பெயர்',
+      'location': 'இடம்',
+      'region': 'பகுதி',
+      'zone': 'மண்டலம்',
+      'farmDetails': 'பண்ணை விவரங்கள்',
+      'soilType': 'மண் வகை',
+      'crops': 'பயிர்கள்',
+      'marketPrices': 'சந்தை விலைகள்',
+      'currentPrices': 'தற்போதைய விலைகள்',
+      'weatherAdvisor': 'வானிலை ஆலோசகர்',
+      'currentWeather': 'தற்போதைய வானிலை',
+      'humidity': 'ஈரப்பதம்',
+      'rain': 'மழை',
+      'wind': 'காற்று',
+      'today': 'இன்று',
+      'farmRecords': 'பண்ணை பதிவுகள்',
+      'records': 'பதிவுகள்',
+      'analytics': 'பகுப்பாய்வு',
+      'summary': 'சுருக்கம்',
+      'addRecord': 'பதிவைச் சேர்',
+      'noRecords': 'இதுவரை பதிவுகள் இல்லை',
+      'crop': 'பயிர்',
+      'description': 'விளக்கம்',
+      'amount': 'தொகை',
+      'category': 'வகை',
+      'quantity': 'அளவு',
+      'date': 'தேதி',
+      'notes': 'குறிப்புகள்',
+      'required': 'இந்தப் புலம் அவசியம்',
+      'knowledgeBase': 'அறிவுத் தளம்',
+      'searchArticles': 'கட்டுரைகளைத் தேடு...',
+      'all': 'அனைத்தும்',
+      'noArticlesFound': 'கட்டுரைகள் எதுவும் இல்லை',
+      'privacyPolicy': 'தனியுரிமைக் கொள்கை',
+      'termsOfService': 'சேவை விதிமுறைகள்',
+      'close': 'மூடு',
+      'diseaseDetails': 'நோய் விவரங்கள்',
+      'confidence': 'நம்பகத்தன்மை',
+      'healthy': 'ஆரோக்கியமானது',
+      'diseased': 'நோய் பாதித்தது',
+      'gallery': 'புகைப்படத் தொகுப்பு',
+      'takePhoto': 'புகைப்படம் எடு',
+      'timeline': 'காலவரிசை',
+      'progress': 'முன்னேற்றம்',
+      'overview': 'கண்ணோட்டம்',
+      'upcomingTasks': 'வரவிருக்கும் பணிகள்',
+      'completedTasks': 'முடிக்கப்பட்ட பணிகள்',
+      'pendingTasks': 'நிலுவையிலுள்ள பணிகள்',
+      'startDate': 'தொடக்க தேதி',
+      'endDate': 'முடிவு தேதி',
+      'generatePlan': 'திட்டத்தை உருவாக்கு',
+      'savePlan': 'திட்டத்தைச் சேமி',
+      'planSaved': 'திட்டம் வெற்றிகரமாகச் சேமிக்கப்பட்டது!',
+      'dashboardError': 'ஏதோ தவறு ஏற்பட்டது',
+      'dashboardLoadError': 'டாஷ்போர்டை ஏற்ற முடியவில்லை',
+      'quickActions': 'விரைவு செயல்கள்',
+      'startFarmingJourney': 'உங்கள் விவசாயப் பயணத்தைத் தொடங்குங்கள்',
+      'trackCropProgress': 'பயிர் வளர்ச்சியைக் கண்காணிக்கவும்',
+      'upcomingFarmingActivities': 'வரவிருக்கும் விவசாய நடவடிக்கைகள்',
+      'activeCrops': 'செயலில் உள்ள பயிர்கள்',
+      'totalTasks': 'மொத்த பணிகள்',
+      'weather': 'வானிலை',
+      'retry': 'மீண்டும் முயற்சி செய்',
+      'scanDisease': 'நோயைக் கண்டறி',
+      'prices': 'விலைகள்',
+      'knowledge': 'அறிவு',
+      'aiDoctor': 'AI மருத்துவர்',
+      'yieldPrediction': 'விளைச்சல் கணிப்பு',
+      'fieldMap': 'வயல் வரைபடம்',
+      'noCropsYet': 'இன்னும் பயிர்கள் இல்லை',
+      'signInToViewCropPlans': 'பயிர் திட்டங்களைப் பார்க்க உள்நுழையவும்',
+      'backToHome': 'முகப்புக்குத் திரும்பு',
+      'myCrops': 'எனது பயிர்கள்',
+      'unableToLoadCrops': 'பயிர்களை ஏற்ற முடியவில்லை',
+      'checkConnectionRetry': 'இணைப்பைச் சரிபார்த்து மீண்டும் முயற்சிக்கவும்',
+      'startFirstCropPlan': 'முதல் பயிர் திட்டத்தைத் தொடங்குங்கள்',
+      'cropLabel': 'பயிர்',
+      'farmer': 'விவசாயி',
+      'phoneVerified': 'தொலைபேசி சரிபார்க்கப்பட்டது',
+      'verifyPhone': 'தொலைபேசியைச் சரிபார்க்கவும்',
+      'greetingMorning': 'காலை வணக்கம்',
+      'greetingAfternoon': 'மதிய வணக்கம்',
+      'greetingEvening': 'மாலை வணக்கம்',
+      'home': 'முகப்பு',
+      'cropsNav': 'பயிர்கள்',
+      'add': 'சேர்',
+      'profileNav': 'சுயவிவரம்',
+      'aiCropDoctor': 'AI பயிர் மருத்துவர்',
+      'fieldMapping': 'வயல் வரைபடம்',
+      'aiPoweredGuidance': 'AI மூலம் விவசாய வழிகாட்டுதல்',
+      'detectDisease': 'நோயைக் கண்டறி',
+      'scanPlantLeaves': 'தாவர இலைகளில் நோயைச் சரிபார்க்கவும்',
     },
   };
 }

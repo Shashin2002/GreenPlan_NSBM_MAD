@@ -1,5 +1,3 @@
-import 'package:flutter/foundation.dart';
-
 import 'locale_store_stub.dart'
     if (dart.library.html) 'locale_store_web.dart'
     if (dart.library.io) 'locale_store_io.dart';
@@ -18,7 +16,7 @@ String normalizeLocaleCode(String? code) {
   final c = (code ?? '').trim();
   if (c.isEmpty) return 'en';
   // Only allow our supported language codes.
-  if (c == 'en' || c == 'am' || c == 'om' || c == 'si') return c;
+  if (c == 'en' || c == 'si' || c == 'ta') return c;
   return 'en';
 }
 

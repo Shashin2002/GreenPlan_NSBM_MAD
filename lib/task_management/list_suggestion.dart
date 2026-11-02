@@ -115,7 +115,10 @@ class _CropListPageState extends State<CropListPage> {
           crops = [];
         });
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(AppLocalizations.of(context).text('errorPrefix').replaceFirst('{error}', '$e'))),
+          SnackBar(
+              content: Text(AppLocalizations.of(context)
+                  .text('errorPrefix')
+                  .replaceFirst('{error}', '$e'))),
         );
       }
     } finally {
@@ -195,7 +198,8 @@ class _CropListPageState extends State<CropListPage> {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            AppLocalizations.of(context).text('getCropRecommendations'),
+                            AppLocalizations.of(context)
+                                .text('getCropRecommendations'),
                             style: GoogleFonts.poppins(
                               fontSize: 18,
                               fontWeight: FontWeight.bold,
@@ -272,7 +276,8 @@ class _CropListPageState extends State<CropListPage> {
               ),
             )
           else
-            ...savedFields.map((field) => _buildFieldOption(field, AppLocalizations.of(context))),
+            ...savedFields.map((field) =>
+                _buildFieldOption(field, AppLocalizations.of(context))),
 
           const SizedBox(height: 24),
 
@@ -319,7 +324,8 @@ class _CropListPageState extends State<CropListPage> {
                           ),
                         ),
                         Text(
-                          AppLocalizations.of(context).text('currentLocationRecommendations'),
+                          AppLocalizations.of(context)
+                              .text('currentLocationRecommendations'),
                           style: GoogleFonts.poppins(
                             color: Colors.grey[600],
                             fontSize: 12,
@@ -482,7 +488,8 @@ class _CropListPageState extends State<CropListPage> {
                       const SizedBox(width: 10),
                       Expanded(
                         child: Text(
-                          l10n.text('recommendationsFor').replaceAll('{field}', '${selectedField!['name']}'),
+                          l10n.text('recommendationsFor').replaceAll(
+                              '{field}', '${selectedField!['name']}'),
                           style: GoogleFonts.poppins(
                             fontWeight: FontWeight.w500,
                             color: const Color(0xFF00695C),

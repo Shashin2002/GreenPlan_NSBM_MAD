@@ -53,7 +53,6 @@ class _SettingsPageState extends State<SettingsPage>
   }
 
   Future<void> _loadSettings() async {
-    // Load saved settings from local storage
     final notifications =
         OfflineStorage.getUserPref<bool>('notifications_enabled');
     final darkMode = OfflineStorage.getUserPref<bool>('dark_mode');
@@ -78,16 +77,14 @@ class _SettingsPageState extends State<SettingsPage>
       });
     }
 
-    // Calculate cache size (simplified)
     _calculateCacheSize();
   }
 
   Future<void> _calculateCacheSize() async {
-    // Simplified cache size calculation
     await Future.delayed(const Duration(milliseconds: 300));
     if (mounted) {
       setState(() {
-        _cacheSize = 12.5; // MB - placeholder
+        _cacheSize = 12.5;
       });
     }
   }
@@ -108,7 +105,6 @@ class _SettingsPageState extends State<SettingsPage>
       body: CustomScrollView(
         physics: const BouncingScrollPhysics(),
         slivers: [
-          // Beautiful header
           SliverAppBar(
             expandedHeight: 180,
             floating: false,
@@ -178,8 +174,6 @@ class _SettingsPageState extends State<SettingsPage>
               ),
             ),
           ),
-
-          // Settings content
           SliverToBoxAdapter(
             child: FadeTransition(
               opacity: _fadeAnimation,
@@ -215,7 +209,6 @@ class _SettingsPageState extends State<SettingsPage>
                         onTap: _showChangePasswordDialog,
                       ),
                     ]),
-
                     const SizedBox(height: 24),
 
                     // ═══════════════════════════════════════════════════════
@@ -241,7 +234,8 @@ class _SettingsPageState extends State<SettingsPage>
                               value: 'timad', child: Text(l10n.text('timad'))),
                         ],
                         onChanged: (value) async {
-                          setState(() => _measurementUnit = value!);
+                          if (value == null) return;
+                          setState(() => _measurementUnit = value);
                           await _saveSetting('measurement_unit', value);
                         },
                       ),
@@ -253,18 +247,19 @@ class _SettingsPageState extends State<SettingsPage>
                         value: _temperatureUnit,
                         items: [
                           DropdownMenuItem(
-                              value: 'celsius', child: Text(l10n.text('celsius'))),
+                              value: 'celsius',
+                              child: Text(l10n.text('celsius'))),
                           DropdownMenuItem(
                               value: 'fahrenheit',
                               child: Text(l10n.text('fahrenheit'))),
                         ],
                         onChanged: (value) async {
-                          setState(() => _temperatureUnit = value!);
+                          if (value == null) return;
+                          setState(() => _temperatureUnit = value);
                           await _saveSetting('temperature_unit', value);
                         },
                       ),
                     ]),
-
                     const SizedBox(height: 24),
 
                     // ═══════════════════════════════════════════════════════
@@ -309,7 +304,6 @@ class _SettingsPageState extends State<SettingsPage>
                         ),
                       ],
                     ]),
-
                     const SizedBox(height: 24),
 
                     // ═══════════════════════════════════════════════════════
@@ -366,12 +360,7 @@ class _SettingsPageState extends State<SettingsPage>
                             _showComingSoon(l10n.text('exportDataTitle')),
                       ),
                     ]),
-
                     const SizedBox(height: 24),
-
-                    // ═══════════════════════════════════════════════════════
-                    // Privacy & Security
-                    // ═══════════════════════════════════════════════════════
                     _buildSectionHeader(
                         '🔒', 'Privacy & Security', 'Data protection'),
                     _buildSettingsCard([
@@ -401,17 +390,18 @@ class _SettingsPageState extends State<SettingsPage>
                         icon: Icons.policy,
                         title: l10n.text('privacyPolicy'),
                         subtitle: l10n.text('readPrivacyPolicy'),
-                        onTap: () => _showComingSoon(l10n.text('privacyPolicy')),
+                        onTap: () =>
+                            _showComingSoon(l10n.text('privacyPolicy')),
                       ),
                       _buildDivider(),
                       _buildNavigationTile(
                         icon: Icons.description,
                         title: l10n.text('termsOfService'),
                         subtitle: l10n.text('readTerms'),
-                        onTap: () => _showComingSoon(l10n.text('termsOfService')),
+                        onTap: () =>
+                            _showComingSoon(l10n.text('termsOfService')),
                       ),
                     ]),
-
                     const SizedBox(height: 24),
 
                     // ═══════════════════════════════════════════════════════
@@ -449,7 +439,6 @@ class _SettingsPageState extends State<SettingsPage>
                             _showComingSoon(l10n.text('reportAiIssue')),
                       ),
                     ]),
-
                     const SizedBox(height: 24),
 
                     // ═══════════════════════════════════════════════════════
@@ -486,12 +475,8 @@ class _SettingsPageState extends State<SettingsPage>
                         onTap: () => _showComingSoon(l10n.text('helpSupport')),
                       ),
                     ]),
-
                     const SizedBox(height: 32),
-
-                    // Logout button
                     _buildLogoutButton(),
-
                     const SizedBox(height: 40),
                   ],
                 ),
@@ -502,10 +487,6 @@ class _SettingsPageState extends State<SettingsPage>
       ),
     );
   }
-
-  // ═══════════════════════════════════════════════════════════════════════════
-  // Widget Builders
-  // ═══════════════════════════════════════════════════════════════════════════
 
   Widget _buildSectionHeader(String emoji, String title, String subtitle) {
     return Padding(
@@ -655,29 +636,20 @@ class _SettingsPageState extends State<SettingsPage>
                 ),
               ),
               DropdownMenuItem(
-                value: 'am',
-                child: Row(
-                  children: [
-                    const Text('🇪🇹 '),
-                    Text(l10n.languageAmharic),
-                  ],
-                ),
-              ),
-              DropdownMenuItem(
-                value: 'om',
-                child: Row(
-                  children: [
-                    const Text('🇪🇹 '),
-                    Text(l10n.languageAfanOromo),
-                  ],
-                ),
-              ),
-              DropdownMenuItem(
                 value: 'si',
                 child: Row(
                   children: [
                     const Text('🇱🇰 '),
                     Text(l10n.languageSinhala),
+                  ],
+                ),
+              ),
+              DropdownMenuItem(
+                value: 'ta',
+                child: Row(
+                  children: [
+                    const Text('???? '),
+                    Text(l10n.languageTamil),
                   ],
                 ),
               ),
@@ -833,10 +805,6 @@ class _SettingsPageState extends State<SettingsPage>
       ),
     );
   }
-
-  // ═══════════════════════════════════════════════════════════════════════════
-  // Dialogs & Actions
-  // ═══════════════════════════════════════════════════════════════════════════
 
   void _showComingSoon(String feature) {
     ScaffoldMessenger.of(context).showSnackBar(
@@ -1008,8 +976,6 @@ class _SettingsPageState extends State<SettingsPage>
               await FirebaseAuth.instance.signOut();
               if (mounted) {
                 Navigator.pop(context);
-                // AuthSessionGate owns the signed-out screen. Pop the
-                // protected Settings route instead of adding an ad-hoc route.
                 Navigator.of(context).popUntil((route) => route.isFirst);
               }
             },

@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:smart_gebere/auth/signup/registration_service.dart';
 import 'package:smart_gebere/auth/signup/sign_up.dart';
+import 'package:smart_gebere/l10n/app_localizations.dart';
 
 class FakeRegistrationService implements RegistrationService {
   FakeRegistrationService({this.completer, this.failOnce = false});
@@ -29,6 +30,8 @@ class FakeRegistrationService implements RegistrationService {
 
 void main() {
   Widget buildSubject(FakeRegistrationService service) => MaterialApp(
+        supportedLocales: AppLocalizations.supportedLocales,
+        localizationsDelegates: const [AppLocalizations.delegate],
         home: SignupPage(registrationService: service),
       );
 

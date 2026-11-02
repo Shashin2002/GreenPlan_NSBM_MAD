@@ -89,7 +89,7 @@ class SplashScreen extends StatelessWidget {
           const SizedBox(height: 28),
           Semantics(
             label:
-                '${l10n.language}: ${l10n.languageEnglish}, ${l10n.languageSinhala}',
+                '${l10n.language}: ${l10n.languageEnglish}, ${l10n.languageSinhala}, ${l10n.languageTamil}',
             child: Wrap(
               alignment: WrapAlignment.center,
               spacing: 8,
@@ -104,6 +104,11 @@ class SplashScreen extends StatelessWidget {
                   label: l10n.languageSinhala,
                   selected: selectedLanguage == 'si',
                   onTap: () => _selectLanguage(context, 'si'),
+                ),
+                _LanguagePill(
+                  label: l10n.languageTamil,
+                  selected: selectedLanguage == 'ta',
+                  onTap: () => _selectLanguage(context, 'ta'),
                 ),
               ],
             ),

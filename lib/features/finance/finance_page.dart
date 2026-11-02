@@ -7,6 +7,7 @@ import 'finance_export.dart';
 import 'finance_forms.dart';
 import 'finance_store.dart';
 import 'finance_widgets.dart';
+import '../harvest/log_harvest_page.dart';
 
 enum FinanceView { analytics, income, costs }
 
@@ -118,7 +119,7 @@ class _FinancePageState extends State<FinancePage> {
   Future<void> addSale([FinanceRow? sale]) async {
     if (store.harvests.isEmpty) {
       toast('Add a harvest entry before recording a sale.');
-      await financeEditor(context, store, 'Harvest');
+      await addHarvest();
     }
     if (!mounted || store.harvests.isEmpty) return;
     await Navigator.push(
@@ -127,6 +128,17 @@ class _FinancePageState extends State<FinancePage> {
         builder: (_) => SaleForm(store: store, sale: sale),
       ),
     );
+    if (mounted) await load();
+  }
+
+  Future<void> addHarvest() async {
+    final result =
+        await Navigator.of(context, rootNavigator: true).push<Object?>(
+      MaterialPageRoute<Object?>(
+        builder: (_) => const LogHarvestPage(),
+      ),
+    );
+    if (result != null && mounted) await load();
   }
 
   DateTime get start {
@@ -181,6 +193,38 @@ class _FinancePageState extends State<FinancePage> {
             ),
           ),
         ],
+      );
+  Widget ledgerReadyCard() => FinanceCard(
+        padding: 16,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const Text(
+              'Your farm ledger is ready',
+              style: TextStyle(
+                color: financeInk,
+                fontWeight: FontWeight.bold,
+              ),
+            ),
+            const SizedBox(height: 6),
+            muted(
+              'Add a harvest and buyer, then log your first sale. You can also explore the design with sample data.',
+            ),
+            Wrap(
+              spacing: 8,
+              children: [
+                TextButton(
+                  onPressed: addHarvest,
+                  child: const Text('+ Harvest'),
+                ),
+                TextButton(
+                  onPressed: () => guarded(store.seedDemo),
+                  child: const Text('Explore demo'),
+                ),
+              ],
+            ),
+          ],
+        ),
       );
   Widget pills(
     List<String> labels,
@@ -360,6 +404,8 @@ class _FinancePageState extends State<FinancePage> {
                               ],
                             ),
                             const SizedBox(height: 18),
+                            if (view == FinanceView.analytics)
+                              ledgerReadyCard(),
                             if (!widget.dashboardOnly && !widget.singleView)
                               pills(
                                 ['Analytics', 'Income', 'Costs'],
@@ -377,6 +423,11 @@ class _FinancePageState extends State<FinancePage> {
                                 ),
                               ),
                             const SizedBox(height: 14),
+                            if (view != FinanceView.analytics &&
+                                !store.demo &&
+                                store.sales.isEmpty &&
+                                store.harvests.isEmpty)
+                              ledgerReadyCard(),
                             if (store.demo)
                               FinanceCard(
                                 padding: 12,
@@ -396,50 +447,6 @@ class _FinancePageState extends State<FinancePage> {
                                       child: const Text(
                                         'Clear demo',
                                       ),
-                                    ),
-                                  ],
-                                ),
-                              ),
-                            if (!store.demo &&
-                                store.sales.isEmpty &&
-                                store.harvests.isEmpty)
-                              FinanceCard(
-                                padding: 16,
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    const Text(
-                                      'Your farm ledger is ready',
-                                      style: TextStyle(
-                                        fontWeight: FontWeight.bold,
-                                      ),
-                                    ),
-                                    const SizedBox(height: 6),
-                                    muted(
-                                      'Add a harvest and buyer, then log your first sale. You can also explore the design with sample data.',
-                                    ),
-                                    Wrap(
-                                      spacing: 8,
-                                      children: [
-                                        TextButton(
-                                          onPressed: () => financeEditor(
-                                            context,
-                                            store,
-                                            'Harvest',
-                                          ),
-                                          child: const Text(
-                                            '+ Harvest',
-                                          ),
-                                        ),
-                                        TextButton(
-                                          onPressed: () => guarded(
-                                            store.seedDemo,
-                                          ),
-                                          child: const Text(
-                                            'Explore demo',
-                                          ),
-                                        ),
-                                      ],
                                     ),
                                   ],
                                 ),
@@ -644,9 +651,12 @@ class _FinancePageState extends State<FinancePage> {
       );
     }
     final crops = <String, double>{};
+    final cropEmojis = <String, String>{};
     for (final h in harvests) {
       final c = h['crop'] as String;
       crops[c] = (crops[c] ?? 0) + FinanceStore.number(h['weight']);
+      final emoji = h['cropEmoji'] as String?;
+      if (emoji != null && emoji.isNotEmpty) cropEmojis.putIfAbsent(c, () => emoji);
     }
     final ranked = crops.entries.toList()
       ..sort((a, b) => b.value.compareTo(a.value));
@@ -735,7 +745,7 @@ class _FinancePageState extends State<FinancePage> {
                           final cropSales =
                               sales.where((s) => s['crop'] == e.key).toList();
                           return dataTile(
-                            cropEmoji(e.key),
+                            cropEmoji(cropEmojis[e.key]),
                             e.key,
                             '${e.value.toStringAsFixed(1)} kg • ${compactMoney(revenue(cropSales))} revenue',
                             '${yield == 0 ? 0 : (e.value / yield * 100).round()}%',
@@ -1208,7 +1218,9 @@ class _FinancePageState extends State<FinancePage> {
                             .map((r) {
                           final sale = r['isSale'] == true;
                           return dataTile(
-                            sale ? cropEmoji(r['crop'] as String) : '🧪',
+                            sale
+                                ? cropEmoji(r['cropEmoji'] as String?)
+                                : '🧪',
                             sale
                                 ? '${r['crop']} • ${r['weight']} kg'
                                 : r['description'] as String,
@@ -1243,7 +1255,7 @@ class _FinancePageState extends State<FinancePage> {
                     children: drafts
                         .map(
                           (s) => dataTile(
-                            cropEmoji(s['crop'] as String),
+                            cropEmoji(s['cropEmoji'] as String?),
                             '${s['crop']} • ${s['weight']} kg',
                             'Tap to resume draft',
                             money(FinanceStore.amount(s)),
@@ -1494,7 +1506,7 @@ class _FinancePageState extends State<FinancePage> {
             label: const Text('Buyers'),
           ),
           TextButton.icon(
-            onPressed: () => financeEditor(context, store, 'Harvest'),
+            onPressed: addHarvest,
             icon: const Icon(Icons.grass, size: 18),
             label: const Text('Harvest'),
           ),
@@ -1826,5 +1838,4 @@ class _FinancePageState extends State<FinancePage> {
       );
     }
   }
-
 }

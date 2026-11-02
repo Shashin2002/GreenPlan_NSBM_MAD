@@ -1,92 +1,185 @@
+import 'dart:convert';
+
 import 'package:flutter/material.dart';
-import 'package:smart_gebere/core/models/farm_record.dart';
-import 'package:smart_gebere/core/widgets/green_plan_bottom_navigation_bar.dart';
-import 'package:smart_gebere/features/harvest/harvest_calendar_page.dart';
-import 'package:smart_gebere/features/harvest/harvest_ui.dart';
-import 'package:smart_gebere/features/harvest/log_harvest_page.dart';
+import 'package:intl/intl.dart';
+
+import 'data/harvest_models.dart';
+import 'data/harvest_report_service.dart';
+import 'data/harvest_repository.dart';
+import 'harvest_ui.dart';
+import 'log_harvest_page.dart';
 
 class HarvestDetailPage extends StatelessWidget {
-  const HarvestDetailPage({super.key, this.record});
+  const HarvestDetailPage({super.key, this.harvest, this.harvestId});
 
-  final FarmRecord? record;
+  final Harvest? harvest;
+  final String? harvestId;
 
   @override
-  Widget build(BuildContext context) {
-    final harvest = record ?? _sampleHarvest();
-    final quantity = harvest.harvestQuantity ?? 18;
-    return Scaffold(
-      backgroundColor: HarvestUi.backgroundTop,
-      body: HarvestPageBackground(
-        child: SafeArea(
-          bottom: false,
-          child: ListView(
+  Widget build(BuildContext context) => Scaffold(
+        backgroundColor: HarvestUi.backgroundTop,
+        body: HarvestPageBackground(
+          child: SafeArea(
+            bottom: false,
+            child: StreamBuilder<List<Harvest>>(
+              stream: HarvestRepository.instance.watchHarvests(),
+              builder: (context, snapshot) {
+                if (snapshot.hasError) {
+                  return _state('Could not load harvest: ${snapshot.error}');
+                }
+                if (!snapshot.hasData) {
+                  return const Center(child: CircularProgressIndicator());
+                }
+                final records = snapshot.data!;
+                final id = harvest?.id ?? harvestId;
+                final current = id == null
+                    ? harvest
+                    : records.where((item) => item.id == id).firstOrNull ??
+                        harvest;
+                if (current == null) {
+                  return _state(
+                    'This harvest is no longer available.',
+                    action: TextButton(
+                      onPressed: () => Navigator.of(context).maybePop(),
+                      child: const Text('Back to calendar'),
+                    ),
+                  );
+                }
+                return _detail(context, current, records);
+              },
+            ),
+          ),
+        ),
+      );
+
+  Widget _state(String message, {Widget? action}) => Center(
+        child: Padding(
+          padding: const EdgeInsets.all(24),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(message, textAlign: TextAlign.center),
+              if (action != null) action,
+            ],
+          ),
+        ),
+      );
+
+  Widget _detail(
+    BuildContext context,
+    Harvest record,
+    List<Harvest> records,
+  ) {
+    final salesStream = HarvestRepository.instance.watchSales();
+    final buyersStream = HarvestRepository.instance.watchBuyers();
+    return StreamBuilder<List<HarvestSale>>(
+      stream: salesStream,
+      builder: (context, salesSnapshot) => StreamBuilder<List<HarvestBuyer>>(
+        stream: buyersStream,
+        builder: (context, buyersSnapshot) {
+          if (salesSnapshot.hasError || buyersSnapshot.hasError) {
+            return _state(
+              'Could not load sale details: '
+              '${salesSnapshot.error ?? buyersSnapshot.error}',
+            );
+          }
+          final sales = (salesSnapshot.data ?? [])
+              .where((sale) => sale.harvestId == record.id)
+              .toList()
+            ..sort((a, b) => b.date.compareTo(a.date));
+          final buyers = buyersSnapshot.data ?? [];
+          final totalSold =
+              sales.fold<double>(0, (total, sale) => total + sale.weightKg);
+          final latestBuyerId = record.buyerId ?? sales.firstOrNull?.buyerId;
+          final buyer =
+              buyers.where((item) => item.id == latestBuyerId).firstOrNull;
+          final totalRevenue = sales.fold<double>(
+            0,
+            (total, sale) => total + sale.total,
+          );
+          final related = records
+              .where(
+                (item) =>
+                    item.cropKey == record.cropKey &&
+                    item.id != record.id,
+              )
+              .toList()
+            ..sort((a, b) => a.dateTime.compareTo(b.dateTime));
+          return ListView(
             padding: const EdgeInsets.only(bottom: 24),
             children: [
               HarvestAppHeader(
                 title: 'Harvest Detail',
                 subtitle:
-                    '${_dateLabel(harvest.date)} • ${_timeLabel(harvest.date)}',
+                    '${DateFormat.yMMMd().format(record.dateTime)} • ${DateFormat.jm().format(record.dateTime)}',
                 onBack: () => Navigator.of(context).maybePop(),
-                trailing: HarvestCircleButton(
-                  icon: Icons.open_in_new_rounded,
-                  onPressed: () => ScaffoldMessenger.of(context).showSnackBar(
-                    const SnackBar(content: Text('Harvest report opened.')),
-                  ),
+                trailing: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    HarvestCircleButton(
+                      icon: Icons.ios_share_rounded,
+                      onPressed: () => _shareReport(context, record),
+                    ),
+                    PopupMenuButton<String>(
+                      tooltip: 'Harvest actions',
+                      onSelected: (action) {
+                        if (action == 'delete') _deleteHarvest(context, record);
+                      },
+                      itemBuilder: (_) => const [
+                        PopupMenuItem(
+                          value: 'delete',
+                          child: Text('Delete harvest'),
+                        ),
+                      ],
+                    ),
+                  ],
                 ),
               ),
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 16),
                 child: Column(
                   children: [
-                    _hero(harvest, quantity),
+                    _hero(record, totalSold, buyer, totalRevenue),
                     const SizedBox(height: 16),
-                    _statsGrid(),
+                    _statsGrid(record),
                     const SizedBox(height: 20),
-                    _photosSection(),
+                    _photosSection(record.photoUrls),
                     const SizedBox(height: 20),
-                    _notesSection(harvest),
+                    _notesSection(record),
                     const SizedBox(height: 20),
-                    _comparisonSection(),
+                    _comparisonSection(related, record),
                     const SizedBox(height: 20),
-                    _saleSection(),
+                    _saleSection(context, record, sales, buyers),
                     const SizedBox(height: 16),
-                    _actions(context),
+                    _actions(context, record),
                   ],
                 ),
               ),
             ],
-          ),
-        ),
-      ),
-      bottomNavigationBar: GreenPlanBottomNavigationBar(
-        currentIndex: 3,
-        onDestinationSelected: (index) {
-          if (index == 2) {
-            Navigator.of(context).push(
-              MaterialPageRoute<void>(builder: (_) => const LogHarvestPage()),
-            );
-          } else if (index == 3) {
-            Navigator.of(context).push(
-              MaterialPageRoute<void>(
-                builder: (_) => const HarvestCalendarPage(),
-              ),
-            );
-          } else {
-            Navigator.of(context).popUntil((route) => route.isFirst);
-          }
+          );
         },
       ),
     );
   }
 
-  Widget _hero(FarmRecord harvest, double quantity) {
-    final grade = (harvest.qualityRating ?? 4) >= 4 ? 'A' : 'B';
+  Widget _hero(
+    Harvest record,
+    double totalSold,
+    HarvestBuyer? buyer,
+    double totalRevenue,
+  ) {
+    final value = totalRevenue > 0
+        ? totalRevenue
+        : record.totalValue > 0
+            ? record.totalValue
+            : record.pricePerKg * record.weightKg;
     return HarvestHeroCard(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           HarvestSmallCaps(
-            'NORTH PLOT • ${harvest.cropName.toUpperCase()}',
+            '${record.plotName.isEmpty ? 'PLOT' : record.plotName.toUpperCase()} • '
+            '${record.displayCropEmoji} ${record.cropType.toUpperCase()}',
             color: Colors.white,
           ),
           const SizedBox(height: 12),
@@ -95,7 +188,7 @@ class HarvestDetailPage extends StatelessWidget {
             textBaseline: TextBaseline.alphabetic,
             children: [
               Text(
-                _quantityLabel(quantity),
+                _quantityLabel(record.weightKg),
                 style: const TextStyle(
                   color: Colors.white,
                   fontSize: 48,
@@ -116,22 +209,32 @@ class HarvestDetailPage extends StatelessWidget {
           ),
           const SizedBox(height: 5),
           Text(
-            '2 crates • Grade $grade',
+            '${record.crates} ${record.crates == 1 ? 'crate' : 'crates'} • '
+            'Grade ${record.grade.isEmpty ? '—' : record.grade}',
             style: const TextStyle(color: Colors.white, fontSize: 11),
           ),
           const SizedBox(height: 15),
-          const Row(
+          Row(
             children: [
               Expanded(
-                child: _HeroStat(label: 'VALUE', value: 'Rs. 12k'),
+                child: _HeroStat(
+                  label: 'VALUE',
+                  value: value > 0 ? _money(value) : 'Not set',
+                ),
               ),
-              SizedBox(width: 8),
+              const SizedBox(width: 8),
               Expanded(
-                child: _HeroStat(label: 'BUYER', value: 'Local'),
+                child: _HeroStat(
+                  label: 'BUYER',
+                  value: buyer?.name ?? (totalSold > 0 ? 'Recorded' : '—'),
+                ),
               ),
-              SizedBox(width: 8),
+              const SizedBox(width: 8),
               Expanded(
-                child: _HeroStat(label: 'CYCLE', value: '#5'),
+                child: _HeroStat(
+                  label: 'SOLD',
+                  value: '${totalSold.toStringAsFixed(1)} kg',
+                ),
               ),
             ],
           ),
@@ -140,12 +243,23 @@ class HarvestDetailPage extends StatelessWidget {
     );
   }
 
-  Widget _statsGrid() {
-    const stats = [
-      (label: 'HARVEST WEIGHT', value: '18.0 kg'),
-      (label: 'CRATES USED', value: '2 units'),
-      (label: 'AVG PER PLANT', value: '62 g'),
-      (label: 'QUALITY GRADE', value: 'A'),
+  Widget _statsGrid(Harvest record) {
+    final stats = [
+      (
+        label: 'HARVEST WEIGHT',
+        value: '${record.weightKg.toStringAsFixed(1)} kg'
+      ),
+      (label: 'CRATES USED', value: '${record.crates} units'),
+      (
+        label: 'AVG PER PLANT',
+        value: record.avgPerPlantGrams > 0
+            ? '${record.avgPerPlantGrams.toStringAsFixed(0)} g'
+            : 'Not recorded',
+      ),
+      (
+        label: 'QUALITY GRADE',
+        value: record.grade.isEmpty ? record.quality : record.grade,
+      ),
     ];
     return GridView.count(
       crossAxisCount: 2,
@@ -168,7 +282,7 @@ class HarvestDetailPage extends StatelessWidget {
                     stat.value,
                     style: const TextStyle(
                       color: HarvestUi.greenDark,
-                      fontSize: 19,
+                      fontSize: 16,
                       fontWeight: FontWeight.w800,
                     ),
                   ),
@@ -180,67 +294,92 @@ class HarvestDetailPage extends StatelessWidget {
     );
   }
 
-  Widget _photosSection() {
-    const photos = [
-      (emoji: '🍅', colors: [Color(0xFFFFB4B5), Color(0xFFE95D61)]),
-      (emoji: '🧺', colors: [Color(0xFFBDE9C4), Color(0xFF4CAF50)]),
-      (emoji: '📦', colors: [Color(0xFFE8F19A), Color(0xFF89B949)]),
-    ];
-    return Column(
-      children: [
-        const HarvestSectionHeading(title: 'Photos'),
-        Row(
-          children: List.generate(
-            photos.length,
-            (index) => Expanded(
-              child: Padding(
-                padding: EdgeInsets.only(right: index == 2 ? 0 : 10),
-                child: Container(
-                  height: 104,
-                  decoration: BoxDecoration(
-                    gradient: LinearGradient(
-                      colors: photos[index].colors,
-                    ),
-                    borderRadius: BorderRadius.circular(16),
-                  ),
-                  alignment: Alignment.center,
-                  child: Text(
-                    photos[index].emoji,
-                    style: const TextStyle(fontSize: 32),
-                  ),
-                ),
+  Widget _photosSection(List<String> urls) => Column(
+        children: [
+          const HarvestSectionHeading(title: 'Photos'),
+          if (urls.isEmpty)
+            const HarvestCard(
+              child: Text(
+                'No photos attached to this harvest.',
+                style: TextStyle(color: HarvestUi.muted, fontSize: 12),
+              ),
+            )
+          else
+            SizedBox(
+              height: 104,
+              child: ListView.separated(
+                scrollDirection: Axis.horizontal,
+                itemCount: urls.length,
+                separatorBuilder: (_, __) => const SizedBox(width: 10),
+                itemBuilder: (context, index) => _photo(urls[index]),
+              ),
+            ),
+        ],
+      );
+
+  Widget _photo(String url) {
+    Widget image;
+    if (url.startsWith('data:')) {
+      try {
+        image = Image.memory(
+          base64Decode(url.substring(url.indexOf(',') + 1)),
+          width: 120,
+          fit: BoxFit.cover,
+          errorBuilder: (_, __, ___) => _brokenPhoto(),
+        );
+      } on FormatException {
+        image = _brokenPhoto();
+      }
+    } else {
+      image = Image.network(
+        url,
+        width: 120,
+        fit: BoxFit.cover,
+        errorBuilder: (_, __, ___) => _brokenPhoto(),
+      );
+    }
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(16),
+      child: image,
+    );
+  }
+
+  Widget _brokenPhoto() => Container(
+        width: 120,
+        color: HarvestUi.greenLight,
+        alignment: Alignment.center,
+        child: const Icon(Icons.broken_image_outlined),
+      );
+
+  Widget _notesSection(Harvest record) => Column(
+        children: [
+          const HarvestSectionHeading(title: 'Notes'),
+          HarvestCard(
+            child: Text(
+              record.notes.isEmpty ? 'No notes added.' : record.notes,
+              style: const TextStyle(
+                color: Color(0xFF526C54),
+                fontSize: 12,
+                height: 1.5,
               ),
             ),
           ),
-        ),
-      ],
-    );
-  }
+        ],
+      );
 
-  Widget _notesSection(FarmRecord harvest) {
+  Widget _comparisonSection(List<Harvest> related, Harvest record) {
+    final cycles = [...related, record]
+      ..sort((a, b) => a.dateTime.compareTo(b.dateTime));
+    final visible =
+        cycles.length > 5 ? cycles.sublist(cycles.length - 5) : cycles;
+    if (visible.isEmpty) return const SizedBox.shrink();
+    final maxYield = visible.fold<double>(
+        0, (max, item) => item.weightKg > max ? item.weightKg : max);
+    final avg = visible.fold<double>(0, (sum, item) => sum + item.weightKg) /
+        visible.length;
     return Column(
       children: [
-        const HarvestSectionHeading(title: 'Notes'),
-        HarvestCard(
-          child: Text(
-            harvest.notes ??
-                'Lower trusses ripened earlier than expected. First harvest of the cycle. Some cracking on 3 fruits — check calcium dosing in the next feed.',
-            style: const TextStyle(
-              color: Color(0xFF526C54),
-              fontSize: 12,
-              height: 1.5,
-            ),
-          ),
-        ),
-      ],
-    );
-  }
-
-  Widget _comparisonSection() {
-    const values = [34.0, 49.0, 61.0, 76.0, 94.0];
-    return Column(
-      children: [
-        const HarvestSectionHeading(title: 'Compare to last 5 harvests'),
+        const HarvestSectionHeading(title: 'Compare to recent harvests'),
         HarvestCard(
           child: Column(
             children: [
@@ -248,232 +387,478 @@ class HarvestDetailPage extends StatelessWidget {
                 height: 128,
                 child: Row(
                   crossAxisAlignment: CrossAxisAlignment.end,
-                  children: List.generate(values.length, (index) {
-                    return Expanded(
-                      child: Column(
-                        mainAxisAlignment: MainAxisAlignment.end,
-                        children: [
-                          Container(
-                            width: 25,
-                            height: values[index],
-                            decoration: BoxDecoration(
-                              color: index == values.length - 1
-                                  ? HarvestUi.green
-                                  : HarvestUi.greenMedium,
-                              borderRadius: const BorderRadius.vertical(
-                                top: Radius.circular(8),
+                  children: [
+                    for (var index = 0; index < visible.length; index++)
+                      Expanded(
+                        child: Column(
+                          mainAxisAlignment: MainAxisAlignment.end,
+                          children: [
+                            Container(
+                              width: 25,
+                              height: 94 *
+                                  (visible[index].weightKg /
+                                      (maxYield == 0 ? 1 : maxYield)),
+                              decoration: BoxDecoration(
+                                color: visible[index].id == record.id
+                                    ? HarvestUi.green
+                                    : HarvestUi.greenMedium,
+                                borderRadius: const BorderRadius.vertical(
+                                  top: Radius.circular(8),
+                                ),
                               ),
                             ),
-                          ),
-                          const SizedBox(height: 6),
-                          Text(
-                            '#${index + 1}',
-                            style: const TextStyle(
-                              color: HarvestUi.muted,
-                              fontSize: 10,
-                              fontWeight: FontWeight.w600,
+                            const SizedBox(height: 6),
+                            Text(
+                              DateFormat.MMMd().format(visible[index].dateTime),
+                              style: const TextStyle(
+                                color: HarvestUi.muted,
+                                fontSize: 9,
+                              ),
                             ),
-                          ),
-                        ],
+                          ],
+                        ),
                       ),
-                    );
-                  }),
+                  ],
                 ),
               ),
               const Padding(
                 padding: EdgeInsets.symmetric(vertical: 12),
                 child: Divider(height: 1, color: Color(0xFFEAF1E7)),
               ),
-              const Row(
-                children: [
-                  Expanded(
+              Align(
+                alignment: Alignment.centerLeft,
+                child: Text(
+                  'Average ${avg.toStringAsFixed(1)} kg • '
+                  'Current ${record.weightKg.toStringAsFixed(1)} kg',
+                  style: const TextStyle(
+                    color: HarvestUi.muted,
+                    fontSize: 10,
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _saleSection(
+    BuildContext context,
+    Harvest record,
+    List<HarvestSale> sales,
+    List<HarvestBuyer> buyers,
+  ) =>
+      Column(
+        children: [
+          HarvestSectionHeading(
+            title: 'Sales & payments',
+            action: 'Record sale',
+            onAction: () => _recordSale(context, record, buyers),
+          ),
+          HarvestCard(
+            padding: const EdgeInsets.symmetric(horizontal: 12),
+            child: sales.isEmpty
+                ? const Padding(
+                    padding: EdgeInsets.symmetric(vertical: 12),
                     child: Text(
-                      'Best cycle: #5 • 18 kg',
-                      style: TextStyle(color: HarvestUi.muted, fontSize: 10),
+                      'No sales recorded for this harvest.',
+                      style: TextStyle(color: HarvestUi.muted, fontSize: 12),
                     ),
+                  )
+                : Column(
+                    children: [
+                      for (var index = 0; index < sales.length; index++) ...[
+                        _saleTile(sales[index], buyers),
+                        if (index != sales.length - 1)
+                          const Divider(
+                            height: 1,
+                            color: Color(0xFFEAF1E7),
+                          ),
+                      ],
+                    ],
                   ),
-                  Text(
-                    '↑ 12% vs avg',
-                    style: TextStyle(
-                      color: HarvestUi.green,
-                      fontWeight: FontWeight.w800,
-                      fontSize: 11,
-                    ),
-                  ),
-                ],
-              ),
-            ],
           ),
-        ),
-      ],
-    );
-  }
+        ],
+      );
 
-  Widget _saleSection() {
-    return const Column(
-      children: [
-        HarvestSectionHeading(title: 'Sale'),
-        HarvestCard(
-          padding: EdgeInsets.symmetric(horizontal: 12),
-          child: Column(
+  Widget _saleTile(HarvestSale sale, List<HarvestBuyer> buyers) {
+    final buyer = buyers.where((item) => item.id == sale.buyerId).firstOrNull;
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 10),
+      child: Row(
+        children: [
+          const _SaleIcon(icon: Icons.storefront_rounded),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  buyer?.name ?? sale.marketName,
+                  style: const TextStyle(
+                    color: HarvestUi.greenDark,
+                    fontWeight: FontWeight.w800,
+                    fontSize: 11,
+                  ),
+                ),
+                const SizedBox(height: 4),
+                Text(
+                  '${DateFormat.MMMd().format(sale.date)} • '
+                  '${sale.weightKg.toStringAsFixed(1)} kg @ '
+                  '${_money(sale.pricePerKg)}/kg • ${sale.paymentMethod}',
+                  style: const TextStyle(color: HarvestUi.muted, fontSize: 9),
+                ),
+              ],
+            ),
+          ),
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.end,
             children: [
-              Padding(
-                padding: EdgeInsets.symmetric(vertical: 10),
-                child: Row(
-                  children: [
-                    _SaleIcon(icon: Icons.storefront_rounded),
-                    SizedBox(width: 10),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            'Kandy Central Market',
-                            style: TextStyle(
-                              color: HarvestUi.greenDark,
-                              fontWeight: FontWeight.w800,
-                              fontSize: 11,
-                            ),
-                          ),
-                          SizedBox(height: 4),
-                          Text(
-                            'Oct 4 • 18 kg @ Rs. 670/kg',
-                            style: TextStyle(
-                              color: HarvestUi.muted,
-                              fontSize: 9,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                    Text(
-                      'Rs. 12,060',
-                      style: TextStyle(
-                        color: HarvestUi.greenDark,
-                        fontWeight: FontWeight.w800,
-                        fontSize: 11,
-                      ),
-                    ),
-                  ],
+              Text(
+                _money(sale.total),
+                style: const TextStyle(
+                  color: HarvestUi.greenDark,
+                  fontWeight: FontWeight.w800,
+                  fontSize: 11,
                 ),
               ),
-              Divider(height: 1, color: Color(0xFFEAF1E7)),
-              Padding(
-                padding: EdgeInsets.symmetric(vertical: 10),
-                child: Row(
-                  children: [
-                    _SaleIcon(icon: Icons.payments_outlined),
-                    SizedBox(width: 10),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            'Payment received',
-                            style: TextStyle(
-                              color: HarvestUi.greenDark,
-                              fontWeight: FontWeight.w800,
-                              fontSize: 11,
-                            ),
-                          ),
-                          SizedBox(height: 4),
-                          Text(
-                            'Cash • same day',
-                            style: TextStyle(
-                              color: HarvestUi.muted,
-                              fontSize: 9,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                    HarvestBadge(
-                      label: 'PAID',
-                    ),
-                  ],
-                ),
+              HarvestBadge(
+                label: sale.paymentStatus,
+                color: sale.paymentStatus == 'Paid now'
+                    ? HarvestUi.green
+                    : const Color(0xFF8A6A00),
+                backgroundColor: sale.paymentStatus == 'Paid now'
+                    ? HarvestUi.greenLight
+                    : const Color(0xFFFFF2B2),
               ),
             ],
           ),
-        ),
-      ],
+        ],
+      ),
     );
   }
 
-  Widget _actions(BuildContext context) {
-    return Row(
-      children: [
-        Expanded(
-          child: HarvestOutlineButton(
-            label: 'Add buyer',
-            onPressed: () => ScaffoldMessenger.of(context).showSnackBar(
-              const SnackBar(
-                content: Text('Buyer workflow is not enabled in this build.'),
+  Widget _actions(BuildContext context, Harvest record) => Row(
+        children: [
+          Expanded(
+            child: HarvestOutlineButton(
+              label: 'Add buyer',
+              onPressed: () => _addBuyer(context),
+            ),
+          ),
+          const SizedBox(width: 10),
+          Expanded(
+            child: HarvestPrimaryButton(
+              label: 'Edit harvest',
+              onPressed: () => Navigator.of(context).push(
+                MaterialPageRoute<void>(
+                  builder: (_) => LogHarvestPage(harvest: record),
+                ),
               ),
             ),
           ),
+        ],
+      );
+
+  Future<void> _addBuyer(BuildContext context) async {
+    final result = await showDialog<HarvestBuyer>(
+      context: context,
+      builder: (_) => const _BuyerDialog(),
+    );
+    if (result == null) return;
+    try {
+      await HarvestRepository.instance.saveBuyer(result);
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Buyer saved.')),
+        );
+      }
+    } on Object catch (error) {
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Could not save buyer: $error')),
+        );
+      }
+    }
+  }
+
+  Future<void> _shareReport(BuildContext context, Harvest record) async {
+    try {
+      await HarvestReportService.shareHarvests(
+        [record],
+        title: '${record.cropType} harvest report',
+      );
+    } on Object catch (error) {
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Could not export report: $error')),
+        );
+      }
+    }
+  }
+
+  Future<void> _deleteHarvest(BuildContext context, Harvest record) async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('Delete harvest?'),
+        content: const Text(
+          'This also removes its linked sales from harvest analytics.',
         ),
-        const SizedBox(width: 10),
-        Expanded(
-          child: HarvestPrimaryButton(
-            label: 'Share report',
-            onPressed: () => ScaffoldMessenger.of(context).showSnackBar(
-              const SnackBar(content: Text('Report shared.')),
-            ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: const Text('Cancel'),
           ),
-        ),
-      ],
+          FilledButton(
+            onPressed: () => Navigator.pop(context, true),
+            child: const Text('Delete'),
+          ),
+        ],
+      ),
     );
+    if (confirmed != true) return;
+    try {
+      await HarvestRepository.instance.deleteHarvest(record);
+      if (context.mounted) Navigator.of(context).pop();
+    } on Object catch (error) {
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Could not delete harvest: $error')),
+        );
+      }
+    }
   }
 
-  FarmRecord _sampleHarvest() {
-    final now = DateTime(2026, 10, 4, 7, 30);
-    return FarmRecord(
-      id: 'sample-harvest',
-      userId: 'local-user',
-      type: RecordType.harvest,
-      cropName: 'Tomato',
-      date: now,
-      description: 'Tomato harvest from North Plot',
-      harvestQuantity: 18,
-      harvestUnit: 'kg',
-      qualityRating: 4,
-      notes:
-          'Lower trusses ripened earlier than expected. First harvest of the cycle. Some cracking on 3 fruits — check calcium dosing in the next feed.',
-      imageUrls: const [],
-      createdAt: now,
-      updatedAt: now,
+  Future<void> _recordSale(
+    BuildContext context,
+    Harvest record,
+    List<HarvestBuyer> buyers,
+  ) async {
+    if (buyers.isEmpty) {
+      await _addBuyer(context);
+      final savedBuyers = await HarvestRepository.instance.loadBuyers();
+      if (!context.mounted || savedBuyers.isEmpty) return;
+      return _recordSale(context, record, savedBuyers);
+    }
+    final result = await showDialog<HarvestSale>(
+      context: context,
+      builder: (_) => _SaleDialog(harvest: record, buyers: buyers),
     );
+    if (result == null) return;
+    try {
+      await HarvestRepository.instance.saveSale(result);
+    } on Object catch (error) {
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Could not record sale: $error')),
+        );
+      }
+    }
   }
 
-  String _dateLabel(DateTime date) =>
-      '${_monthName(date.month)} ${date.day}, ${date.year}';
-
-  String _timeLabel(DateTime date) {
-    final hour = date.hour % 12 == 0 ? 12 : date.hour % 12;
-    final minute = date.minute.toString().padLeft(2, '0');
-    final period = date.hour < 12 ? 'AM' : 'PM';
-    return '$hour:$minute $period';
-  }
-
-  String _monthName(int month) => const [
-        'Jan',
-        'Feb',
-        'Mar',
-        'Apr',
-        'May',
-        'Jun',
-        'Jul',
-        'Aug',
-        'Sep',
-        'Oct',
-        'Nov',
-        'Dec',
-      ][month - 1];
-
+  String _money(double value) =>
+      'Rs. ${NumberFormat('#,##0.00').format(value)}';
   String _quantityLabel(double value) => value == value.roundToDouble()
       ? value.toInt().toString()
-      : value.toString();
+      : value.toStringAsFixed(1);
+}
+
+class _BuyerDialog extends StatefulWidget {
+  const _BuyerDialog();
+
+  @override
+  State<_BuyerDialog> createState() => _BuyerDialogState();
+}
+
+class _BuyerDialogState extends State<_BuyerDialog> {
+  final _name = TextEditingController();
+  final _phone = TextEditingController();
+  final _location = TextEditingController();
+  final _notes = TextEditingController();
+
+  @override
+  void dispose() {
+    _name.dispose();
+    _phone.dispose();
+    _location.dispose();
+    _notes.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => AlertDialog(
+        title: const Text('Add buyer'),
+        content: SingleChildScrollView(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              TextField(
+                controller: _name,
+                onChanged: (_) => setState(() {}),
+                decoration: const InputDecoration(labelText: 'Buyer name'),
+              ),
+              TextField(
+                controller: _phone,
+                decoration: const InputDecoration(labelText: 'Phone'),
+              ),
+              TextField(
+                controller: _location,
+                decoration: const InputDecoration(labelText: 'Location'),
+              ),
+              TextField(
+                controller: _notes,
+                decoration: const InputDecoration(labelText: 'Notes'),
+              ),
+            ],
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context),
+            child: const Text('Cancel'),
+          ),
+          FilledButton(
+            onPressed: _name.text.trim().isEmpty
+                ? null
+                : () => Navigator.pop(
+                      context,
+                      HarvestBuyer(
+                        id: '',
+                        userId: HarvestRepository.instance.userId,
+                        name: _name.text.trim(),
+                        phone: _phone.text.trim(),
+                        location: _location.text.trim(),
+                        notes: _notes.text.trim(),
+                      ),
+                    ),
+            child: const Text('Save buyer'),
+          ),
+        ],
+      );
+}
+
+class _SaleDialog extends StatefulWidget {
+  const _SaleDialog({required this.harvest, required this.buyers});
+
+  final Harvest harvest;
+  final List<HarvestBuyer> buyers;
+
+  @override
+  State<_SaleDialog> createState() => _SaleDialogState();
+}
+
+class _SaleDialogState extends State<_SaleDialog> {
+  final _weight = TextEditingController();
+  final _rate = TextEditingController();
+  String? _buyerId;
+  String _status = 'Pending';
+  String _method = 'Cash';
+
+  @override
+  void initState() {
+    super.initState();
+    _weight.text = widget.harvest.weightKg.toString();
+  }
+
+  @override
+  void dispose() {
+    _weight.dispose();
+    _rate.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => AlertDialog(
+        title: const Text('Record sale'),
+        content: SingleChildScrollView(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              DropdownButtonFormField<String>(
+                value: _buyerId,
+                decoration: const InputDecoration(labelText: 'Buyer'),
+                items: widget.buyers
+                    .map(
+                      (buyer) => DropdownMenuItem(
+                        value: buyer.id,
+                        child: Text(buyer.name),
+                      ),
+                    )
+                    .toList(),
+                onChanged: (value) => setState(() => _buyerId = value),
+              ),
+              TextField(
+                controller: _weight,
+                keyboardType: const TextInputType.numberWithOptions(
+                  decimal: true,
+                ),
+                decoration: const InputDecoration(labelText: 'Weight (kg)'),
+              ),
+              TextField(
+                controller: _rate,
+                keyboardType: const TextInputType.numberWithOptions(
+                  decimal: true,
+                ),
+                decoration: const InputDecoration(labelText: 'Price per kg'),
+              ),
+              DropdownButtonFormField<String>(
+                value: _status,
+                decoration: const InputDecoration(labelText: 'Payment status'),
+                items: const [
+                  DropdownMenuItem(value: 'Pending', child: Text('Pending')),
+                  DropdownMenuItem(value: 'Paid now', child: Text('Paid')),
+                ],
+                onChanged: (value) =>
+                    setState(() => _status = value ?? 'Pending'),
+              ),
+              DropdownButtonFormField<String>(
+                value: _method,
+                decoration: const InputDecoration(labelText: 'Payment method'),
+                items: const [
+                  DropdownMenuItem(value: 'Cash', child: Text('Cash')),
+                  DropdownMenuItem(
+                    value: 'Bank transfer',
+                    child: Text('Bank transfer'),
+                  ),
+                  DropdownMenuItem(value: 'Other', child: Text('Other')),
+                ],
+                onChanged: (value) => setState(() => _method = value ?? 'Cash'),
+              ),
+            ],
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context),
+            child: const Text('Cancel'),
+          ),
+          FilledButton(
+            onPressed: _buyerId == null
+                ? null
+                : () {
+                    Navigator.pop(
+                      context,
+                      HarvestSale(
+                        id: '',
+                        userId: HarvestRepository.instance.userId,
+                        harvestId: widget.harvest.id,
+                        buyerId: _buyerId,
+                        marketName: '',
+                        date: DateTime.now(),
+                        weightKg: double.tryParse(_weight.text) ?? 0,
+                        pricePerKg: double.tryParse(_rate.text) ?? 0,
+                        total: 0,
+                        paymentStatus: _status,
+                        paymentMethod: _method,
+                      ),
+                    );
+                  },
+            child: const Text('Save sale'),
+          ),
+        ],
+      );
 }
 
 class _HeroStat extends StatelessWidget {
@@ -483,38 +868,36 @@ class _HeroStat extends StatelessWidget {
   final String value;
 
   @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 10),
-      decoration: BoxDecoration(
-        color: Colors.white.withValues(alpha: 0.15),
-        borderRadius: BorderRadius.circular(14),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            label,
-            style: const TextStyle(
-              color: Color(0xCCFFFFFF),
-              fontSize: 8,
-              fontWeight: FontWeight.w700,
-              letterSpacing: 0.5,
+  Widget build(BuildContext context) => Container(
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 9),
+        decoration: BoxDecoration(
+          color: Colors.white.withValues(alpha: 0.14),
+          borderRadius: BorderRadius.circular(13),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              label,
+              style: const TextStyle(
+                color: Color(0xD9FFFFFF),
+                fontSize: 8,
+                fontWeight: FontWeight.w700,
+              ),
             ),
-          ),
-          const SizedBox(height: 4),
-          Text(
-            value,
-            style: const TextStyle(
-              color: Colors.white,
-              fontSize: 13,
-              fontWeight: FontWeight.w800,
+            const SizedBox(height: 4),
+            Text(
+              value,
+              overflow: TextOverflow.ellipsis,
+              style: const TextStyle(
+                color: Colors.white,
+                fontSize: 11,
+                fontWeight: FontWeight.w800,
+              ),
             ),
-          ),
-        ],
-      ),
-    );
-  }
+          ],
+        ),
+      );
 }
 
 class _SaleIcon extends StatelessWidget {
@@ -523,15 +906,13 @@ class _SaleIcon extends StatelessWidget {
   final IconData icon;
 
   @override
-  Widget build(BuildContext context) {
-    return Container(
-      width: 38,
-      height: 38,
-      decoration: BoxDecoration(
-        color: HarvestUi.greenLight,
-        borderRadius: BorderRadius.circular(12),
-      ),
-      child: Icon(icon, size: 19, color: HarvestUi.green),
-    );
-  }
+  Widget build(BuildContext context) => Container(
+        width: 34,
+        height: 34,
+        decoration: BoxDecoration(
+          color: HarvestUi.greenLight,
+          borderRadius: BorderRadius.circular(11),
+        ),
+        child: Icon(icon, size: 18, color: HarvestUi.green),
+      );
 }

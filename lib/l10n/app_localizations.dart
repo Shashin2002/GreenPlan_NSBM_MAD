@@ -87,6 +87,36 @@ class AppLocalizations {
 
   // Farm Profile
   String get farmProfile => _t('farmProfile');
+  String get myGreenhouses => _t('myGreenhouses');
+  String get myGreenhousesSubtitle => _t('myGreenhousesSubtitle');
+  String get searchGreenhouses => _t('searchGreenhouses');
+  String get clearSearch => _t('clearSearch');
+  String get growing => _t('growing');
+  String get planned => _t('planned');
+  String get createGreenhouse => _t('createGreenhouse');
+  String get noGreenhousesYet => _t('noGreenhousesYet');
+  String get createFirstGreenhouseDescription =>
+      _t('createFirstGreenhouseDescription');
+  String get noGreenhouseSearchMatches => _t('noGreenhouseSearchMatches');
+  String get noFilterMatches => _t('noFilterMatches');
+  String get tryDifferentSearch => _t('tryDifferentSearch');
+  String get noFilterMatchesHelp => _t('noFilterMatchesHelp');
+  String get signInToManageGreenhouses => _t('signInToManageGreenhouses');
+  String get signInGreenhousesDescription =>
+      _t('signInGreenhousesDescription');
+  String get greenhouseLoadFailed => _t('greenhouseLoadFailed');
+  String get structureIdea => _t('structureIdea');
+  String get noActiveCrop => _t('noActiveCrop');
+  String get addCropToTrack => _t('addCropToTrack');
+  String get plantPositions => _t('plantPositions');
+  String get squareMeters => _t('squareMeters');
+  String get greenhousePendingSync => _t('greenhousePendingSync');
+  String get syncNow => _t('syncNow');
+  String get pendingSync => _t('pendingSync');
+  String get dripIrrigation => _t('dripIrrigation');
+  String get sprinkler => _t('sprinkler');
+  String get manualWatering => _t('manualWatering');
+  String get back => _t('back');
   String get basicInfo => _t('basicInfo');
   String get farmerName => _t('farmerName');
   String get location => _t('location');
@@ -354,7 +384,37 @@ class AppLocalizations {
       'uploadFailedTitle': 'Upload Failed ❌',
       'aiRespondIn': 'Respond in {language}.',
       'profileSaved': 'Profile saved successfully!',
-      'farmProfile': 'My Greenhouse',
+      'farmProfile': 'Farm Profile',
+      'myGreenhouses': 'My Greenhouses',
+      'myGreenhousesSubtitle': 'View and manage your created greenhouses',
+      'searchGreenhouses': 'Search greenhouses...',
+      'clearSearch': 'Clear search',
+      'growing': 'Growing',
+      'planned': 'Planned',
+      'createGreenhouse': 'Create greenhouse',
+      'noGreenhousesYet': 'No greenhouses yet',
+      'createFirstGreenhouseDescription':
+          'Create your first greenhouse to start planning crops, irrigation, and materials.',
+      'noGreenhouseSearchMatches': 'No greenhouses match your search',
+      'noFilterMatches': 'No greenhouses in this category',
+      'tryDifferentSearch': 'Try another name, structure, or location.',
+      'noFilterMatchesHelp': 'Choose another filter to see more greenhouses.',
+      'signInToManageGreenhouses': 'Sign in to manage your greenhouses',
+      'signInGreenhousesDescription':
+          'Your greenhouse plans are available only to your account.',
+      'greenhouseLoadFailed': 'Unable to load greenhouses',
+      'structureIdea': 'Structure idea',
+      'noActiveCrop': 'No active crop',
+      'addCropToTrack': 'Add a crop to start tracking',
+      'plantPositions': 'plant positions',
+      'squareMeters': 'm²',
+      'greenhousePendingSync': 'Some greenhouse changes are waiting to sync.',
+      'syncNow': 'Sync now',
+      'pendingSync': 'Pending sync',
+      'dripIrrigation': 'Drip irrigation',
+      'sprinkler': 'Sprinkler',
+      'manualWatering': 'Manual watering',
+      'back': 'Back',
       'basicInfo': 'Basic Information',
       'farmerName': 'Farmer Name',
       'location': 'Location',
@@ -607,6 +667,35 @@ class AppLocalizations {
       'aiRespondIn': 'በ{language} ቋንቋ መልስ።',
       'profileSaved': 'መገለጫ በተሳካ ሁኔታ ተቀምጧል!',
       'farmProfile': 'የእርሻ መገለጫ',
+      'myGreenhouses': 'የግሪንሀውስ ቤቶቼ',
+      'myGreenhousesSubtitle': 'የፈጠሯቸውን ግሪንሀውሶች ይመልከቱ እና ያስተዳድሩ',
+      'searchGreenhouses': 'ግሪንሀውሶችን ይፈልጉ...',
+      'clearSearch': 'ፍለጋን አጽዳ',
+      'growing': 'በማደግ ላይ',
+      'planned': 'የታቀደ',
+      'createGreenhouse': 'ግሪንሀውስ ፍጠር',
+      'noGreenhousesYet': 'እስካሁን ግሪንሀውስ የለም',
+      'createFirstGreenhouseDescription':
+          'ሰብሎችን፣ መስኖን እና ቁሳቁሶችን ለማቀድ የመጀመሪያዎን ግሪንሀውስ ይፍጠሩ።',
+      'noGreenhouseSearchMatches': 'ከፍለጋዎ ጋር የሚዛመድ ግሪንሀውስ የለም',
+      'noFilterMatches': 'በዚህ ምድብ ውስጥ ግሪንሀውስ የለም',
+      'tryDifferentSearch': 'ሌላ ስም፣ የመዋቅር አይነት ወይም ቦታ ይሞክሩ።',
+      'noFilterMatchesHelp': 'ተጨማሪ ግሪንሀውሶችን ለማየት ሌላ ማጣሪያ ይምረጡ።',
+      'signInToManageGreenhouses': 'ግሪንሀውሶችዎን ለማስተዳደር ይግቡ',
+      'signInGreenhousesDescription': 'የግሪንሀውስ ዕቅዶችዎ ለመለያዎ ብቻ ይገኛሉ።',
+      'greenhouseLoadFailed': 'ግሪንሀውሶችን መጫን አልተቻለም',
+      'structureIdea': 'የመዋቅር ሀሳብ',
+      'noActiveCrop': 'ንቁ ሰብል የለም',
+      'addCropToTrack': 'ክትትል ለመጀመር ሰብል ያክሉ',
+      'plantPositions': 'የተክል ቦታዎች',
+      'squareMeters': 'm²',
+      'greenhousePendingSync': 'አንዳንድ የግሪንሀውስ ለውጦች ለማመሳሰል ይጠብቃሉ።',
+      'syncNow': 'አሁን አመሳስል',
+      'pendingSync': 'ማመሳሰል በመጠባበቅ ላይ',
+      'dripIrrigation': 'ጠብታ መስኖ',
+      'sprinkler': 'ስፕሪንክለር',
+      'manualWatering': 'በእጅ ማጠጣት',
+      'back': 'ተመለስ',
       'basicInfo': 'መሰረታዊ መረጃ',
       'farmerName': 'የገበሬው ስም',
       'location': 'አካባቢ',
@@ -833,6 +922,35 @@ class AppLocalizations {
       'aiRespondIn': 'Afaan {language}tiin deebisi.',
       'profileSaved': "Piroofaayiliin milkaa'inaan olkaa'ame!",
       'farmProfile': 'Piroofaayilii Qonnaa',
+      'myGreenhouses': 'Mana biqiltuu koo',
+      'myGreenhousesSubtitle': 'Mana biqiltuu ati uumte ilaali fi bulchi',
+      'searchGreenhouses': 'Mana biqiltuu barbaadi...',
+      'clearSearch': 'Barbaacha qulqulleessi',
+      'growing': 'Guddachaa jira',
+      'planned': 'Karoorfame',
+      'createGreenhouse': 'Mana biqiltuu uumi',
+      'noGreenhousesYet': 'Mana biqiltuu hin jiru',
+      'createFirstGreenhouseDescription':
+          'Midhaan, jallisii fi meeshaalee karoorfachuuf mana biqiltuu kee jalqabaa uumi.',
+      'noGreenhouseSearchMatches': 'Mana biqiltuu barbaacha kee wajjin walsimu hin jiru',
+      'noFilterMatches': 'Ramaddii kana keessatti mana biqiltuu hin jiru',
+      'tryDifferentSearch': 'Maqaa, gosa ijaarsaa ykn bakka biraa yaali.',
+      'noFilterMatchesHelp': 'Mana biqiltuu dabalataa argachuuf filannoo biraa filadhu.',
+      'signInToManageGreenhouses': 'Mana biqiltuu bulchuuf seeni',
+      'signInGreenhousesDescription': 'Karoora mana biqiltuu kee herrega keetiif qofa argama.',
+      'greenhouseLoadFailed': 'Mana biqiltuu fe’uun hin danda’amne',
+      'structureIdea': 'Yaada ijaarsaa',
+      'noActiveCrop': 'Midhaan hojii irra jiru hin jiru',
+      'addCropToTrack': 'Hordoffii jalqabuuf midhaan dabali',
+      'plantPositions': 'iddoowwan biqiltuu',
+      'squareMeters': 'm²',
+      'greenhousePendingSync': 'Jijjiiramoonni mana biqiltuu tokko tokko wal-simsiisuu eeggatu.',
+      'syncNow': 'Amma wal-simsiisi',
+      'pendingSync': 'Wal-simsiisuu eeggata',
+      'dripIrrigation': 'Jallisii cophaatiin',
+      'sprinkler': 'Sprinkler',
+      'manualWatering': 'Harkaan obaasuu',
+      'back': 'Deebi’i',
       'basicInfo': "Odeeffannoo Bu'uuraa",
       'farmerName': 'Maqaa Qonnaan Bulaa',
       'location': 'Bakka',
@@ -1052,6 +1170,35 @@ class AppLocalizations {
       'ok': 'சரி',
       'profileSaved': 'சுயவிவரம் வெற்றிகரமாகச் சேமிக்கப்பட்டது!',
       'farmProfile': 'பண்ணை சுயவிவரம்',
+      'myGreenhouses': 'எனது பசுமைக்குடில்கள்',
+      'myGreenhousesSubtitle': 'நீங்கள் உருவாக்கிய பசுமைக்குடில்களைப் பார்க்கவும் நிர்வகிக்கவும்',
+      'searchGreenhouses': 'பசுமைக்குடில்களைத் தேடுங்கள்...',
+      'clearSearch': 'தேடலை அழி',
+      'growing': 'வளர்கிறது',
+      'planned': 'திட்டமிடப்பட்டது',
+      'createGreenhouse': 'பசுமைக்குடிலை உருவாக்கு',
+      'noGreenhousesYet': 'இன்னும் பசுமைக்குடில்கள் இல்லை',
+      'createFirstGreenhouseDescription':
+          'பயிர்கள், நீர்ப்பாசனம் மற்றும் பொருட்களைத் திட்டமிட உங்கள் முதல் பசுமைக்குடிலை உருவாக்குங்கள்.',
+      'noGreenhouseSearchMatches': 'உங்கள் தேடலுக்கு பசுமைக்குடில்கள் எதுவும் பொருந்தவில்லை',
+      'noFilterMatches': 'இந்த வகையில் பசுமைக்குடில்கள் இல்லை',
+      'tryDifferentSearch': 'வேறு பெயர், கட்டமைப்பு அல்லது இடத்தை முயற்சிக்கவும்.',
+      'noFilterMatchesHelp': 'மேலும் பசுமைக்குடில்களைப் பார்க்க வேறு வடிகட்டியைத் தேர்ந்தெடுக்கவும்.',
+      'signInToManageGreenhouses': 'உங்கள் பசுமைக்குடில்களை நிர்வகிக்க உள்நுழைக',
+      'signInGreenhousesDescription': 'உங்கள் பசுமைக்குடில் திட்டங்கள் உங்கள் கணக்கிற்கு மட்டுமே கிடைக்கும்.',
+      'greenhouseLoadFailed': 'பசுமைக்குடில்களை ஏற்ற முடியவில்லை',
+      'structureIdea': 'கட்டமைப்பு பரிந்துரை',
+      'noActiveCrop': 'செயலில் உள்ள பயிர் இல்லை',
+      'addCropToTrack': 'கண்காணிப்பைத் தொடங்க பயிரைச் சேர்க்கவும்',
+      'plantPositions': 'நடவு இடங்கள்',
+      'squareMeters': 'm²',
+      'greenhousePendingSync': 'சில பசுமைக்குடில் மாற்றங்கள் ஒத்திசைக்கக் காத்திருக்கின்றன.',
+      'syncNow': 'இப்போது ஒத்திசை',
+      'pendingSync': 'ஒத்திசைவு நிலுவையில்',
+      'dripIrrigation': 'சொட்டு நீர்ப்பாசனம்',
+      'sprinkler': 'தெளிப்பான்',
+      'manualWatering': 'கைமுறை நீர்ப்பாசனம்',
+      'back': 'பின்',
       'basicInfo': 'அடிப்படை தகவல்',
       'farmerName': 'விவசாயியின் பெயர்',
       'location': 'இடம்',

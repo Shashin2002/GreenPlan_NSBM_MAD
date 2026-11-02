@@ -27,6 +27,7 @@ import 'package:smart_gebere/features/field_mapping/field_mapping_page.dart';
 import 'package:smart_gebere/features/finance/finance_page.dart';
 import 'package:smart_gebere/features/growing_operations/data/firestore_fertilizer_recipe_repository.dart';
 import 'package:smart_gebere/features/greenhouse_designer/presentation/greenhouse_designer_module.dart';
+import 'package:smart_gebere/features/greenhouse_designer/presentation/my_greenhouses_page.dart';
 import 'package:smart_gebere/features/growing_operations/presentation/fertilizer_mix_calculator_page.dart';
 import 'package:smart_gebere/features/knowledge_base/knowledge_base_page.dart';
 import 'package:smart_gebere/features/personal_profile/personal_profile.dart';
@@ -1342,6 +1343,20 @@ class _Home_ScreenState extends State<Home_Screen>
               child: Column(
                 children: [
                   const SizedBox(height: 20),
+                  _buildDrawerItem(
+                    context,
+                    icon: Icons.warehouse_outlined,
+                    title: l10n.myGreenhouses,
+                    color: const Color(0xFF2E7D32),
+                    page: MyGreenhousesPage(
+                      key: ValueKey(
+                        _activeUserId ??
+                            FirebaseAuth.instance.currentUser?.uid,
+                      ),
+                      ownerUid: _activeUserId ??
+                          FirebaseAuth.instance.currentUser?.uid,
+                    ),
+                  ),
                   _buildDrawerItem(
                     context,
                     icon: Icons.person_outline,

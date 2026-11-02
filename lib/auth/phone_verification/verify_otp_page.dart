@@ -7,8 +7,12 @@ import 'package:smart_gebere/features/chamoth/presentation/widgets/green_plan_pr
 import 'package:smart_gebere/l10n/localized_text.dart';
 
 class VerifyOtpPage extends StatefulWidget {
-  const VerifyOtpPage(
-      {required this.phoneNumber, super.key, this.gateway, this.onVerified});
+  const VerifyOtpPage({
+    required this.phoneNumber,
+    super.key,
+    this.gateway,
+    this.onVerified,
+  });
   final String phoneNumber;
   final PhoneVerificationGateway? gateway;
   final VoidCallback? onVerified;
@@ -59,22 +63,24 @@ class _VerifyOtpPageState extends State<VerifyOtpPage> {
     });
     try {
       await _gateway.start(
-          // Signup/Profile now pass an already validated E.164 value. Keep
-          // legacy Sri Lankan local input support for the existing profile UI.
-          phoneNumber: widget.phoneNumber.trim().startsWith('+')
-              ? widget.phoneNumber.trim()
-              : normalizeSriLankanPhone(widget.phoneNumber),
-          onCodeSent: () {
-            if (mounted)
-              setState(() {
-                _sent = true;
-                _beginCooldown();
-              });
-          },
-          onFailure: (error) {
-            if (mounted) setState(() => _error = error.message);
-          },
-          onVerified: _complete);
+        // Signup/Profile now pass an already validated E.164 value. Keep
+        // legacy Sri Lankan local input support for the existing profile UI.
+        phoneNumber: widget.phoneNumber.trim().startsWith('+')
+            ? widget.phoneNumber.trim()
+            : normalizeSriLankanPhone(widget.phoneNumber),
+        onCodeSent: () {
+          if (mounted) {
+            setState(() {
+              _sent = true;
+              _beginCooldown();
+            });
+          }
+        },
+        onFailure: (error) {
+          if (mounted) setState(() => _error = error.message);
+        },
+        onVerified: _complete,
+      );
     } on PhoneVerificationException catch (e) {
       if (mounted) setState(() => _error = e.message);
     }
@@ -134,46 +140,55 @@ class _VerifyOtpPageState extends State<VerifyOtpPage> {
                 textAlign: TextAlign.center,
                 style: Theme.of(context).textTheme.headlineSmall?.copyWith(
                     color: const Color(0xFF163625),
-                    fontWeight: FontWeight.w700)),
+                    fontWeight: FontWeight.w700,
+                  ),
+            ),
             const SizedBox(height: 8),
             Text(AppLocalizations.of(context).text('verificationCodeSent'),
                 textAlign: TextAlign.center),
             const SizedBox(height: 8),
-            Text(_masked,
-                textAlign: TextAlign.center,
-                style: const TextStyle(fontWeight: FontWeight.w700)),
+            Text(
+              _masked,
+              textAlign: TextAlign.center,
+              style: const TextStyle(fontWeight: FontWeight.w700),
+            ),
             const SizedBox(height: 28),
             Semantics(
               label: AppLocalizations.of(context).text('sixDigitCode'),
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: List.generate(
-                    6,
-                    (i) => SizedBox(
-                          width: 42,
-                          child: TextField(
-                            controller: _controllers[i],
-                            focusNode: _focus[i],
-                            maxLength: 1,
-                            textAlign: TextAlign.center,
-                            keyboardType: TextInputType.number,
-                            decoration: const InputDecoration(counterText: ''),
-                            onChanged: (value) {
-                              if (value.length == 1 && i < 5)
-                                _focus[i + 1].requestFocus();
-                              if (value.isEmpty && i > 0)
-                                _focus[i - 1].requestFocus();
-                              setState(() {});
-                            },
-                          ),
-                        )),
+                  6,
+                  (i) => SizedBox(
+                    width: 42,
+                    child: TextField(
+                      controller: _controllers[i],
+                      focusNode: _focus[i],
+                      maxLength: 1,
+                      textAlign: TextAlign.center,
+                      keyboardType: TextInputType.number,
+                      decoration: const InputDecoration(counterText: ''),
+                      onChanged: (value) {
+                        if (value.length == 1 && i < 5) {
+                          _focus[i + 1].requestFocus();
+                        }
+                        if (value.isEmpty && i > 0) {
+                          _focus[i - 1].requestFocus();
+                        }
+                        setState(() {});
+                      },
+                    ),
+                  ),
+                ),
               ),
             ),
             const SizedBox(height: 20),
             if (_error != null)
-              Text(_error!,
-                  textAlign: TextAlign.center,
-                  style: const TextStyle(color: Colors.red)),
+              Text(
+                _error!,
+                textAlign: TextAlign.center,
+                style: const TextStyle(color: Colors.red),
+              ),
             GreenPlanPrimaryButton(
                 label: _verifying
                     ? AppLocalizations.of(context).text('verifying')

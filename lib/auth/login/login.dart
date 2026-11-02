@@ -284,9 +284,9 @@ class _LoginPageState extends State<LoginPage> {
                       .text(_obscurePassword ? 'showPassword' : 'hidePassword'),
                   onPressed: () =>
                       setState(() => _obscurePassword = !_obscurePassword),
-                  icon: Icon(_obscurePassword
-                      ? Icons.visibility
-                      : Icons.visibility_off),
+                  icon: Icon(
+                    _obscurePassword ? Icons.visibility : Icons.visibility_off,
+                  ),
                 ),
               ),
             ),

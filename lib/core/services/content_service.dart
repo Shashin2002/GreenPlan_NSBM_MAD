@@ -1,5 +1,6 @@
-import 'package:flutter/foundation.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:flutter/foundation.dart';
+
 import '../models/knowledge_article.dart';
 import '../models/market_price.dart';
 import 'offline_storage.dart';
@@ -47,7 +48,7 @@ class ContentService {
 
   /// Get supported languages
   List<String> get supportedLanguages =>
-      List<String>.from(getConfig('supportedLanguages', ['en', 'ta']));
+      List<String>.from(getConfig('supportedLanguages', ['en', 'am', 'om', 'ta']));
 
   /// Get minimum app version for force update
   String get minAppVersion => getConfig('minAppVersion', '1.0.0');
@@ -64,8 +65,9 @@ class ContentService {
   // ─────────────────────────────────────────────────────────────────────────
 
   /// Fetch latest knowledge articles from Firestore
-  Future<List<KnowledgeArticle>> fetchKnowledgeArticles(
-      {bool forceRefresh = false}) async {
+  Future<List<KnowledgeArticle>> fetchKnowledgeArticles({
+    bool forceRefresh = false,
+  }) async {
     // Check cache first unless force refresh
     if (!forceRefresh) {
       final cached = OfflineStorage.getAllKnowledgeArticles();
@@ -82,13 +84,16 @@ class ContentService {
 
       final articles = snapshot.docs
           .map(
-              (doc) => KnowledgeArticle.fromJson({...doc.data(), 'id': doc.id}))
+            (doc) => KnowledgeArticle.fromJson({...doc.data(), 'id': doc.id}),
+          )
           .toList();
 
       // Cache locally
       for (final article in articles) {
         await OfflineStorage.cacheKnowledgeArticle(
-            article.id, article.toJson());
+          article.id,
+          article.toJson(),
+        );
       }
 
       return articles;
@@ -109,7 +114,9 @@ class ContentService {
         final article =
             KnowledgeArticle.fromJson({...doc.data()!, 'id': doc.id});
         await OfflineStorage.cacheKnowledgeArticle(
-            article.id, article.toJson());
+          article.id,
+          article.toJson(),
+        );
         return article;
       }
     } catch (e) {
@@ -123,8 +130,9 @@ class ContentService {
   // ─────────────────────────────────────────────────────────────────────────
 
   /// Fetch latest market prices from Firestore
-  Future<List<MarketPrice>> fetchMarketPrices(
-      {String region = 'ethiopia'}) async {
+  Future<List<MarketPrice>> fetchMarketPrices({
+    String region = 'ethiopia',
+  }) async {
     // Check cache first
     final cached = OfflineStorage.getCachedMarketPrices(region);
     if (cached != null) {

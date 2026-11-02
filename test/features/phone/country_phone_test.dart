@@ -1,0 +1,45 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:smart_gebere/features/phone/country_phone.dart';
+
+void main() {
+  test('resolves supported country metadata and dialing codes', () {
+    expect(CountryPhone.resolveStoredCountry('Sri Lanka')?.phoneCode, '94');
+    expect(CountryPhone.resolveStoredCountry('IN')?.phoneCode, '91');
+    expect(CountryPhone.resolveStoredCountry('Ethiopia')?.phoneCode, '251');
+    expect(
+      CountryPhone.resolveStoredCountry('United Kingdom')?.phoneCode,
+      '44',
+    );
+  });
+
+  test('normalizes a national number to E.164 for its selected country', () {
+    final sriLanka = CountryPhone.resolveStoredCountry('LK')!;
+    final phone = CountryPhone.normalize(
+      country: sriLanka,
+      input: '0771234567',
+    );
+
+    expect(phone.e164, '+94771234567');
+    expect(phone.country.countryCode, 'LK');
+  });
+
+  test('does not accept an international number for another country', () {
+    final ethiopia = CountryPhone.resolveStoredCountry('ET')!;
+
+    expect(
+      () => CountryPhone.normalize(country: ethiopia, input: '+94771234567'),
+      throwsA(isA<CountryPhoneValidationException>()),
+    );
+  });
+
+  test('keeps incompatible legacy text unchanged for safe editing', () {
+    final ethiopia = CountryPhone.resolveStoredCountry('Ethiopia')!;
+    expect(
+      CountryPhone.editablePhone(
+        country: ethiopia,
+        storedPhone: '+94771234567',
+      ),
+      '+94771234567',
+    );
+  });
+}

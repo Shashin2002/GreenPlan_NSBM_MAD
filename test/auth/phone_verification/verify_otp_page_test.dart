@@ -13,12 +13,12 @@ class FakePhoneGateway implements PhoneVerificationGateway {
   @override
   void cancel() {}
   @override
-  Future<void> start(
-      {required String phoneNumber,
-      required void Function() onCodeSent,
-      required void Function() onVerified,
-      required void Function(PhoneVerificationException error)
-          onFailure}) async {
+  Future<void> start({
+    required String phoneNumber,
+    required void Function() onCodeSent,
+    required void Function() onVerified,
+    required void Function(PhoneVerificationException error) onFailure,
+  }) async {
     starts++;
     if (startError != null) {
       onFailure(startError!);
@@ -39,7 +39,8 @@ void main() {
       (tester) async {
     final gateway = FakePhoneGateway();
     var verified = false;
-    await tester.pumpWidget(MaterialApp(
+    await tester.pumpWidget(
+      MaterialApp(
         localizationsDelegates: const [
           GlobalMaterialLocalizations.delegate,
           GlobalWidgetsLocalizations.delegate,
@@ -48,9 +49,12 @@ void main() {
         ],
         supportedLocales: AppLocalizations.supportedLocales,
         home: VerifyOtpPage(
-            phoneNumber: '0771234567',
-            gateway: gateway,
-            onVerified: () => verified = true)));
+          phoneNumber: '0771234567',
+          gateway: gateway,
+          onVerified: () => verified = true,
+        ),
+      ),
+    );
     await tester.pump();
     expect(gateway.starts, 1);
     expect(find.text('Verify'), findsOneWidget);

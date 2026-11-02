@@ -1,20 +1,21 @@
 import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:smart_gebere/core/services/connectivity_service.dart';
 import 'package:smart_gebere/features/weather_advisor/weather_advisor_page.dart';
 import 'package:smart_gebere/settings/settings_page.dart';
-import 'package:smart_gebere/core/services/connectivity_service.dart';
 import 'package:smart_gebere/l10n/app_localizations.dart';
 
 /// A stunning animated hero section for the Smart Gebere dashboard
 class AnimatedHeroSection extends StatefulWidget {
   const AnimatedHeroSection({
-    super.key,
     required this.weatherData,
     required this.displayName,
     required this.getGreeting,
     required this.getWeatherTemperature,
     required this.connectivity,
+    super.key,
   });
   final Map<String, dynamic>? weatherData;
   final String? displayName;
@@ -76,7 +77,6 @@ class _AnimatedHeroSectionState extends State<AnimatedHeroSection>
   Widget build(BuildContext context) {
     return SliverAppBar(
       expandedHeight: 260,
-      floating: false,
       pinned: true,
       backgroundColor: const Color(0xFF1B5E20),
       leading: Builder(
@@ -564,8 +564,8 @@ class _ParticlePainter extends CustomPainter {
 
       final paint = Paint()
         ..color = Colors.white.withAlpha(
-            (255 * p.opacity * (1 - (y / size.height).clamp(0, 1) * 0.5))
-                .toInt());
+          (255 * p.opacity * (1 - (y / size.height).clamp(0, 1) * 0.5)).toInt(),
+        );
 
       canvas.drawCircle(Offset(x, y), p.size, paint);
     }
@@ -577,12 +577,13 @@ class _ParticlePainter extends CustomPainter {
 }
 
 class _Particle {
-  _Particle(
-      {required this.x,
-      required this.y,
-      required this.size,
-      required this.speed,
-      required this.opacity});
+  _Particle({
+    required this.x,
+    required this.y,
+    required this.size,
+    required this.speed,
+    required this.opacity,
+  });
   final double x, y, size, speed, opacity;
 }
 
@@ -626,7 +627,11 @@ class _PlantsPainter extends CustomPainter {
     final stemPath = Path()
       ..moveTo(x, baseY)
       ..quadraticBezierTo(
-          x + sway * 0.5, baseY - height * 0.5, x + sway, baseY - height);
+        x + sway * 0.5,
+        baseY - height * 0.5,
+        x + sway,
+        baseY - height,
+      );
     canvas.drawPath(stemPath, stemPaint);
 
     // Leaves
@@ -638,8 +643,12 @@ class _PlantsPainter extends CustomPainter {
       final lx = x + sway * 0.3;
       final leftLeaf = Path()
         ..moveTo(lx, ly)
-        ..quadraticBezierTo(lx - leafSize, ly - leafSize * 0.3,
-            lx - leafSize * 0.7, ly + leafSize * 0.2);
+        ..quadraticBezierTo(
+          lx - leafSize,
+          ly - leafSize * 0.3,
+          lx - leafSize * 0.7,
+          ly + leafSize * 0.2,
+        );
       canvas.drawPath(leftLeaf, leafPaint);
     }
 
@@ -649,8 +658,12 @@ class _PlantsPainter extends CustomPainter {
       final rx = x + sway * 0.65;
       final rightLeaf = Path()
         ..moveTo(rx, ry)
-        ..quadraticBezierTo(rx + leafSize, ry - leafSize * 0.3,
-            rx + leafSize * 0.7, ry + leafSize * 0.2);
+        ..quadraticBezierTo(
+          rx + leafSize,
+          ry - leafSize * 0.3,
+          rx + leafSize * 0.7,
+          ry + leafSize * 0.2,
+        );
       canvas.drawPath(rightLeaf, leafPaint);
     }
 

@@ -99,12 +99,13 @@ class _FarmRecordsPageState extends State<FarmRecordsPage>
   }
 
   Future<void> _saveRecord(FarmRecord record) async {
+    final connectivity =
+        Provider.of<ConnectivityService>(context, listen: false);
+
     // Save locally
     await OfflineStorage.saveFarmRecord(record.id, record.toJson());
 
     // Try to save to Firestore
-    final connectivity =
-        Provider.of<ConnectivityService>(context, listen: false);
     if (connectivity.isOnline) {
       try {
         await FirebaseFirestore.instance
@@ -237,7 +238,7 @@ class _FarmRecordsPageState extends State<FarmRecordsPage>
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
       child: ListTile(
         leading: CircleAvatar(
-          backgroundColor: _getRecordColor(record.type).withOpacity(0.1),
+          backgroundColor: _getRecordColor(record.type).withValues(alpha: 0.1),
           child: Icon(
             _getRecordIcon(record.type),
             color: _getRecordColor(record.type),
@@ -274,7 +275,7 @@ class _FarmRecordsPageState extends State<FarmRecordsPage>
   }
 
   void _showRecordDetails(FarmRecord record) {
-    showModalBottomSheet(
+    showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
       shape: const RoundedRectangleBorder(
@@ -379,9 +380,9 @@ class _FarmRecordsPageState extends State<FarmRecordsPage>
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: color.withOpacity(0.1),
+        color: color.withValues(alpha: 0.1),
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: color.withOpacity(0.2)),
+        border: Border.all(color: color.withValues(alpha: 0.2)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -680,7 +681,7 @@ class _AddRecordPageState extends State<AddRecordPage> {
 
             // Crop
             DropdownButtonFormField<String>(
-              value: _selectedCrop,
+              initialValue: _selectedCrop,
               decoration: InputDecoration(
                 labelText: loc.crop,
                 border:
@@ -725,7 +726,7 @@ class _AddRecordPageState extends State<AddRecordPage> {
             if (_selectedType == RecordType.expense ||
                 _selectedType == RecordType.input) ...[
               DropdownButtonFormField<ExpenseCategory>(
-                value: _selectedCategory,
+                initialValue: _selectedCategory,
                 decoration: InputDecoration(
                   labelText: loc.category,
                   border: OutlineInputBorder(

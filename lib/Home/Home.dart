@@ -28,7 +28,9 @@ import 'package:smart_gebere/features/finance/finance_page.dart';
 import 'package:smart_gebere/features/growing_operations/data/firestore_fertilizer_recipe_repository.dart';
 import 'package:smart_gebere/features/greenhouse_designer/presentation/greenhouse_designer_module.dart';
 import 'package:smart_gebere/features/greenhouse_designer/presentation/my_greenhouses_page.dart';
+import 'package:smart_gebere/features/growing_operations/data/firestore_fertilizer_schedule_repository.dart';
 import 'package:smart_gebere/features/growing_operations/presentation/fertilizer_mix_calculator_page.dart';
+import 'package:smart_gebere/features/growing_operations/presentation/fertilizer_schedule_page.dart';
 import 'package:smart_gebere/features/knowledge_base/knowledge_base_page.dart';
 import 'package:smart_gebere/features/personal_profile/personal_profile.dart';
 import 'package:smart_gebere/features/privacy/privacy_page.dart';
@@ -670,6 +672,12 @@ class _Home_ScreenState extends State<Home_Screen>
       case HomeFeatureDestination.incomeTracker:
         page = const IncomeTrackerPage();
         break;
+      case HomeFeatureDestination.fertilizerSchedule:
+        final uid = FirebaseAuth.instance.currentUser?.uid;
+        if (uid == null) return;
+        page = FertilizerSchedulePage(
+            repository: FirestoreFertilizerScheduleRepository(ownerUid: uid));
+        break;
       case HomeFeatureDestination.costAnalysis:
         page = const CostAnalysisPage();
         break;
@@ -681,7 +689,6 @@ class _Home_ScreenState extends State<Home_Screen>
         break;
       case HomeFeatureDestination.newPlan:
       case HomeFeatureDestination.myGreenhouses:
-      case HomeFeatureDestination.fertilizerSchedule:
       case HomeFeatureDestination.inventory:
       case HomeFeatureDestination.plantingLog:
       case HomeFeatureDestination.growthCalendar:

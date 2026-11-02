@@ -10,17 +10,17 @@ void main() {
     expect(AppLocalizations(const Locale('en')).farmProfile, 'My Greenhouse');
   });
 
-  test('retired language preferences fall back to English', () {
-    expect(AppLocalizations.supportedLocales, const [Locale('en')]);
-    for (final code in ['am', 'om']) {
-      expect(normalizeLocaleCode(code), 'en');
-      expect(
-        AppSettings(initialLocale: Locale(code)).locale,
-        const Locale('en'),
-      );
-      expect(AppLocalizations(Locale(code)).farmProfile, 'My Greenhouse');
-      expect(AppLocalizations.delegate.isSupported(Locale(code)), isFalse);
+  test('supports configured interface languages', () {
+    expect(
+      AppLocalizations.supportedLocales,
+      const [Locale('en'), Locale('am'), Locale('om'), Locale('ta')],
+    );
+    for (final code in ['en', 'am', 'om', 'ta']) {
+      expect(normalizeLocaleCode(code), code);
+      expect(AppSettings(initialLocale: Locale(code)).locale, Locale(code));
+      expect(AppLocalizations.delegate.isSupported(Locale(code)), isTrue);
     }
+    expect(normalizeLocaleCode('unsupported'), 'en');
   });
   test('AI language persists independently of the English interface', () async {
     SharedPreferences.setMockInitialValues({});

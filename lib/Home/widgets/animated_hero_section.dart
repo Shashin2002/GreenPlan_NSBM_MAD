@@ -6,6 +6,7 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:smart_gebere/core/services/connectivity_service.dart';
 import 'package:smart_gebere/features/weather_advisor/weather_advisor_page.dart';
 import 'package:smart_gebere/settings/settings_page.dart';
+import 'package:smart_gebere/l10n/app_localizations.dart';
 
 /// A stunning animated hero section for the Smart Gebere dashboard
 class AnimatedHeroSection extends StatefulWidget {

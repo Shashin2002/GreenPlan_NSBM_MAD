@@ -3,13 +3,17 @@ class KnowledgeArticle {
   KnowledgeArticle({
     required this.id,
     required this.titleEn,
-    required this.titleTa,
     required this.contentEn,
-    required this.contentTa,
     required this.category,
     required this.tags,
     required this.createdAt,
     required this.updatedAt,
+    this.titleAm = '',
+    this.titleOm = '',
+    this.titleTa = '',
+    this.contentAm = '',
+    this.contentOm = '',
+    this.contentTa = '',
     this.imageUrl,
     this.videoUrl,
     this.viewCount = 0,
@@ -20,8 +24,12 @@ class KnowledgeArticle {
     return KnowledgeArticle(
       id: _asString(json['id'], ''),
       titleEn: _asString(json['titleEn'] ?? json['title'], ''),
+      titleAm: _asString(json['titleAm'], ''),
+      titleOm: _asString(json['titleOm'], ''),
       titleTa: _asString(json['titleTa'], ''),
       contentEn: _asString(json['contentEn'] ?? json['content'], ''),
+      contentAm: _asString(json['contentAm'], ''),
+      contentOm: _asString(json['contentOm'], ''),
       contentTa: _asString(json['contentTa'], ''),
       category:
           ArticleCategory.fromString(_asString(json['category'], 'general')),
@@ -36,8 +44,12 @@ class KnowledgeArticle {
   }
   final String id;
   final String titleEn;
+  final String titleAm;
+  final String titleOm;
   final String titleTa;
   final String contentEn;
+  final String contentAm;
+  final String contentOm;
   final String contentTa;
   final ArticleCategory category;
   final List<String> tags;
@@ -50,20 +62,42 @@ class KnowledgeArticle {
 
   /// Get title by language code
   String getTitle(String languageCode) {
-    return titleEn;
+    switch (languageCode) {
+      case 'am':
+        return titleAm.isNotEmpty ? titleAm : titleEn;
+      case 'om':
+        return titleOm.isNotEmpty ? titleOm : titleEn;
+      case 'ta':
+        return titleTa.isNotEmpty ? titleTa : titleEn;
+      default:
+        return titleEn;
+    }
   }
 
   /// Get content by language code
   String getContent(String languageCode) {
-    return contentEn;
+    switch (languageCode) {
+      case 'am':
+        return contentAm.isNotEmpty ? contentAm : contentEn;
+      case 'om':
+        return contentOm.isNotEmpty ? contentOm : contentEn;
+      case 'ta':
+        return contentTa.isNotEmpty ? contentTa : contentEn;
+      default:
+        return contentEn;
+    }
   }
 
   Map<String, dynamic> toJson() {
     return {
       'id': id,
       'titleEn': titleEn,
+      'titleAm': titleAm,
+      'titleOm': titleOm,
       'titleTa': titleTa,
       'contentEn': contentEn,
+      'contentAm': contentAm,
+      'contentOm': contentOm,
       'contentTa': contentTa,
       'category': category.name,
       'tags': tags,
@@ -144,6 +178,8 @@ class EthiopianCropGuides {
       KnowledgeArticle(
         id: 'teff-guide',
         titleEn: 'Complete Guide to Growing Teff',
+        titleAm: 'ጤፍ ማብቀል ሙሉ መመሪያ',
+        titleOm: 'Xaafii Biqilchuu Qajeelfama Guutuu',
         titleTa: 'டெஃப் பயிரிடுவதற்கான முழு வழிகாட்டி',
         contentEn: '''
 # Teff Growing Guide
@@ -238,6 +274,8 @@ Teff (Eragrostis tef) is Ethiopia's most important crop, used to make injera. It
       KnowledgeArticle(
         id: 'fall-armyworm',
         titleEn: 'Managing Fall Armyworm in Maize',
+        titleAm: 'በበቆሎ ውስጥ የመኸር ጦር ትል መቆጣጠር',
+        titleOm: "Boqqolloo Keessatti Raamoo Waraanaa Badhaasaa To'achuu",
         titleTa: 'மக்காச்சோளத்தில் படைப்புழு கட்டுப்பாடு',
         contentEn: '''
 # Fall Armyworm Management
@@ -330,6 +368,8 @@ Teff (Eragrostis tef) is Ethiopia's most important crop, used to make injera. It
       KnowledgeArticle(
         id: 'soil-fertility',
         titleEn: 'Improving Soil Fertility Naturally',
+        titleAm: 'የአፈር ለምነትን በተፈጥሮ ማሻሻል',
+        titleOm: 'Uumamaan Jiraatummaa Biyyee Fooyyessuu',
         titleTa: 'மண் வளத்தை இயற்கையாக மேம்படுத்துதல்',
         contentEn: '''
 # Natural Soil Fertility Improvement

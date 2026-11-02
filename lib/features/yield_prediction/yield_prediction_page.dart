@@ -1,12 +1,13 @@
-import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:fl_chart/fl_chart.dart';
-import 'package:google_generative_ai/google_generative_ai.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
+import 'package:google_fonts/google_fonts.dart';
+import 'package:google_generative_ai/google_generative_ai.dart';
 import 'package:provider/provider.dart';
 import 'package:smart_gebere/settings/app_settings.dart';
+import '../../l10n/localized_text.dart';
 
 class YieldPredictionPage extends StatefulWidget {
   const YieldPredictionPage({super.key});
@@ -64,10 +65,7 @@ class _YieldPredictionPageState extends State<YieldPredictionPage>
         final crops = data?['crops'];
         setState(() {
           _crops = crops is List
-              ? crops
-                  .whereType<Map>()
-                  .map((crop) => Map<String, dynamic>.from(crop))
-                  .toList()
+              ? crops.whereType<Map>().map(Map<String, dynamic>.from).toList()
               : <Map<String, dynamic>>[];
           if (_crops.isNotEmpty) _selectedCrop = _crops.first;
           _isLoading = false;
@@ -101,6 +99,7 @@ class _YieldPredictionPageState extends State<YieldPredictionPage>
       final weeks = _selectedCrop!['weeks'] as List<dynamic>? ?? [];
       final landSize = double.tryParse(_landSizeController.text) ?? 1.0;
 
+      final language = context.read<AppSettings>().aiLanguageName();
       final prompt = '''
 You are an agricultural expert. Predict the yield for this Ethiopian crop:
 
@@ -127,6 +126,8 @@ Provide a JSON response with these exact fields:
 Base your predictions on typical Ethiopian agricultural conditions and $cropName characteristics.
 Consider altitude, climate, and common practices.
 Respond ONLY with valid JSON, no additional text.
+Write recommendations and descriptive text values in $language.
+Keep JSON keys, enum values, units and numeric fields in the specified format.
 ''';
 
       final response = await model.generateContent([Content.text(prompt)]);
@@ -256,7 +257,7 @@ Respond ONLY with valid JSON, no additional text.
             Container(
               padding: const EdgeInsets.all(8),
               decoration: BoxDecoration(
-                color: Colors.white.withOpacity(0.2),
+                color: Colors.white.withValues(alpha: 0.2),
                 borderRadius: BorderRadius.circular(12),
               ),
               child: const Text('📊', style: TextStyle(fontSize: 20)),
@@ -306,7 +307,7 @@ Respond ONLY with valid JSON, no additional text.
         children: [
           // Crop Selection
           _buildSectionCard(
-            title: 'Select Crop',
+            title: localizedText(context, 'Select Crop', 'பயிரைத் தேர்ந்தெடுக்கவும்'),
             icon: Icons.grass,
             color: const Color(0xFF4CAF50),
             child: _crops.isEmpty
@@ -375,7 +376,7 @@ Respond ONLY with valid JSON, no additional text.
 
           // Land Size Input
           _buildSectionCard(
-            title: 'Farm Details',
+            title: localizedText(context, 'Farm Details', 'பண்ணை விவரங்கள்'),
             icon: Icons.terrain,
             color: const Color(0xFF795548),
             child: Column(
@@ -388,7 +389,7 @@ Respond ONLY with valid JSON, no additional text.
                         controller: _landSizeController,
                         keyboardType: TextInputType.number,
                         decoration: InputDecoration(
-                          labelText: 'Land Size',
+                          labelText: localizedText(context, 'Land Size', 'நிலத்தின் அளவு'),
                           labelStyle: GoogleFonts.poppins(),
                           border: OutlineInputBorder(
                             borderRadius: BorderRadius.circular(12),
@@ -399,15 +400,16 @@ Respond ONLY with valid JSON, no additional text.
                     const SizedBox(width: 12),
                     Expanded(
                       child: DropdownButtonFormField<String>(
-                        value: _landUnit,
+                        initialValue: _landUnit,
                         decoration: InputDecoration(
                           border: OutlineInputBorder(
                             borderRadius: BorderRadius.circular(12),
                           ),
                         ),
                         items: ['hectare', 'acre', 'timad']
-                            .map((u) =>
-                                DropdownMenuItem(value: u, child: Text(u)))
+                            .map(
+                              (u) => DropdownMenuItem(value: u, child: Text(u)),
+                            )
                             .toList(),
                         onChanged: (v) => setState(() => _landUnit = v!),
                       ),
@@ -418,7 +420,7 @@ Respond ONLY with valid JSON, no additional text.
                 TextField(
                   controller: _seedAmountController,
                   decoration: InputDecoration(
-                    labelText: 'Seed Amount (kg) - Optional',
+                    labelText: localizedText(context, 'Seed Amount (kg) - Optional', 'விதை அளவு (கிலோ) - விருப்பத்தேர்வு'),
                     labelStyle: GoogleFonts.poppins(),
                     border: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(12),
@@ -429,7 +431,7 @@ Respond ONLY with valid JSON, no additional text.
                 TextField(
                   controller: _fertilizerController,
                   decoration: InputDecoration(
-                    labelText: 'Fertilizer Used - Optional',
+                    labelText: localizedText(context, 'Fertilizer Used - Optional', 'பயன்படுத்திய உரம் - விருப்பத்தேர்வு'),
                     labelStyle: GoogleFonts.poppins(),
                     border: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(12),
@@ -524,7 +526,7 @@ Respond ONLY with valid JSON, no additional text.
             borderRadius: BorderRadius.circular(24),
             boxShadow: [
               BoxShadow(
-                color: const Color(0xFF1565C0).withOpacity(0.4),
+                color: const Color(0xFF1565C0).withValues(alpha: 0.4),
                 blurRadius: 20,
                 offset: const Offset(0, 10),
               ),
@@ -537,11 +539,14 @@ Respond ONLY with valid JSON, no additional text.
                   Container(
                     padding: const EdgeInsets.all(12),
                     decoration: BoxDecoration(
-                      color: Colors.white.withOpacity(0.2),
+                      color: Colors.white.withValues(alpha: 0.2),
                       borderRadius: BorderRadius.circular(14),
                     ),
-                    child: const Icon(Icons.trending_up,
-                        color: Colors.white, size: 28),
+                    child: const Icon(
+                      Icons.trending_up,
+                      color: Colors.white,
+                      size: 28,
+                    ),
                   ),
                   const SizedBox(width: 14),
                   Expanded(
@@ -611,7 +616,7 @@ Respond ONLY with valid JSON, no additional text.
                     child: LinearProgressIndicator(
                       value: (confidence as num) / 100,
                       minHeight: 10,
-                      backgroundColor: Colors.white.withOpacity(0.3),
+                      backgroundColor: Colors.white.withValues(alpha: 0.3),
                       valueColor:
                           const AlwaysStoppedAnimation<Color>(Colors.white),
                     ),
@@ -634,7 +639,7 @@ Respond ONLY with valid JSON, no additional text.
                   borderRadius: BorderRadius.circular(16),
                   boxShadow: [
                     BoxShadow(
-                      color: Colors.black.withOpacity(0.05),
+                      color: Colors.black.withValues(alpha: 0.05),
                       blurRadius: 10,
                     ),
                   ],
@@ -644,7 +649,7 @@ Respond ONLY with valid JSON, no additional text.
                     Container(
                       padding: const EdgeInsets.all(10),
                       decoration: BoxDecoration(
-                        color: qualityColor.withOpacity(0.1),
+                        color: qualityColor.withValues(alpha: 0.1),
                         shape: BoxShape.circle,
                       ),
                       child: Icon(Icons.star, color: qualityColor),
@@ -653,7 +658,9 @@ Respond ONLY with valid JSON, no additional text.
                     Text(
                       'Quality',
                       style: GoogleFonts.poppins(
-                          color: Colors.grey[600], fontSize: 12),
+                        color: Colors.grey[600],
+                        fontSize: 12,
+                      ),
                     ),
                     Text(
                       quality.toString().toUpperCase(),
@@ -676,7 +683,7 @@ Respond ONLY with valid JSON, no additional text.
                   borderRadius: BorderRadius.circular(16),
                   boxShadow: [
                     BoxShadow(
-                      color: Colors.black.withOpacity(0.05),
+                      color: Colors.black.withValues(alpha: 0.05),
                       blurRadius: 10,
                     ),
                   ],
@@ -686,8 +693,11 @@ Respond ONLY with valid JSON, no additional text.
                   children: [
                     Row(
                       children: [
-                        Icon(Icons.access_time,
-                            color: Colors.orange[700], size: 20),
+                        Icon(
+                          Icons.access_time,
+                          color: Colors.orange[700],
+                          size: 20,
+                        ),
                         const SizedBox(width: 8),
                         Text(
                           'Optimal Harvest',
@@ -719,7 +729,7 @@ Respond ONLY with valid JSON, no additional text.
         // Factors
         if (factors.isNotEmpty)
           _buildSectionCard(
-            title: 'Factors Affecting Yield',
+            title: localizedText(context, 'Factors Affecting Yield', 'விளைச்சலைப் பாதிக்கும் காரணிகள்'),
             icon: Icons.info_outline,
             color: const Color(0xFF9C27B0),
             child: Column(
@@ -729,8 +739,11 @@ Respond ONLY with valid JSON, no additional text.
                       padding: const EdgeInsets.only(bottom: 8),
                       child: Row(
                         children: [
-                          Icon(Icons.circle,
-                              size: 8, color: Colors.purple[300]),
+                          Icon(
+                            Icons.circle,
+                            size: 8,
+                            color: Colors.purple[300],
+                          ),
                           const SizedBox(width: 12),
                           Expanded(
                             child: Text(
@@ -750,7 +763,7 @@ Respond ONLY with valid JSON, no additional text.
         // Recommendations
         if (recommendations.isNotEmpty)
           _buildSectionCard(
-            title: 'Recommendations',
+            title: localizedText(context, 'Recommendations', 'பரிந்துரைகள்'),
             icon: Icons.lightbulb_outline,
             color: const Color(0xFFFF9800),
             child: Column(
@@ -759,16 +772,17 @@ Respond ONLY with valid JSON, no additional text.
                   margin: const EdgeInsets.only(bottom: 10),
                   padding: const EdgeInsets.all(12),
                   decoration: BoxDecoration(
-                    color: Colors.orange.withOpacity(0.05),
+                    color: Colors.orange.withValues(alpha: 0.05),
                     borderRadius: BorderRadius.circular(12),
-                    border: Border.all(color: Colors.orange.withOpacity(0.2)),
+                    border:
+                        Border.all(color: Colors.orange.withValues(alpha: 0.2)),
                   ),
                   child: Row(
                     children: [
                       Container(
                         width: 24,
                         height: 24,
-                        decoration: BoxDecoration(
+                        decoration: const BoxDecoration(
                           color: Colors.orange,
                           shape: BoxShape.circle,
                         ),
@@ -853,7 +867,7 @@ Respond ONLY with valid JSON, no additional text.
         children: [
           // Crop progress chart
           _buildSectionCard(
-            title: 'Crop Progress Overview',
+            title: localizedText(context, 'Crop Progress Overview', 'பயிர் வளர்ச்சி மேலோட்டம்'),
             icon: Icons.pie_chart,
             color: const Color(0xFF4CAF50),
             child: SizedBox(
@@ -901,7 +915,7 @@ Respond ONLY with valid JSON, no additional text.
                 borderRadius: BorderRadius.circular(16),
                 boxShadow: [
                   BoxShadow(
-                    color: Colors.black.withOpacity(0.05),
+                    color: Colors.black.withValues(alpha: 0.05),
                     blurRadius: 10,
                   ),
                 ],
@@ -914,7 +928,7 @@ Respond ONLY with valid JSON, no additional text.
                       Container(
                         padding: const EdgeInsets.all(10),
                         decoration: BoxDecoration(
-                          color: const Color(0xFF4CAF50).withOpacity(0.1),
+                          color: const Color(0xFF4CAF50).withValues(alpha: 0.1),
                           borderRadius: BorderRadius.circular(12),
                         ),
                         child: const Icon(Icons.eco, color: Color(0xFF4CAF50)),
@@ -959,7 +973,8 @@ Respond ONLY with valid JSON, no additional text.
                       minHeight: 8,
                       backgroundColor: Colors.grey[200],
                       valueColor: const AlwaysStoppedAnimation<Color>(
-                          Color(0xFF4CAF50)),
+                        Color(0xFF4CAF50),
+                      ),
                     ),
                   ),
                 ],
@@ -995,7 +1010,7 @@ Respond ONLY with valid JSON, no additional text.
           ElevatedButton.icon(
             onPressed: () => _tabController.animateTo(0),
             icon: const Icon(Icons.add),
-            label: const Text('Make First Prediction'),
+            label: Text(localizedText(context, 'Make First Prediction', 'முதல் கணிப்பை உருவாக்கவும்')),
             style: ElevatedButton.styleFrom(
               backgroundColor: const Color(0xFF1565C0),
               foregroundColor: Colors.white,
@@ -1020,7 +1035,7 @@ Respond ONLY with valid JSON, no additional text.
         borderRadius: BorderRadius.circular(20),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(0.05),
+            color: Colors.black.withValues(alpha: 0.05),
             blurRadius: 15,
             offset: const Offset(0, 5),
           ),
@@ -1034,7 +1049,7 @@ Respond ONLY with valid JSON, no additional text.
               Container(
                 padding: const EdgeInsets.all(10),
                 decoration: BoxDecoration(
-                  color: color.withOpacity(0.1),
+                  color: color.withValues(alpha: 0.1),
                   borderRadius: BorderRadius.circular(12),
                 ),
                 child: Icon(icon, color: color, size: 20),

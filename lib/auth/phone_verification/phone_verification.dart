@@ -127,11 +127,12 @@ class FirebasePhoneVerificationGateway implements PhoneVerificationGateway {
       );
     }
     await _link(
-        PhoneAuthProvider.credential(
-          verificationId: verificationId,
-          smsCode: code,
-        ),
-        request);
+      PhoneAuthProvider.credential(
+        verificationId: verificationId,
+        smsCode: code,
+      ),
+      request,
+    );
   }
 
   Future<void> _link(PhoneAuthCredential credential, int request) async {

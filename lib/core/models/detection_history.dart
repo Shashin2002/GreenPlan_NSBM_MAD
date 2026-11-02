@@ -7,10 +7,10 @@ class DetectionEntry {
     required this.id,
     required this.timestamp,
     required this.result,
-    this.diseaseName,
     required this.confidence,
-    this.imageBytes,
     required this.isHealthy,
+    this.diseaseName,
+    this.imageBytes,
   });
 
   factory DetectionEntry.fromJson(Map<String, dynamic> json) {

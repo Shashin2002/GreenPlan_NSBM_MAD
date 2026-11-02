@@ -1,14 +1,18 @@
 import 'dart:convert';
-import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
+
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:flutter/material.dart';
+import 'package:google_fonts/google_fonts.dart';
 import 'package:smart_gebere/Loading/loading.dart';
 import 'package:smart_gebere/geo_Location/location.dart';
-import 'package:smart_gebere/scheduling/schedule.dart';
 import 'package:smart_gebere/l10n/app_localizations.dart';
+import 'package:smart_gebere/l10n/localized_text.dart';
+import 'package:smart_gebere/scheduling/schedule.dart';
 
 class CropListPage extends StatefulWidget {
+  const CropListPage({super.key});
+
   @override
   _CropListPageState createState() => _CropListPageState();
 }
@@ -71,10 +75,7 @@ class _CropListPageState extends State<CropListPage> {
         final fields = data?['fields'];
         setState(() {
           savedFields = fields is List
-              ? fields
-                  .whereType<Map>()
-                  .map((field) => Map<String, dynamic>.from(field))
-                  .toList()
+              ? fields.whereType<Map>().map(Map<String, dynamic>.from).toList()
               : <Map<String, dynamic>>[];
           isLoadingFields = false;
         });
@@ -130,7 +131,7 @@ class _CropListPageState extends State<CropListPage> {
     final l10n = AppLocalizations.of(context);
 
     if (isLoading) {
-      return LoadingPage();
+      return const LoadingPage();
     }
 
     return Scaffold(
@@ -169,7 +170,7 @@ class _CropListPageState extends State<CropListPage> {
               borderRadius: BorderRadius.circular(24),
               boxShadow: [
                 BoxShadow(
-                  color: const Color(0xFF2E7D32).withOpacity(0.4),
+                  color: const Color(0xFF2E7D32).withValues(alpha: 0.4),
                   blurRadius: 20,
                   offset: const Offset(0, 10),
                 ),
@@ -183,11 +184,14 @@ class _CropListPageState extends State<CropListPage> {
                     Container(
                       padding: const EdgeInsets.all(12),
                       decoration: BoxDecoration(
-                        color: Colors.white.withOpacity(0.2),
+                        color: Colors.white.withValues(alpha: 0.2),
                         borderRadius: BorderRadius.circular(14),
                       ),
-                      child: const Icon(Icons.agriculture,
-                          color: Colors.white, size: 28),
+                      child: const Icon(
+                        Icons.agriculture,
+                        color: Colors.white,
+                        size: 28,
+                      ),
                     ),
                     const SizedBox(width: 14),
                     Expanded(
@@ -195,7 +199,7 @@ class _CropListPageState extends State<CropListPage> {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            'Get Crop Recommendations',
+                            localizedText(context, 'Get Crop Recommendations', 'பயிர் பரிந்துரைகளைப் பெறுங்கள்'),
                             style: GoogleFonts.poppins(
                               fontSize: 18,
                               fontWeight: FontWeight.bold,
@@ -203,7 +207,7 @@ class _CropListPageState extends State<CropListPage> {
                             ),
                           ),
                           Text(
-                            'Powered by AI & GPS',
+                            localizedText(context, 'Powered by AI & GPS', 'AI மற்றும் GPS மூலம் இயங்குகிறது'),
                             style: GoogleFonts.poppins(
                               fontSize: 12,
                               color: Colors.white70,
@@ -216,10 +220,10 @@ class _CropListPageState extends State<CropListPage> {
                 ),
                 const SizedBox(height: 16),
                 Text(
-                  'Select a mapped field for more accurate recommendations, or use your current GPS location.',
+                  localizedText(context, 'Select a mapped field for more accurate recommendations, or use your current GPS location.', 'துல்லியமான பரிந்துரைகளுக்கு வரைபடத்தில் குறிக்கப்பட்ட நிலத்தைத் தேர்ந்தெடுக்கவும் அல்லது தற்போதைய GPS இருப்பிடத்தைப் பயன்படுத்தவும்.'),
                   style: GoogleFonts.poppins(
                     fontSize: 13,
-                    color: Colors.white.withOpacity(0.9),
+                    color: Colors.white.withValues(alpha: 0.9),
                   ),
                 ),
               ],
@@ -229,7 +233,7 @@ class _CropListPageState extends State<CropListPage> {
 
           // My Fields section
           Text(
-            'Select a Field (Optional)',
+            localizedText(context, 'Select a Field (Optional)', 'நிலத்தைத் தேர்ந்தெடுக்கவும் (விருப்பத்தேர்வு)'),
             style: GoogleFonts.poppins(
               fontSize: 16,
               fontWeight: FontWeight.bold,
@@ -253,7 +257,7 @@ class _CropListPageState extends State<CropListPage> {
                   Icon(Icons.map, size: 48, color: Colors.grey[400]),
                   const SizedBox(height: 12),
                   Text(
-                    'No fields mapped yet',
+                    localizedText(context, 'No fields mapped yet', 'இதுவரை எந்த நிலமும் வரைபடத்தில் குறிக்கப்படவில்லை'),
                     style: GoogleFonts.poppins(
                       color: Colors.grey[600],
                       fontWeight: FontWeight.w500,
@@ -261,7 +265,7 @@ class _CropListPageState extends State<CropListPage> {
                   ),
                   const SizedBox(height: 4),
                   Text(
-                    'Map your fields in Field Mapping for better recommendations',
+                    localizedText(context, 'Map your fields in Field Mapping for better recommendations', 'சிறந்த பரிந்துரைகளுக்காக Field Mapping பகுதியில் உங்கள் நிலங்களை வரைபடத்தில் குறிக்கவும்'),
                     style: GoogleFonts.poppins(
                       color: Colors.grey[500],
                       fontSize: 12,
@@ -285,7 +289,7 @@ class _CropListPageState extends State<CropListPage> {
               padding: const EdgeInsets.all(16),
               decoration: BoxDecoration(
                 color: selectedField == null
-                    ? const Color(0xFF2E7D32).withOpacity(0.1)
+                    ? const Color(0xFF2E7D32).withValues(alpha: 0.1)
                     : Colors.white,
                 borderRadius: BorderRadius.circular(16),
                 border: Border.all(
@@ -300,7 +304,7 @@ class _CropListPageState extends State<CropListPage> {
                   Container(
                     padding: const EdgeInsets.all(12),
                     decoration: BoxDecoration(
-                      color: const Color(0xFF2E7D32).withOpacity(0.1),
+                      color: const Color(0xFF2E7D32).withValues(alpha: 0.1),
                       borderRadius: BorderRadius.circular(12),
                     ),
                     child:
@@ -312,7 +316,7 @@ class _CropListPageState extends State<CropListPage> {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          'Use Current GPS Location',
+                          localizedText(context, 'Use Current GPS Location', 'தற்போதைய GPS இருப்பிடத்தைப் பயன்படுத்தவும்'),
                           style: GoogleFonts.poppins(
                             fontWeight: FontWeight.w600,
                             fontSize: 15,
@@ -343,9 +347,11 @@ class _CropListPageState extends State<CropListPage> {
               onPressed: fetchCropSuggestions,
               icon: const Icon(Icons.auto_awesome),
               label: Text(
-                'Get AI Recommendations',
+                localizedText(context, 'Get AI Recommendations', 'AI பரிந்துரைகளைப் பெறுங்கள்'),
                 style: GoogleFonts.poppins(
-                    fontWeight: FontWeight.w600, fontSize: 16),
+                  fontWeight: FontWeight.w600,
+                  fontSize: 16,
+                ),
               ),
               style: ElevatedButton.styleFrom(
                 backgroundColor: const Color(0xFF2E7D32),
@@ -375,7 +381,7 @@ class _CropListPageState extends State<CropListPage> {
         padding: const EdgeInsets.all(16),
         decoration: BoxDecoration(
           color: isSelected
-              ? const Color(0xFF2E7D32).withOpacity(0.1)
+              ? const Color(0xFF2E7D32).withValues(alpha: 0.1)
               : Colors.white,
           borderRadius: BorderRadius.circular(16),
           border: Border.all(
@@ -388,7 +394,7 @@ class _CropListPageState extends State<CropListPage> {
             Container(
               padding: const EdgeInsets.all(12),
               decoration: BoxDecoration(
-                color: const Color(0xFF00695C).withOpacity(0.1),
+                color: const Color(0xFF00695C).withValues(alpha: 0.1),
                 borderRadius: BorderRadius.circular(12),
               ),
               child: const Icon(Icons.terrain, color: Color(0xFF00695C)),
@@ -417,9 +423,11 @@ class _CropListPageState extends State<CropListPage> {
                       const SizedBox(width: 8),
                       Container(
                         padding: const EdgeInsets.symmetric(
-                            horizontal: 6, vertical: 2),
+                          horizontal: 6,
+                          vertical: 2,
+                        ),
                         decoration: BoxDecoration(
-                          color: Colors.brown.withOpacity(0.1),
+                          color: Colors.brown.withValues(alpha: 0.1),
                           borderRadius: BorderRadius.circular(6),
                         ),
                         child: Text(
@@ -473,7 +481,7 @@ class _CropListPageState extends State<CropListPage> {
                   margin: const EdgeInsets.all(16),
                   padding: const EdgeInsets.all(12),
                   decoration: BoxDecoration(
-                    color: const Color(0xFF00695C).withOpacity(0.1),
+                    color: const Color(0xFF00695C).withValues(alpha: 0.1),
                     borderRadius: BorderRadius.circular(12),
                   ),
                   child: Row(
@@ -516,12 +524,12 @@ class _CropListPageState extends State<CropListPage> {
 
 class CropCard extends StatefulWidget {
   const CropCard({
-    super.key,
     required this.name,
     required this.description,
     required this.suitability,
     required this.details,
     required this.crop,
+    super.key,
     this.selectedField,
   });
   final String name;
@@ -552,12 +560,12 @@ class _CropCardState extends State<CropCard> {
     return AnimatedContainer(
       duration: const Duration(milliseconds: 300),
       curve: Curves.easeInOut,
-      margin: const EdgeInsets.symmetric(vertical: 8.0),
+      margin: const EdgeInsets.symmetric(vertical: 8),
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(20),
         boxShadow: [
           BoxShadow(
-            color: color.withOpacity(0.2),
+            color: color.withValues(alpha: 0.2),
             blurRadius: 12,
             offset: const Offset(0, 6),
           ),
@@ -568,7 +576,7 @@ class _CropCardState extends State<CropCard> {
         children: [
           // Main card content
           Container(
-            padding: const EdgeInsets.all(18.0),
+            padding: const EdgeInsets.all(18),
             child: Row(
               children: [
                 // Suitability circle
@@ -578,13 +586,13 @@ class _CropCardState extends State<CropCard> {
                   decoration: BoxDecoration(
                     shape: BoxShape.circle,
                     gradient: LinearGradient(
-                      colors: [color, color.withOpacity(0.7)],
+                      colors: [color, color.withValues(alpha: 0.7)],
                       begin: Alignment.topLeft,
                       end: Alignment.bottomRight,
                     ),
                     boxShadow: [
                       BoxShadow(
-                        color: color.withOpacity(0.4),
+                        color: color.withValues(alpha: 0.4),
                         blurRadius: 10,
                         offset: const Offset(0, 4),
                       ),

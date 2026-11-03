@@ -79,7 +79,7 @@ A comprehensive list of all features available in Smart Gebere.
 | Feature | Description | Status |
 |---------|-------------|--------|
 | Crop Selection | Choose from saved crops | ✅ |
-| Land Size Input | Hectares/acres/timad | ✅ |
+| Land Size Input | Hectares/acres | ✅ |
 | Seed Amount Input | Optional customization | ✅ |
 | Fertilizer Input | Optional customization | ✅ |
 | Yield Range | Min-max kg estimate | ✅ |

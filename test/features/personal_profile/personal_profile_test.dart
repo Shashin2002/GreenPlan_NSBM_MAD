@@ -27,6 +27,41 @@ void main() {
     expect(profile.displayName, 'Ada Lovelace');
   });
 
+  test('parses only trusted Cloudinary profile image URLs', () {
+    final profile = PersonalProfile.fromMap('uid-1', {
+      'firstName': 'Ada',
+      'lastName': 'Lovelace',
+      'email': 'ada@example.com',
+      'photoPath': 'users/uid-1/profile/legacy.jpg',
+      'profileImage': {
+        'provider': 'cloudinary',
+        'secureUrl':
+            'https://res.cloudinary.com/test-cloud/image/upload/profile/a.png',
+        'publicId': 'profile/a',
+        'assetId': 'asset-a',
+        'updatedAt': 1793350000000,
+      },
+    });
+
+    expect(
+      profile.profileImage?.secureUrl,
+      'https://res.cloudinary.com/test-cloud/image/upload/profile/a.png',
+    );
+    expect(profile.photoPath, 'users/uid-1/profile/legacy.jpg');
+
+    final untrusted = PersonalProfile.fromMap('uid-1', {
+      'email': 'ada@example.com',
+      'profileImage': {
+        'provider': 'cloudinary',
+        'secureUrl': 'https://attacker.example/avatar.png',
+        'publicId': 'profile/a',
+        'assetId': 'asset-a',
+        'updatedAt': 1793350000000,
+      },
+    });
+    expect(untrusted.profileImage, isNull);
+  });
+
   test('handles malformed or optional profile fields safely', () {
     final profile = PersonalProfile.fromMap('uid-2', {
       'firstName': 12,

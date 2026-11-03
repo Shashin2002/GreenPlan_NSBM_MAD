@@ -1,8 +1,9 @@
-import 'package:flutter/material.dart';
-import 'package:firebase_auth/firebase_auth.dart';
-import 'package:smart_gebere/Home/Home.dart';
 import 'package:smart_gebere/splash/splash_screen.dart';
+import 'package:firebase_auth/firebase_auth.dart';
+import 'package:flutter/material.dart';
+import 'package:smart_gebere/Home/Home.dart';
 import 'package:smart_gebere/auth/signup/registration_readiness.dart';
+import 'package:smart_gebere/l10n/app_localizations.dart';
 
 class UserModel {
   UserModel({required this.uid, this.email, this.displayName});
@@ -92,17 +93,16 @@ class AuthSessionGate extends StatelessWidget {
               body: Center(
                 child: Padding(
                   padding: const EdgeInsets.all(24),
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Text(readiness.failureMessage ?? 'Profile setup failed.'),
-                      const SizedBox(height: 12),
-                      ElevatedButton(
-                        onPressed: readiness.retry,
-                        child: const Text('Retry profile setup'),
-                      ),
-                    ],
-                  ),
+                  child: Column(mainAxisSize: MainAxisSize.min, children: [
+                    Text(AppLocalizations.of(context)
+                        .text('registrationProfileIncomplete')),
+                    const SizedBox(height: 12),
+                    ElevatedButton(
+                      onPressed: readiness.retry,
+                      child: Text(AppLocalizations.of(context)
+                          .text('retryProfileSetup')),
+                    ),
+                  ]),
                 ),
               ),
             );

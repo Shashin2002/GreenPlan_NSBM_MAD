@@ -163,7 +163,7 @@ void main() {
 
       expect(find.text('Show less'), findsOneWidget);
       expect(find.text('New Plan'), findsOneWidget);
-      expect(find.text('Coming soon'), findsNWidgets(6));
+      expect(find.text('Coming soon'), findsNWidgets(5));
 
       final newPlanSemantics = tester
           .getSemantics(find.byKey(const Key('quick-action-newPlan')))

@@ -1,6 +1,9 @@
+import 'dart:convert';
+
 import 'package:fake_cloud_firestore/fake_cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:smart_gebere/features/greenhouse_designer/data/greenhouse_plan_repository.dart';
 import 'package:smart_gebere/features/greenhouse_designer/domain/greenhouse_plan.dart';
 import 'package:smart_gebere/features/greenhouse_designer/presentation/greenhouse_designer_module.dart';
@@ -8,6 +11,19 @@ import 'package:smart_gebere/features/greenhouse_designer/presentation/greenhous
 void main() {
   testWidgets('completes setup, location, design, and dashboard flow',
       (tester) async {
+    SharedPreferences.setMockInitialValues({
+      'greenplan.harvest.v1.local.cropLibrary': jsonEncode([
+        {
+          'id': 'tomato',
+          'data': {
+            'userId': 'local',
+            'name': 'Tomato',
+            'emoji': '🍅',
+            'isCustom': false,
+          },
+        },
+      ]),
+    });
     tester.view.physicalSize = const Size(800, 1200);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.resetPhysicalSize);

@@ -16,7 +16,7 @@ String normalizeLocaleCode(String? code) {
   final c = (code ?? '').trim();
   if (c.isEmpty) return 'en';
   // Only allow our supported language codes.
-  if (c == 'en') return c;
+  if (c == 'en' || c == 'si' || c == 'ta') return c;
   return 'en';
 }
 

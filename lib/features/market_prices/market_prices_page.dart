@@ -239,6 +239,7 @@ class _MarketPricesPageState extends State<MarketPricesPage> {
   }
 
   Widget _buildPriceChart() {
+    final loc = AppLocalizations.of(context);
     // Generate clearly labelled illustrative data for the chart.
     final selectedPrices = _prices
         .where(
@@ -275,7 +276,10 @@ class _MarketPricesPageState extends State<MarketPricesPage> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            '$_selectedCrop - illustrative trend',
+            loc
+                .text('cropPriceHistory')
+                .replaceAll('{crop}', _selectedCrop)
+                .replaceAll('{history}', loc.priceHistory),
             style: const TextStyle(fontWeight: FontWeight.bold),
           ),
           const SizedBox(height: 8),
@@ -401,7 +405,10 @@ class _MarketPricesPageState extends State<MarketPricesPage> {
               const SizedBox(width: 8),
               Expanded(
                 child: Text(
-                  '${loc.sellRecommendation}: $_selectedCrop',
+                  loc
+                      .text('sellRecommendationFor')
+                      .replaceAll('{label}', loc.sellRecommendation)
+                      .replaceAll('{crop}', _selectedCrop),
                   style: const TextStyle(fontWeight: FontWeight.bold),
                 ),
               ),

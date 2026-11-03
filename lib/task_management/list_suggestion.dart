@@ -1,3 +1,4 @@
+import 'package:smart_gebere/scheduling/schedule.dart';
 import 'dart:convert';
 
 import 'package:cloud_firestore/cloud_firestore.dart';
@@ -7,7 +8,6 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:smart_gebere/Loading/loading.dart';
 import 'package:smart_gebere/geo_Location/location.dart';
 import 'package:smart_gebere/l10n/app_localizations.dart';
-import 'package:smart_gebere/scheduling/schedule.dart';
 
 class CropListPage extends StatefulWidget {
   const CropListPage({super.key});
@@ -115,7 +115,10 @@ class _CropListPageState extends State<CropListPage> {
           crops = [];
         });
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Error: $e')),
+          SnackBar(
+              content: Text(AppLocalizations.of(context)
+                  .text('errorPrefix')
+                  .replaceFirst('{error}', '$e'))),
         );
       }
     } finally {
@@ -198,7 +201,8 @@ class _CropListPageState extends State<CropListPage> {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            'Get Crop Recommendations',
+                            AppLocalizations.of(context)
+                                .text('getCropRecommendations'),
                             style: GoogleFonts.poppins(
                               fontSize: 18,
                               fontWeight: FontWeight.bold,
@@ -206,7 +210,7 @@ class _CropListPageState extends State<CropListPage> {
                             ),
                           ),
                           Text(
-                            'Powered by AI & GPS',
+                            AppLocalizations.of(context).text('poweredByAiGps'),
                             style: GoogleFonts.poppins(
                               fontSize: 12,
                               color: Colors.white70,
@@ -219,7 +223,7 @@ class _CropListPageState extends State<CropListPage> {
                 ),
                 const SizedBox(height: 16),
                 Text(
-                  'Select a mapped field for more accurate recommendations, or use your current GPS location.',
+                  AppLocalizations.of(context).text('selectMappedFieldHelp'),
                   style: GoogleFonts.poppins(
                     fontSize: 13,
                     color: Colors.white.withValues(alpha: 0.9),
@@ -232,7 +236,7 @@ class _CropListPageState extends State<CropListPage> {
 
           // My Fields section
           Text(
-            'Select a Field (Optional)',
+            AppLocalizations.of(context).text('selectFieldOptional'),
             style: GoogleFonts.poppins(
               fontSize: 16,
               fontWeight: FontWeight.bold,
@@ -256,7 +260,7 @@ class _CropListPageState extends State<CropListPage> {
                   Icon(Icons.map, size: 48, color: Colors.grey[400]),
                   const SizedBox(height: 12),
                   Text(
-                    'No fields mapped yet',
+                    AppLocalizations.of(context).text('noFieldsMapped'),
                     style: GoogleFonts.poppins(
                       color: Colors.grey[600],
                       fontWeight: FontWeight.w500,
@@ -264,7 +268,7 @@ class _CropListPageState extends State<CropListPage> {
                   ),
                   const SizedBox(height: 4),
                   Text(
-                    'Map your fields in Field Mapping for better recommendations',
+                    AppLocalizations.of(context).text('mapFieldsHelp'),
                     style: GoogleFonts.poppins(
                       color: Colors.grey[500],
                       fontSize: 12,
@@ -275,7 +279,8 @@ class _CropListPageState extends State<CropListPage> {
               ),
             )
           else
-            ...savedFields.map(_buildFieldOption),
+            ...savedFields.map((field) =>
+                _buildFieldOption(field, AppLocalizations.of(context))),
 
           const SizedBox(height: 24),
 
@@ -315,14 +320,15 @@ class _CropListPageState extends State<CropListPage> {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          'Use Current GPS Location',
+                          AppLocalizations.of(context).text('useCurrentGps'),
                           style: GoogleFonts.poppins(
                             fontWeight: FontWeight.w600,
                             fontSize: 15,
                           ),
                         ),
                         Text(
-                          'Get recommendations based on your current location',
+                          AppLocalizations.of(context)
+                              .text('currentLocationRecommendations'),
                           style: GoogleFonts.poppins(
                             color: Colors.grey[600],
                             fontSize: 12,
@@ -346,7 +352,7 @@ class _CropListPageState extends State<CropListPage> {
               onPressed: fetchCropSuggestions,
               icon: const Icon(Icons.auto_awesome),
               label: Text(
-                'Get AI Recommendations',
+                AppLocalizations.of(context).text('getAiRecommendations'),
                 style: GoogleFonts.poppins(
                   fontWeight: FontWeight.w600,
                   fontSize: 16,
@@ -367,7 +373,7 @@ class _CropListPageState extends State<CropListPage> {
     );
   }
 
-  Widget _buildFieldOption(Map<String, dynamic> field) {
+  Widget _buildFieldOption(Map<String, dynamic> field, AppLocalizations l10n) {
     final isSelected = selectedField?['id'] == field['id'];
     final area = (field['areaHectares'] as num?)?.toStringAsFixed(2) ?? '0';
 
@@ -404,7 +410,7 @@ class _CropListPageState extends State<CropListPage> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    field['name']?.toString() ?? 'Unnamed Field',
+                    field['name']?.toString() ?? l10n.text('unnamedField'),
                     style: GoogleFonts.poppins(
                       fontWeight: FontWeight.w600,
                       fontSize: 15,
@@ -413,7 +419,7 @@ class _CropListPageState extends State<CropListPage> {
                   Row(
                     children: [
                       Text(
-                        '$area ha',
+                        l10n.text('hectaresAbbrev').replaceAll('{n}', area),
                         style: GoogleFonts.poppins(
                           color: Colors.grey[600],
                           fontSize: 12,
@@ -467,7 +473,7 @@ class _CropListPageState extends State<CropListPage> {
                   onPressed: () {
                     setState(() => showFieldSelection = true);
                   },
-                  child: const Text('Try Again'),
+                  child: Text(AppLocalizations.of(context).text('tryAgain')),
                 ),
               ],
             ),
@@ -489,7 +495,8 @@ class _CropListPageState extends State<CropListPage> {
                       const SizedBox(width: 10),
                       Expanded(
                         child: Text(
-                          'Recommendations for: ${selectedField!['name']}',
+                          l10n.text('recommendationsFor').replaceAll(
+                              '{field}', '${selectedField!['name']}'),
                           style: GoogleFonts.poppins(
                             fontWeight: FontWeight.w500,
                             color: const Color(0xFF00695C),

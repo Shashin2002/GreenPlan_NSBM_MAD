@@ -276,6 +276,14 @@ class _Home_ScreenState extends State<Home_Screen>
   }
 
   void _selectPrimaryDestination(int index) {
+    if (index == 3) {
+      Navigator.of(context, rootNavigator: true).push(
+        MaterialPageRoute<void>(
+          builder: (_) => const HarvestCalendarPage(),
+        ),
+      );
+      return;
+    }
     // Re-selecting an item is deliberately a no-op: it avoids duplicate
     // routes while keeping the selected tab stable for Android back behavior.
     if (index == _selectedIndex) return;
@@ -697,7 +705,9 @@ class _Home_ScreenState extends State<Home_Screen>
         page = const LogHarvestPage();
         break;
     }
-    Navigator.push(context, MaterialPageRoute<void>(builder: (_) => page));
+    Navigator.of(context, rootNavigator: true).push(
+      MaterialPageRoute<void>(builder: (_) => page),
+    );
   }
 
   Future<void> _openMyGreenhouses() {

@@ -38,14 +38,8 @@ String money(num value) => 'Rs. ${NumberFormat('#,##0.##').format(value)}';
 String compactMoney(num value) => value.abs() >= 1000
     ? 'Rs. ${NumberFormat('0.#').format(value / 1000)}k'
     : money(value);
-String cropEmoji(String crop) => switch (crop.toLowerCase()) {
-      'tomato' => '🍅',
-      'cucumber' => '🥒',
-      'bell pepper' || 'pepper' => '🫑',
-      'lettuce' => '🥬',
-      'chili' => '🌶️',
-      _ => '🌱'
-    };
+String cropEmoji(String? emoji) =>
+    emoji != null && emoji.isNotEmpty ? emoji : '🌱';
 
 class FinanceCard extends StatelessWidget {
   const FinanceCard({

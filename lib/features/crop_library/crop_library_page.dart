@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:smart_gebere/features/harvest/data/harvest_models.dart';
+import 'package:smart_gebere/features/harvest/data/harvest_repository.dart';
 import 'package:smart_gebere/features/crop_recommendation/crop_recommendation_page.dart';
 
 class CropLibraryPage extends StatefulWidget {
@@ -17,10 +19,11 @@ class _CropLibraryPageState extends State<CropLibraryPage> {
   static const _green = Color(0xFF2E7D32);
   static const _pale = Color(0xFFF0F7E9);
   final _searchController = TextEditingController();
+  late Stream<List<CropLibraryCrop>> _cropStream;
   String _category = 'All';
   String _query = '';
 
-  static const _crops = <_CropItem>[
+  static const _guideDetails = <_CropItem>[
     _CropItem(
       'Tomato',
       '🍅',
@@ -155,7 +158,13 @@ class _CropLibraryPageState extends State<CropLibraryPage> {
     ),
   ];
 
-  static const _categories = ['All', 'Fruits', 'Leafy', 'Herbs', 'Spices'];
+  static const _categories = ['All', 'Fruits', 'Leafy', 'Herbs', 'Spices', 'Other'];
+
+  @override
+  void initState() {
+    super.initState();
+    _cropStream = HarvestRepository.instance.watchCropLibrary();
+  }
 
   @override
   void dispose() {
@@ -163,17 +172,66 @@ class _CropLibraryPageState extends State<CropLibraryPage> {
     super.dispose();
   }
 
-  List<_CropItem> get _filtered => _crops.where((crop) {
-        final matchesCategory =
-            _category == 'All' || crop.category == _category;
-        final matchesSearch =
-            crop.name.toLowerCase().contains(_query.toLowerCase());
-        return matchesCategory && matchesSearch;
-      }).toList();
+  List<_CropItem> _filtered(List<CropLibraryCrop> library) {
+    final crops = library.map((crop) {
+      final details = _guideDetails.where(
+        (item) => item.name.toLowerCase() == crop.name.toLowerCase(),
+      );
+      if (details.isNotEmpty) {
+        final item = details.first;
+        return _CropItem(
+          crop.name, crop.emoji, item.category, item.days, item.match,
+          item.note, item.difficulty, item.variety, item.guide,
+        );
+      }
+      return _CropItem(
+        crop.name, crop.emoji, 'Other', 0, 0,
+        'Custom crop', '—', crop.name,
+        'This crop was added to your personal Crop Library.',
+      );
+    }).toList();
+    return crops.where((crop) {
+      final matchesCategory = _category == 'All' || crop.category == _category;
+      final matchesSearch = crop.name.toLowerCase().contains(_query.toLowerCase());
+      return matchesCategory && matchesSearch;
+    }).toList();
+  }
 
   @override
   Widget build(BuildContext context) {
-    final crops = _filtered;
+    return StreamBuilder<List<CropLibraryCrop>>(
+      stream: _cropStream,
+      builder: (context, snapshot) {
+        if (snapshot.hasError) {
+          return Scaffold(
+            backgroundColor: _pale,
+            body: SafeArea(
+              child: Center(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text('Could not load Crop Library: ${snapshot.error}'),
+                    const SizedBox(height: 8),
+                    FilledButton(
+                      onPressed: () => setState(() {
+                        _cropStream = HarvestRepository.instance.watchCropLibrary();
+                      }),
+                      child: const Text('Retry'),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          );
+        }
+        if (!snapshot.hasData) {
+          return const Scaffold(
+            backgroundColor: _pale,
+            body: Center(child: CircularProgressIndicator()),
+          );
+        }
+        final libraryCrops = snapshot.data!;
+        final crops = _filtered(libraryCrops);
     final recommendations = crops.take(4).toList();
     final more = crops.skip(4).toList();
     final topPick = crops.isEmpty
@@ -197,7 +255,7 @@ class _CropLibraryPageState extends State<CropLibraryPage> {
                   padding: const EdgeInsets.fromLTRB(20, 18, 20, 24),
                   sliver: SliverList(
                     delegate: SliverChildListDelegate([
-                      _header(),
+                      _header(libraryCrops.length),
                       const SizedBox(height: 22),
                       _searchField(),
                       const SizedBox(height: 16),
@@ -254,9 +312,11 @@ class _CropLibraryPageState extends State<CropLibraryPage> {
         ),
       ),
     );
+      },
+    );
   }
 
-  Widget _header() => Row(
+  Widget _header(int count) => Row(
         children: [
           Material(
             color: Colors.white,
@@ -281,7 +341,7 @@ class _CropLibraryPageState extends State<CropLibraryPage> {
                   ),
                 ),
                 Text(
-                  '${_crops.length} crops to explore',
+                  '$count crops to explore',
                   style:
                       const TextStyle(fontSize: 15, color: Color(0xFF70AC7D)),
                 ),
@@ -376,6 +436,8 @@ class _CropLibraryPageState extends State<CropLibraryPage> {
         return '🌿 Herbs';
       case 'Spices':
         return '🌶️ Spices';
+      case 'Other':
+        return 'Other';
       default:
         return 'All';
     }

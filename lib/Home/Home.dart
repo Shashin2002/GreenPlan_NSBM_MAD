@@ -9,8 +9,6 @@ import 'package:smart_gebere/features/crop_library/crop_library_page.dart';
 import 'package:smart_gebere/features/crop_recommendation/crop_recommendation_page.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
-import 'package:firebase_auth/firebase_auth.dart';
-import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:smart_gebere/Home/created_task.dart';
 import 'package:smart_gebere/Home/expected_event.dart';
 import 'package:smart_gebere/settings/settings_page.dart';
@@ -25,9 +23,7 @@ import 'package:smart_gebere/features/yield_prediction/yield_prediction_page.dar
 import 'package:smart_gebere/features/field_mapping/field_mapping_page.dart';
 import 'package:smart_gebere/features/designer/greenhouse_designer.dart';
 import 'package:smart_gebere/Disease_page/DiseaseDetection.dart' as disease;
-import 'package:smart_gebere/Home/created_task.dart';
 import 'package:smart_gebere/Home/dashboard_summary.dart';
-import 'package:smart_gebere/Home/expected_event.dart';
 import 'package:smart_gebere/Home/widgets/animated_hero_section.dart';
 import 'package:smart_gebere/Home/widgets/home_feature_sections.dart';
 import 'package:smart_gebere/auth/phone_verification/verify_otp_page.dart';
@@ -35,23 +31,14 @@ import 'package:smart_gebere/core/services/connectivity_service.dart';
 import 'package:smart_gebere/core/services/offline_storage.dart';
 import 'package:smart_gebere/core/services/weather_service.dart';
 import 'package:smart_gebere/core/widgets/green_plan_bottom_navigation_bar.dart';
-import 'package:smart_gebere/features/ai_doctor/ai_crop_doctor_page.dart';
-import 'package:smart_gebere/features/farm_profile/farm_profile_page.dart';
-import 'package:smart_gebere/features/field_mapping/field_mapping_page.dart';
 import 'package:smart_gebere/features/finance/finance_page.dart';
 import 'package:smart_gebere/features/greenhouse_designer/presentation/greenhouse_designer_module.dart';
 import 'package:smart_gebere/features/greenhouse_designer/presentation/my_greenhouses_page.dart';
 import 'package:smart_gebere/features/growing_operations/presentation/fertilizer_mix_calculator_page.dart';
-import 'package:smart_gebere/features/knowledge_base/knowledge_base_page.dart';
-import 'package:smart_gebere/features/market_prices/market_prices_page.dart';
 import 'package:smart_gebere/features/personal_profile/personal_profile.dart';
-import 'package:smart_gebere/features/privacy/privacy_page.dart';
 import 'package:smart_gebere/features/harvest/harvest_calendar_page.dart';
 import 'package:smart_gebere/features/harvest/log_harvest_page.dart';
-import 'package:smart_gebere/features/weather_advisor/weather_advisor_page.dart';
-import 'package:smart_gebere/features/yield_prediction/yield_prediction_page.dart';
 import 'package:smart_gebere/l10n/app_localizations.dart';
-import 'package:smart_gebere/settings/settings_page.dart';
 import 'package:smart_gebere/task_management/descrition.dart';
 
 class Home_Screen extends StatefulWidget {
@@ -679,6 +666,9 @@ class _Home_ScreenState extends State<Home_Screen>
   void _openHomeFeature(HomeFeatureDestination destination) {
     final Widget page;
     switch (destination) {
+      case HomeFeatureDestination.myGreenhouses:
+        unawaited(_openMyGreenhouses());
+        return;
       case HomeFeatureDestination.mixCalculator:
         page = const FertilizerMixCalculatorPage();
         break;
@@ -695,7 +685,6 @@ class _Home_ScreenState extends State<Home_Screen>
         page = const CropLibraryPage();
         break;
       case HomeFeatureDestination.newPlan:
-      case HomeFeatureDestination.myGreenhouses:
       case HomeFeatureDestination.fertilizerSchedule:
       case HomeFeatureDestination.inventory:
       case HomeFeatureDestination.plantingLog:
@@ -709,6 +698,11 @@ class _Home_ScreenState extends State<Home_Screen>
         break;
     }
     Navigator.push(context, MaterialPageRoute<void>(builder: (_) => page));
+  }
+
+  Future<void> _openMyGreenhouses() {
+    final ownerUid = FirebaseAuth.instance.currentUser?.uid;
+    return _openDestination(MyGreenhousesPage.forOwner(ownerUid));
   }
 
   Widget _buildEnhancedSectionCard({
@@ -1367,13 +1361,7 @@ class _Home_ScreenState extends State<Home_Screen>
                     icon: Icons.warehouse_outlined,
                     title: l10n.myGreenhouses,
                     color: const Color(0xFF2E7D32),
-                    page: MyGreenhousesPage(
-                      key: ValueKey(
-                        _activeUserId ?? FirebaseAuth.instance.currentUser?.uid,
-                      ),
-                      ownerUid: _activeUserId ??
-                          FirebaseAuth.instance.currentUser?.uid,
-                    ),
+                    onTap: () => unawaited(_openMyGreenhouses()),
                   ),
                   _buildDrawerItem(
                     context,
@@ -1492,8 +1480,10 @@ class _Home_ScreenState extends State<Home_Screen>
     required IconData icon,
     required String title,
     required Color color,
-    required Widget page,
+    Widget? page,
+    VoidCallback? onTap,
   }) {
+    assert(page != null || onTap != null);
     return Container(
       margin: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
       decoration: BoxDecoration(
@@ -1518,10 +1508,14 @@ class _Home_ScreenState extends State<Home_Screen>
         trailing: Icon(Icons.chevron_right, color: Colors.grey[400]),
         onTap: () {
           Navigator.pop(context);
-          Navigator.push(
-            context,
-            MaterialPageRoute<Widget>(builder: (_) => page),
-          );
+          if (onTap != null) {
+            onTap();
+          } else {
+            Navigator.push(
+              context,
+              MaterialPageRoute<Widget>(builder: (_) => page!),
+            );
+          }
         },
       ),
     );

@@ -152,7 +152,7 @@ class _BuyerFormState extends State<BuyerForm> {
           terms: buyer['terms']! as String,
         ),
       );
-      await widget.store.load();
+      await widget.store.saveBuyer(buyer);
       if (mounted) Navigator.pop(context, buyer['id']);
     } catch (_) {
       if (mounted) {

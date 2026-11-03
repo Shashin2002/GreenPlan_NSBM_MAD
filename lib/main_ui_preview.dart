@@ -1,3 +1,6 @@
+import 'package:smart_gebere/l10n/fallback_localizations.dart';
+import 'package:smart_gebere/l10n/app_localizations.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
 import 'dart:convert';
 import 'dart:typed_data';
 
@@ -17,6 +20,16 @@ class GreenPlanUiPreviewApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) => MaterialApp(
         title: 'GreenPlan UI Preview',
+        supportedLocales: AppLocalizations.supportedLocales,
+        localizationsDelegates: const [
+          AppLocalizations.delegate,
+          GlobalMaterialLocalizations.delegate,
+          GlobalWidgetsLocalizations.delegate,
+          GlobalCupertinoLocalizations.delegate,
+          FallbackMaterialLocalizationsDelegate(),
+          FallbackWidgetsLocalizationsDelegate(),
+          FallbackCupertinoLocalizationsDelegate(),
+        ],
         theme: ThemeData(colorSchemeSeed: const Color(0xFF2E7D32)),
         home: const _PreviewHome(),
       );

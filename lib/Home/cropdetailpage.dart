@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:smart_gebere/Home/Home.dart';
 import 'package:smart_gebere/Home/weeklydetailpage.dart';
+import 'package:smart_gebere/l10n/app_localizations.dart';
 
 class CropDetailPage extends StatefulWidget {
   const CropDetailPage({required this.event, super.key});
@@ -256,6 +257,7 @@ class _CropDetailPageState extends State<CropDetailPage>
                   children: [
                     // Progress Card
                     _buildProgressCard(
+                      context,
                       (progressPercentage as num?)?.toInt() ?? 0,
                       weeks.length,
                       (currentWeekIndex as num?)?.toInt() ?? 0,
@@ -264,7 +266,7 @@ class _CropDetailPageState extends State<CropDetailPage>
 
                     // Weeks Timeline
                     Text(
-                      'Development Stages',
+                      AppLocalizations.of(context).text('developmentStages'),
                       style: GoogleFonts.poppins(
                         fontSize: 20,
                         fontWeight: FontWeight.bold,
@@ -286,6 +288,7 @@ class _CropDetailPageState extends State<CropDetailPage>
                   final isExpanded = _expandedWeekIndex == index;
 
                   return _buildWeekCard(
+                    context: context,
                     week: Map<String, dynamic>.from(week as Map),
                     index: index,
                     totalWeeks: weeks.length,
@@ -349,7 +352,8 @@ class _CropDetailPageState extends State<CropDetailPage>
     );
   }
 
-  Widget _buildProgressCard(int progress, int totalWeeks, int currentWeek) {
+  Widget _buildProgressCard(
+      BuildContext context, int progress, int totalWeeks, int currentWeek) {
     return Container(
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
@@ -402,7 +406,7 @@ class _CropDetailPageState extends State<CropDetailPage>
                           ),
                         ),
                         Text(
-                          'Complete',
+                          AppLocalizations.of(context).text('complete'),
                           style: GoogleFonts.poppins(
                             fontSize: 11,
                             color: Colors.white70,
@@ -420,7 +424,7 @@ class _CropDetailPageState extends State<CropDetailPage>
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      'Current Progress',
+                      AppLocalizations.of(context).text('currentProgress'),
                       style: GoogleFonts.poppins(
                         color: Colors.white,
                         fontSize: 18,
@@ -429,13 +433,16 @@ class _CropDetailPageState extends State<CropDetailPage>
                     ),
                     const SizedBox(height: 12),
                     _buildProgressStat(
-                      'Current Week',
-                      '${currentWeek + 1} of $totalWeeks',
+                      AppLocalizations.of(context).text('currentWeekLabel'),
+                      AppLocalizations.of(context)
+                          .text('ofTotal')
+                          .replaceAll('{a}', '${currentWeek + 1}')
+                          .replaceAll('{b}', '$totalWeeks'),
                       Icons.calendar_today,
                     ),
                     const SizedBox(height: 8),
                     _buildProgressStat(
-                      'Weeks Remaining',
+                      AppLocalizations.of(context).text('weeksRemaining'),
                       '${totalWeeks - currentWeek - 1}',
                       Icons.timelapse,
                     ),
@@ -482,6 +489,7 @@ class _CropDetailPageState extends State<CropDetailPage>
   }
 
   Widget _buildWeekCard({
+    required BuildContext context,
     required Map<String, dynamic> week,
     required int index,
     required int totalWeeks,
@@ -567,7 +575,9 @@ class _CropDetailPageState extends State<CropDetailPage>
                         Row(
                           children: [
                             Text(
-                              'Week ${index + 1}',
+                              AppLocalizations.of(context)
+                                  .text('weekNumber')
+                                  .replaceAll('{n}', '${index + 1}'),
                               style: GoogleFonts.poppins(
                                 fontWeight: FontWeight.bold,
                                 fontSize: 16,
@@ -586,7 +596,9 @@ class _CropDetailPageState extends State<CropDetailPage>
                                   borderRadius: BorderRadius.circular(10),
                                 ),
                                 child: Text(
-                                  'CURRENT',
+                                  AppLocalizations.of(context)
+                                      .text('current')
+                                      .toUpperCase(),
                                   style: GoogleFonts.poppins(
                                     fontSize: 9,
                                     fontWeight: FontWeight.bold,
@@ -632,7 +644,9 @@ class _CropDetailPageState extends State<CropDetailPage>
                           borderRadius: BorderRadius.circular(10),
                         ),
                         child: Text(
-                          '${tasks.length} tasks',
+                          AppLocalizations.of(context)
+                              .text('taskCount')
+                              .replaceAll('{n}', '${tasks.length}'),
                           style: GoogleFonts.poppins(
                             fontSize: 11,
                             color: Colors.grey[600],
@@ -760,7 +774,8 @@ class _CropDetailPageState extends State<CropDetailPage>
                           );
                         },
                         icon: const Icon(Icons.visibility, size: 18),
-                        label: const Text('View Full Details'),
+                        label: Text(AppLocalizations.of(context)
+                            .text('viewFullDetails')),
                         style: ElevatedButton.styleFrom(
                           backgroundColor: stageColor,
                           foregroundColor: Colors.white,
@@ -785,7 +800,9 @@ class _CropDetailPageState extends State<CropDetailPage>
     try {
       final user = FirebaseAuth.instance.currentUser;
       if (user == null) {
-        _showSnackbar(context, 'No authenticated user found.', isError: true);
+        _showSnackbar(
+            context, AppLocalizations.of(context).text('noAuthenticatedUser'),
+            isError: true);
         return;
       }
 
@@ -794,8 +811,11 @@ class _CropDetailPageState extends State<CropDetailPage>
       final userDocRef = firestore.collection('Farmers').doc(uid);
 
       final userDoc = await userDocRef.get();
-      if (!userDoc.exists || !(userDoc.data()!).containsKey('crops')) {
-        _showSnackbar(context, 'No crops found to delete.', isError: true);
+      if (!userDoc.exists ||
+          !(userDoc.data() as Map<String, dynamic>).containsKey('crops')) {
+        _showSnackbar(
+            context, AppLocalizations.of(context).text('noCropsToDelete'),
+            isError: true);
         return;
       }
 
@@ -805,7 +825,7 @@ class _CropDetailPageState extends State<CropDetailPage>
 
       await userDocRef.update({'crops': crops});
 
-      _showSnackbar(context, 'Crop deleted successfully!');
+      _showSnackbar(context, AppLocalizations.of(context).text('cropDeleted'));
 
       if (mounted) {
         Navigator.of(context).pushAndRemoveUntil(
@@ -814,7 +834,12 @@ class _CropDetailPageState extends State<CropDetailPage>
         );
       }
     } catch (e) {
-      _showSnackbar(context, 'Failed to delete crop: $e', isError: true);
+      _showSnackbar(
+          context,
+          AppLocalizations.of(context)
+              .text('failedDeleteCrop')
+              .replaceFirst('{error}', '$e'),
+          isError: true);
     }
   }
 
@@ -838,19 +863,21 @@ class _CropDetailPageState extends State<CropDetailPage>
               ),
               const SizedBox(width: 12),
               Text(
-                'Delete Crop',
+                AppLocalizations.of(context).text('deleteCropTitle'),
                 style: GoogleFonts.poppins(fontWeight: FontWeight.bold),
               ),
             ],
           ),
           content: Text(
-            'Are you sure you want to delete "${widget.event['cropName']}"? This action cannot be undone.',
+            AppLocalizations.of(context).text('confirmDeleteCrop').replaceFirst(
+                '{crop}', widget.event['cropName']?.toString() ?? ''),
             style: GoogleFonts.poppins(),
           ),
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(context),
-              child: Text('Cancel', style: GoogleFonts.poppins()),
+              child: Text(AppLocalizations.of(context).cancel,
+                  style: GoogleFonts.poppins()),
             ),
             ElevatedButton(
               onPressed: () {
@@ -863,10 +890,8 @@ class _CropDetailPageState extends State<CropDetailPage>
                   borderRadius: BorderRadius.circular(10),
                 ),
               ),
-              child: Text(
-                'Delete',
-                style: GoogleFonts.poppins(color: Colors.white),
-              ),
+              child: Text(AppLocalizations.of(context).text('delete'),
+                  style: GoogleFonts.poppins(color: Colors.white)),
             ),
           ],
         );

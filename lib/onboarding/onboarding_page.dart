@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:smart_gebere/auth/login/login.dart';
 import 'package:smart_gebere/core/services/offline_storage.dart';
+import 'package:smart_gebere/l10n/app_localizations.dart';
 
 class OnboardingPage extends StatefulWidget {
   const OnboardingPage({super.key});
@@ -16,41 +17,36 @@ class _OnboardingPageState extends State<OnboardingPage> {
 
   final List<_OnboardingItem> _items = [
     _OnboardingItem(
-      title: 'Smart Crop Planning',
-      description:
-          'Get AI-powered crop recommendations based on your location, soil type, and weather conditions in Ethiopia.',
+      title: 'onboardingCropPlanning',
+      description: 'onboardingCropPlanningDesc',
       icon: Icons.grass,
       color: const Color(0xFF4CAF50),
       image: 'crops',
     ),
     _OnboardingItem(
-      title: 'Disease Detection',
-      description:
-          'Take a photo of your crops and instantly identify diseases with treatment recommendations.',
+      title: 'onboardingDiseaseDetection',
+      description: 'onboardingDiseaseDetectionDesc',
       icon: Icons.document_scanner,
       color: const Color(0xFFE91E63),
       image: 'disease',
     ),
     _OnboardingItem(
-      title: 'Market Prices',
-      description:
-          'Track real-time market prices for Teff, Wheat, Coffee, and more. Know the best time to sell.',
+      title: 'onboardingMarketPrices',
+      description: 'onboardingMarketPricesDesc',
       icon: Icons.trending_up,
       color: const Color(0xFF2196F3),
       image: 'market',
     ),
     _OnboardingItem(
-      title: 'Weather Alerts',
-      description:
-          'Get weather forecasts and farming advice. Protect your crops from extreme weather.',
+      title: 'onboardingWeatherAlerts',
+      description: 'onboardingWeatherAlertsDesc',
       icon: Icons.cloud,
       color: const Color(0xFF0277BD),
       image: 'weather',
     ),
     _OnboardingItem(
-      title: 'Works Offline',
-      description:
-          'Access your farm data even without internet. Sync automatically when connected.',
+      title: 'onboardingWorksOffline',
+      description: 'onboardingWorksOfflineDesc',
       icon: Icons.offline_bolt,
       color: const Color(0xFFFF9800),
       image: 'offline',
@@ -115,7 +111,7 @@ class _OnboardingPageState extends State<OnboardingPage> {
                   child: TextButton(
                     onPressed: _skip,
                     child: Text(
-                      'Skip',
+                      AppLocalizations.of(context).text('skip'),
                       style: GoogleFonts.poppins(
                         color: Colors.grey[600],
                         fontWeight: FontWeight.w500,
@@ -184,8 +180,8 @@ class _OnboardingPageState extends State<OnboardingPage> {
                       children: [
                         Text(
                           _currentPage == _items.length - 1
-                              ? 'Get Started'
-                              : 'Next',
+                              ? AppLocalizations.of(context).text('getStarted')
+                              : AppLocalizations.of(context).text('next'),
                           style: GoogleFonts.poppins(
                             fontSize: 17,
                             fontWeight: FontWeight.w600,
@@ -268,7 +264,7 @@ class _OnboardingPageState extends State<OnboardingPage> {
 
           // Title
           Text(
-            item.title,
+          AppLocalizations.of(context).text(item.title),
             style: GoogleFonts.poppins(
               fontSize: 28,
               fontWeight: FontWeight.bold,
@@ -280,7 +276,7 @@ class _OnboardingPageState extends State<OnboardingPage> {
 
           // Description
           Text(
-            item.description,
+            AppLocalizations.of(context).text(item.description),
             style: GoogleFonts.poppins(
               fontSize: 16,
               color: Colors.grey[600],

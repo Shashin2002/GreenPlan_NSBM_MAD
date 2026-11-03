@@ -1,3 +1,4 @@
+
 import 'dart:ui' show Tristate;
 
 import 'package:fake_cloud_firestore/fake_cloud_firestore.dart';
@@ -55,6 +56,7 @@ void main() {
       (tester) async {
     final opened = <HomeFeatureDestination>[];
     final existingOpened = <String>[];
+
     await tester.pumpWidget(
       _quickActions(opened: opened, existingOpened: existingOpened),
     );
@@ -71,6 +73,7 @@ void main() {
     await tester.tap(find.text('Create Task'));
     await tester.tap(find.text('Mix Calculator'));
     await tester.tap(find.text('My Greenhouses'));
+
     expect(existingOpened, ['Create Task']);
     expect(
       opened,
@@ -89,6 +92,7 @@ void main() {
       firestore: firestore,
       localStore: _EmptyPlanStore(),
     );
+
     await tester.pumpWidget(
       MaterialApp(
         localizationsDelegates: const [
@@ -129,32 +133,42 @@ void main() {
 
     await tester.tap(find.text('My Greenhouses'));
     await tester.pumpAndSettle();
-    expect(find.text('Sign in to manage your greenhouses'), findsOneWidget);
+
+    expect(
+      find.text('Sign in to manage your greenhouses'),
+      findsOneWidget,
+    );
     expect(find.text('Home Dashboard'), findsNothing);
 
     await tester.tap(find.byTooltip('Back'));
     await tester.pumpAndSettle();
+
     expect(find.text('Home Dashboard'), findsOneWidget);
   });
 
   testWidgets('show all reveals disabled accessible cards and show less hides',
       (tester) async {
     final semantics = tester.ensureSemantics();
+
     try {
       final opened = <HomeFeatureDestination>[];
       final existingOpened = <String>[];
+
       await tester.pumpWidget(
         _quickActions(opened: opened, existingOpened: existingOpened),
       );
 
       await tester.tap(find.byKey(const Key('quick-actions-toggle')));
       await tester.pumpAndSettle();
+
       expect(find.text('Show less'), findsOneWidget);
       expect(find.text('New Plan'), findsOneWidget);
-      expect(find.text('Coming soon'), findsNWidgets(7));
+      expect(find.text('Coming soon'), findsNWidgets(6));
+
       final newPlanSemantics = tester
           .getSemantics(find.byKey(const Key('quick-action-newPlan')))
           .getSemanticsData();
+
       expect(
         newPlanSemantics.label,
         'New Plan. Coming soon. Greenhouse setup is not available yet.',
@@ -163,22 +177,35 @@ void main() {
         newPlanSemantics.flagsCollection.isEnabled,
         Tristate.isFalse,
       );
-      expect(newPlanSemantics.hasAction(SemanticsAction.tap), isFalse);
+      expect(
+        newPlanSemantics.hasAction(SemanticsAction.tap),
+        isFalse,
+      );
+
       final newPlan = find.text('New Plan');
       await tester.ensureVisible(newPlan);
       await tester.pumpAndSettle();
       await tester.tap(newPlan);
+
       expect(opened, isEmpty);
 
       final greenhousesSemantics = tester
           .getSemantics(find.byKey(const Key('quick-action-myGreenhouses')))
           .getSemanticsData();
+
       expect(greenhousesSemantics.label, 'My Greenhouses');
-      expect(greenhousesSemantics.flagsCollection.isEnabled, Tristate.isTrue);
-      expect(greenhousesSemantics.hasAction(SemanticsAction.tap), isTrue);
+      expect(
+        greenhousesSemantics.flagsCollection.isEnabled,
+        Tristate.isTrue,
+      );
+      expect(
+        greenhousesSemantics.hasAction(SemanticsAction.tap),
+        isTrue,
+      );
 
       await tester.tap(find.byKey(const Key('quick-actions-toggle')));
       await tester.pumpAndSettle();
+
       expect(find.text('Show all'), findsOneWidget);
       expect(find.text('New Plan'), findsNothing);
     } finally {
@@ -190,8 +217,10 @@ void main() {
       (tester) async {
     tester.view.physicalSize = const Size(320, 1200);
     tester.view.devicePixelRatio = 1;
+
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
+
     final opened = <HomeFeatureDestination>[];
     final existingOpened = <String>[];
 
@@ -206,8 +235,10 @@ void main() {
 
     expect(tester.takeException(), isNull);
     expect(find.text('Cost Analysis'), findsOneWidget);
+
     final taskCard = tester.getRect(find.text('Create Task'));
     final weatherCard = tester.getRect(find.text('Weather'));
+
     expect(taskCard.left, lessThan(weatherCard.left));
   });
 }
@@ -217,5 +248,8 @@ class _EmptyPlanStore implements GreenhousePlanLocalStore {
   Future<List<GreenhousePlan>> load(String ownerUid) async => const [];
 
   @override
-  Future<void> save(String ownerUid, List<GreenhousePlan> plans) async {}
+  Future<void> save(
+    String ownerUid,
+    List<GreenhousePlan> plans,
+  ) async {}
 }

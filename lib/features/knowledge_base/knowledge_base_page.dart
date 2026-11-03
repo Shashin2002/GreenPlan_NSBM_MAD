@@ -517,7 +517,9 @@ class ArticleDetailPage extends StatelessWidget {
                       const Spacer(),
                       Icon(Icons.visibility, size: 16, color: Colors.grey[400]),
                       const SizedBox(width: 4),
-                      Text('${article.viewCount} views'),
+                      Text(AppLocalizations.of(context)
+                          .text('views')
+                          .replaceFirst('{count}', '${article.viewCount}')),
                     ],
                   ),
                   const SizedBox(height: 16),
@@ -576,7 +578,8 @@ class ArticleDetailPage extends StatelessWidget {
                         // Open video URL
                       },
                       icon: const Icon(Icons.play_circle_outline),
-                      label: Text(localizedText(context, 'Watch Video Guide', 'வழிகாட்டி காணொளியைப் பார்க்கவும்')),
+                      label: Text(
+                          AppLocalizations.of(context).text('watchVideoGuide')),
                       style: OutlinedButton.styleFrom(
                         foregroundColor: const Color(0xFF00695C),
                       ),

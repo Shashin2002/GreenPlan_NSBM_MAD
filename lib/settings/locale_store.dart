@@ -15,10 +15,8 @@ LocaleStore getLocaleStore() => LocaleStoreImpl();
 String normalizeLocaleCode(String? code) {
   final c = (code ?? '').trim();
   if (c.isEmpty) return 'en';
-
-  // Only allow supported language codes.
-  if (c == 'en' || c == 'am' || c == 'om' || c == 'ta') return c;
-
+  // Only allow our supported language codes.
+  if (c == 'en' || c == 'si' || c == 'ta') return c;
   return 'en';
 }
 

@@ -1,6 +1,7 @@
 import 'package:smart_gebere/settings/settings_card.dart';
 import 'package:smart_gebere/settings/about_us_page.dart';
 import 'package:smart_gebere/settings/app_settings.dart';
+import 'package:smart_gebere/settings/measurement_unit.dart';
 import 'package:smart_gebere/l10n/localized_text.dart';
 import 'package:smart_gebere/l10n/app_localizations.dart';
 import 'package:firebase_auth/firebase_auth.dart';
@@ -31,7 +32,7 @@ class _SettingsPageState extends State<SettingsPage>
   bool _autoSync = true;
   bool _locationEnabled = true;
   bool _analyticsEnabled = true;
-  String _measurementUnit = 'hectares';
+  MeasurementUnit _measurementUnit = MeasurementUnit.hectares;
   String _temperatureUnit = 'celsius';
   double _cacheSize = 0;
 
@@ -75,7 +76,7 @@ class _SettingsPageState extends State<SettingsPage>
         _autoSync = autoSync ?? true;
         _locationEnabled = location ?? true;
         _analyticsEnabled = analytics ?? true;
-        _measurementUnit = measureUnit ?? 'hectares';
+        _measurementUnit = MeasurementUnit.fromStorage(measureUnit);
         _temperatureUnit = tempUnit ?? 'celsius';
       });
     }
@@ -249,19 +250,18 @@ class _SettingsPageState extends State<SettingsPage>
                         icon: Icons.straighten,
                         title: l10n.text('measurementUnit'),
                         subtitle: l10n.text('forFieldSizes'),
-                        value: _measurementUnit,
+                        value: _measurementUnit.storageValue,
                         items: [
-                          DropdownMenuItem(
-                              value: 'hectares',
-                              child: Text(l10n.text('hectares'))),
-                          DropdownMenuItem(
-                              value: 'acres', child: Text(l10n.text('acres'))),
-                          DropdownMenuItem(
-                              value: 'timad', child: Text(l10n.text('timad'))),
+                          for (final unit in MeasurementUnit.values)
+                            DropdownMenuItem(
+                              value: unit.storageValue,
+                              child: Text(l10n.text(unit.storageValue)),
+                            ),
                         ],
                         onChanged: (value) async {
                           if (value == null) return;
-                          setState(() => _measurementUnit = value);
+                          setState(() => _measurementUnit =
+                              MeasurementUnit.fromStorage(value));
                           await _saveSetting('measurement_unit', value);
                         },
                       ),

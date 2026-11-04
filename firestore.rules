@@ -53,6 +53,25 @@ service cloud.firestore {
     match /Farmers/{uid} {
       allow read, write: if isOwner(uid);
       match /fertilizer_entries/{entryId} {
+        function validCropReference(d, parent) {
+          let source = d.get('cropSource', 'crops');
+          return (source == 'crops' && parent.crops is list
+              && d.cropIndex < parent.crops.size()
+              && parent.crops[d.cropIndex].id == d.cropId)
+            || (source == 'greenhousePlans' && parent.greenhousePlans is list
+              && d.cropIndex < parent.greenhousePlans.size()
+              && parent.greenhousePlans[d.cropIndex].ownerUid == uid
+              && parent.greenhousePlans[d.cropIndex].id is string
+              && parent.greenhousePlans[d.cropIndex].activeCrop is map
+              && parent.greenhousePlans[d.cropIndex].activeCrop.name is string
+              && parent.greenhousePlans[d.cropIndex].activeCrop.name.size() > 0
+              && parent.greenhousePlans[d.cropIndex].activeCrop.plantedAt is string
+              && parent.greenhousePlans[d.cropIndex].activeCrop.durationDays is int
+              && parent.greenhousePlans[d.cropIndex].activeCrop.durationDays > 0
+              && parent.greenhousePlans[d.cropIndex].activeCrop.get('endedAt', null) == null
+              && d.cropId == parent.greenhousePlans[d.cropIndex].id + ':'
+                + parent.greenhousePlans[d.cropIndex].activeCrop.plantedAt);
+        }
         function validEntry() {
           let d = request.resource.data;
           let parent = get(/databases/$(database)/documents/Farmers/$(uid)).data;
@@ -63,11 +82,10 @@ service cloud.firestore {
             && d.keys().hasOnly(['cropId', 'cropIndex', 'product', 'scheduledAt',
               'utcOffsetMinutes', 'plantCount', 'waterPerPlantMl',
               'concentrationGramsPerLitre', 'tankCapacityLitres', 'status',
-              'notes', 'createdAt', 'updatedAt', 'completedAt'])
+              'notes', 'createdAt', 'updatedAt', 'completedAt', 'cropSource'])
             && d.cropId is string && d.cropId.size() > 0
             && d.cropIndex is int && d.cropIndex >= 0
-            && parent.crops is list && d.cropIndex < parent.crops.size()
-            && parent.crops[d.cropIndex].id == d.cropId
+            && validCropReference(d, parent)
             && d.product in ['npk202020', 'calciumNitrate', 'potassiumSulfate']
             && d.scheduledAt is timestamp
             && d.utcOffsetMinutes is int && d.utcOffsetMinutes >= -840 && d.utcOffsetMinutes <= 840
@@ -91,11 +109,12 @@ service cloud.firestore {
         allow update: if isOwner(uid) && validEntry()
           && resource.data.status == 'scheduled'
           && request.resource.data.cropId == resource.data.cropId
+          && request.resource.data.get('cropSource', 'crops') == resource.data.get('cropSource', 'crops')
           && request.resource.data.createdAt == resource.data.createdAt
           && (request.resource.data.status == 'scheduled'
             || request.resource.data.diff(resource.data).affectedKeys()
               .hasOnly(['status', 'updatedAt', 'completedAt', 'cropIndex']));
-        allow delete: if false;
+        allow delete: if isOwner(uid);
       }
     }
     match /farmers/{uid} {

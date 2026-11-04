@@ -1,5 +1,6 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
+import '../../greenhouse_designer/domain/greenhouse_plan.dart';
 
 import '../domain/fertilizer_feeding_entry.dart';
 import '../domain/fertilizer_mix_calculation.dart';
@@ -39,22 +40,57 @@ class FirestoreFertilizerScheduleRepository
     _guard();
     final snapshot = await _parent.get(const GetOptions(source: Source.server));
     _guard();
-    return _crops(snapshot.data())
-        .map(
-          (c) =>
-              FeedingCrop(c['id'] as String, c['name']?.toString() ?? 'Crop'),
-        )
-        .toList();
+    return _eligibleCrops(snapshot.data());
   }
 
-  static List<Map<String, dynamic>> _crops(Map<String, dynamic>? data) =>
-      (data?['crops'] is List
-              ? data!['crops'] as List<dynamic>
-              : const <dynamic>[])
-          .whereType<Map<String, dynamic>>()
-          .map(Map<String, dynamic>.from)
-          .where((c) => c['id'] is String && (c['id'] as String).isNotEmpty)
-          .toList();
+  // Missing fields mean no saved plans. Present but malformed data is a read
+  // failure, never an empty-state result. Keep original indices for writes.
+  List<FeedingCrop> _eligibleCrops(Map<String, dynamic>? data) {
+    final result = <FeedingCrop>[];
+    for (final field in ['crops', 'greenhousePlans']) {
+      final raw = data?[field];
+      if (raw == null && !(data?.containsKey(field) ?? false)) continue;
+      if (raw is! List) throw FormatException('Invalid $field data.');
+      for (final item in raw) {
+        if (field == 'crops') {
+          // Legacy arrays can contain unrelated placeholders without an ID.
+          if (item == null) continue;
+          if (item is! Map ||
+              item['id'] is! String ||
+              (item['id'] as String).trim().isEmpty) {
+            throw const FormatException('Invalid saved crop data.');
+          }
+          result.add(
+            FeedingCrop(
+              item['id'] as String,
+              item['name']?.toString() ?? 'Crop',
+            ),
+          );
+        } else {
+          final plan = GreenhousePlan.fromJson(item);
+          if (plan == null || plan.ownerUid != ownerUid) {
+            throw const FormatException('Invalid Designer plan or owner.');
+          }
+          final crop = plan.activeCrop;
+          if (crop == null || crop.endedAt != null) continue;
+          final map = item as Map;
+          final active = map['activeCrop'] as Map;
+          result.add(
+            FeedingCrop(
+              '${plan.id}:${active['plantedAt']}',
+              '${plan.name} — ${crop.name}',
+              source: 'greenhousePlans',
+            ),
+          );
+        }
+      }
+    }
+    if (result.map((c) => '${c.source}:${c.id}').toSet().length !=
+        result.length) {
+      throw const FormatException('Duplicate crop identifiers.');
+    }
+    return result;
+  }
 
   @override
   Stream<FeedingListing> watch() {
@@ -75,6 +111,7 @@ class FirestoreFertilizerScheduleRepository
       FertilizerFeedingEntry(
         id: id,
         cropId: data['cropId'] as String,
+        cropSource: data['cropSource'] as String? ?? 'crops',
         product: FertilizerProduct.values.byName(data['product'] as String),
         parameters: FertilizerMixParameters(
           plantCount: data['plantCount'] as int,
@@ -90,6 +127,28 @@ class FirestoreFertilizerScheduleRepository
       );
 
   @override
+  Future<void> delete(String entryId) async {
+    _guard();
+    if (entryId.isEmpty ||
+        entryId.contains('/') ||
+        entryId == '.' ||
+        entryId == '..') {
+      throw ArgumentError('Invalid entry ID');
+    }
+    // A transaction fails offline instead of queuing an unacknowledged delete.
+    // Historical entries may be deleted even if their crop no longer exists.
+    await _db.runTransaction((transaction) async {
+      _guard();
+      final target = _entries.doc(entryId);
+      final snapshot = await transaction.get(target);
+      _guard();
+      if (!snapshot.exists) throw StateError('This entry no longer exists.');
+      transaction.delete(target);
+    });
+    _guard();
+  }
+
+  @override
   Future<void> save(FertilizerFeedingEntry entry, {bool create = false}) async {
     _guard();
     if (entry.id.contains('/') || entry.id == '.' || entry.id == '..') {
@@ -101,10 +160,21 @@ class FirestoreFertilizerScheduleRepository
       final target = _entries.doc(entry.id);
       final existing = await transaction.get(target);
       _guard();
-      final raw = parent.data()?['crops'];
+      // Validate the same schema used by the selector before resolving a hint.
+      _eligibleCrops(parent.data());
+      final raw = parent.data()?[entry.cropSource];
       final crops = raw is List ? raw : const <dynamic>[];
-      final index =
-          crops.indexWhere((c) => c is Map && c['id'] == entry.cropId);
+      final index = crops.indexWhere(
+        (c) =>
+            c is Map &&
+            (entry.cropSource == 'crops'
+                ? c['id'] == entry.cropId
+                : c['ownerUid'] == ownerUid &&
+                    c['activeCrop'] is Map &&
+                    (c['activeCrop'] as Map)['endedAt'] == null &&
+                    '${c['id']}:${(c['activeCrop'] as Map)['plantedAt']}' ==
+                        entry.cropId),
+      );
       if (index < 0) {
         throw StateError(
           'This crop is no longer available. Refresh your plans.',
@@ -118,6 +188,7 @@ class FirestoreFertilizerScheduleRepository
         if (!existing.exists) throw StateError('This entry no longer exists.');
         final old = decode(entry.id, existing.data()!);
         if (old.cropId != entry.cropId ||
+            old.cropSource != entry.cropSource ||
             old.status != FeedingStatus.scheduled) {
           throw StateError('This entry has changed. Refresh and try again.');
         }
@@ -125,6 +196,9 @@ class FirestoreFertilizerScheduleRepository
       final p = entry.parameters;
       transaction.set(target, {
         'cropId': entry.cropId,
+        if (entry.cropSource != 'crops' ||
+            (existing.data()?.containsKey('cropSource') ?? false))
+          'cropSource': entry.cropSource,
         'cropIndex': index,
         'product': entry.product.name,
         'scheduledAt': Timestamp.fromDate(entry.scheduledAt.toUtc()),

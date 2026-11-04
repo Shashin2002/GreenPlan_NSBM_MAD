@@ -140,4 +140,56 @@ void main() {
       isEmpty,
     );
   });
+  test('malformed crop arrays are errors, missing arrays are genuinely empty',
+      () async {
+    for (final malformed in <Map<String, dynamic>>[
+      {'crops': 'bad'},
+      {
+        'crops': [
+          {'name': 'Missing ID'},
+        ],
+      },
+      {'greenhousePlans': 'bad'},
+      {
+        'greenhousePlans': [
+          {'id': 'broken'},
+        ],
+      },
+    ]) {
+      await db.doc('Farmers/alice').set(malformed);
+      await expectLater(repo.loadCrops(), throwsFormatException);
+    }
+    await db.doc('Farmers/alice').set({});
+    expect(await repo.loadCrops(), isEmpty);
+  });
+  test(
+      'owner deletes scheduled and terminal records only, even after crop removal',
+      () async {
+    for (final status in FeedingStatus.values) {
+      final value = entry(id: status.name);
+      await repo.save(value, create: true);
+      if (status != FeedingStatus.scheduled) {
+        await repo.save(value.transitionTo(status));
+      }
+    }
+    await db.doc('Farmers/alice').update({'crops': []});
+    await db.doc('users/alice/fertilizer_recipes/keep').set({'sentinel': true});
+    for (final status in FeedingStatus.values) {
+      await repo.delete(status.name);
+      expect(
+        (await db.doc('Farmers/alice/fertilizer_entries/${status.name}').get())
+            .exists,
+        false,
+      );
+    }
+    expect((await db.doc('Farmers/alice').get()).exists, true);
+    expect(
+      (await db.doc('users/alice/fertilizer_recipes/keep').get()).exists,
+      true,
+    );
+    await expectLater(repo.delete('absent'), throwsStateError);
+    await expectLater(repo.delete('../other'), throwsArgumentError);
+    when(() => auth.currentUser).thenReturn(null);
+    await expectLater(repo.delete('completed'), throwsStateError);
+  });
 }

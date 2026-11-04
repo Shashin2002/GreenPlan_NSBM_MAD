@@ -12,9 +12,13 @@ class FertilizerFeedingEntry {
     required this.parameters,
     required this.scheduledAt,
     required this.utcOffsetMinutes,
+    this.cropSource = 'crops',
     this.status = FeedingStatus.scheduled,
     this.notes = '',
   }) {
+    if (!['crops', 'greenhousePlans'].contains(cropSource)) {
+      throw ArgumentError('Invalid crop source.');
+    }
     if (id.trim().isEmpty || cropId.trim().isEmpty) {
       throw ArgumentError(
         'An entry and existing crop identifier are required.',
@@ -32,6 +36,7 @@ class FertilizerFeedingEntry {
 
   final String id;
   final String cropId;
+  final String cropSource;
   final FertilizerProduct product;
   final FertilizerMixParameters parameters;
   final DateTime scheduledAt;
@@ -70,6 +75,7 @@ class FertilizerFeedingEntry {
     return FertilizerFeedingEntry(
       id: id,
       cropId: cropId,
+      cropSource: cropSource,
       product: product,
       parameters: parameters,
       scheduledAt: scheduledAt,

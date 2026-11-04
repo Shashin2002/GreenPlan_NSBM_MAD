@@ -1,6 +1,16 @@
-# Fertilizer schedule contract proposal — awaiting agreement
+# Fertilizer schedule contract — approved
 
-No schedule cloud writes, rules changes or production routes have been implemented against this proposal. Existing recipe/calculator/checklist behavior remains unchanged.
+The user approved this contract on 2026-11-04. Commit `737c1d4` already contains the schedule adapter, UI, Home/crop routes, local rules and tests. The earlier proposal status and verification section below describe the pre-implementation checkpoint, not the current implementation. See `FERTILIZER_SCHEDULE_VERIFICATION.md` for the resumed audit and actual verification results. Firebase rules deployment is not authorized.
+
+## Production Designer compatibility correction (2026-11-04)
+
+Deletion amendment: the later UI/UX request explicitly supersedes the original no-delete requirement. Authenticated owners may delete their own schedule entries in any status after confirmation. The adapter uses a transaction and awaits acknowledgement; it does not delete parent crops, Designer plans, recipes or inventory. Only the fertilizer_entries owner delete grant changes. Local rules remain undeployed. See `FERTILIZER_SCHEDULE_UI_UX.md` for the current UI and verification details.
+
+The original architecture assessment below described the legacy crop planner, not the current bottom-tab Designer. Production Designer uses `GreenhouseDesignerModule` and `GreenhousePlanRepository` to save `Farmers/{uid}.greenhousePlans[]`, with an embedded optional `activeCrop`. It does not write `crops[]`. Schedule now supports both schemas without creating or migrating parent records.
+
+For Designer references, an optional immutable `cropSource: 'greenhousePlans'` selects the parent array; `cropIndex` is the re-resolved greenhouse array index. `cropId` is the exact saved greenhouse ID plus `:` plus the active crop's serialized `plantedAt`. The current Designer crop-cycle model has no independent crop ID. This composite identifies the current crop cycle, rather than treating the greenhouse itself as a crop. Changing the cycle timestamp invalidates the old reference; historical entries remain readable. Only cloud-saved, owned, non-ended active crops are eligible. Missing `cropSource` retains the original `crops[]` contract and old documents are not rewritten simply to add it.
+
+Local rules validate the selected source, parent owner, array bounds, matching cycle reference, active crop and immutable source. All previous quantity/status/owner restrictions remain. These local rules changes require separate review and deployment before live Designer-based feeding writes can succeed under the old crops-only rules. Deployment remains unauthorized.
 
 ## Existing architecture
 
@@ -51,13 +61,13 @@ Read only the owner's entry collection and sort/filter locally initially, with n
 
 The current privacy deletion flow deletes lowercase `farmers/{uid}` and `user_data/{uid}` and Auth, but misses uppercase `Farmers`, recipes and nested documents. Deleting a parent Firestore document does not delete subcollections. Before production erasure can be claimed, a separately reviewed cleanup must remove fertilizer_entries and recipes plus uppercase farmer data. No changes to authentication/deletion infrastructure are authorized implicitly by this proposal.
 
-## Work and verification pending agreement
+## Original implementation plan (historical)
 
 Independent domain work adds quantity reuse, status transitions and local-week/date-boundary tests. After contract agreement: implement the UID-bound adapter, owner rules and isolated emulator tests; existing Home/crop routes; responsive selector/list/form/detail UI; calculator handoff; lifecycle guards; focused/full Flutter tests; production Edge review. No notification toggles or automatic dose values.
 
 No commit, push, deployment or live data mutation is part of this task.
 
-## Initial independent verification
+## Initial independent verification (historical, not current evidence)
 
 - Five new domain tests passed, covering calculator quantities, validation, overdue boundaries, terminal transitions and local calendar weeks.
 - Full Flutter suite: 207 tests passed after the new files were formatted and analyzer fixes applied.

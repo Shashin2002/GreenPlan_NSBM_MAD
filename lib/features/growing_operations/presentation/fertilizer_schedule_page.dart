@@ -1,9 +1,11 @@
 import 'dart:async';
 
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 
-import '../../../task_management/descrition.dart';
+import '../../greenhouse_designer/data/greenhouse_plan_repository.dart';
+import '../../greenhouse_designer/presentation/greenhouse_designer_module.dart';
 import '../data/firestore_fertilizer_recipe_repository.dart';
 import '../domain/fertilizer_feeding_entry.dart';
 import '../domain/fertilizer_mix_calculation.dart';
@@ -11,6 +13,7 @@ import '../domain/fertilizer_recipe.dart';
 import '../domain/fertilizer_recipe_repository.dart';
 import '../domain/fertilizer_schedule_repository.dart';
 import 'fertilizer_mix_calculator_page.dart';
+import 'fertilizer_schedule_widgets.dart';
 
 const _green = Color(0xFF2E7D32);
 
@@ -27,10 +30,12 @@ class FertilizerSchedulePage extends StatefulWidget {
     required this.repository,
     this.initialCropId,
     this.recipeRepository,
+    this.designerRepository,
     super.key,
   });
   final FertilizerScheduleRepository repository;
   final FertilizerRecipeRepository? recipeRepository;
+  final GreenhousePlanRepository? designerRepository;
   final String? initialCropId;
   @override
   State<FertilizerSchedulePage> createState() => _FertilizerSchedulePageState();
@@ -44,6 +49,11 @@ class _FertilizerSchedulePageState extends State<FertilizerSchedulePage> {
   bool _active = true;
   bool _opening = false;
   final _busy = <String>{};
+  final _deleting = <String, FertilizerFeedingEntry>{};
+  final _retainedDeletes = <String, FertilizerFeedingEntry>{};
+  final _deleted = <String>{};
+  final _deleteErrors = <String>{};
+  FeedingFilter _filter = FeedingFilter.all;
   Timer? _clock;
   @override
   void initState() {
@@ -63,6 +73,10 @@ class _FertilizerSchedulePageState extends State<FertilizerSchedulePage> {
           _active = false;
           _cropId = null;
           _busy.clear();
+          _deleting.clear();
+          _retainedDeletes.clear();
+          _deleted.clear();
+          _deleteErrors.clear();
         });
       }
     });
@@ -82,6 +96,46 @@ class _FertilizerSchedulePageState extends State<FertilizerSchedulePage> {
   }
 
   bool get _valid => mounted && _active && widget.repository.isCurrentOwner;
+
+  Future<void> _openDesigner() async {
+    if (!_valid || _opening) return;
+    _opening = true;
+    await Navigator.of(context).push<void>(
+      MaterialPageRoute(
+        builder: (_) => Scaffold(
+          appBar: AppBar(
+            title: const Text('Designer'),
+            leading: IconButton(
+              tooltip: 'Return to Schedule',
+              icon: const Icon(Icons.arrow_back),
+              onPressed: () => Navigator.of(context).pop(),
+            ),
+          ),
+          body: GreenhouseDesignerModule(
+            ownerUid: widget.repository.ownerUid,
+            repository: widget.designerRepository,
+          ),
+        ),
+      ),
+    );
+    _opening = false;
+    if (_valid) setState(_reload);
+  }
+
+  String _cropLoadError(Object? error) {
+    if (error is FormatException) {
+      return 'Saved crop data could not be read. The plan format or ownership is invalid.';
+    }
+    if (error is FirebaseException) {
+      if (error.code == 'permission-denied') {
+        return 'Permission denied while loading crop plans.';
+      }
+      if (error.code == 'unavailable' || error.code == 'deadline-exceeded') {
+        return 'Crop plans could not be loaded. Check your connection and retry.';
+      }
+    }
+    return 'Crop plans could not be loaded. A connection is required.';
+  }
 
   Future<void> _edit(
     List<FeedingCrop> crops, {
@@ -155,150 +209,311 @@ class _FertilizerSchedulePageState extends State<FertilizerSchedulePage> {
     if (mounted) setState(() => _busy.remove(entry.id));
   }
 
+  Future<void> _delete(FertilizerFeedingEntry entry, String cropName) async {
+    if (!_valid || _busy.contains(entry.id)) return;
+    setState(() => _busy.add(entry.id));
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('Delete feeding?'),
+        scrollable: true,
+        content: Text(
+            '$cropName\n${entry.product.displayName}\n${DateFormat.yMMMd().add_jm().format(entry.scheduledAt.toLocal())}\n\n'
+            'This schedule record will be permanently deleted. Your crop, saved recipes, inventory and other records will stay unchanged.'),
+        actions: [
+          TextButton(
+            autofocus: true,
+            onPressed: () => Navigator.pop(context, false),
+            child: const Text('Cancel'),
+          ),
+          FilledButton(
+            style: FilledButton.styleFrom(
+              backgroundColor: Theme.of(context).colorScheme.error,
+            ),
+            onPressed: () => Navigator.pop(context, true),
+            child: const Text('Delete'),
+          ),
+        ],
+      ),
+    );
+    if ((confirmed ?? false) && _valid) {
+      setState(() {
+        _deleting[entry.id] = entry;
+        _retainedDeletes[entry.id] = entry;
+        _deleteErrors.remove(entry.id);
+      });
+      try {
+        await widget.repository.delete(entry.id);
+        if (mounted && _valid) {
+          setState(() {
+            _deleted.add(entry.id);
+            _retainedDeletes.remove(entry.id);
+          });
+          ScaffoldMessenger.of(context)
+              .showSnackBar(const SnackBar(content: Text('Feeding deleted.')));
+        }
+      } on Object {
+        if (_valid) setState(() => _deleteErrors.add(entry.id));
+      } finally {
+        if (mounted) setState(() => _deleting.remove(entry.id));
+      }
+    }
+    if (mounted) setState(() => _busy.remove(entry.id));
+  }
+
   @override
   Widget build(BuildContext context) => Theme(
         data: _scheduleTheme(context),
         child: Scaffold(
-          backgroundColor: const Color(0xFFF1F8E9),
+          backgroundColor: const Color(0xFFF4F7F2),
           appBar: AppBar(
             title: const Text('Fertilizer Schedule', maxLines: 2),
             toolbarHeight: 56 * MediaQuery.textScalerOf(context).scale(1),
             backgroundColor: _green,
             foregroundColor: Colors.white,
           ),
-          body: !_active
-              ? const Center(
-                  child: Text(
-                    'Your account changed. Return Home to reopen your schedule.',
-                  ),
-                )
-              : FutureBuilder<List<FeedingCrop>>(
-                  future: _crops,
-                  builder: (context, snapshot) {
-                    if (snapshot.hasError) {
-                      return _error(
-                        'Crop plans could not be loaded. A connection is required.',
-                        () => setState(_reload),
-                      );
-                    }
-                    if (!snapshot.hasData) {
-                      return const Center(child: CircularProgressIndicator());
-                    }
-                    final crops = snapshot.data!;
-                    if (crops.isEmpty) {
-                      return _error(
-                        'No saved crop plans yet. Create and save a plan in Designer first.',
-                        () {
-                          Navigator.of(context).push<void>(
-                            MaterialPageRoute(
-                              builder: (_) => const AgriculturePage(),
+          body: Align(
+            alignment: Alignment.topCenter,
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 1000),
+              child: !_active
+                  ? const Center(
+                      child: Text(
+                        'Your account changed. Return Home to reopen your schedule.',
+                      ),
+                    )
+                  : FutureBuilder<List<FeedingCrop>>(
+                      future: _crops,
+                      builder: (context, snapshot) {
+                        if (snapshot.connectionState != ConnectionState.done) {
+                          return const Center(
+                            child: CircularProgressIndicator(
+                              semanticsLabel: 'Refreshing crop plans',
                             ),
                           );
-                        },
-                        action: 'Open Designer',
-                      );
-                    }
-                    final selected =
-                        crops.any((c) => c.id == _cropId) ? _cropId : null;
-                    return StreamBuilder<FeedingListing>(
-                      stream: _entries,
-                      builder: (context, data) {
-                        final entries = data.data?.entries
+                        }
+                        if (snapshot.hasError) {
+                          return _error(
+                            _cropLoadError(snapshot.error),
+                            () => setState(_reload),
+                          );
+                        }
+                        if (!snapshot.hasData) {
+                          return const Center(
+                            child: CircularProgressIndicator(),
+                          );
+                        }
+                        final crops = snapshot.data!;
+                        final selected =
+                            crops.any((c) => c.id == _cropId) ? _cropId : null;
+                        return StreamBuilder<FeedingListing>(
+                          stream: _entries,
+                          builder: (context, data) {
+                            final now = DateTime.now();
+                            final combined = {
+                              ..._retainedDeletes,
+                              for (final e in data.data?.entries ??
+                                  <FertilizerFeedingEntry>[])
+                                e.id: e,
+                              ..._deleting,
+                            };
+                            final entries = combined.values
                                 .where(
                                   (e) =>
-                                      selected == null || e.cropId == selected,
+                                      !_deleted.contains(e.id) &&
+                                      (selected == null ||
+                                          e.cropId == selected) &&
+                                      _filter.matches(e, now),
                                 )
-                                .toList() ??
-                            [];
-                        return ListView(
-                          padding: const EdgeInsets.all(16),
-                          children: [
-                            Text(
-                              'Plan your next feeding',
-                              style: Theme.of(context)
-                                  .textTheme
-                                  .headlineSmall
-                                  ?.copyWith(
-                                    color: const Color(0xFF1B5E20),
-                                    fontWeight: FontWeight.bold,
-                                  ),
-                            ),
-                            const SizedBox(height: 8),
-                            const Text(
-                              'Enter quantities from your own plan or product label. Mixing and saving recipes never complete a feeding.',
-                            ),
-                            const SizedBox(height: 16),
-                            DropdownButtonFormField<String>(
-                              initialValue: selected,
-                              isExpanded: true,
-                              decoration: const InputDecoration(
-                                labelText: 'Crop plan',
-                                border: OutlineInputBorder(),
-                              ),
-                              items: [
-                                const DropdownMenuItem<String>(
-                                  child: Text('All crop plans'),
+                                .toList()
+                              ..sort(
+                                (a, b) =>
+                                    a.scheduledAt.compareTo(b.scheduledAt),
+                              );
+                            return ListView(
+                              padding: const EdgeInsets.all(16),
+                              children: [
+                                Text(
+                                  'Plan your next feeding',
+                                  style: Theme.of(context)
+                                      .textTheme
+                                      .headlineSmall
+                                      ?.copyWith(
+                                        fontWeight: FontWeight.w700,
+                                        color: const Color(0xFF1B5E20),
+                                      ),
                                 ),
-                                ...crops.map(
-                                  (c) => DropdownMenuItem(
-                                    value: c.id,
-                                    child: Text(c.name),
-                                  ),
-                                ),
-                              ],
-                              onChanged: (id) => setState(() => _cropId = id),
-                            ),
-                            const SizedBox(height: 12),
-                            FilledButton.icon(
-                              onPressed: () => _edit(crops),
-                              icon: const Icon(Icons.add),
-                              label: const Text('Add feeding'),
-                            ),
-                            TextButton.icon(
-                              onPressed: () => setState(_reload),
-                              icon: const Icon(Icons.refresh),
-                              label: const Text('Refresh plans and entries'),
-                            ),
-                            if (data.hasError)
-                              _error(
-                                'Schedule could not be loaded.',
-                                () => setState(_reload),
-                              )
-                            else if (!data.hasData)
-                              const Center(child: CircularProgressIndicator())
-                            else ...[
-                              if (data.data!.fromCache)
-                                const Padding(
-                                  padding: EdgeInsets.all(8),
-                                  child: Text(
-                                    'Cached schedule — may not reflect current cloud data. Changes require a connection.',
-                                  ),
-                                ),
-                              if (entries.isEmpty)
-                                const Padding(
-                                  padding: EdgeInsets.all(24),
-                                  child: Text(
-                                    'No feeding entries for this selection.',
-                                  ),
-                                ),
-                              if (data.data!.hasPendingWrites)
+                                const SizedBox(height: 8),
                                 const Text(
-                                  'Pending changes — not yet confirmed by the server.',
+                                  'Keep your crop feedings in one place. Use quantities from your plan or product label.',
                                 ),
-                              ...entries.map(
-                                (entry) => _card(
-                                  entry,
-                                  crops,
-                                  pending: data.data!.hasPendingWrites,
+                                const SizedBox(height: 4),
+                                const Text(
+                                  'Times shown in your device’s local time',
                                 ),
-                              ),
-                            ],
-                          ],
+                                SchedulePanel(
+                                  child: Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.stretch,
+                                    children: [
+                                      DropdownButtonFormField<String>(
+                                        key: ValueKey(selected),
+                                        initialValue: selected,
+                                        isExpanded: true,
+                                        decoration: const InputDecoration(
+                                          labelText: 'Crop plan',
+                                          border: OutlineInputBorder(),
+                                        ),
+                                        items: [
+                                          const DropdownMenuItem<String>(
+                                            child: Text('All crop plans'),
+                                          ),
+                                          ...crops.map(
+                                            (c) => DropdownMenuItem(
+                                              value: c.id,
+                                              child: Text(
+                                                c.name,
+                                                maxLines: 2,
+                                                overflow: TextOverflow.ellipsis,
+                                              ),
+                                            ),
+                                          ),
+                                        ],
+                                        onChanged: (id) =>
+                                            setState(() => _cropId = id),
+                                      ),
+                                      const SizedBox(height: 16),
+                                      Wrap(
+                                        spacing: 12,
+                                        runSpacing: 8,
+                                        crossAxisAlignment:
+                                            WrapCrossAlignment.center,
+                                        children: [
+                                          FilledButton.icon(
+                                            onPressed: crops.isEmpty
+                                                ? null
+                                                : () => _edit(crops),
+                                            icon: const Icon(Icons.add),
+                                            label: const Text(
+                                              'Add feeding',
+                                            ),
+                                          ),
+                                          Tooltip(
+                                            message:
+                                                'Refresh plans and entries',
+                                            child: TextButton.icon(
+                                              onPressed: () =>
+                                                  setState(_reload),
+                                              icon: const Icon(
+                                                Icons.refresh,
+                                              ),
+                                              label: const Text(
+                                                'Refresh',
+                                              ),
+                                            ),
+                                          ),
+                                        ],
+                                      ),
+                                      if (crops.isEmpty) ...[
+                                        const SizedBox(height: 12),
+                                        const Text(
+                                          'No cloud-saved active crops yet. Save a plan with an active crop in Designer, then return. Device-only plans must finish cloud sync first.',
+                                        ),
+                                        Align(
+                                          alignment: Alignment.centerLeft,
+                                          child: TextButton.icon(
+                                            onPressed: _openDesigner,
+                                            icon: const Icon(
+                                              Icons.agriculture_outlined,
+                                            ),
+                                            label: const Text(
+                                              'Open Designer',
+                                            ),
+                                          ),
+                                        ),
+                                      ],
+                                    ],
+                                  ),
+                                ),
+                                Wrap(
+                                  spacing: 8,
+                                  runSpacing: 8,
+                                  children: [
+                                    for (final filter in FeedingFilter.values)
+                                      ChoiceChip(
+                                        label: Text(filter.label),
+                                        selected: _filter == filter,
+                                        onSelected: (_) => setState(
+                                          () => _filter = filter,
+                                        ),
+                                      ),
+                                  ],
+                                ),
+                                const SizedBox(height: 8),
+                                if (data.hasError) ...[
+                                  _error(
+                                    'Schedule could not be loaded.',
+                                    () => setState(_reload),
+                                  ),
+                                  ...entries
+                                      .where(
+                                        (e) =>
+                                            _retainedDeletes.containsKey(e.id),
+                                      )
+                                      .map((e) => _card(e, crops)),
+                                ] else if (!data.hasData)
+                                  const Center(
+                                    child: CircularProgressIndicator(
+                                      semanticsLabel: 'Loading feedings',
+                                    ),
+                                  )
+                                else ...[
+                                  if (data.data!.fromCache)
+                                    const SchedulePanel(
+                                      child: Text(
+                                        'Cached schedule — may not reflect current cloud data. Changes require a connection.',
+                                      ),
+                                    ),
+                                  if (data.data!.hasPendingWrites)
+                                    const Text(
+                                      'Pending changes — not yet confirmed by the server.',
+                                    ),
+                                  if (entries.isEmpty)
+                                    const SchedulePanel(
+                                      child: Column(
+                                        children: [
+                                          Icon(
+                                            Icons.event_note_outlined,
+                                            size: 32,
+                                            color: _green,
+                                          ),
+                                          SizedBox(height: 8),
+                                          Text(
+                                            'No feeding entries for this selection.',
+                                          ),
+                                          Text(
+                                            'Choose another filter or add your next feeding.',
+                                            textAlign: TextAlign.center,
+                                          ),
+                                        ],
+                                      ),
+                                    ),
+                                  ...entries.map(
+                                    (entry) => _card(
+                                      entry,
+                                      crops,
+                                      pending: data.data!.hasPendingWrites,
+                                    ),
+                                  ),
+                                ],
+                              ],
+                            );
+                          },
                         );
                       },
-                    );
-                  },
-                ),
+                    ),
+            ),
+          ),
         ),
       );
 
@@ -307,119 +522,173 @@ class _FertilizerSchedulePageState extends State<FertilizerSchedulePage> {
     VoidCallback retry, {
     String action = 'Retry',
   }) =>
-      SingleChildScrollView(child: Padding(
-        padding: const EdgeInsets.all(24),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Text(message),
-            const SizedBox(height: 12),
-            TextButton(onPressed: retry, child: Text(action)),
-          ],
+      SingleChildScrollView(
+        child: Padding(
+          padding: const EdgeInsets.all(24),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(message),
+              const SizedBox(height: 12),
+              TextButton(onPressed: retry, child: Text(action)),
+            ],
+          ),
         ),
-      ));
+      );
 
   Widget _card(
     FertilizerFeedingEntry entry,
     List<FeedingCrop> crops, {
     bool pending = false,
   }) {
-    final matches = crops.where((c) => c.id == entry.cropId);
+    final matches = crops
+        .where((c) => c.id == entry.cropId && c.source == entry.cropSource);
     final available = matches.isNotEmpty;
+    final name = available ? matches.first.name : 'Crop plan unavailable';
     final busy = _busy.contains(entry.id) || pending;
-    final calc = entry.calculation;
-    final p = entry.parameters;
-    return Card(
-      color: Colors.white,
-      margin: const EdgeInsets.symmetric(vertical: 8),
-      child: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              entry.labelAt(DateTime.now()),
-              style: const TextStyle(
-                color: Color(0xFF1B5E20),
-                fontWeight: FontWeight.bold,
-              ),
-            ),
-            Text(
-              entry.product.displayName,
-              style: Theme.of(context).textTheme.titleLarge,
-            ),
-            Text(available ? matches.first.name : 'Crop plan unavailable'),
-            Text(
-              '${DateFormat.yMMMd().add_jm().format(entry.scheduledAt.toLocal())} · device local time',
-            ),
-            Text('Selected UTC offset: ${entry.utcOffsetMinutes} minutes'),
-            const Divider(),
-            Text(
-              '${p.plantCount} plants · ${p.waterPerPlantMl} ml/plant · ${p.concentrationGramsPerLitre} g/L · ${p.tankCapacityLitres} L tank',
-            ),
-            Text(
-              '${calc.waterLitres} L water · ${calc.fertilizerGrams} g fertilizer\n${calc.totalBatches} batches · ${calc.additionalRefills} additional refills',
-            ),
-            for (var i = 0; i < calc.batches.length; i++)
+    final deleting = _deleting.containsKey(entry.id);
+    return SchedulePanel(
+      key: ValueKey('feeding-${entry.id}'),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          FeedingStatusLabel(label: entry.labelAt(DateTime.now())),
+          const SizedBox(height: 12),
+          Text(
+            entry.product.displayName,
+            style: Theme.of(context)
+                .textTheme
+                .titleLarge
+                ?.copyWith(fontWeight: FontWeight.w700),
+          ),
+          Text(name, style: Theme.of(context).textTheme.titleSmall),
+          const SizedBox(height: 8),
+          Text(DateFormat.yMMMd().add_jm().format(entry.scheduledAt.toLocal())),
+          const Divider(height: 28),
+          FeedingBatchSummary(calculation: entry.calculation),
+          ExpansionTile(
+            tilePadding: EdgeInsets.zero,
+            title: const Text('Mix and time details'),
+            expandedCrossAxisAlignment: CrossAxisAlignment.start,
+            children: [
               Text(
-                'Batch ${i + 1}: ${calc.batches[i].waterLitres} L water, ${calc.batches[i].fertilizerGrams} g fertilizer',
+                '${entry.parameters.plantCount} plants · ${feedingNumber(entry.parameters.waterPerPlantMl)} ml/plant · ${feedingNumber(entry.parameters.concentrationGramsPerLitre)} g/L · ${feedingNumber(entry.parameters.tankCapacityLitres)} L tank',
               ),
-            if (entry.notes.isNotEmpty) Text(entry.notes),
-            const SizedBox(height: 8),
-            if (busy)
-              Semantics(
-                label: 'Waiting for confirmation or server acknowledgement',
-                child: const LinearProgressIndicator(),
+              FeedingTimeDetails(
+                date: entry.scheduledAt,
+                offset: entry.utcOffsetMinutes,
               ),
-            Wrap(
-              spacing: 8,
-              runSpacing: 8,
-              children: [
-                OutlinedButton.icon(
-                  onPressed: busy || !available
-                      ? null
-                      : () {
-                          if (!_valid) return;
-                          Navigator.of(context).push<void>(
-                            MaterialPageRoute(
-                              builder: (_) => FertilizerMixCalculatorPage(
-                                initialValues: p,
-                                initialProduct: entry.product,
-                                recipeRepository: widget.recipeRepository ??
-                                    FirestoreFertilizerRecipeRepository(
-                                      ownerUid: widget.repository.ownerUid,
-                                    ),
-                              ),
-                            ),
-                          );
-                        },
-                  icon: const Icon(Icons.science_outlined),
-                  label: const Text('Open mix calculator'),
-                ),
-                if (entry.status == FeedingStatus.scheduled) ...[
-                  TextButton(
-                    onPressed: busy || !available
-                        ? null
-                        : () => _edit(crops, entry: entry),
-                    child: const Text('Edit feeding'),
+            ],
+          ),
+          if (entry.notes.isNotEmpty)
+            Container(
+              width: double.infinity,
+              padding: const EdgeInsets.all(12),
+              margin: const EdgeInsets.only(bottom: 12),
+              decoration: BoxDecoration(
+                color: const Color(0xFFF4F7F2),
+                borderRadius: BorderRadius.circular(12),
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    'Notes',
+                    style: Theme.of(context).textTheme.labelLarge,
                   ),
-                  TextButton(
-                    onPressed: busy || !available
-                        ? null
-                        : () => _transition(entry, FeedingStatus.cancelled),
-                    child: const Text('Cancel feeding'),
+                  Text(
+                    entry.notes,
+                    maxLines: 3,
+                    overflow: TextOverflow.ellipsis,
                   ),
-                  FilledButton(
-                    onPressed: busy || !available
-                        ? null
-                        : () => _transition(entry, FeedingStatus.completed),
-                    child: const Text('Mark completed'),
+                  Material(
+                    color: Colors.transparent,
+                    child: ExpansionTile(
+                      tilePadding: EdgeInsets.zero,
+                      title: const Text('Read full notes'),
+                      children: [SelectableText(entry.notes)],
+                    ),
                   ),
                 ],
-              ],
+              ),
             ),
+          if (busy) ...[
+            Text(deleting ? 'Deleting feeding…' : 'Waiting for confirmation…'),
+            LinearProgressIndicator(
+              semanticsLabel: deleting
+                  ? 'Deleting feeding, waiting for server acknowledgement'
+                  : 'Waiting for server acknowledgement',
+            ),
+            const SizedBox(height: 8),
           ],
-        ),
+          Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            children: [
+              OutlinedButton.icon(
+                onPressed: busy
+                    ? null
+                    : () {
+                        if (!_valid) return;
+                        Navigator.of(context).push<void>(
+                          MaterialPageRoute(
+                            builder: (_) => FertilizerMixCalculatorPage(
+                              initialValues: entry.parameters,
+                              initialProduct: entry.product,
+                              recipeRepository: widget.recipeRepository ??
+                                  FirestoreFertilizerRecipeRepository(
+                                    ownerUid: widget.repository.ownerUid,
+                                  ),
+                            ),
+                          ),
+                        );
+                      },
+                icon: const Icon(Icons.science_outlined),
+                label: const Text('Open mix calculator'),
+              ),
+              if (entry.status == FeedingStatus.scheduled) ...[
+                TextButton(
+                  onPressed: busy || !available
+                      ? null
+                      : () => _edit(crops, entry: entry),
+                  child: const Text('Edit feeding'),
+                ),
+                TextButton(
+                  onPressed: busy || !available
+                      ? null
+                      : () => _transition(entry, FeedingStatus.cancelled),
+                  child: const Text('Cancel feeding'),
+                ),
+                FilledButton(
+                  onPressed: busy || !available
+                      ? null
+                      : () => _transition(entry, FeedingStatus.completed),
+                  child: const Text('Mark completed'),
+                ),
+              ],
+            ],
+          ),
+          const Divider(height: 24),
+          if (_deleteErrors.contains(entry.id))
+            Semantics(
+              liveRegion: true,
+              child: const Text(
+                'Deletion was not confirmed. Check your connection and retry.',
+              ),
+            ),
+          TextButton.icon(
+            style: TextButton.styleFrom(
+              foregroundColor: Theme.of(context).colorScheme.error,
+            ),
+            onPressed: busy ? null : () => _delete(entry, name),
+            icon: const Icon(Icons.delete_outline),
+            label: Text(
+              _deleteErrors.contains(entry.id)
+                  ? 'Retry delete feeding'
+                  : 'Delete feeding',
+            ),
+          ),
+        ],
       ),
     );
   }
@@ -446,6 +715,7 @@ class _FeedingFormState extends State<_FeedingForm> {
   late String _crop;
   late FertilizerProduct _product;
   DateTime? _date;
+  int? _utcOffsetMinutes;
   bool _saving = false;
   bool _confirming = false;
   String? _error;
@@ -460,6 +730,7 @@ class _FeedingFormState extends State<_FeedingForm> {
         : widget.crops.first.id;
     _product = e?.product ?? FertilizerProduct.npk202020;
     _date = e?.scheduledAt.toLocal();
+    _utcOffsetMinutes = e?.utcOffsetMinutes;
     final p = e?.parameters;
     _fields = [
       p?.plantCount.toString() ?? '',
@@ -492,10 +763,10 @@ class _FeedingFormState extends State<_FeedingForm> {
       initialTime: TimeOfDay.fromDateTime(_date ?? now),
     );
     if (time == null || !mounted) return;
-    setState(
-      () => _date =
-          DateTime(date.year, date.month, date.day, time.hour, time.minute),
-    );
+    setState(() {
+      _date = DateTime(date.year, date.month, date.day, time.hour, time.minute);
+      _utcOffsetMinutes = _date!.timeZoneOffset.inMinutes;
+    });
   }
 
   Future<void> _save() async {
@@ -516,25 +787,34 @@ class _FeedingFormState extends State<_FeedingForm> {
         data: _scheduleTheme(context),
         child: AlertDialog(
           title: const Text('Confirm scheduled time'),
-          content: Text('${DateFormat.yMMMd().add_jm().format(_date!)}\n'
-              'Device local time, UTC offset ${_date!.timeZoneOffset.inMinutes} minutes.\n'
-              'UTC instant: ${_date!.toUtc().toIso8601String()}\n'
-              'Check the offset, especially around daylight-saving clock changes.'),
+          scrollable: true,
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(DateFormat.yMMMd().add_jm().format(_date!)),
+              const Text('Times shown in your device’s local time'),
+              FeedingTimeDetails(date: _date!, offset: _utcOffsetMinutes!),
+            ],
+          ),
           actions: [
             TextButton(
-                autofocus: true,
-                onPressed: () => Navigator.pop(context, false),
-                child: const Text('Go back')),
+              autofocus: true,
+              onPressed: () => Navigator.pop(context, false),
+              child: const Text('Go back'),
+            ),
             FilledButton(
-                onPressed: () => Navigator.pop(context, true),
-                child: const Text('Confirm date and save')),
+              onPressed: () => Navigator.pop(context, true),
+              child: const Text('Confirm date and save'),
+            ),
           ],
         ),
       ),
     );
     _confirming = false;
-    if (!mounted || !widget.repository.isCurrentOwner || confirmed != true)
+    if (!mounted || !widget.repository.isCurrentOwner || confirmed != true) {
       return;
+    }
     setState(() {
       _saving = true;
       _error = null;
@@ -544,6 +824,8 @@ class _FeedingFormState extends State<_FeedingForm> {
         FertilizerFeedingEntry(
           id: _id,
           cropId: _crop,
+          cropSource: widget.entry?.cropSource ??
+              widget.crops.firstWhere((c) => c.id == _crop).source,
           product: _product,
           parameters: FertilizerMixParameters(
             plantCount: int.parse(_fields[0].text.trim()),
@@ -552,7 +834,7 @@ class _FeedingFormState extends State<_FeedingForm> {
             tankCapacityLitres: double.parse(_fields[3].text.trim()),
           ),
           scheduledAt: _date!.toUtc(),
-          utcOffsetMinutes: _date!.timeZoneOffset.inMinutes,
+          utcOffsetMinutes: _utcOffsetMinutes!,
           notes: _fields[4].text.trim(),
         ),
         create: widget.entry == null,
@@ -570,137 +852,264 @@ class _FeedingFormState extends State<_FeedingForm> {
     }
   }
 
+  Widget _quantity(int i) => TextFormField(
+        controller: _fields[i],
+        enabled: !_saving,
+        keyboardType: TextInputType.numberWithOptions(decimal: i != 0),
+        decoration: InputDecoration(
+          labelText: [
+            'Plant count',
+            'Water per plant (ml)',
+            'Concentration (g/L)',
+            'Tank capacity (L)',
+          ][i],
+          floatingLabelBehavior: FloatingLabelBehavior.always,
+          suffixText: ['plants', 'ml', 'g/L', 'L'][i],
+          helperText: [
+            'Number of plants to feed',
+            'Water for each plant',
+            'From your plan or product label',
+            'Usable volume per tank fill',
+          ][i],
+          helperMaxLines: 3,
+          border: const OutlineInputBorder(),
+        ),
+        validator: (value) {
+          if (i == 0) return FertilizerMixValidator.plantCount(value);
+          final error = FertilizerMixValidator.positiveDecimal(
+            value,
+            fieldName: 'quantity',
+          );
+          if (error != null) return error;
+          final v = double.parse(value!.trim());
+          return i == 2 && (v < 0.5 || v > 4)
+              ? 'Enter a concentration from 0.5 to 4 g/L.'
+              : null;
+        },
+      );
+
+  Widget _section(String title, IconData icon, List<Widget> children) =>
+      SchedulePanel(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Row(
+              children: [
+                Icon(icon, color: _green),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: Text(
+                    title,
+                    style: Theme.of(context)
+                        .textTheme
+                        .titleMedium
+                        ?.copyWith(fontWeight: FontWeight.w700),
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 20),
+            ...children,
+          ],
+        ),
+      );
+
   @override
   Widget build(BuildContext context) => Theme(
         data: _scheduleTheme(context),
         child: Scaffold(
           appBar: AppBar(
             title: Text(widget.entry == null ? 'Add feeding' : 'Edit feeding'),
+            toolbarHeight: 56 * MediaQuery.textScalerOf(context).scale(1),
             backgroundColor: _green,
             foregroundColor: Colors.white,
           ),
-          backgroundColor: const Color(0xFFF1F8E9),
-          body: Form(
-            key: _form,
-            child: ListView(
-              padding: const EdgeInsets.all(16),
-              children: [
-                const Text(
-                  'Use quantities from your approved plan or product label. No dose is recommended here.',
-                ),
-                const SizedBox(height: 16),
-                DropdownButtonFormField<String>(
-                  initialValue: _crop,
-                  isExpanded: true,
-                  decoration: const InputDecoration(labelText: 'Crop plan'),
-                  items: widget.crops
-                      .map(
-                        (c) =>
-                            DropdownMenuItem(value: c.id, child: Text(c.name)),
-                      )
-                      .toList(),
-                  onChanged: _saving || widget.entry != null
-                      ? null
-                      : (v) => setState(() => _crop = v!),
-                ),
-                DropdownButtonFormField<FertilizerProduct>(
-                  initialValue: _product,
-                  isExpanded: true,
-                  decoration:
-                      const InputDecoration(labelText: 'Fertilizer product'),
-                  items: FertilizerProduct.values
-                      .map(
-                        (p) => DropdownMenuItem(
-                          value: p,
-                          child: Text(p.displayName),
+          backgroundColor: const Color(0xFFF4F7F2),
+          body: Align(
+            alignment: Alignment.topCenter,
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 760),
+              child: Form(
+                key: _form,
+                child: ListView(
+                  padding: const EdgeInsets.all(16),
+                  children: [
+                    // Keep every field mounted so validation also covers fields
+                    // above the viewport after scrolling to Save.
+                    Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        const Text(
+                          'Plan a feeding using quantities from your approved plan or product label.',
                         ),
-                      )
-                      .toList(),
-                  onChanged:
-                      _saving ? null : (v) => setState(() => _product = v!),
-                ),
-                const SizedBox(height: 16),
-                OutlinedButton.icon(
-                  onPressed: _saving ? null : _pickDate,
-                  icon: const Icon(Icons.calendar_month),
-                  label: Text(
-                    _date == null
-                        ? 'Choose date and time'
-                        : DateFormat.yMMMd().add_jm().format(_date!),
-                  ),
-                ),
-                if (_date != null)
-                  Text(
-                    'Device local time · UTC offset ${_date!.timeZoneOffset.inMinutes} minutes\nStored instant: ${_date!.toUtc().toIso8601String()}',
-                  ),
-                for (var i = 0; i < 4; i++)
-                  Padding(
-                    padding: const EdgeInsets.symmetric(vertical: 8),
-                    child: TextFormField(
-                      controller: _fields[i],
-                      enabled: !_saving,
-                      keyboardType:
-                          TextInputType.numberWithOptions(decimal: i != 0),
-                      decoration: InputDecoration(
-                        labelText: [
-                          'Plant count',
-                          'Water per plant (ml)',
-                          'Concentration (g/L)',
-                          'Tank capacity (L)',
-                        ][i],
-                        border: const OutlineInputBorder(),
-                      ),
-                      validator: (value) {
-                        if (i == 0) {
-                          return FertilizerMixValidator.plantCount(value);
-                        }
-                        final error = FertilizerMixValidator.positiveDecimal(
-                          value,
-                          fieldName: 'quantity',
-                        );
-                        if (error != null) return error;
-                        final v = double.parse(value!.trim());
-                        return i == 2 && (v < 0.5 || v > 4)
-                            ? 'Enter a concentration from 0.5 to 4 g/L.'
-                            : null;
-                      },
+                        const SizedBox(height: 8),
+                        _section('Crop and fertilizer', Icons.eco_outlined, [
+                          DropdownButtonFormField<String>(
+                            initialValue: _crop,
+                            isExpanded: true,
+                            decoration: const InputDecoration(
+                              labelText: 'Crop plan',
+                              border: OutlineInputBorder(),
+                            ),
+                            items: widget.crops
+                                .map(
+                                  (c) => DropdownMenuItem(
+                                    value: c.id,
+                                    child: Text(
+                                      c.name,
+                                      maxLines: 2,
+                                      overflow: TextOverflow.ellipsis,
+                                    ),
+                                  ),
+                                )
+                                .toList(),
+                            onChanged: _saving || widget.entry != null
+                                ? null
+                                : (v) => setState(() => _crop = v!),
+                          ),
+                          const SizedBox(height: 20),
+                          DropdownButtonFormField<FertilizerProduct>(
+                            initialValue: _product,
+                            isExpanded: true,
+                            decoration: const InputDecoration(
+                              labelText: 'Fertilizer product',
+                              border: OutlineInputBorder(),
+                            ),
+                            items: FertilizerProduct.values
+                                .map(
+                                  (p) => DropdownMenuItem(
+                                    value: p,
+                                    child: Text(
+                                      p.displayName,
+                                      maxLines: 2,
+                                      overflow: TextOverflow.ellipsis,
+                                    ),
+                                  ),
+                                )
+                                .toList(),
+                            onChanged: _saving
+                                ? null
+                                : (v) => setState(() => _product = v!),
+                          ),
+                        ]),
+                        _section('Schedule', Icons.event_outlined, [
+                          const Text('Times shown in your device’s local time'),
+                          const SizedBox(height: 12),
+                          OutlinedButton.icon(
+                            onPressed: _saving ? null : _pickDate,
+                            icon: const Icon(Icons.calendar_month),
+                            label: Text(
+                              _date == null
+                                  ? 'Choose date and time'
+                                  : DateFormat.yMMMd().add_jm().format(_date!),
+                            ),
+                          ),
+                          if (_date != null)
+                            FeedingTimeDetails(
+                              date: _date!,
+                              offset: _utcOffsetMinutes!,
+                            ),
+                        ]),
+                        _section('Mix quantities', Icons.science_outlined, [
+                          const Text(
+                            'Enter your own quantities. No fertilizer dose is recommended here.',
+                          ),
+                          const SizedBox(height: 20),
+                          LayoutBuilder(
+                            builder: (context, constraints) {
+                              final columns = constraints.maxWidth >= 600 &&
+                                      MediaQuery.textScalerOf(context)
+                                              .scale(1) <=
+                                          1.3
+                                  ? 2
+                                  : 1;
+                              return Wrap(
+                                spacing: 16,
+                                runSpacing: 20,
+                                children: [
+                                  for (var i = 0; i < 4; i++)
+                                    SizedBox(
+                                      width: (constraints.maxWidth -
+                                              (columns - 1) * 16) /
+                                          columns,
+                                      child: _quantity(i),
+                                    ),
+                                ],
+                              );
+                            },
+                          ),
+                        ]),
+                        _section('Notes', Icons.notes_outlined, [
+                          TextFormField(
+                            controller: _fields[4],
+                            enabled: !_saving,
+                            maxLength: 2000,
+                            minLines: 2,
+                            maxLines: 5,
+                            decoration: const InputDecoration(
+                              labelText: 'Notes (optional)',
+                              helperText:
+                                  'Anything you want to remember for this feeding.',
+                              helperMaxLines: 3,
+                              border: OutlineInputBorder(),
+                            ),
+                            validator: (value) => (value?.length ?? 0) > 2000
+                                ? 'Use at most 2000 characters.'
+                                : null,
+                          ),
+                        ]),
+                        if (_error != null)
+                          Padding(
+                            padding: const EdgeInsets.symmetric(vertical: 12),
+                            child: Semantics(
+                              liveRegion: true,
+                              child: Text(
+                                _error!,
+                                style: TextStyle(
+                                  color: Theme.of(context).colorScheme.error,
+                                ),
+                              ),
+                            ),
+                          ),
+                        if (_saving)
+                          const LinearProgressIndicator(
+                            semanticsLabel:
+                                'Waiting for server acknowledgement',
+                          ),
+                        const SizedBox(height: 12),
+                        Wrap(
+                          spacing: 12,
+                          runSpacing: 8,
+                          children: [
+                            FilledButton.icon(
+                              onPressed: _saving ? null : _save,
+                              icon: const Icon(Icons.check),
+                              label: Text(
+                                _saving
+                                    ? 'Waiting for cloud confirmation…'
+                                    : _error == null
+                                        ? 'Save feeding'
+                                        : 'Retry save',
+                              ),
+                            ),
+                            TextButton(
+                              onPressed: _saving
+                                  ? null
+                                  : () => Navigator.of(context).pop(),
+                              child: const Text('Cancel'),
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 12),
+                        const Text(
+                          'A connection is required to confirm changes. Saving does not change inventory or crop task progress.',
+                        ),
+                        const SizedBox(height: 16),
+                      ],
                     ),
-                  ),
-                TextFormField(
-                  controller: _fields[4],
-                  enabled: !_saving,
-                  maxLength: 2000,
-                  minLines: 2,
-                  maxLines: 5,
-                  decoration: const InputDecoration(
-                    labelText: 'Notes (optional)',
-                    border: OutlineInputBorder(),
-                  ),
+                  ],
                 ),
-                if (_error != null)
-                  Semantics(
-                    liveRegion: true,
-                    child: Text(_error!,
-                        style: const TextStyle(color: Colors.red)),
-                  ),
-                if (_saving)
-                  const LinearProgressIndicator(
-                    semanticsLabel: 'Waiting for server acknowledgement',
-                  ),
-                FilledButton(
-                  onPressed: _saving ? null : _save,
-                  child: Text(
-                    _saving
-                        ? 'Waiting for cloud confirmation…'
-                        : _error == null
-                            ? 'Save feeding'
-                            : 'Retry save',
-                  ),
-                ),
-                const Text(
-                  'A connection is required to validate the crop and confirm changes. Saving does not record application or change inventory.',
-                ),
-              ],
+              ),
             ),
           ),
         ),

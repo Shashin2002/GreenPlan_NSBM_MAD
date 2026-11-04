@@ -40,6 +40,9 @@ class _Repository implements FertilizerScheduleRepository {
   bool cached = false;
   Completer<void>? pending;
   int calls = 0;
+  int deleteCalls = 0;
+  bool failDelete = false;
+  Completer<void>? pendingDelete;
   FertilizerFeedingEntry? saved;
   @override
   Stream<String?> get authChanges => auth.stream;
@@ -64,6 +67,15 @@ class _Repository implements FertilizerScheduleRepository {
     if (failSave) throw StateError('save denied');
     saved = entry;
     entries = [entry];
+    changes.add(FeedingListing(entries));
+  }
+
+  @override
+  Future<void> delete(String entryId) async {
+    deleteCalls++;
+    if (pendingDelete != null) await pendingDelete!.future;
+    if (failDelete) throw StateError('delete denied');
+    entries = entries.where((e) => e.id != entryId).toList();
     changes.add(FeedingListing(entries));
   }
 

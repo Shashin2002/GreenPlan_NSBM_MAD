@@ -1,9 +1,10 @@
 import 'fertilizer_feeding_entry.dart';
 
 class FeedingCrop {
-  const FeedingCrop(this.id, this.name);
+  const FeedingCrop(this.id, this.name, {this.source = 'crops'});
   final String id;
   final String name;
+  final String source;
 }
 
 class FeedingListing {
@@ -25,4 +26,5 @@ abstract interface class FertilizerScheduleRepository {
   Stream<FeedingListing> watch();
   String newId();
   Future<void> save(FertilizerFeedingEntry entry, {bool create = false});
+  Future<void> delete(String entryId);
 }

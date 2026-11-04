@@ -50,6 +50,7 @@ test('anonymous and other users cannot read, list, create, edit or complete anot
     await assertFails(setDoc(ref(db, 'alice', 'attack'), entry()));
     await assertFails(updateDoc(ref(db), {notes: 'attack', updatedAt: serverTimestamp()}));
     await assertFails(updateDoc(ref(db), {status: 'completed', completedAt: serverTimestamp(), updatedAt: serverTimestamp()}));
+    await assertFails(deleteDoc(ref(db)));
   }
   await assertSucceeds(setDoc(ref(client('bob'), 'bob'), {...entry(), cropId: 'bob-crop'}));
 });
@@ -71,7 +72,7 @@ test('rejects invalid references, quantities, timestamps, statuses and unapprove
   await assertFails(setDoc(ref(client('missing'), 'missing'), entry()));
 });
 
-test('terminal transitions cannot reopen, mutate doses, repeat, or delete', async () => {
+test('terminal transitions cannot reopen, mutate doses or repeat; owner may delete', async () => {
   const db = client('alice');
   await setDoc(ref(db), entry());
   await assertFails(updateDoc(ref(db), {cropId: 'crop-b', cropIndex: 1, updatedAt: serverTimestamp()}));
@@ -80,7 +81,7 @@ test('terminal transitions cannot reopen, mutate doses, repeat, or delete', asyn
   for (const data of [{status: 'scheduled'}, {notes: 'changed'}, {status: 'completed', completedAt: serverTimestamp()}]) {
     await assertFails(updateDoc(ref(db), {...data, updatedAt: serverTimestamp()}));
   }
-  await assertFails(deleteDoc(ref(db)));
+  await assertSucceeds(deleteDoc(ref(db)));
 });
 
 test('stale crop index and removed crop reject writes; resolving current index works', async () => {
@@ -134,4 +135,51 @@ test('schedule save and completion persist across independent SDK process restar
     const result = spawnSync(process.execPath, ['schedule-restart-client.cjs', mode], {encoding: 'utf8', timeout: 45000});
     assert.equal(result.status, 0, result.stdout + result.stderr);
   }
+});
+
+test('Designer active crop references are owner-bound, source-immutable and re-resolved', async () => {
+  const db = client('alice');
+  const plantedAt = '2026-11-04T10:00:00.000';
+  const plan = {id: 'greenhouse-1', ownerUid: 'alice', activeCrop: {name: 'Tomato', plantedAt, durationDays: 90}};
+  // No legacy crops field: production Designer writes greenhousePlans only.
+  await setDoc(doc(db, 'Farmers/alice'), {greenhousePlans: [plan]});
+  const data = {...entry(), cropSource: 'greenhousePlans', cropId: `greenhouse-1:${plantedAt}`};
+  await assertSucceeds(setDoc(ref(db), data));
+  await assertSucceeds(updateDoc(ref(db), {notes: 'Designer feeding', updatedAt: serverTimestamp()}));
+  await assertFails(updateDoc(ref(db), {cropSource: 'crops', updatedAt: serverTimestamp()}));
+  for (const invalid of [{cropId: 'greenhouse-1:other-cycle'}, {cropIndex: 1}, {cropSource: 'unknown'}]) {
+    await assertFails(setDoc(ref(db, 'alice', 'invalid'), {...data, ...invalid}));
+  }
+  await assertFails(setDoc(ref(client('bob'), 'alice', 'attack'), data));
+  await updateDoc(doc(db, 'Farmers/alice'), {greenhousePlans: [{...plan, id: 'other'}, plan]});
+  await assertFails(updateDoc(ref(db), {notes: 'stale index', updatedAt: serverTimestamp()}));
+  await assertSucceeds(updateDoc(ref(db), {cropIndex: 1, updatedAt: serverTimestamp()}));
+  await assertSucceeds(updateDoc(ref(db), {status: 'completed', completedAt: serverTimestamp(), updatedAt: serverTimestamp()}));
+  await assertFails(updateDoc(ref(db), {notes: 'terminal', updatedAt: serverTimestamp()}));
+  await assertSucceeds(deleteDoc(ref(db)));
+  for (const invalidPlan of [{...plan, ownerUid: 'bob'}, {...plan, activeCrop: null},
+      {...plan, activeCrop: {...plan.activeCrop, endedAt: plantedAt}},
+      {...plan, activeCrop: {...plan.activeCrop, plantedAt: 'replacement'}},
+      {...plan, activeCrop: {...plan.activeCrop, durationDays: 0}}]) {
+    await updateDoc(doc(db, 'Farmers/alice'), {greenhousePlans: [invalidPlan]});
+    await assertFails(setDoc(ref(db, 'alice', 'invalid'), data));
+  }
+});
+
+test('owner deletes each status and missing-crop history without touching other records', async () => {
+  const db = client('alice');
+  await setDoc(ref(db, 'alice', 'keep'), entry());
+  for (const status of ['scheduled', 'completed', 'cancelled']) {
+    const target = ref(db, 'alice', status);
+    await setDoc(target, entry());
+    if (status !== 'scheduled') await updateDoc(target, {status, updatedAt: serverTimestamp(),
+      ...(status === 'completed' ? {completedAt: serverTimestamp()} : {})});
+  }
+  await updateDoc(doc(db, 'Farmers/alice'), {crops: []});
+  for (const status of ['scheduled', 'completed', 'cancelled']) {
+    await assertSucceeds(deleteDoc(ref(db, 'alice', status)));
+    assert.equal((await getDocFromServer(ref(db, 'alice', status))).exists(), false);
+  }
+  assert.equal((await getDocFromServer(doc(db, 'Farmers/alice'))).exists(), true);
+  assert.equal((await getDocFromServer(ref(db, 'alice', 'keep'))).exists(), true);
 });

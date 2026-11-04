@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:smart_gebere/l10n/app_localizations.dart';
 import 'package:smart_gebere/task_management/list_suggestion.dart';
-import 'package:smart_gebere/l10n/localized_text.dart';
 
 class AgriculturePage extends StatefulWidget {
   const AgriculturePage({super.key});
@@ -16,8 +16,8 @@ class _AgriculturePageState extends State<AgriculturePage> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text(
-          'GreenPlan',
+        title: Text(
+          AppLocalizations.of(context).appName,
           style: TextStyle(
             fontWeight: FontWeight.bold,
             fontSize: 22,
@@ -96,7 +96,7 @@ class _AgriculturePageState extends State<AgriculturePage> {
             ),
             const SizedBox(height: 20),
             Text(
-              localizedText(context, "Let's Innovate Our Agriculture!", 'நமது விவசாயத்தை புதுமைப்படுத்துவோம்!'),
+              AppLocalizations.of(context).text('innovateAgriculture'),
               style: TextStyle(
                 fontSize: 26,
                 fontWeight: FontWeight.bold,
@@ -106,7 +106,7 @@ class _AgriculturePageState extends State<AgriculturePage> {
             ),
             const SizedBox(height: 10),
             Text(
-              localizedText(context, 'Embrace modern farming techniques and improve productivity.', 'நவீன விவசாய முறைகளைப் பயன்படுத்தி உற்பத்தித்திறனை மேம்படுத்துங்கள்.'),
+              AppLocalizations.of(context).text('modernFarmingDescription'),
               style: TextStyle(
                 fontSize: 16,
                 color: Colors.black87,
@@ -135,7 +135,7 @@ class _AgriculturePageState extends State<AgriculturePage> {
                 );
               },
               child: Text(
-                localizedText(context, 'Continue', 'தொடரவும்'),
+                AppLocalizations.of(context).text('continue'),
                 style: TextStyle(fontSize: 18),
               ),
             ),
@@ -155,24 +155,26 @@ class _AgriculturePageState extends State<AgriculturePage> {
                   context: context,
                   builder: (BuildContext context) {
                     return AlertDialog(
-                      title: Text(localizedText(context, 'Detailed Information', 'விரிவான தகவல்')),
+                      title: Text(AppLocalizations.of(context)
+                          .text('detailedInformation')),
                       content: Text(
-                        localizedText(context, 'Discover the benefits of precision farming, crop rotation, and sustainable practices for better yields.', 'சிறந்த விளைச்சலுக்காக துல்லிய விவசாயம், பயிர் சுழற்சி மற்றும் நிலையான விவசாய முறைகளின் நன்மைகளை அறிந்துகொள்ளுங்கள்.'),
+                        AppLocalizations.of(context)
+                            .text('precisionFarmingBenefits'),
                       ),
                       actions: <Widget>[
                         TextButton(
                           onPressed: () {
                             Navigator.of(context).pop();
                           },
-                          child: const Text('Close'),
+                          child: Text(AppLocalizations.of(context).close),
                         ),
                       ],
                     );
                   },
                 );
               },
-              child: const Text(
-                'Detailed Info',
+              child: Text(
+                AppLocalizations.of(context).text('detailedInfo'),
                 style: TextStyle(
                   fontSize: 18,
                   color: Colors.green,

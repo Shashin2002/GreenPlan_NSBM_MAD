@@ -377,12 +377,12 @@ class _PrivacyPageState extends State<PrivacyPage> {
     showDialog(
       context: context,
       barrierDismissible: false,
-      builder: (context) => const AlertDialog(
+      builder: (context) => AlertDialog(
         content: Row(
           children: [
-            CircularProgressIndicator(),
-            SizedBox(width: 16),
-            Text('Deleting account...'),
+            const CircularProgressIndicator(),
+            const SizedBox(width: 16),
+            Text(loc.text('deletingAccount')),
           ],
         ),
       ),

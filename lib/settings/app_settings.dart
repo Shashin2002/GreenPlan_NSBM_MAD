@@ -2,9 +2,14 @@ import 'package:flutter/material.dart';
 import 'package:smart_gebere/settings/ai_language.dart';
 import 'package:smart_gebere/settings/locale_store.dart';
 
+Locale _localeFor(String? code) {
+  final normalized = normalizeLocaleCode(code);
+  return normalized == 'si' ? const Locale('si', 'LK') : Locale(normalized);
+}
+
 class AppSettings extends ChangeNotifier {
   AppSettings({Locale? initialLocale, String initialAiLanguage = 'en'})
-      : _locale = Locale(normalizeLocaleCode(initialLocale?.languageCode)),
+      : _locale = _localeFor(initialLocale?.languageCode),
         _aiLanguageCode = AiLanguage.normalize(initialAiLanguage);
   String _aiLanguageCode;
   String get aiLanguageCode => _aiLanguageCode;
@@ -27,7 +32,7 @@ class AppSettings extends ChangeNotifier {
       final store = getLocaleStore();
       final code = normalizeLocaleCode(await store.readLocaleCode());
       return AppSettings(
-        initialLocale: Locale(code),
+        initialLocale: code == 'si' ? const Locale('si', 'LK') : Locale(code),
         initialAiLanguage: await AiLanguage.load(),
       );
     } catch (_) {
@@ -37,7 +42,7 @@ class AppSettings extends ChangeNotifier {
   }
 
   Future<void> setLocale(Locale locale) async {
-    _locale = Locale(normalizeLocaleCode(locale.languageCode));
+    _locale = _localeFor(locale.languageCode);
     notifyListeners();
     try {
       final store = getLocaleStore();
@@ -49,7 +54,5 @@ class AppSettings extends ChangeNotifier {
 
   /// Human-readable language name used for AI prompt instruction.
   /// (We keep it simple so the model follows it reliably.)
-  String aiLanguageName() {
-    return AiLanguage.name(_aiLanguageCode);
-  }
+  String aiLanguageName() => AiLanguage.name(_aiLanguageCode);
 }

@@ -1,9 +1,11 @@
+import 'package:smart_gebere/stream/stream_provider.dart';
 import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:smart_gebere/auth/signup/registration_readiness.dart';
-import 'package:smart_gebere/stream/stream_provider.dart';
+import 'package:smart_gebere/l10n/app_localizations.dart';
+import 'package:smart_gebere/l10n/fallback_localizations.dart';
 
 void main() {
   Widget buildGate(
@@ -11,6 +13,13 @@ void main() {
     RegistrationReadinessController? readiness,
   }) {
     return MaterialApp(
+      supportedLocales: AppLocalizations.supportedLocales,
+      localizationsDelegates: const [
+        AppLocalizations.delegate,
+        FallbackMaterialLocalizationsDelegate(),
+        FallbackWidgetsLocalizationsDelegate(),
+        FallbackCupertinoLocalizationsDelegate(),
+      ],
       home: AuthSessionGate(
         authState: stream,
         dashboardBuilder: (_) => const Text('dashboard'),
@@ -112,9 +121,14 @@ void main() {
     );
     await tester.pump();
 
-    expect(find.text('Profile setup failed.'), findsOneWidget);
+    expect(
+      find.text(AppLocalizations(const Locale('en'))
+          .text('registrationProfileIncomplete')),
+      findsOneWidget,
+    );
     expect(find.text('dashboard'), findsNothing);
-    await tester.tap(find.text('Retry profile setup'));
+    await tester.tap(find
+        .text(AppLocalizations(const Locale('en')).text('retryProfileSetup')));
     await tester.pump();
 
     expect(retries, 1);

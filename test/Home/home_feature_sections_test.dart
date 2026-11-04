@@ -113,7 +113,7 @@ void main() {
       expect(find.text('Show less'), findsOneWidget);
       expect(find.textContaining('Prices'), findsNothing);
       expect(find.text('New Plan'), findsOneWidget);
-      expect(find.text('Coming soon'), findsNWidgets(7));
+      expect(find.text('Coming soon'), findsNWidgets(5));
       final newPlanSemantics = tester
           .getSemantics(find.byKey(const Key('quick-action-newPlan')))
           .getSemanticsData();
@@ -133,7 +133,8 @@ void main() {
       expect(opened, isEmpty);
 
       final schedule = find.byKey(const Key('quick-action-fertilizerSchedule'));
-      final scheduleSemantics = tester.getSemantics(schedule).getSemanticsData();
+      final scheduleSemantics =
+          tester.getSemantics(schedule).getSemanticsData();
       expect(scheduleSemantics.flagsCollection.isEnabled, Tristate.isTrue);
       await tester.ensureVisible(schedule);
       await tester.pumpAndSettle();

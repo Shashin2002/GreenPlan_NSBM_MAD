@@ -1,12 +1,21 @@
 import 'package:fake_cloud_firestore/fake_cloud_firestore.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:mocktail/mocktail.dart';
 import 'package:smart_gebere/features/greenhouse_designer/data/greenhouse_plan_repository.dart';
 import 'package:smart_gebere/features/greenhouse_designer/domain/greenhouse_plan.dart';
 import 'package:smart_gebere/features/greenhouse_designer/presentation/greenhouse_designer_module.dart';
+import 'package:smart_gebere/features/growing_operations/data/firestore_fertilizer_schedule_repository.dart';
+import 'package:smart_gebere/features/growing_operations/presentation/fertilizer_schedule_page.dart';
+
+class _Auth extends Mock implements FirebaseAuth {}
+
+class _User extends Mock implements User {}
 
 void main() {
-  testWidgets('completes setup, location, design, and dashboard flow',
+  testWidgets(
+      'Schedule opens production Designer, saves active crop and refreshes on return',
       (tester) async {
     tester.view.physicalSize = const Size(800, 1200);
     tester.view.devicePixelRatio = 1;
@@ -17,15 +26,38 @@ void main() {
       firestore: firestore,
       localStore: _MemoryPlanStore(),
     );
+    final auth = _Auth();
+    final user = _User();
+    when(() => user.uid).thenReturn('owner-1');
+    when(() => auth.currentUser).thenReturn(user);
+    when(auth.authStateChanges).thenAnswer((_) => const Stream.empty());
+    final schedule = FirestoreFertilizerScheduleRepository(
+      ownerUid: 'owner-1',
+      firestore: firestore,
+      auth: auth,
+    );
     await tester.pumpWidget(
       MaterialApp(
-        home: GreenhouseDesignerModule(
-          ownerUid: 'owner-1',
-          repository: repository,
+        home: FertilizerSchedulePage(
+          repository: schedule,
+          designerRepository: repository,
         ),
       ),
     );
     await tester.pumpAndSettle();
+
+    expect(find.textContaining('No cloud-saved active crops'), findsOneWidget);
+    expect(
+      tester
+          .widget<FilledButton>(
+            find.widgetWithText(FilledButton, 'Add feeding'),
+          )
+          .onPressed,
+      isNull,
+    );
+    await tester.tap(find.text('Open Designer'));
+    await tester.pumpAndSettle();
+    expect(find.byType(GreenhouseDesignerModule), findsOneWidget);
 
     await tester.tap(find.text('Create greenhouse plan'));
     await tester.pumpAndSettle();
@@ -90,6 +122,103 @@ void main() {
     expect(planData['lengthMeters'], 12);
     expect(planData['widthMeters'], 6);
     expect(planData['budgetLkr'], 250000);
+    expect(stored.data()!.containsKey('crops'), false);
+    final eligible = (await schedule.loadCrops()).single;
+    expect(eligible.source, 'greenhousePlans');
+    expect(
+      eligible.id,
+      '${planData['id']}:${(planData['activeCrop'] as Map)['plantedAt']}',
+    );
+    await tester.tap(find.byTooltip('Return to Schedule'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('No cloud-saved active crops'), findsNothing);
+    await tester.tap(find.text('All crop plans'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('North greenhouse — Tomato').last);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Add feeding'));
+    await tester.pumpAndSettle();
+    expect(find.text('North greenhouse — Tomato'), findsOneWidget);
+    expect(find.text('Add feeding'), findsOneWidget);
+    final fields = [
+      'Plant count',
+      'Water per plant (ml)',
+      'Concentration (g/L)',
+      'Tank capacity (L)',
+    ];
+    final values = ['10', '250', '2', '100'];
+    for (var i = 0; i < fields.length; i++) {
+      final field = find.widgetWithText(TextFormField, fields[i]);
+      await tester.ensureVisible(field);
+      await tester.enterText(field, values[i]);
+    }
+    await tester.scrollUntilVisible(
+      find.text('Choose date and time'),
+      -200,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.tap(find.text('Choose date and time'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('OK'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('OK'));
+    await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(
+      find.text('Save feeding'),
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.tap(find.text('Save feeding'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Confirm date and save'));
+    await tester.pumpAndSettle();
+    final entries =
+        await firestore.collection('Farmers/owner-1/fertilizer_entries').get();
+    expect(entries.docs.single.data()['cropSource'], 'greenhousePlans');
+    expect(entries.docs.single.data()['cropId'], eligible.id);
+    expect(entries.docs.single.data()['cropIndex'], 0);
+    final loaded = (await schedule.watch().first).entries.single;
+    final parent = firestore.doc('Farmers/owner-1');
+    await parent.update({
+      'greenhousePlans': [
+        {...planData, 'id': 'other-plan'},
+        planData,
+      ],
+    });
+    await schedule.save(loaded);
+    expect((await entries.docs.single.reference.get()).data()!['cropIndex'], 1);
+    final active = Map<String, dynamic>.from(planData['activeCrop'] as Map);
+    await parent.update({
+      'greenhousePlans': [
+        {
+          ...planData,
+          'activeCrop': {...active, 'plantedAt': '2027-01-01T00:00:00.000'},
+        }
+      ],
+    });
+    await expectLater(schedule.save(loaded), throwsStateError);
+    expect((await schedule.loadCrops()).single.id, isNot(loaded.cropId));
+    await parent.update({
+      'greenhousePlans': [
+        {...planData, 'ownerUid': 'other-user'},
+      ],
+    });
+    await expectLater(schedule.loadCrops(), throwsFormatException);
+    final noCrop = Map<String, dynamic>.from(planData)..remove('activeCrop');
+    await parent.update({
+      'greenhousePlans': [noCrop],
+    });
+    expect(await schedule.loadCrops(), isEmpty);
+    await parent.update({
+      'greenhousePlans': [
+        {
+          ...planData,
+          'activeCrop': {...active, 'endedAt': '2026-11-05T00:00:00.000'},
+        }
+      ],
+    });
+    expect(await schedule.loadCrops(), isEmpty);
+    await tester.pumpWidget(const SizedBox());
   });
 }
 

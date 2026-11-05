@@ -3,14 +3,14 @@ import 'harvest_models.dart';
 class HarvestForecast {
   const HarvestForecast({
     required this.cropType,
-    this.cropId,
-    this.cropEmoji,
     required this.plotName,
     required this.nextDate,
     required this.intervalDays,
     required this.averageYieldKg,
     required this.confidence,
     required this.sampleCount,
+    this.cropId,
+    this.cropEmoji,
   });
 
   final String cropType;
@@ -24,7 +24,7 @@ class HarvestForecast {
   final int sampleCount;
 
   String get key =>
-      '${cropId?.isNotEmpty == true ? 'id:$cropId' : cropType.toLowerCase()}\u0000$plotName';
+      '${cropId?.isNotEmpty ?? false ? 'id:$cropId' : cropType.toLowerCase()}\u0000$plotName';
 
   List<DateTime> get nextFourDates => [
         for (var index = 0; index < 4; index++)
@@ -62,8 +62,7 @@ class HarvestPredictionEngine {
             (total, days) => total + (days - averageInterval).abs(),
           ) /
           intervals.length;
-      final consistency =
-          (1 - deviation / averageInterval).clamp(0.5, 1.0).toDouble();
+      final consistency = (1 - deviation / averageInterval).clamp(0.5, 1.0);
       final sampleConfidence = (55 + (recent.length - 1) * 7).clamp(55, 90);
       final confidence = (sampleConfidence * consistency).round().clamp(50, 90);
       final last = recent.last;

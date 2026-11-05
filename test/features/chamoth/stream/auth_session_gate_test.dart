@@ -122,13 +122,16 @@ void main() {
     await tester.pump();
 
     expect(
-      find.text(AppLocalizations(const Locale('en'))
-          .text('registrationProfileIncomplete')),
+      find.text(
+        AppLocalizations(const Locale('en'))
+            .text('registrationProfileIncomplete'),
+      ),
       findsOneWidget,
     );
     expect(find.text('dashboard'), findsNothing);
-    await tester.tap(find
-        .text(AppLocalizations(const Locale('en')).text('retryProfileSetup')));
+    await tester.tap(
+      find.text(AppLocalizations(const Locale('en')).text('retryProfileSetup')),
+    );
     await tester.pump();
 
     expect(retries, 1);

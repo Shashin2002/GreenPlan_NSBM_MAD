@@ -509,8 +509,9 @@ class _Home_ScreenState extends State<Home_Screen>
                 ),
               ),
               TextButton(
-                  onPressed: _retryDashboard,
-                  child: Text(AppLocalizations.of(context).text('tryAgain'))),
+                onPressed: _retryDashboard,
+                child: Text(AppLocalizations.of(context).text('tryAgain')),
+              ),
             ],
           ),
         ),
@@ -828,8 +829,10 @@ class _Home_ScreenState extends State<Home_Screen>
     return Scaffold(
       backgroundColor: const Color(0xFFF5F7FA),
       appBar: AppBar(
-        title: Text(l10n.text('myCrops'),
-            style: GoogleFonts.poppins(fontWeight: FontWeight.bold)),
+        title: Text(
+          l10n.text('myCrops'),
+          style: GoogleFonts.poppins(fontWeight: FontWeight.bold),
+        ),
         backgroundColor: const Color(0xFF2E7D32),
         foregroundColor: Colors.white,
         elevation: 0,
@@ -1098,7 +1101,7 @@ class _Home_ScreenState extends State<Home_Screen>
                 children: [
                   _buildProfileMenuItem(
                     icon: Icons.verified_user_outlined,
-                    title: user?.phoneNumber?.isNotEmpty == true
+                    title: user?.phoneNumber?.isNotEmpty ?? false
                         ? l10n.phoneVerified
                         : l10n.verifyPhone,
                     onTap: () => _openPhoneVerification(user),
@@ -1170,14 +1173,15 @@ class _Home_ScreenState extends State<Home_Screen>
       if (user.phoneNumber?.isNotEmpty ?? false) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-              content:
-                  Text(AppLocalizations.of(context).text('phoneVerified'))),
+            content: Text(AppLocalizations.of(context).text('phoneVerified')),
+          ),
         );
       } else if (phone == null || phone.isEmpty) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-              content:
-                  Text(AppLocalizations.of(context).text('addSriLankanPhone'))),
+            content:
+                Text(AppLocalizations.of(context).text('addSriLankanPhone')),
+          ),
         );
       } else {
         unawaited(_openDestination(VerifyOtpPage(phoneNumber: phone)));
@@ -1186,8 +1190,9 @@ class _Home_ScreenState extends State<Home_Screen>
       if (context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-              content:
-                  Text(AppLocalizations.of(context).text('profileLoadFailed'))),
+            content:
+                Text(AppLocalizations.of(context).text('profileLoadFailed')),
+          ),
         );
       }
     }
@@ -1355,14 +1360,15 @@ class _Home_ScreenState extends State<Home_Screen>
               ),
             ),
 
-            DecoratedBox(
-              decoration: const BoxDecoration(
-                color: Colors.white,
+            Material(
+              color: Colors.white,
+              shape: const RoundedRectangleBorder(
                 borderRadius: BorderRadius.only(
                   topLeft: Radius.circular(30),
                   topRight: Radius.circular(30),
                 ),
               ),
+              clipBehavior: Clip.antiAlias,
               child: Column(
                 children: [
                   const SizedBox(height: 20),

@@ -16,12 +16,39 @@ String harvestCropEmoji(dynamic value) =>
     value is String && value.isNotEmpty ? value : '🌱';
 
 class Harvest {
+  factory Harvest.fromMap(String id, Map<String, dynamic> map) => Harvest(
+        id: id,
+        userId: map['userId'] as String? ?? '',
+        cropType:
+            map['cropName'] as String? ?? map['cropType'] as String? ?? '',
+        cropId: map['cropId'] as String?,
+        cropEmoji: harvestCropEmoji(map['cropEmoji'] ?? map['emoji']),
+        plotName: map['plotName'] as String? ?? '',
+        dateTime: harvestDate(map['dateTime'] ?? map['date']),
+        weightKg: harvestNumber(map['weightKg'] ?? map['harvestQuantity']),
+        crates: harvestInt(map['crates']),
+        quality: map['quality'] as String? ?? '',
+        grade: map['grade'] as String? ?? '',
+        notes: map['notes'] as String? ?? '',
+        photoUrls:
+            (map['photoUrls'] as List? ?? map['imageUrls'] as List? ?? [])
+                .map((value) => value.toString())
+                .toList(),
+        status: map['status'] as String? ?? 'Collected',
+        buyerId: map['buyerId'] as String?,
+        pricePerKg: harvestNumber(map['pricePerKg']),
+        totalValue: harvestNumber(map['totalValue']),
+        paymentStatus: map['paymentStatus'] as String? ?? 'Pending',
+        paymentMethod: map['paymentMethod'] as String? ?? '',
+        cycleNumber: harvestInt(map['cycleNumber']),
+        avgPerPlantGrams: harvestNumber(map['avgPerPlantGrams']),
+        createdAt: harvestDate(map['createdAt']),
+        updatedAt: harvestDate(map['updatedAt']),
+      );
   const Harvest({
     required this.id,
     required this.userId,
     required this.cropType,
-    this.cropId,
-    this.cropEmoji,
     required this.plotName,
     required this.dateTime,
     required this.weightKg,
@@ -40,6 +67,8 @@ class Harvest {
     required this.avgPerPlantGrams,
     required this.createdAt,
     required this.updatedAt,
+    this.cropId,
+    this.cropEmoji,
   });
 
   final String id;
@@ -68,34 +97,6 @@ class Harvest {
   final double avgPerPlantGrams;
   final DateTime createdAt;
   final DateTime updatedAt;
-
-  factory Harvest.fromMap(String id, Map<String, dynamic> map) => Harvest(
-        id: id,
-        userId: map['userId'] as String? ?? '',
-        cropType: map['cropName'] as String? ?? map['cropType'] as String? ?? '',
-        cropId: map['cropId'] as String?,
-        cropEmoji: harvestCropEmoji(map['cropEmoji'] ?? map['emoji']),
-        plotName: map['plotName'] as String? ?? '',
-        dateTime: harvestDate(map['dateTime'] ?? map['date']),
-        weightKg: harvestNumber(map['weightKg'] ?? map['harvestQuantity']),
-        crates: harvestInt(map['crates']),
-        quality: map['quality'] as String? ?? '',
-        grade: map['grade'] as String? ?? '',
-        notes: map['notes'] as String? ?? '',
-        photoUrls: (map['photoUrls'] as List? ?? map['imageUrls'] as List? ?? [])
-            .map((value) => value.toString())
-            .toList(),
-        status: map['status'] as String? ?? 'Collected',
-        buyerId: map['buyerId'] as String?,
-        pricePerKg: harvestNumber(map['pricePerKg']),
-        totalValue: harvestNumber(map['totalValue']),
-        paymentStatus: map['paymentStatus'] as String? ?? 'Pending',
-        paymentMethod: map['paymentMethod'] as String? ?? '',
-        cycleNumber: harvestInt(map['cycleNumber']),
-        avgPerPlantGrams: harvestNumber(map['avgPerPlantGrams']),
-        createdAt: harvestDate(map['createdAt']),
-        updatedAt: harvestDate(map['updatedAt']),
-      );
 
   Map<String, dynamic> toMap() => {
         'userId': userId,
@@ -176,20 +177,6 @@ class Harvest {
 }
 
 class CropLibraryCrop {
-  const CropLibraryCrop({
-    required this.id,
-    required this.name,
-    this.emoji = '🌱',
-    this.isCustom = false,
-    required this.userId,
-  });
-
-  final String id;
-  final String name;
-  final String emoji;
-  final bool isCustom;
-  final String userId;
-
   factory CropLibraryCrop.fromMap(String id, Map<String, dynamic> map) =>
       CropLibraryCrop(
         id: id,
@@ -198,6 +185,19 @@ class CropLibraryCrop {
         isCustom: map['isCustom'] == true,
         userId: map['userId'] as String? ?? '',
       );
+  const CropLibraryCrop({
+    required this.id,
+    required this.name,
+    required this.userId,
+    this.emoji = '🌱',
+    this.isCustom = false,
+  });
+
+  final String id;
+  final String name;
+  final String emoji;
+  final bool isCustom;
+  final String userId;
 
   Map<String, dynamic> toMap() => {
         'userId': userId,
@@ -208,6 +208,14 @@ class CropLibraryCrop {
 }
 
 class GreenhousePlot {
+  factory GreenhousePlot.fromMap(String id, Map<String, dynamic> map) =>
+      GreenhousePlot(
+        id: id,
+        userId: map['userId'] as String? ?? '',
+        name: map['name'] as String? ?? '',
+        cropType: map['cropType'] as String? ?? '',
+        plantCount: harvestInt(map['plantCount']),
+      );
   const GreenhousePlot({
     required this.id,
     required this.userId,
@@ -222,15 +230,6 @@ class GreenhousePlot {
   final String cropType;
   final int plantCount;
 
-  factory GreenhousePlot.fromMap(String id, Map<String, dynamic> map) =>
-      GreenhousePlot(
-        id: id,
-        userId: map['userId'] as String? ?? '',
-        name: map['name'] as String? ?? '',
-        cropType: map['cropType'] as String? ?? '',
-        plantCount: harvestInt(map['plantCount']),
-      );
-
   Map<String, dynamic> toMap() => {
         'userId': userId,
         'name': name,
@@ -240,6 +239,20 @@ class GreenhousePlot {
 }
 
 class HarvestBuyer {
+  factory HarvestBuyer.fromMap(String id, Map<String, dynamic> map) =>
+      HarvestBuyer(
+        id: id,
+        userId: map['userId'] as String? ?? '',
+        name: map['name'] as String? ?? '',
+        phone: map['phone'] as String? ?? '',
+        location: map['location'] as String? ?? '',
+        notes: map['notes'] as String? ?? '',
+        contact: map['contact'] as String? ?? '',
+        crops: (map['crops'] as List? ?? [])
+            .map((value) => value.toString())
+            .toList(),
+        terms: map['terms'] as String? ?? '',
+      );
   const HarvestBuyer({
     required this.id,
     required this.userId,
@@ -262,19 +275,6 @@ class HarvestBuyer {
   final List<String> crops;
   final String terms;
 
-  factory HarvestBuyer.fromMap(String id, Map<String, dynamic> map) =>
-      HarvestBuyer(
-        id: id,
-        userId: map['userId'] as String? ?? '',
-        name: map['name'] as String? ?? '',
-        phone: map['phone'] as String? ?? '',
-        location: map['location'] as String? ?? '',
-        notes: map['notes'] as String? ?? '',
-        contact: map['contact'] as String? ?? '',
-        crops: (map['crops'] as List? ?? []).map((value) => value.toString()).toList(),
-        terms: map['terms'] as String? ?? '',
-      );
-
   Map<String, dynamic> toMap() => {
         'userId': userId,
         'name': name,
@@ -288,6 +288,20 @@ class HarvestBuyer {
 }
 
 class HarvestSale {
+  factory HarvestSale.fromMap(String id, Map<String, dynamic> map) =>
+      HarvestSale(
+        id: id,
+        userId: map['userId'] as String? ?? '',
+        harvestId: map['harvestId'] as String? ?? '',
+        buyerId: map['buyerId'] as String?,
+        marketName: map['marketName'] as String? ?? '',
+        date: harvestDate(map['date']),
+        weightKg: harvestNumber(map['weightKg']),
+        pricePerKg: harvestNumber(map['pricePerKg']),
+        total: harvestNumber(map['total']),
+        paymentStatus: map['paymentStatus'] as String? ?? 'Pending',
+        paymentMethod: map['paymentMethod'] as String? ?? '',
+      );
   const HarvestSale({
     required this.id,
     required this.userId,
@@ -314,21 +328,6 @@ class HarvestSale {
   final String paymentStatus;
   final String paymentMethod;
 
-  factory HarvestSale.fromMap(String id, Map<String, dynamic> map) =>
-      HarvestSale(
-        id: id,
-        userId: map['userId'] as String? ?? '',
-        harvestId: map['harvestId'] as String? ?? '',
-        buyerId: map['buyerId'] as String?,
-        marketName: map['marketName'] as String? ?? '',
-        date: harvestDate(map['date']),
-        weightKg: harvestNumber(map['weightKg']),
-        pricePerKg: harvestNumber(map['pricePerKg']),
-        total: harvestNumber(map['total']),
-        paymentStatus: map['paymentStatus'] as String? ?? 'Pending',
-        paymentMethod: map['paymentMethod'] as String? ?? '',
-      );
-
   Map<String, dynamic> toMap() => {
         'userId': userId,
         'harvestId': harvestId,
@@ -344,6 +343,18 @@ class HarvestSale {
 }
 
 class HarvestChecklistItem {
+  factory HarvestChecklistItem.fromMap(
+    String id,
+    Map<String, dynamic> map,
+  ) =>
+      HarvestChecklistItem(
+        id: id,
+        userId: map['userId'] as String? ?? '',
+        dateKey: map['dateKey'] as String? ?? '',
+        harvestId: map['harvestId'] as String?,
+        label: map['label'] as String? ?? '',
+        isDone: map['isDone'] == true,
+      );
   const HarvestChecklistItem({
     required this.id,
     required this.userId,
@@ -360,19 +371,6 @@ class HarvestChecklistItem {
   final String label;
   final bool isDone;
 
-  factory HarvestChecklistItem.fromMap(
-    String id,
-    Map<String, dynamic> map,
-  ) =>
-      HarvestChecklistItem(
-        id: id,
-        userId: map['userId'] as String? ?? '',
-        dateKey: map['dateKey'] as String? ?? '',
-        harvestId: map['harvestId'] as String?,
-        label: map['label'] as String? ?? '',
-        isDone: map['isDone'] == true,
-      );
-
   Map<String, dynamic> toMap() => {
         'userId': userId,
         'dateKey': dateKey,
@@ -383,6 +381,18 @@ class HarvestChecklistItem {
 }
 
 class HarvestReminder {
+  factory HarvestReminder.fromMap(String id, Map<String, dynamic> map) =>
+      HarvestReminder(
+        id: id,
+        userId: map['userId'] as String? ?? '',
+        harvestId: map['harvestId'] as String?,
+        predictedDate: harvestDate(map['predictedDate']),
+        remindAt: harvestDate(map['remindAt']),
+        leadTimeDays: harvestInt(map['leadTimeDays'] ?? 1),
+        enabled: map['enabled'] != false,
+        cropType: map['cropType'] as String? ?? '',
+        plotName: map['plotName'] as String? ?? '',
+      );
   const HarvestReminder({
     required this.id,
     required this.userId,
@@ -404,19 +414,6 @@ class HarvestReminder {
   final bool enabled;
   final String cropType;
   final String plotName;
-
-  factory HarvestReminder.fromMap(String id, Map<String, dynamic> map) =>
-      HarvestReminder(
-        id: id,
-        userId: map['userId'] as String? ?? '',
-        harvestId: map['harvestId'] as String?,
-        predictedDate: harvestDate(map['predictedDate']),
-        remindAt: harvestDate(map['remindAt']),
-        leadTimeDays: harvestInt(map['leadTimeDays'] ?? 1),
-        enabled: map['enabled'] != false,
-        cropType: map['cropType'] as String? ?? '',
-        plotName: map['plotName'] as String? ?? '',
-      );
 
   Map<String, dynamic> toMap() => {
         'userId': userId,

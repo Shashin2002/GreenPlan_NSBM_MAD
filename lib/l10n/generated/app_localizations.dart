@@ -5,7 +5,9 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:intl/intl.dart' as intl;
 
+import 'app_localizations_am.dart';
 import 'app_localizations_en.dart';
+import 'app_localizations_om.dart';
 import 'app_localizations_si.dart';
 import 'app_localizations_ta.dart';
 
@@ -96,7 +98,9 @@ abstract class GeneratedAppLocalizations {
 
   /// A list of this localizations delegate's supported locales.
   static const List<Locale> supportedLocales = <Locale>[
+    Locale('am'),
     Locale('en'),
+    Locale('om'),
     Locale('si'),
     Locale('ta')
   ];
@@ -294,7 +298,7 @@ class _GeneratedAppLocalizationsDelegate
 
   @override
   bool isSupported(Locale locale) =>
-      <String>['en', 'si', 'ta'].contains(locale.languageCode);
+      <String>['am', 'en', 'om', 'si', 'ta'].contains(locale.languageCode);
 
   @override
   bool shouldReload(_GeneratedAppLocalizationsDelegate old) => false;
@@ -303,8 +307,12 @@ class _GeneratedAppLocalizationsDelegate
 GeneratedAppLocalizations lookupGeneratedAppLocalizations(Locale locale) {
   // Lookup logic when only language code is specified.
   switch (locale.languageCode) {
+    case 'am':
+      return GeneratedAppLocalizationsAm();
     case 'en':
       return GeneratedAppLocalizationsEn();
+    case 'om':
+      return GeneratedAppLocalizationsOm();
     case 'si':
       return GeneratedAppLocalizationsSi();
     case 'ta':

@@ -671,8 +671,8 @@ $languageInstruction
                 value: 'tips',
                 child: Row(
                   children: [
-                    Icon(Icons.lightbulb_outline, color: Colors.amber),
-                    SizedBox(width: 8),
+                    const Icon(Icons.lightbulb_outline, color: Colors.amber),
+                    const SizedBox(width: 8),
                     Text(AppLocalizations.of(context).text('tipsForDiagnosis')),
                   ],
                 ),
@@ -860,7 +860,9 @@ $languageInstruction
             Text(
               AppLocalizations.of(context).text('tipsBetterResults'),
               style: GoogleFonts.poppins(
-                  fontWeight: FontWeight.bold, fontSize: 18),
+                fontWeight: FontWeight.bold,
+                fontSize: 18,
+              ),
             ),
           ],
         ),
@@ -870,19 +872,29 @@ $languageInstruction
             mainAxisSize: MainAxisSize.min,
             children: [
               _buildTip(
-                  '📸', AppLocalizations.of(context).text('tipPhotoCloseup')),
+                '📸',
+                AppLocalizations.of(context).text('tipPhotoCloseup'),
+              ),
               _buildTip(
-                  '🌡️',
-                  AppLocalizations.of(context)
-                      .text('tipMentionLocationWeather')),
+                '🌡️',
+                AppLocalizations.of(context).text('tipMentionLocationWeather'),
+              ),
               _buildTip(
-                  '📅', AppLocalizations.of(context).text('tipProblemStarted')),
+                '📅',
+                AppLocalizations.of(context).text('tipProblemStarted'),
+              ),
               _buildTip(
-                  '🌱', AppLocalizations.of(context).text('tipCropStage')),
-              _buildTip('💊',
-                  AppLocalizations.of(context).text('tipTreatmentsTried')),
+                '🌱',
+                AppLocalizations.of(context).text('tipCropStage'),
+              ),
               _buildTip(
-                  '📍', AppLocalizations.of(context).text('tipWidespread')),
+                '💊',
+                AppLocalizations.of(context).text('tipTreatmentsTried'),
+              ),
+              _buildTip(
+                '📍',
+                AppLocalizations.of(context).text('tipWidespread'),
+              ),
             ],
           ),
         ),

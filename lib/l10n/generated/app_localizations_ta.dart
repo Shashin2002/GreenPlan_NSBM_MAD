@@ -82,7 +82,7 @@ class GeneratedAppLocalizationsTa extends GeneratedAppLocalizations {
   String get language => 'மொழி';
 
   @override
-  String get languageEnglish => 'ஆங்கிலம்';
+  String get languageEnglish => 'English';
 
   @override
   String get languageTamil => 'தமிழ்';

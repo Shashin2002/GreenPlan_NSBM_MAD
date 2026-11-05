@@ -258,7 +258,8 @@ class _CropRecommendationPageState extends State<CropRecommendationPage> {
             children: [
               for (var i = 0; i < 4; i++)
                 Expanded(
-                    child: _forecastTile(i < days.length ? days[i] : null, i)),
+                  child: _forecastTile(i < days.length ? days[i] : null, i),
+                ),
             ],
           ),
         ],
@@ -409,8 +410,11 @@ class _CropRecommendationPageState extends State<CropRecommendationPage> {
         child: const Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Icon(Icons.warning_amber_rounded,
-                size: 32, color: Color(0xFF8D8D8D)),
+            Icon(
+              Icons.warning_amber_rounded,
+              size: 32,
+              color: Color(0xFF8D8D8D),
+            ),
             SizedBox(width: 14),
             Expanded(
               child: Column(

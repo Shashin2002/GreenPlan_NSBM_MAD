@@ -28,7 +28,7 @@ class _HarvestCalendarPageState extends State<HarvestCalendarPage> {
     'THU',
     'FRI',
     'SAT',
-    'SUN'
+    'SUN',
   ];
   static const _checklistLabels = [
     'Check harvest equipment',
@@ -186,7 +186,7 @@ class _HarvestCalendarPageState extends State<HarvestCalendarPage> {
                     _selectedDate = date;
                     _month = DateTime(date.year, date.month);
                   }),
-                  child: Container(
+                  child: DecoratedBox(
                     decoration: BoxDecoration(
                       color: selected ? HarvestUi.green : HarvestUi.greenLight,
                       borderRadius: BorderRadius.circular(10),
@@ -417,14 +417,18 @@ class _HarvestCalendarPageState extends State<HarvestCalendarPage> {
     final monthStart = DateTime(_month.year, _month.month);
     final monthEnd = DateTime(_month.year, _month.month + 1);
     final monthForecasts = forecasts
-        .where((item) =>
-            !item.nextDate.isBefore(monthStart) &&
-            item.nextDate.isBefore(monthEnd))
+        .where(
+          (item) =>
+              !item.nextDate.isBefore(monthStart) &&
+              item.nextDate.isBefore(monthEnd),
+        )
         .toList();
     final monthHarvests = harvests
-        .where((item) =>
-            !item.dateTime.isBefore(monthStart) &&
-            item.dateTime.isBefore(monthEnd))
+        .where(
+          (item) =>
+              !item.dateTime.isBefore(monthStart) &&
+              item.dateTime.isBefore(monthEnd),
+        )
         .toList();
     final totalYield = monthForecasts.fold<double>(
       0,
@@ -432,11 +436,11 @@ class _HarvestCalendarPageState extends State<HarvestCalendarPage> {
     );
     final weighted = <double>[0, 0, 0, 0];
     for (final harvest in monthHarvests) {
-      final week = ((harvest.dateTime.day - 1) ~/ 7).clamp(0, 3).toInt();
+      final week = ((harvest.dateTime.day - 1) ~/ 7).clamp(0, 3);
       weighted[week] += harvest.weightKg;
     }
     for (final forecast in monthForecasts) {
-      final week = ((forecast.nextDate.day - 1) ~/ 7).clamp(0, 3).toInt();
+      final week = ((forecast.nextDate.day - 1) ~/ 7).clamp(0, 3);
       weighted[week] += forecast.averageYieldKg;
     }
     return Column(
@@ -558,7 +562,7 @@ class _HarvestCalendarPageState extends State<HarvestCalendarPage> {
                         label,
                         saved[label]?.id ??
                             '${dateKey}_${_checklistLabels.indexOf(label)}',
-                        done == true,
+                        done ?? false,
                         saved[label]?.harvestId,
                       ),
                     ),
@@ -835,7 +839,7 @@ class _HarvestCalendarPageState extends State<HarvestCalendarPage> {
       _selectedDate = DateTime(
         _month.year,
         _month.month,
-        _selectedDate.day.clamp(1, lastDay).toInt(),
+        _selectedDate.day.clamp(1, lastDay),
       );
     });
   }

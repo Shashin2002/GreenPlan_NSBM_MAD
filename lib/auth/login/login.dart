@@ -63,7 +63,6 @@ class LoginPage extends StatefulWidget {
 }
 
 class _LoginPageState extends State<LoginPage> {
-  bool get _isTamil => Localizations.localeOf(context).languageCode == 'ta';
   final _formKey = GlobalKey<FormState>();
   final _emailController = TextEditingController();
   final _passwordController = TextEditingController();
@@ -101,8 +100,9 @@ class _LoginPageState extends State<LoginPage> {
 
   String? _validateEmail(String? value) {
     final email = value?.trim() ?? '';
-    if (email.isEmpty)
+    if (email.isEmpty) {
       return AppLocalizations.of(context).text('emailRequired');
+    }
     if (!RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$').hasMatch(email)) {
       return AppLocalizations.of(context).text('enterValidEmail');
     }
@@ -171,7 +171,8 @@ class _LoginPageState extends State<LoginPage> {
           keyboardType: TextInputType.emailAddress,
           autofillHints: const [AutofillHints.email],
           decoration: InputDecoration(
-              labelText: AppLocalizations.of(context).text('emailAddress')),
+            labelText: AppLocalizations.of(context).text('emailAddress'),
+          ),
         ),
         actions: [
           TextButton(
@@ -190,16 +191,22 @@ class _LoginPageState extends State<LoginPage> {
                 if (mounted) {
                   ScaffoldMessenger.of(context).showSnackBar(
                     SnackBar(
-                        content: Text(AppLocalizations.of(context)
-                            .text('passwordResetEmailSent'))),
+                      content: Text(
+                        AppLocalizations.of(context)
+                            .text('passwordResetEmailSent'),
+                      ),
+                    ),
                   );
                 }
               } catch (_) {
                 if (dialogContext.mounted) {
                   ScaffoldMessenger.of(dialogContext).showSnackBar(
                     SnackBar(
-                        content: Text(AppLocalizations.of(context)
-                            .text('unableToSendResetEmail'))),
+                      content: Text(
+                        AppLocalizations.of(context)
+                            .text('unableToSendResetEmail'),
+                      ),
+                    ),
                   );
                 }
               }
@@ -213,6 +220,7 @@ class _LoginPageState extends State<LoginPage> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     return GreenPlanAuthScaffold(
       child: Form(
         key: _formKey,
@@ -224,10 +232,19 @@ class _LoginPageState extends State<LoginPage> {
               child: DropdownButton<String>(
                 value: Localizations.localeOf(context).languageCode,
                 underline: const SizedBox.shrink(),
-                items: const [
-                  DropdownMenuItem(value: 'en', child: Text('English')),
-                  DropdownMenuItem(value: 'si', child: Text('?????')),
-                  DropdownMenuItem(value: 'ta', child: Text('?????')),
+                items: [
+                  DropdownMenuItem(
+                    value: 'en',
+                    child: Text(l10n.languageEnglish),
+                  ),
+                  DropdownMenuItem(
+                    value: 'si',
+                    child: Text(l10n.languageSinhala),
+                  ),
+                  DropdownMenuItem(
+                    value: 'ta',
+                    child: Text(l10n.languageTamil),
+                  ),
                 ],
                 onChanged: (code) {
                   if (code == null) return;
@@ -247,8 +264,10 @@ class _LoginPageState extends State<LoginPage> {
             ),
             const Center(child: GreenPlanLogo(size: 56)),
             const SizedBox(height: 24),
-            Text(AppLocalizations.of(context).text('welcomeBack'),
-                style: _headingStyle),
+            Text(
+              AppLocalizations.of(context).text('welcomeBack'),
+              style: _headingStyle,
+            ),
             const SizedBox(height: 8),
             Text(
               AppLocalizations.of(context).text('loginDescription'),
@@ -323,9 +342,7 @@ class _LoginPageState extends State<LoginPage> {
             ],
             const SizedBox(height: 20),
             GreenPlanPrimaryButton(
-              label: _isLoading
-                  ? (_isTamil ? 'உள்நுழைகிறது…' : 'Logging in…')
-                  : (_isTamil ? 'உள்நுழைக' : 'Log In'),
+              label: l10n.text(_isLoading ? 'loggingIn' : 'logIn'),
               onPressed: _isLoading ? null : _signIn,
             ),
             if (_isLoading) ...[
@@ -339,14 +356,17 @@ class _LoginPageState extends State<LoginPage> {
               alignment: WrapAlignment.center,
               crossAxisAlignment: WrapCrossAlignment.center,
               children: [
-                Text(AppLocalizations.of(context).text('newToGreenPlan'),
-                    style: _mutedStyle),
+                Text(
+                  AppLocalizations.of(context).text('newToGreenPlan'),
+                  style: _mutedStyle,
+                ),
                 TextButton(
                   onPressed: () => Navigator.of(context).push(
                     MaterialPageRoute<void>(builder: (_) => const SignupPage()),
                   ),
                   child: Text(
-                      AppLocalizations.of(context).text('createAnAccount')),
+                    AppLocalizations.of(context).text('createAnAccount'),
+                  ),
                 ),
               ],
             ),

@@ -223,7 +223,7 @@ class _WeekDetailPageState extends State<WeekDetailPage>
                               child: Text(
                                 AppLocalizations.of(context)
                                     .text('weekNumber')
-                                    .replaceAll('{n}', '$weekNum'),
+                                    .replaceAll('{n}', weekNum),
                                 style: GoogleFonts.poppins(
                                   color: Colors.white,
                                   fontWeight: FontWeight.bold,
@@ -443,7 +443,10 @@ class _WeekDetailPageState extends State<WeekDetailPage>
   }
 
   Widget _buildTasksSection(
-      BuildContext context, List<dynamic> tasks, Color accentColor) {
+    BuildContext context,
+    List<dynamic> tasks,
+    Color accentColor,
+  ) {
     final completedCount = _completedTasks.length;
     final totalCount = tasks.length;
     final progress = totalCount > 0 ? completedCount / totalCount : 0.0;

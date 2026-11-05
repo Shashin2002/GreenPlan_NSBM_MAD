@@ -72,9 +72,11 @@ void main() {
       (tester) async {
     final gateway = FakePhoneGateway()
       ..error = const PhoneVerificationException(
-          PhoneVerificationFailure.invalidCode,
-          'That code is not valid. Try again.');
-    await tester.pumpWidget(MaterialApp(
+        PhoneVerificationFailure.invalidCode,
+        'That code is not valid. Try again.',
+      );
+    await tester.pumpWidget(
+      MaterialApp(
         localizationsDelegates: const [
           GlobalMaterialLocalizations.delegate,
           GlobalWidgetsLocalizations.delegate,
@@ -82,7 +84,9 @@ void main() {
           AppLocalizations.delegate,
         ],
         supportedLocales: AppLocalizations.supportedLocales,
-        home: VerifyOtpPage(phoneNumber: '0771234567', gateway: gateway)));
+        home: VerifyOtpPage(phoneNumber: '0771234567', gateway: gateway),
+      ),
+    );
     await tester.pump();
     for (var i = 0; i < 6; i++) {
       await tester.enterText(find.byType(TextField).at(i), '$i');
@@ -97,9 +101,11 @@ void main() {
       (tester) async {
     final gateway = FakePhoneGateway()
       ..startError = const PhoneVerificationException(
-          PhoneVerificationFailure.network,
-          'Check your connection and try again.');
-    await tester.pumpWidget(MaterialApp(
+        PhoneVerificationFailure.network,
+        'Check your connection and try again.',
+      );
+    await tester.pumpWidget(
+      MaterialApp(
         localizationsDelegates: const [
           GlobalMaterialLocalizations.delegate,
           GlobalWidgetsLocalizations.delegate,
@@ -107,7 +113,9 @@ void main() {
           AppLocalizations.delegate,
         ],
         supportedLocales: AppLocalizations.supportedLocales,
-        home: VerifyOtpPage(phoneNumber: '0771234567', gateway: gateway)));
+        home: VerifyOtpPage(phoneNumber: '0771234567', gateway: gateway),
+      ),
+    );
     await tester.pump();
     expect(find.text('Check your connection and try again.'), findsOneWidget);
     expect(find.text('Verify'), findsOneWidget);

@@ -9,9 +9,9 @@ import 'package:uuid/uuid.dart';
 import '../../core/models/farm_profile.dart';
 import '../../core/services/connectivity_service.dart';
 import '../../core/services/offline_storage.dart';
+import '../../l10n/app_localizations.dart';
 import '../harvest/data/harvest_models.dart';
 import '../harvest/data/harvest_repository.dart';
-import '../../l10n/app_localizations.dart';
 
 class FarmProfilePage extends StatefulWidget {
   const FarmProfilePage({super.key});
@@ -203,7 +203,9 @@ class _FarmProfilePageState extends State<FarmProfilePage> {
     final userId = FirebaseAuth.instance.currentUser?.uid;
     if (userId == null) {
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(AppLocalizations.of(context).text('pleaseLoginFirst'))),
+        SnackBar(
+            content:
+                Text(AppLocalizations.of(context).text('pleaseLoginFirst'))),
       );
       setState(() => _isSaving = false);
       return;

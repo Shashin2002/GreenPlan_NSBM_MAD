@@ -479,6 +479,14 @@ class AppLocalizations {
           'Could not save your profile. Check your connection and try again.',
       'passwordResetConfirmation':
           'We will send you an email to reset your password. Do you want to continue?',
+      'settingsPasswordResetPrompt':
+          'A password-reset email will be requested for this verified address:',
+      'passwordResetIdentityUnavailable':
+          'A verified email address is not available for this account.',
+      'passwordResetProviderUnsupported':
+          'This account uses a different sign-in provider. Manage its password with that provider.',
+      'passwordResetEmailNotVerified':
+          'Verify your email address before requesting a password reset.',
       'account': 'Account',
       'manageYourProfile': 'Manage your profile',
       'languageRegion': 'Language & Region',
@@ -558,6 +566,22 @@ class AppLocalizations {
       'welcomeBack': 'Welcome back 👋',
       'rememberMe': 'Remember me',
       'forgotPassword': 'Forgot password?',
+      'forgotPasswordHeading': 'Forgot your password?',
+      'forgotPasswordDescription':
+          "Enter your email address and we'll send you a secure link to reset your password.",
+      'sendResetLink': 'Send Reset Link',
+      'sending': 'Sending…',
+      'backToLogin': 'Back to Login',
+      'checkYourEmail': 'Check your email',
+      'resetEmailPrivacyMessage':
+          'If an account exists for this email address, you will receive a password reset link. Follow the instructions in the email to continue.',
+      'resendResetLink': 'Resend Reset Link',
+      'resendAvailableIn': 'Resend available in {seconds}s',
+      'resetNetworkError':
+          'Could not connect. Check your internet connection and try again.',
+      'resetEmailRequested':
+          'If an account exists for this email address, a reset email will be sent.',
+      'passwordRecoveryIcon': 'Password recovery',
       'newToGreenPlan': 'New to GreenPlan?',
       'createAnAccount': 'Create an account',
       'verifyYourPhone': 'Verify your phone',
@@ -1134,6 +1158,14 @@ class AppLocalizations {
           'පැතිකඩ සුරැකිය නොහැක. සම්බන්ධතාව පරීක්ෂා කර නැවත උත්සාහ කරන්න.',
       'passwordResetConfirmation':
           'මුරපදය යළි සැකසීමට ඊමේල් පණිවිඩයක් යවමු. ඉදිරියට යාමට අවශ්‍යද?',
+      'settingsPasswordResetPrompt':
+          'මෙම තහවුරු කළ ලිපිනයට මුරපදය යළි සැකසීමේ ඊමේල් පණිවිඩයක් ඉල්ලනු ඇත:',
+      'passwordResetIdentityUnavailable':
+          'මෙම ගිණුම සඳහා තහවුරු කළ ඊමේල් ලිපිනයක් ලබා ගත නොහැක.',
+      'passwordResetProviderUnsupported':
+          'මෙම ගිණුම වෙනත් පිවිසුම් සේවාවක් භාවිත කරයි. එම සේවාව හරහා මුරපදය කළමනාකරණය කරන්න.',
+      'passwordResetEmailNotVerified':
+          'මුරපදය යළි සැකසීමට පෙර ඔබගේ ඊමේල් ලිපිනය තහවුරු කරන්න.',
       'account': 'ගිණුම',
       'manageYourProfile': 'ඔබගේ පැතිකඩ කළමනාකරණය කරන්න',
       'languageRegion': 'භාෂාව සහ කලාපය',
@@ -1213,6 +1245,22 @@ class AppLocalizations {
       'welcomeBack': 'නැවත සාදරයෙන් පිළිගනිමු 👋',
       'rememberMe': 'මාව මතක තබාගන්න',
       'forgotPassword': 'මුරපදය අමතකද?',
+      'forgotPasswordHeading': 'ඔබට මුරපදය අමතකද?',
+      'forgotPasswordDescription':
+          'ඔබගේ ඊමේල් ලිපිනය ඇතුළත් කරන්න. මුරපදය යළි සැකසීමට ආරක්ෂිත සබැඳියක් එවන්නෙමු.',
+      'sendResetLink': 'යළි සැකසීමේ සබැඳිය යවන්න',
+      'sending': 'යවමින්…',
+      'backToLogin': 'පිවිසුමට ආපසු',
+      'checkYourEmail': 'ඔබගේ ඊමේල් පරීක්ෂා කරන්න',
+      'resetEmailPrivacyMessage':
+          'මෙම ඊමේල් ලිපිනයට ගිණුමක් තිබේ නම්, මුරපදය යළි සැකසීමේ සබැඳියක් ලැබෙනු ඇත. ඉදිරියට යාමට ඊමේල් පණිවිඩයේ උපදෙස් අනුගමනය කරන්න.',
+      'resendResetLink': 'යළි සැකසීමේ සබැඳිය නැවත යවන්න',
+      'resendAvailableIn': 'තත්පර {seconds}කින් නැවත යැවිය හැක',
+      'resetNetworkError':
+          'සම්බන්ධ විය නොහැක. අන්තර්ජාල සම්බන්ධතාව පරීක්ෂා කර නැවත උත්සාහ කරන්න.',
+      'resetEmailRequested':
+          'මෙම ඊමේල් ලිපිනයට ගිණුමක් තිබේ නම්, යළි සැකසීමේ ඊමේල් පණිවිඩයක් යවනු ඇත.',
+      'passwordRecoveryIcon': 'මුරපදය යළි සැකසීම',
       'newToGreenPlan': 'GreenPlan වෙත අලුත්ද?',
       'createAnAccount': 'ගිණුමක් සාදන්න',
       'verifyYourPhone': 'ඔබගේ දුරකථනය තහවුරු කරන්න',
@@ -3074,6 +3122,14 @@ class AppLocalizations {
           'Could not save your profile. Check your connection and try again.',
       'passwordResetConfirmation':
           'மின்னஞ்சல் மூலம் கடவுச்சொல்லை மீட்டமைக்கலாமா? தொடர விரும்புகிறீர்களா?',
+      'settingsPasswordResetPrompt':
+          'இந்தச் சரிபார்க்கப்பட்ட முகவரிக்கு கடவுச்சொல் மீட்டமைப்பு மின்னஞ்சல் கோரப்படும்:',
+      'passwordResetIdentityUnavailable':
+          'இந்தக் கணக்கிற்கு சரிபார்க்கப்பட்ட மின்னஞ்சல் முகவரி கிடைக்கவில்லை.',
+      'passwordResetProviderUnsupported':
+          'இந்தக் கணக்கு வேறு உள்நுழைவு வழங்குநரைப் பயன்படுத்துகிறது. அந்த வழங்குநரிடம் கடவுச்சொல்லை நிர்வகிக்கவும்.',
+      'passwordResetEmailNotVerified':
+          'கடவுச்சொல்லை மீட்டமைக்க முன் உங்கள் மின்னஞ்சல் முகவரியைச் சரிபார்க்கவும்.',
       'account': 'கணக்கு',
       'manageYourProfile': 'உங்கள் சுயவிவரத்தை நிர்வகிக்கவும்',
       'languageRegion': 'மொழி மற்றும் பகுதி',
@@ -3160,6 +3216,22 @@ class AppLocalizations {
       'welcomeBack': 'மீண்டும் வருக 👋',
       'rememberMe': 'என்னை நினைவில் கொள்ளவும்',
       'forgotPassword': 'கடவுச்சொல்லை மறந்துவிட்டீர்களா?',
+      'forgotPasswordHeading': 'உங்கள் கடவுச்சொல்லை மறந்துவிட்டீர்களா?',
+      'forgotPasswordDescription':
+          'உங்கள் மின்னஞ்சல் முகவரியை உள்ளிடுங்கள்; கடவுச்சொல்லை மீட்டமைக்கப் பாதுகாப்பான இணைப்பை அனுப்புகிறோம்.',
+      'sendResetLink': 'மீட்டமைப்பு இணைப்பை அனுப்பு',
+      'sending': 'அனுப்புகிறது…',
+      'backToLogin': 'உள்நுழைவுக்குத் திரும்பு',
+      'checkYourEmail': 'உங்கள் மின்னஞ்சலைச் சரிபார்க்கவும்',
+      'resetEmailPrivacyMessage':
+          'இந்த மின்னஞ்சல் முகவரிக்கு கணக்கு இருந்தால், கடவுச்சொல் மீட்டமைப்பு இணைப்பு கிடைக்கும். தொடர மின்னஞ்சலில் உள்ள வழிமுறைகளைப் பின்பற்றவும்.',
+      'resendResetLink': 'மீட்டமைப்பு இணைப்பை மீண்டும் அனுப்பு',
+      'resendAvailableIn': '{seconds} வினாடிகளில் மீண்டும் அனுப்பலாம்',
+      'resetNetworkError':
+          'இணைக்க முடியவில்லை. இணைய இணைப்பைச் சரிபார்த்து மீண்டும் முயற்சிக்கவும்.',
+      'resetEmailRequested':
+          'இந்த மின்னஞ்சல் முகவரிக்கு கணக்கு இருந்தால், மீட்டமைப்பு மின்னஞ்சல் அனுப்பப்படும்.',
+      'passwordRecoveryIcon': 'கடவுச்சொல் மீட்பு',
       'newToGreenPlan': 'GreenPlan-க்கு புதியவரா?',
       'createAnAccount': 'கணக்கை உருவாக்குங்கள்',
       'verifyYourPhone': 'உங்கள் தொலைபேசி எண்ணைச் சரிபார்க்கவும்',

@@ -3,6 +3,7 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
+import 'package:smart_gebere/auth/login/forgot_password_page.dart';
 import 'package:smart_gebere/auth/signup/sign_up.dart';
 import 'package:smart_gebere/core/services/offline_storage.dart';
 
@@ -160,60 +161,14 @@ class _LoginPageState extends State<LoginPage> {
     }
   }
 
-  Future<void> _showPasswordResetDialog() async {
-    final controller = TextEditingController(text: _emailController.text);
-    await showDialog<void>(
-      context: context,
-      builder: (dialogContext) => AlertDialog(
-        title: Text(AppLocalizations.of(context).text('resetPassword')),
-        content: TextField(
-          controller: controller,
-          keyboardType: TextInputType.emailAddress,
-          autofillHints: const [AutofillHints.email],
-          decoration: InputDecoration(
-            labelText: AppLocalizations.of(context).text('emailAddress'),
-          ),
+  void _openPasswordRecovery() {
+    final authGateway = _authGateway ??= FirebaseLoginAuthGateway();
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => ForgotPasswordPage(
+          initialEmail: _emailController.text,
+          sendResetEmail: authGateway.sendPasswordResetEmail,
         ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(dialogContext),
-            child: Text(AppLocalizations.of(context).cancel),
-          ),
-          TextButton(
-            onPressed: () async {
-              final email = controller.text.trim();
-              if (_validateEmail(email) != null) return;
-              try {
-                await (_authGateway ??= FirebaseLoginAuthGateway())
-                    .sendPasswordResetEmail(email);
-                if (!dialogContext.mounted) return;
-                Navigator.pop(dialogContext);
-                if (mounted) {
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    SnackBar(
-                      content: Text(
-                        AppLocalizations.of(context)
-                            .text('passwordResetEmailSent'),
-                      ),
-                    ),
-                  );
-                }
-              } catch (_) {
-                if (dialogContext.mounted) {
-                  ScaffoldMessenger.of(dialogContext).showSnackBar(
-                    SnackBar(
-                      content: Text(
-                        AppLocalizations.of(context)
-                            .text('unableToSendResetEmail'),
-                      ),
-                    ),
-                  );
-                }
-              }
-            },
-            child: Text(AppLocalizations.of(context).text('sendLink')),
-          ),
-        ],
       ),
     );
   }
@@ -330,7 +285,7 @@ class _LoginPageState extends State<LoginPage> {
                   ],
                 ),
                 TextButton(
-                  onPressed: _isLoading ? null : _showPasswordResetDialog,
+                  onPressed: _isLoading ? null : _openPasswordRecovery,
                   child:
                       Text(AppLocalizations.of(context).text('forgotPassword')),
                 ),

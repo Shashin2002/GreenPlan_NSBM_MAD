@@ -98,10 +98,10 @@ class FinanceStore extends ChangeNotifier {
     required String owner,
     required String id,
     required String crop,
-    String? cropId,
-    String? cropEmoji,
     required double weight,
     required DateTime date,
+    String? cropId,
+    String? cropEmoji,
   }) async {
     final store = FinanceStore(owner);
     try {
@@ -159,14 +159,14 @@ class FinanceStore extends ChangeNotifier {
     required String id,
     required String harvestId,
     required String crop,
-    String? cropId,
-    String? cropEmoji,
     required String buyerId,
     required double weight,
     required double rate,
     required DateTime date,
     required String status,
     required String method,
+    String? cropId,
+    String? cropEmoji,
   }) async {
     final store = FinanceStore(owner);
     try {

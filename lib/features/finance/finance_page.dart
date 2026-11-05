@@ -1,14 +1,16 @@
 import 'dart:convert';
+
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
+
 import '../../core/services/offline_storage.dart';
+import '../harvest/log_harvest_page.dart';
 import 'finance_export.dart';
 import 'finance_forms.dart';
 import 'finance_store.dart';
 import 'finance_widgets.dart';
-import '../harvest/log_harvest_page.dart';
 
 enum FinanceView { analytics, income, costs }
 
@@ -657,7 +659,8 @@ class _FinancePageState extends State<FinancePage> {
       final c = h['crop'] as String;
       crops[c] = (crops[c] ?? 0) + FinanceStore.number(h['weight']);
       final emoji = h['cropEmoji'] as String?;
-      if (emoji != null && emoji.isNotEmpty) cropEmojis.putIfAbsent(c, () => emoji);
+      if (emoji != null && emoji.isNotEmpty)
+        cropEmojis.putIfAbsent(c, () => emoji);
     }
     final ranked = crops.entries.toList()
       ..sort((a, b) => b.value.compareTo(a.value));
@@ -1222,9 +1225,7 @@ class _FinancePageState extends State<FinancePage> {
                             .map((r) {
                           final sale = r['isSale'] == true;
                           return dataTile(
-                            sale
-                                ? cropEmoji(r['cropEmoji'] as String?)
-                                : '🧪',
+                            sale ? cropEmoji(r['cropEmoji'] as String?) : '🧪',
                             sale
                                 ? '${r['crop']} • ${r['weight']} kg'
                                 : r['description'] as String,

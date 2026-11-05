@@ -353,7 +353,11 @@ class _CropDetailPageState extends State<CropDetailPage>
   }
 
   Widget _buildProgressCard(
-      BuildContext context, int progress, int totalWeeks, int currentWeek) {
+    BuildContext context,
+    int progress,
+    int totalWeeks,
+    int currentWeek,
+  ) {
     return Container(
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
@@ -774,8 +778,9 @@ class _CropDetailPageState extends State<CropDetailPage>
                           );
                         },
                         icon: const Icon(Icons.visibility, size: 18),
-                        label: Text(AppLocalizations.of(context)
-                            .text('viewFullDetails')),
+                        label: Text(
+                          AppLocalizations.of(context).text('viewFullDetails'),
+                        ),
                         style: ElevatedButton.styleFrom(
                           backgroundColor: stageColor,
                           foregroundColor: Colors.white,
@@ -801,8 +806,10 @@ class _CropDetailPageState extends State<CropDetailPage>
       final user = FirebaseAuth.instance.currentUser;
       if (user == null) {
         _showSnackbar(
-            context, AppLocalizations.of(context).text('noAuthenticatedUser'),
-            isError: true);
+          context,
+          AppLocalizations.of(context).text('noAuthenticatedUser'),
+          isError: true,
+        );
         return;
       }
 
@@ -812,10 +819,12 @@ class _CropDetailPageState extends State<CropDetailPage>
 
       final userDoc = await userDocRef.get();
       if (!userDoc.exists ||
-          !(userDoc.data() as Map<String, dynamic>).containsKey('crops')) {
+          !userDoc.data()!.containsKey('crops')) {
         _showSnackbar(
-            context, AppLocalizations.of(context).text('noCropsToDelete'),
-            isError: true);
+          context,
+          AppLocalizations.of(context).text('noCropsToDelete'),
+          isError: true,
+        );
         return;
       }
 
@@ -835,11 +844,12 @@ class _CropDetailPageState extends State<CropDetailPage>
       }
     } catch (e) {
       _showSnackbar(
-          context,
-          AppLocalizations.of(context)
-              .text('failedDeleteCrop')
-              .replaceFirst('{error}', '$e'),
-          isError: true);
+        context,
+        AppLocalizations.of(context)
+            .text('failedDeleteCrop')
+            .replaceFirst('{error}', '$e'),
+        isError: true,
+      );
     }
   }
 
@@ -870,14 +880,18 @@ class _CropDetailPageState extends State<CropDetailPage>
           ),
           content: Text(
             AppLocalizations.of(context).text('confirmDeleteCrop').replaceFirst(
-                '{crop}', widget.event['cropName']?.toString() ?? ''),
+                  '{crop}',
+                  widget.event['cropName']?.toString() ?? '',
+                ),
             style: GoogleFonts.poppins(),
           ),
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(context),
-              child: Text(AppLocalizations.of(context).cancel,
-                  style: GoogleFonts.poppins()),
+              child: Text(
+                AppLocalizations.of(context).cancel,
+                style: GoogleFonts.poppins(),
+              ),
             ),
             ElevatedButton(
               onPressed: () {
@@ -890,8 +904,10 @@ class _CropDetailPageState extends State<CropDetailPage>
                   borderRadius: BorderRadius.circular(10),
                 ),
               ),
-              child: Text(AppLocalizations.of(context).text('delete'),
-                  style: GoogleFonts.poppins(color: Colors.white)),
+              child: Text(
+                AppLocalizations.of(context).text('delete'),
+                style: GoogleFonts.poppins(color: Colors.white),
+              ),
             ),
           ],
         );

@@ -1001,45 +1001,126 @@ class _SettingsPageState extends State<SettingsPage>
   }
 
   void _showLogoutDialog() {
-    showDialog(
+    showDialog<void>(
       context: context,
-      builder: (context) => AlertDialog(
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-        title: Row(
-          children: [
-            Container(
-              padding: const EdgeInsets.all(8),
-              decoration: BoxDecoration(
-                color: Colors.red.withValues(alpha: 0.1),
-                shape: BoxShape.circle,
-              ),
-              child: const Icon(Icons.logout, color: Colors.red),
-            ),
-            const SizedBox(width: 12),
-            Text(AppLocalizations.of(context).text('signOut')),
-          ],
-        ),
-        content: Text(AppLocalizations.of(context).text('confirmSignOut')),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context),
-            child: Text(AppLocalizations.of(context).cancel),
-          ),
-          ElevatedButton(
-            onPressed: () async {
-              await FirebaseAuth.instance.signOut();
-              if (mounted) {
-                Navigator.pop(context);
-                Navigator.of(context).popUntil((route) => route.isFirst);
+      builder: (dialogContext) {
+        var signingOut = false;
+        return StatefulBuilder(
+          builder: (context, setDialogState) {
+            final l10n = AppLocalizations.of(context);
+            Future<void> confirm() async {
+              if (signingOut) return;
+              setDialogState(() => signingOut = true);
+              try {
+                await FirebaseAuth.instance.signOut();
+                if (!mounted || !context.mounted) return;
+                Navigator.of(context).pop();
+                Navigator.of(this.context).popUntil((route) => route.isFirst);
+              } on Object {
+                if (!mounted || !context.mounted) return;
+                setDialogState(() => signingOut = false);
+                ScaffoldMessenger.of(this.context).showSnackBar(
+                  SnackBar(
+                    content: Text(
+                        '${l10n.text('signOut')} ${l10n.text('tryAgain')}'),
+                    backgroundColor: const Color(0xFFB91C1C),
+                    behavior: SnackBarBehavior.floating,
+                  ),
+                );
               }
-            },
-            style: ElevatedButton.styleFrom(
-              backgroundColor: Colors.red,
-            ),
-            child: Text(AppLocalizations.of(context).text('signOut')),
-          ),
-        ],
-      ),
+            }
+
+            return Dialog(
+              insetPadding:
+                  const EdgeInsets.symmetric(horizontal: 20, vertical: 24),
+              shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(24)),
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 480),
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(24, 24, 24, 20),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Container(
+                        width: 48,
+                        height: 48,
+                        decoration: BoxDecoration(
+                          color: const Color(0xFFFEE2E2),
+                          borderRadius: BorderRadius.circular(16),
+                        ),
+                        child: const Icon(Icons.logout_rounded,
+                            color: Color(0xFFB91C1C)),
+                      ),
+                      const SizedBox(height: 18),
+                      Text(
+                        l10n.confirmLogoutTitle,
+                        style: GoogleFonts.poppins(
+                          color: const Color(0xFF14532D),
+                          fontSize: 21,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                      const SizedBox(height: 8),
+                      Text(
+                        l10n.confirmLogoutBody,
+                        style: GoogleFonts.poppins(
+                          color: const Color(0xFF526359),
+                          fontSize: 14,
+                          height: 1.45,
+                        ),
+                      ),
+                      const SizedBox(height: 24),
+                      LayoutBuilder(
+                        builder: (context, constraints) => Wrap(
+                          alignment: WrapAlignment.end,
+                          spacing: 12,
+                          runSpacing: 10,
+                          children: [
+                            OutlinedButton(
+                              onPressed: signingOut
+                                  ? null
+                                  : () => Navigator.of(context).pop(),
+                              style: OutlinedButton.styleFrom(
+                                foregroundColor: const Color(0xFF14532D),
+                                side:
+                                    const BorderSide(color: Color(0xFF86A897)),
+                                minimumSize: const Size(112, 48),
+                                shape: RoundedRectangleBorder(
+                                    borderRadius: BorderRadius.circular(12)),
+                              ),
+                              child: Text(l10n.cancel),
+                            ),
+                            FilledButton(
+                              onPressed: signingOut ? null : confirm,
+                              style: FilledButton.styleFrom(
+                                backgroundColor: const Color(0xFFB91C1C),
+                                foregroundColor: Colors.white,
+                                minimumSize: const Size(112, 48),
+                                shape: RoundedRectangleBorder(
+                                    borderRadius: BorderRadius.circular(12)),
+                              ),
+                              child: signingOut
+                                  ? const SizedBox(
+                                      width: 20,
+                                      height: 20,
+                                      child: CircularProgressIndicator(
+                                          strokeWidth: 2, color: Colors.white),
+                                    )
+                                  : Text(l10n.text('signOut')),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            );
+          },
+        );
+      },
     );
   }
 }

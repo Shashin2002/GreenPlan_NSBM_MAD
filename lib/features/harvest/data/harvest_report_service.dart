@@ -29,7 +29,14 @@ class HarvestReportService {
           ),
           pw.SizedBox(height: 16),
           pw.TableHelper.fromTextArray(
-            headers: const ['Date', 'Crop', 'Plot', 'Weight', 'Quality', 'Notes'],
+            headers: const [
+              'Date',
+              'Crop',
+              'Plot',
+              'Weight',
+              'Quality',
+              'Notes'
+            ],
             data: harvests
                 .map(
                   (harvest) => [
@@ -42,7 +49,7 @@ class HarvestReportService {
                   ],
                 )
                 .toList(),
-            headerStyle: pw.TextStyle(fontWeight: pw.FontWeight.bold),
+            headerStyle: const pw.TextStyle(fontWeight: pw.FontWeight.bold),
             cellStyle: const pw.TextStyle(fontSize: 9),
           ),
         ],

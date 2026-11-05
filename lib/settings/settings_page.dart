@@ -1,6 +1,8 @@
 import 'package:smart_gebere/settings/settings_card.dart';
 import 'package:smart_gebere/settings/about_us_page.dart';
+import 'package:smart_gebere/settings/settings_change_password_dialog.dart';
 import 'package:smart_gebere/settings/app_settings.dart';
+import 'package:smart_gebere/auth/login/login.dart';
 import 'package:smart_gebere/l10n/localized_text.dart';
 import 'package:smart_gebere/l10n/app_localizations.dart';
 import 'package:firebase_auth/firebase_auth.dart';
@@ -12,7 +14,9 @@ import 'package:smart_gebere/core/services/offline_storage.dart';
 import 'package:smart_gebere/features/personal_profile/edit_personal_profile_page.dart';
 
 class SettingsPage extends StatefulWidget {
-  const SettingsPage({super.key});
+  const SettingsPage({this.authGateway, super.key});
+
+  final LoginAuthGateway? authGateway;
 
   @override
   State<SettingsPage> createState() => _SettingsPageState();
@@ -211,7 +215,7 @@ class _SettingsPageState extends State<SettingsPage>
                         icon: Icons.lock_outline,
                         title: l10n.text('changePassword'),
                         subtitle: l10n.text('updateSecurityCredentials'),
-                        onTap: _showChangePasswordDialog,
+                        onTap: () => _showChangePasswordDialog(user),
                       ),
                     ]),
                     const SizedBox(height: 24),
@@ -952,50 +956,12 @@ class _SettingsPageState extends State<SettingsPage>
     );
   }
 
-  void _showChangePasswordDialog() {
-    showDialog(
+  void _showChangePasswordDialog(User? user) {
+    showDialog<void>(
       context: context,
-      builder: (context) => AlertDialog(
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-        title: Text(AppLocalizations.of(context).text('changePassword')),
-        content: Text(
-          AppLocalizations.of(context).text('passwordResetConfirmation'),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context),
-            child: Text(AppLocalizations.of(context).cancel),
-          ),
-          ElevatedButton(
-            onPressed: () async {
-              final user = FirebaseAuth.instance.currentUser;
-              if (user?.email != null) {
-                await FirebaseAuth.instance
-                    .sendPasswordResetEmail(email: user!.email!);
-              }
-              if (mounted) {
-                Navigator.pop(context);
-                ScaffoldMessenger.of(context).showSnackBar(
-                  SnackBar(
-                    content: Text(
-                      AppLocalizations.of(context)
-                          .text('passwordResetEmailSent'),
-                    ),
-                    backgroundColor: const Color(0xFF2E7D32),
-                    behavior: SnackBarBehavior.floating,
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(10),
-                    ),
-                  ),
-                );
-              }
-            },
-            style: ElevatedButton.styleFrom(
-              backgroundColor: const Color(0xFF2E7D32),
-            ),
-            child: Text(AppLocalizations.of(context).text('sendEmail')),
-          ),
-        ],
+      builder: (_) => SettingsChangePasswordDialog(
+        user: user,
+        authGateway: widget.authGateway ?? FirebaseLoginAuthGateway(),
       ),
     );
   }

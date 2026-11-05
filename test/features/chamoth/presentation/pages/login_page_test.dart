@@ -203,15 +203,27 @@ void main() {
     expect(store.writes, ['new@example.com']);
   });
 
-  testWidgets('sends a password reset email', (tester) async {
+  testWidgets('opens recovery screens and sends a password reset email',
+      (tester) async {
     final auth = FakeLoginAuthGateway();
     await tester.pumpWidget(buildSubject(auth: auth));
     await tester.tap(find.text('Forgot password?'));
     await tester.pumpAndSettle();
-    await tester.enterText(find.byType(TextField).last, 'grower@example.com');
-    await tester.tap(find.text('Send link'));
+    expect(find.text('Forgot your password?'), findsOneWidget);
+    await tester.enterText(
+      find.byType(TextFormField).last,
+      ' grower@example.com ',
+    );
+    await tester.tap(find.text('Send Reset Link'));
     await tester.pumpAndSettle();
     expect(auth.resetEmails, ['grower@example.com']);
+    expect(find.text('Check your email'), findsOneWidget);
+    expect(
+      find.text(
+        'If an account exists for this email address, you will receive a password reset link. Follow the instructions in the email to continue.',
+      ),
+      findsOneWidget,
+    );
   });
 
   testWidgets('handles failed authentication gracefully', (tester) async {

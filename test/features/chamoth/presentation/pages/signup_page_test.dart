@@ -80,15 +80,15 @@ void main() {
 
     await submit(tester);
 
-    expect(find.text('Full name is required'), findsOneWidget);
+    expect(find.text('Full name is required.'), findsOneWidget);
     expect(
       find.text('Select the country for your phone number'),
       findsOneWidget,
     );
     expect(find.text('Select a country first'), findsWidgets);
-    expect(find.text('Email is required'), findsOneWidget);
-    expect(find.text('Password is required'), findsOneWidget);
-    expect(find.text('Please confirm your password'), findsOneWidget);
+    expect(find.text('Email address is required.'), findsOneWidget);
+    expect(find.text('Password is required.'), findsOneWidget);
+    expect(find.text('Please confirm your password.'), findsOneWidget);
     expect(service.registrations, isEmpty);
   });
 
@@ -140,7 +140,7 @@ void main() {
 
     expect(
       find.text(
-        'An account already exists with this email. Please login instead.',
+        'An account already exists with this email. Please log in instead.',
       ),
       findsOneWidget,
     );

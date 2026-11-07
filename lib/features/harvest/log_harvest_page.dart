@@ -81,7 +81,7 @@ class _LogHarvestPageState extends State<LogHarvestPage> {
     _initialCrates = _crateController.text;
     _initialQuality = _quality;
     _initialNotes = _notesController.text;
-    _photoLabel = existing?.photoUrls.isNotEmpty == true
+    _photoLabel = existing?.photoUrls.isNotEmpty ?? false
         ? '${existing!.photoUrls.length} photo(s) attached'
         : null;
     _cropsSubscription = _repository.watchCropLibrary().listen(
@@ -125,8 +125,10 @@ class _LogHarvestPageState extends State<LogHarvestPage> {
               _selectedCrop.isEmpty &&
               plots.isNotEmpty &&
               plots.first.cropType.isNotEmpty) {
-            final crop = _crops.where((item) =>
-                item.name.toLowerCase() == plots.first.cropType.toLowerCase());
+            final crop = _crops.where(
+              (item) =>
+                  item.name.toLowerCase() == plots.first.cropType.toLowerCase(),
+            );
             if (crop.isNotEmpty) _selectCrop(crop.first);
           }
         });
@@ -201,9 +203,11 @@ class _LogHarvestPageState extends State<LogHarvestPage> {
   }
 
   List<GreenhousePlot> get _availablePlots => _plots
-      .where((plot) =>
-          plot.cropType.isEmpty ||
-          plot.cropType.toLowerCase() == _selectedCrop.toLowerCase())
+      .where(
+        (plot) =>
+            plot.cropType.isEmpty ||
+            plot.cropType.toLowerCase() == _selectedCrop.toLowerCase(),
+      )
       .toList();
 
   bool get _hasUnsavedChanges {
@@ -244,7 +248,7 @@ class _LogHarvestPageState extends State<LogHarvestPage> {
         ],
       ),
     );
-    if (discard == true && mounted) {
+    if ((discard ?? false) && mounted) {
       setState(() => _allowPop = true);
       await WidgetsBinding.instance.endOfFrame;
       if (mounted) Navigator.of(context).maybePop();
@@ -359,8 +363,13 @@ class _LogHarvestPageState extends State<LogHarvestPage> {
       final crateCount = int.parse(_crateController.text);
       final now = DateTime.now();
       final notes = _notesController.text.trim();
-      final date = DateTime(_harvestDate.year, _harvestDate.month,
-          _harvestDate.day, _harvestTime.hour, _harvestTime.minute);
+      final date = DateTime(
+        _harvestDate.year,
+        _harvestDate.month,
+        _harvestDate.day,
+        _harvestTime.hour,
+        _harvestTime.minute,
+      );
       final old = widget.harvest;
       final photos = [
         ...?old?.photoUrls,
@@ -509,9 +518,11 @@ class _LogHarvestPageState extends State<LogHarvestPage> {
       ..._harvests.where((item) => item.id != old?.id),
       pending,
     ])
-        .where((item) =>
-            item.cropType == pending.cropType &&
-            item.plotName == pending.plotName)
+        .where(
+          (item) =>
+              item.cropType == pending.cropType &&
+              item.plotName == pending.plotName,
+        )
         .firstOrNull;
   }
 
@@ -805,9 +816,11 @@ class _LogHarvestPageState extends State<LogHarvestPage> {
                         setState(() {
                           _selectedGreenhouse = value;
                           if (plot.cropType.isNotEmpty) {
-                            final crop = _crops.where((item) =>
-                                item.name.toLowerCase() ==
-                                plot.cropType.toLowerCase());
+                            final crop = _crops.where(
+                              (item) =>
+                                  item.name.toLowerCase() ==
+                                  plot.cropType.toLowerCase(),
+                            );
                             if (crop.isNotEmpty) _selectCrop(crop.first);
                           }
                         });
@@ -819,8 +832,10 @@ class _LogHarvestPageState extends State<LogHarvestPage> {
               IconButton(
                 tooltip: 'Add greenhouse or plot',
                 onPressed: _addPlot,
-                icon: const Icon(Icons.add_circle_outline,
-                    color: HarvestUi.green),
+                icon: const Icon(
+                  Icons.add_circle_outline,
+                  color: HarvestUi.green,
+                ),
               ),
             ],
           ),
@@ -1029,19 +1044,19 @@ class _LogHarvestPageState extends State<LogHarvestPage> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
+                const Text(
                   'Yield prediction update',
-                  style: TextStyle(
-                    color: Color(0xFF8A4B08),
+                  style: const TextStyle(
+                    color: const Color(0xFF8A4B08),
                     fontSize: 13,
                     fontWeight: FontWeight.w800,
                   ),
                 ),
-                SizedBox(height: 4),
+                const SizedBox(height: 4),
                 Text.rich(
                   TextSpan(
-                    style: TextStyle(
-                      color: Color(0xFF9B6B2B),
+                    style: const TextStyle(
+                      color: const Color(0xFF9B6B2B),
                       fontSize: 11,
                       height: 1.4,
                     ),
@@ -1423,8 +1438,10 @@ class _CropPickerSheetState extends State<_CropPickerSheet> {
                               ),
                             ),
                             trailing: selected
-                                ? const Icon(Icons.check_circle,
-                                    color: HarvestUi.green)
+                                ? const Icon(
+                                    Icons.check_circle,
+                                    color: HarvestUi.green,
+                                  )
                                 : null,
                             onTap: () => Navigator.pop(context, crop),
                           ),

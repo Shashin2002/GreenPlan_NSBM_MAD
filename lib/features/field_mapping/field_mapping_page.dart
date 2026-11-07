@@ -60,8 +60,10 @@ class _FieldMappingPageState extends State<FieldMappingPage>
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
-                content: Text(AppLocalizations.of(context)
-                    .text('enableLocationServices'))),
+              content: Text(
+                AppLocalizations.of(context).text('enableLocationServices'),
+              ),
+            ),
           );
         }
         return;
@@ -140,18 +142,23 @@ class _FieldMappingPageState extends State<FieldMappingPage>
 
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text(AppLocalizations.of(context)
-              .text('pointAdded')
-              .replaceFirst('{point}', '${_fieldPoints.length}')),
+          content: Text(
+            AppLocalizations.of(context)
+                .text('pointAdded')
+                .replaceFirst('{point}', '${_fieldPoints.length}'),
+          ),
           duration: const Duration(seconds: 1),
         ),
       );
     } catch (e) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-            content: Text(AppLocalizations.of(context)
+          content: Text(
+            AppLocalizations.of(context)
                 .text('errorGettingLocation')
-                .replaceFirst('{error}', '$e'))),
+                .replaceFirst('{error}', '$e'),
+          ),
+        ),
       );
     }
   }
@@ -186,7 +193,8 @@ class _FieldMappingPageState extends State<FieldMappingPage>
     if (_fieldPoints.length < 3) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-            content: Text(AppLocalizations.of(context).text('addThreePoints'))),
+          content: Text(AppLocalizations.of(context).text('addThreePoints')),
+        ),
       );
       return;
     }
@@ -194,7 +202,8 @@ class _FieldMappingPageState extends State<FieldMappingPage>
     if (_fieldName.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-            content: Text(AppLocalizations.of(context).text('enterFieldName'))),
+          content: Text(AppLocalizations.of(context).text('enterFieldName')),
+        ),
       );
       return;
     }
@@ -232,15 +241,19 @@ class _FieldMappingPageState extends State<FieldMappingPage>
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-              content: Text(AppLocalizations.of(context).text('fieldSaved'))),
+            content: Text(AppLocalizations.of(context).text('fieldSaved')),
+          ),
         );
       }
     } catch (e) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-            content: Text(AppLocalizations.of(context)
+          content: Text(
+            AppLocalizations.of(context)
                 .text('errorSavingField')
-                .replaceFirst('{error}', '$e'))),
+                .replaceFirst('{error}', '$e'),
+          ),
+        ),
       );
     }
   }
@@ -396,8 +409,10 @@ class _FieldMappingPageState extends State<FieldMappingPage>
                       Text(
                         AppLocalizations.of(context)
                             .text('altitudeMeters')
-                            .replaceAll('{n}',
-                                _currentPosition!.altitude.toStringAsFixed(0)),
+                            .replaceAll(
+                              '{n}',
+                              _currentPosition!.altitude.toStringAsFixed(0),
+                            ),
                         style: GoogleFonts.poppins(
                           color: Colors.white70,
                           fontSize: 11,
@@ -616,9 +631,11 @@ class _FieldMappingPageState extends State<FieldMappingPage>
                   runSpacing: 8,
                   children: _fieldPoints.asMap().entries.map((e) {
                     return Chip(
-                      label: Text(AppLocalizations.of(context)
-                          .text('pointNumber')
-                          .replaceAll('{n}', '${e.key + 1}')),
+                      label: Text(
+                        AppLocalizations.of(context)
+                            .text('pointNumber')
+                            .replaceAll('{n}', '${e.key + 1}'),
+                      ),
                       deleteIcon: const Icon(Icons.close, size: 16),
                       onDeleted: () {
                         setState(() {

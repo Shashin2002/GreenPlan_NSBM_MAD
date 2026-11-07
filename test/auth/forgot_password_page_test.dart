@@ -83,7 +83,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(requests, ['grower@example.com']);
-    expect(find.text('Check your email'), findsOneWidget);
+    expect(find.text('Reset link sent!'), findsOneWidget);
     expect(find.text('gr•••@example.com'), findsOneWidget);
     expect(
       find.textContaining('If an account exists for this email address'),
@@ -171,7 +171,7 @@ void main() {
     );
     await tester.tap(find.text('Open Login'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Back to Login'));
+    await tester.tap(find.byKey(const Key('forgot-password-back')));
     await tester.pumpAndSettle();
     expect(find.text('Open Login'), findsOneWidget);
   });

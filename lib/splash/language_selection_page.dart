@@ -19,55 +19,60 @@ class LanguageSelectionPage extends StatelessWidget {
     final l10n = AppLocalizations.of(context);
     final selected = settings.locale.languageCode;
     return GreenPlanAuthScaffold(
+      stretchToViewport: true,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          const SizedBox(height: 12),
-          const GreenPlanBrandHeader(),
-          const SizedBox(height: 36),
-          Text(
-            l10n.language,
-            textAlign: TextAlign.center,
-            style: GoogleFonts.poppins(
-              color: const Color(0xFF111A14),
-              fontSize: 29,
-              fontWeight: FontWeight.w800,
-            ),
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              const SizedBox(height: 12),
+              const Center(child: GreenPlanBrandRow()),
+              const SizedBox(height: 36),
+              Text(
+                l10n.language,
+                textAlign: TextAlign.center,
+                style: GoogleFonts.poppins(
+                  color: const Color(0xFF111A14),
+                  fontSize: 29,
+                  fontWeight: FontWeight.w800,
+                ),
+              ),
+              const SizedBox(height: 8),
+              Text(
+                l10n.languageDescription,
+                textAlign: TextAlign.center,
+                style: GoogleFonts.poppins(
+                  color: const Color(0xFF43574B),
+                  height: 1.45,
+                ),
+              ),
+              const SizedBox(height: 30),
+              _LanguageOption(
+                label: l10n.languageEnglish,
+                icon: Icons.language_rounded,
+                selected: selected == 'en',
+                onTap: () => _select(context, 'en'),
+              ),
+              const SizedBox(height: 12),
+              _LanguageOption(
+                label: l10n.languageSinhala,
+                icon: Icons.chat_bubble_outline_rounded,
+                selected: selected == 'si',
+                onTap: () => _select(context, 'si'),
+              ),
+              const SizedBox(height: 12),
+              _LanguageOption(
+                label: l10n.languageTamil,
+                icon: Icons.chat_outlined,
+                selected: selected == 'ta',
+                onTap: () => _select(context, 'ta'),
+              ),
+            ],
           ),
-          const SizedBox(height: 8),
-          Text(
-            l10n.languageDescription,
-            textAlign: TextAlign.center,
-            style: GoogleFonts.poppins(
-              color: const Color(0xFF43574B),
-              height: 1.45,
-            ),
-          ),
-          const SizedBox(height: 30),
-          _LanguageOption(
-            label: l10n.languageEnglish,
-            code: 'en',
-            selected: selected == 'en',
-            onTap: () => _select(context, 'en'),
-          ),
-          const SizedBox(height: 12),
-          _LanguageOption(
-            label: l10n.languageSinhala,
-            code: 'si',
-            selected: selected == 'si',
-            onTap: () => _select(context, 'si'),
-          ),
-          const SizedBox(height: 12),
-          _LanguageOption(
-            label: l10n.languageTamil,
-            code: 'ta',
-            selected: selected == 'ta',
-            onTap: () => _select(context, 'ta'),
-          ),
-          const SizedBox(height: 34),
           AuthGradientButton(
             label: l10n.text('continue'),
-            icon: Icons.arrow_forward_rounded,
             onPressed: () {
               if (onContinue != null) {
                 onContinue!();
@@ -92,13 +97,13 @@ class LanguageSelectionPage extends StatelessWidget {
 class _LanguageOption extends StatelessWidget {
   const _LanguageOption({
     required this.label,
-    required this.code,
+    required this.icon,
     required this.selected,
     required this.onTap,
   });
 
   final String label;
-  final String code;
+  final IconData icon;
   final bool selected;
   final VoidCallback onTap;
 
@@ -108,32 +113,32 @@ class _LanguageOption extends StatelessWidget {
         selected: selected,
         label: '$label language',
         child: Material(
-          color: selected ? const Color(0xFFE5F9E8) : Colors.white,
-          borderRadius: BorderRadius.circular(18),
+          color: selected ? const Color(0xFFF0FFF1) : Colors.white,
+          borderRadius: BorderRadius.circular(20),
           child: InkWell(
             onTap: onTap,
-            borderRadius: BorderRadius.circular(18),
+            borderRadius: BorderRadius.circular(20),
             child: Container(
               padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 18),
               decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(18),
+                borderRadius: BorderRadius.circular(20),
                 border: Border.all(
                   color: selected
                       ? const Color(0xFF00A52B)
-                      : const Color(0xFFDCECE1),
+                      : const Color(0xFFE6EFE8),
                   width: selected ? 2 : 1,
                 ),
               ),
               child: Row(
                 children: [
-                  const Icon(Icons.language_rounded, color: Color(0xFF005C22)),
+                  Icon(icon, color: const Color(0xFF101A14), size: 28),
                   const SizedBox(width: 14),
                   Expanded(
                     child: Text(
                       label,
                       style: GoogleFonts.poppins(
                         color: const Color(0xFF111A14),
-                        fontSize: 16,
+                        fontSize: 18,
                         fontWeight: FontWeight.w600,
                       ),
                     ),
@@ -144,7 +149,8 @@ class _LanguageOption extends StatelessWidget {
                         : Icons.radio_button_unchecked_rounded,
                     color: selected
                         ? const Color(0xFF00A52B)
-                        : const Color(0xFF8CA396),
+                        : const Color(0xFFB6C5BC),
+                    size: 30,
                   ),
                 ],
               ),

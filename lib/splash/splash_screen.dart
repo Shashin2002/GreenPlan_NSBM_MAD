@@ -44,7 +44,10 @@ class _SplashScreenState extends State<SplashScreen> {
             OfflineStorage.getUserPref<bool>('onboarding_completed') ?? false,
           ));
       if (!mounted) return;
-      Navigator.of(context).pushReplacement(
+      // AuthSessionGate is the application root and must remain in the route
+      // stack. Replacing this route disposes the gate, so an auth-state update
+      // after LoginPage succeeds has nothing left to render Home.
+      Navigator.of(context).push(
         MaterialPageRoute<void>(
           builder: completed
               ? (widget.returningUserBuilder ?? (_) => const LoginPage())

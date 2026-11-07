@@ -5,6 +5,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:mocktail/mocktail.dart';
+import 'package:smart_gebere/features/greenhouse_designer/data/greenhouse_plan_repository.dart';
+import 'package:smart_gebere/features/greenhouse_designer/presentation/greenhouse_designer_module.dart';
 import 'package:smart_gebere/features/growing_operations/data/in_memory_demo_fertilizer_recipe_repository.dart';
 import 'package:smart_gebere/features/growing_operations/domain/fertilizer_feeding_entry.dart';
 import 'package:smart_gebere/features/growing_operations/domain/fertilizer_mix_calculation.dart';
@@ -29,6 +32,21 @@ FertilizerFeedingEntry _entry({String notes = ''}) => FertilizerFeedingEntry(
       notes: notes,
     );
 
+class _DesignerRepository extends Mock implements GreenhousePlanRepository {}
+
+class _FailingNavigator extends Navigator {
+  const _FailingNavigator({required super.onGenerateRoute});
+
+  @override
+  NavigatorState createState() => _FailingNavigatorState();
+}
+
+class _FailingNavigatorState extends NavigatorState {
+  @override
+  Future<T?> push<T extends Object?>(Route<T> route) =>
+      Future<T?>.error(StateError('Navigation failed'));
+}
+
 class _Repository implements FertilizerScheduleRepository {
   @override
   final ownerUid = 'alice';
@@ -42,9 +60,11 @@ class _Repository implements FertilizerScheduleRepository {
   Exception? loadError;
   Completer<List<FeedingCrop>>? cropLoading;
   bool failSave = false;
+  Exception? saveError;
   bool cached = false;
   Completer<void>? pending;
   int calls = 0;
+  int cropLoads = 0;
   int deleteCalls = 0;
   bool failDelete = false;
   Completer<void>? pendingDelete;
@@ -53,6 +73,7 @@ class _Repository implements FertilizerScheduleRepository {
   Stream<String?> get authChanges => auth.stream;
   @override
   Future<List<FeedingCrop>> loadCrops() async {
+    cropLoads++;
     if (loadError != null) throw loadError!;
     if (cropLoading != null) return cropLoading!.future;
     if (failLoad) throw StateError('load failed');
@@ -65,15 +86,21 @@ class _Repository implements FertilizerScheduleRepository {
     yield* changes.stream;
   }
 
+  int _nextId = 0;
   @override
-  String newId() => 'new-entry';
+  String newId() => 'new-entry-${_nextId++}';
   @override
   Future<void> save(FertilizerFeedingEntry entry, {bool create = false}) async {
     calls++;
     if (pending != null) await pending!.future;
+    if (saveError != null) throw saveError!;
     if (failSave) throw StateError('save denied');
     saved = entry;
-    entries = [entry];
+    entries = [
+      for (final previous in entries)
+        if (previous.id != entry.id) previous,
+      entry,
+    ];
     changes.add(FeedingListing(entries));
   }
 
@@ -94,6 +121,125 @@ class _Repository implements FertilizerScheduleRepository {
 
 void main() {
   setUp(() => GoogleFonts.config.allowRuntimeFetching = false);
+  testWidgets('New Crop Plan navigation failure allows retry without success',
+      (tester) async {
+    final repo = _Repository();
+    addTearDown(repo.dispose);
+    await tester.pumpWidget(
+      MaterialApp(
+        home: _FailingNavigator(
+          onGenerateRoute: (_) => MaterialPageRoute<void>(
+            builder: (_) => FertilizerSchedulePage(repository: repo),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('New Crop Plan'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Could not open or reload'), findsOneWidget);
+    expect(find.text('Crop plan saved and selected.'), findsNothing);
+    expect(
+      tester
+          .widget<FilledButton>(
+            find.widgetWithText(FilledButton, 'New Crop Plan'),
+          )
+          .onPressed,
+      isNotNull,
+    );
+    expect(repo.cropLoads, 1);
+    expect(repo.entries.single.id, 'one');
+    expect(tester.takeException(), isNull);
+  });
+  for (final outcome in ['cancel', 'eligible', 'missing', 'load error']) {
+    testWidgets('New Crop Plan return: $outcome preserves feeding records',
+        (tester) async {
+      tester.view.physicalSize = const Size(340, 900);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+      final repo = _Repository();
+      addTearDown(repo.dispose);
+      final designer = _DesignerRepository();
+      when(() => designer.loadPlans(any())).thenAnswer(
+        (_) async =>
+            const GreenhousePlanLoadResult(plans: [], fromLocalCache: false),
+      );
+      await tester.pumpWidget(
+        MaterialApp(
+          home: FertilizerSchedulePage(
+            repository: repo,
+            designerRepository: designer,
+            initialCropId: 'crop-a',
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(find.text('New Crop Plan'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+      final createButton = tester.widget<FilledButton>(
+        find.widgetWithText(FilledButton, 'New Crop Plan'),
+      );
+      createButton.onPressed!();
+      createButton.onPressed!();
+      await tester.pumpAndSettle();
+      expect(find.byType(GreenhouseDesignerModule), findsOneWidget);
+      expect(
+        tester
+            .widget<FilledButton>(
+              find.ancestor(
+                of: find.text('New Crop Plan', skipOffstage: false),
+                matching: find.byType(FilledButton, skipOffstage: false),
+              ),
+            )
+            .onPressed,
+        isNull,
+      );
+      final module = tester.widget<GreenhouseDesignerModule>(
+        find.byType(GreenhouseDesignerModule),
+      );
+      expect(module.openCreateFlow, isTrue);
+      expect(module.onPlanSaved, isNotNull);
+      final context = tester.element(find.byType(GreenhouseDesignerModule));
+      if (outcome == 'eligible') {
+        repo.crops = [
+          ...repo.crops,
+          const FeedingCrop(
+            'new-plan:date',
+            'New tomatoes',
+            source: 'greenhousePlans',
+          ),
+        ];
+      }
+      if (outcome == 'load error') repo.failLoad = true;
+      Navigator.of(context).pop(outcome == 'cancel' ? null : 'new-plan');
+      await tester.pumpAndSettle();
+      expect(repo.entries.map((e) => e.id), ['one']);
+      expect(repo.calls, 0);
+      final dropdown = tester.widget<DropdownButtonFormField<String>>(
+        find.byType(DropdownButtonFormField<String>),
+      );
+      expect(
+        dropdown.initialValue,
+        outcome == 'eligible' ? 'new-plan:date' : 'crop-a',
+      );
+      expect(repo.cropLoads, outcome == 'cancel' ? 1 : 2);
+      expect(
+        find.text('Crop plan saved and selected.'),
+        outcome == 'eligible' ? findsOneWidget : findsNothing,
+      );
+      if (outcome == 'missing') {
+        expect(
+          find.text("Plan saved. Pull to refresh if it isn't listed yet"),
+          findsOneWidget,
+        );
+      }
+      if (outcome == 'load error') {
+        expect(find.textContaining('Could not open or reload'), findsOneWidget);
+      }
+      expect(tester.takeException(), isNull);
+    });
+  }
   for (final failure in <Exception>[
     FirebaseException(plugin: 'cloud_firestore', code: 'permission-denied'),
     FirebaseException(plugin: 'cloud_firestore', code: 'unavailable'),
@@ -274,6 +420,7 @@ void main() {
     await tap(tester, 'Save feeding');
     expect(repo.calls, 0);
     expect(find.byType(AlertDialog), findsNothing);
+    expect(find.text('Enter at least 1 plant.'), findsOneWidget);
     await tester.ensureVisible(plants);
     await tester.enterText(plants, '300');
     await tester.pumpAndSettle();
@@ -288,6 +435,142 @@ void main() {
     expect(repo.saved!.parameters.plantCount, 300);
     expect(repo.saved!.utcOffsetMinutes, 330);
     expect(find.text('Fertilizer Schedule'), findsOneWidget);
+  });
+  testWidgets(
+      'permission-denied is actionable and preserves values without claiming success',
+      (tester) async {
+    final repo = _Repository()
+      ..saveError = FirebaseException(
+        plugin: 'cloud_firestore',
+        code: 'permission-denied',
+        message: 'private server detail',
+      );
+    addTearDown(repo.dispose);
+    await open(tester, repo);
+    await tap(tester, 'Edit feeding');
+    await tester.enterText(
+      find.widgetWithText(TextFormField, 'Plant count'),
+      '300',
+    );
+    await tester.pumpAndSettle();
+    await tap(tester, 'Save feeding');
+    await tap(tester, 'Confirm date and save');
+    expect(find.textContaining('permission-denied'), findsOneWidget);
+    expect(
+      find.textContaining('authorized project maintainer'),
+      findsOneWidget,
+    );
+    expect(find.textContaining('private server detail'), findsNothing);
+    expect(find.textContaining('Feeding saved.'), findsNothing);
+    expect(find.byType(LinearProgressIndicator), findsNothing);
+    expect(
+      tester
+          .widget<TextFormField>(
+            find.widgetWithText(TextFormField, 'Plant count'),
+          )
+          .controller!
+          .text,
+      '300',
+    );
+    repo.saveError = null;
+    await tap(tester, 'Retry save');
+    await tap(tester, 'Confirm date and save');
+    expect(repo.calls, 2);
+    expect(repo.saved!.parameters.plantCount, 300);
+  });
+  testWidgets(
+      'create selects another Designer crop, handles picker cancellation and reveals acknowledged entry',
+      (tester) async {
+    final repo = _Repository()
+      ..entries = []
+      ..crops = [
+        const FeedingCrop('crop-a', 'Tomatoes'),
+        const FeedingCrop(
+          'greenhouse-b:2026-11-05T10:00:00.000',
+          'XYZ — Tomato',
+          source: 'greenhousePlans',
+        ),
+      ];
+    addTearDown(repo.dispose);
+    await open(tester, repo);
+    await tester.tap(find.widgetWithText(ChoiceChip, 'Completed'));
+    await tester.pumpAndSettle();
+    await tap(tester, 'Add feeding');
+    await tester.tap(find.byType(DropdownButtonFormField<String>).last);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('XYZ — Tomato').last);
+    await tester.pumpAndSettle();
+    final labels = [
+      'Plant count',
+      'Water per plant (ml)',
+      'Concentration (g/L)',
+      'Tank capacity (L)',
+    ];
+    final values = ['10', '250', '2', '100'];
+    for (var i = 0; i < labels.length; i++) {
+      final field = find.widgetWithText(TextFormField, labels[i]);
+      await tester.ensureVisible(field);
+      await tester.enterText(field, values[i]);
+      await tester.pumpAndSettle();
+    }
+    await tester.drag(find.byType(ListView), const Offset(0, 2000));
+    await tester.pumpAndSettle();
+    await tap(tester, 'Choose date and time');
+    await tester.tap(
+      find.descendant(
+        of: find.byType(DatePickerDialog),
+        matching: find.text('Cancel'),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tap(tester, 'Save feeding');
+    expect(repo.calls, 0);
+    expect(find.text('Choose a scheduled date and time.'), findsOneWidget);
+    await tester.drag(find.byType(ListView), const Offset(0, 2000));
+    await tester.pumpAndSettle();
+    await tap(tester, 'Choose date and time');
+    await tester.tap(find.text('OK'));
+    await tester.pumpAndSettle();
+    await tester.tap(
+      find.descendant(
+        of: find.byType(TimePickerDialog),
+        matching: find.text('Cancel'),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tap(tester, 'Retry save');
+    expect(repo.calls, 0);
+    await tester.drag(find.byType(ListView), const Offset(0, 2000));
+    await tester.pumpAndSettle();
+    await tap(tester, 'Choose date and time');
+    await tester.tap(find.text('OK'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('OK'));
+    await tester.pumpAndSettle();
+    await tap(tester, 'Retry save');
+    repo.pending = Completer<void>();
+    await tap(tester, 'Confirm date and save');
+    expect(repo.calls, 1);
+    expect(repo.saved, isNull);
+    expect(find.textContaining('Feeding saved.'), findsNothing);
+    repo.pending!.complete();
+    await tester.pumpAndSettle();
+    expect(repo.saved!.cropSource, 'greenhousePlans');
+    expect(repo.saved!.cropId, repo.crops.last.id);
+    expect(repo.saved!.scheduledAt.isUtc, true);
+    expect(
+      tester
+          .widget<ChoiceChip>(find.widgetWithText(ChoiceChip, 'All'))
+          .selected,
+      true,
+    );
+    await tester.scrollUntilVisible(
+      find.byType(FeedingStatusLabel),
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
+    expect(find.byType(FeedingStatusLabel), findsOneWidget);
+    expect(find.textContaining('Feeding saved.'), findsOneWidget);
   });
   testWidgets(
       'delete identifies feeding, Cancel preserves it, failure retries and waits for server',

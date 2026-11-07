@@ -14,6 +14,7 @@ import 'package:smart_gebere/Home/expected_event.dart';
 import 'package:smart_gebere/settings/settings_page.dart';
 import 'package:smart_gebere/features/farm_profile/farm_profile_page.dart';
 import 'package:smart_gebere/features/farm_records/farm_records_page.dart';
+import 'package:smart_gebere/features/farmer/presentation/add_crop_page.dart';
 import 'package:smart_gebere/features/market_prices/market_prices_page.dart';
 import 'package:smart_gebere/features/weather_advisor/weather_advisor_page.dart';
 import 'package:smart_gebere/features/knowledge_base/knowledge_base_page.dart';
@@ -178,6 +179,23 @@ class _Home_ScreenState extends State<Home_Screen>
     } finally {
       if (mounted) setState(() => _isOpeningDestination = false);
     }
+  }
+
+  Future<void> _openManualCropEntry() async {
+    if (_isOpeningDestination || !mounted) return;
+    setState(() => _isOpeningDestination = true);
+    var cropAdded = false;
+    try {
+      cropAdded = await Navigator.of(context).push<bool>(
+            MaterialPageRoute<bool>(
+              builder: (_) => const AddCropPage(),
+            ),
+          ) ??
+          false;
+    } finally {
+      if (mounted) setState(() => _isOpeningDestination = false);
+    }
+    if (cropAdded && mounted) _retryDashboard();
   }
 
   Future<void> _fetchWeatherData() async {
@@ -416,9 +434,9 @@ class _Home_ScreenState extends State<Home_Screen>
                   subtitle: l10n.text('trackCropProgress'),
                   icon: Icons.checklist,
                   color: const Color(0xFF2196F3),
-                  child: const SizedBox(
+                  child: SizedBox(
                     height: 180,
-                    child: SlideableCreatedTasks(),
+                    child: SlideableCreatedTasks(key: ValueKey(_cropCount)),
                   ),
                 ),
                 const SizedBox(height: 16),
@@ -509,8 +527,9 @@ class _Home_ScreenState extends State<Home_Screen>
                 ),
               ),
               TextButton(
-                  onPressed: _retryDashboard,
-                  child: Text(AppLocalizations.of(context).text('tryAgain'))),
+                onPressed: _retryDashboard,
+                child: Text(AppLocalizations.of(context).text('tryAgain')),
+              ),
             ],
           ),
         ),
@@ -583,6 +602,12 @@ class _Home_ScreenState extends State<Home_Screen>
           icon: Icons.add_circle_outline,
           color: const Color(0xFF4CAF50),
           onTap: () => _openDestination(const AgriculturePage()),
+        ),
+        HomeQuickAction(
+          label: 'Add Crop',
+          icon: Icons.add_box_outlined,
+          color: const Color(0xFF00897B),
+          onTap: _openManualCropEntry,
         ),
         HomeQuickAction(
           label: 'Designer',
@@ -828,8 +853,10 @@ class _Home_ScreenState extends State<Home_Screen>
     return Scaffold(
       backgroundColor: const Color(0xFFF5F7FA),
       appBar: AppBar(
-        title: Text(l10n.text('myCrops'),
-            style: GoogleFonts.poppins(fontWeight: FontWeight.bold)),
+        title: Text(
+          l10n.text('myCrops'),
+          style: GoogleFonts.poppins(fontWeight: FontWeight.bold),
+        ),
         backgroundColor: const Color(0xFF2E7D32),
         foregroundColor: Colors.white,
         elevation: 0,
@@ -1098,7 +1125,7 @@ class _Home_ScreenState extends State<Home_Screen>
                 children: [
                   _buildProfileMenuItem(
                     icon: Icons.verified_user_outlined,
-                    title: user?.phoneNumber?.isNotEmpty == true
+                    title: user?.phoneNumber?.isNotEmpty ?? false
                         ? l10n.phoneVerified
                         : l10n.verifyPhone,
                     onTap: () => _openPhoneVerification(user),
@@ -1170,14 +1197,15 @@ class _Home_ScreenState extends State<Home_Screen>
       if (user.phoneNumber?.isNotEmpty ?? false) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-              content:
-                  Text(AppLocalizations.of(context).text('phoneVerified'))),
+            content: Text(AppLocalizations.of(context).text('phoneVerified')),
+          ),
         );
       } else if (phone == null || phone.isEmpty) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-              content:
-                  Text(AppLocalizations.of(context).text('addSriLankanPhone'))),
+            content:
+                Text(AppLocalizations.of(context).text('addSriLankanPhone')),
+          ),
         );
       } else {
         unawaited(_openDestination(VerifyOtpPage(phoneNumber: phone)));
@@ -1186,8 +1214,9 @@ class _Home_ScreenState extends State<Home_Screen>
       if (context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-              content:
-                  Text(AppLocalizations.of(context).text('profileLoadFailed'))),
+            content:
+                Text(AppLocalizations.of(context).text('profileLoadFailed')),
+          ),
         );
       }
     }
@@ -1355,14 +1384,15 @@ class _Home_ScreenState extends State<Home_Screen>
               ),
             ),
 
-            DecoratedBox(
-              decoration: const BoxDecoration(
-                color: Colors.white,
+            Material(
+              color: Colors.white,
+              shape: const RoundedRectangleBorder(
                 borderRadius: BorderRadius.only(
                   topLeft: Radius.circular(30),
                   topRight: Radius.circular(30),
                 ),
               ),
+              clipBehavior: Clip.antiAlias,
               child: Column(
                 children: [
                   const SizedBox(height: 20),

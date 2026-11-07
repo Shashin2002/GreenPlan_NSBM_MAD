@@ -100,30 +100,86 @@ class _FertilizerSchedulePageState extends State<FertilizerSchedulePage> {
 
   bool get _valid => mounted && _active && widget.repository.isCurrentOwner;
 
-  Future<void> _openDesigner() async {
-    if (!_valid || _opening) return;
-    _opening = true;
-    await Navigator.of(context).push<void>(
-      MaterialPageRoute(
-        builder: (_) => Scaffold(
-          appBar: AppBar(
-            title: const Text('Designer'),
-            leading: IconButton(
-              tooltip: 'Return to Schedule',
-              icon: const Icon(Icons.arrow_back),
-              onPressed: () => Navigator.of(context).pop(),
+  Future<void> _openDesigner({bool createNew = false}) async {
+    if (_opening) return;
+    if (!_valid) {
+      if (mounted) _planMessage('Sign in to create a crop plan.');
+      return;
+    }
+    setState(() => _opening = true);
+    try {
+      final result = await Navigator.of(context).push<String>(
+        MaterialPageRoute<String>(
+          builder: (routeContext) => Scaffold(
+            appBar: AppBar(
+              title: const Text('Designer'),
+              leading: IconButton(
+                tooltip: 'Return to Schedule',
+                icon: const Icon(Icons.arrow_back),
+                onPressed: () => Navigator.of(context).pop(),
+              ),
+            ),
+            body: GreenhouseDesignerModule(
+              ownerUid: widget.repository.ownerUid,
+              repository: widget.designerRepository,
+              openCreateFlow: createNew,
+              onPlanSaved: createNew
+                  ? (plan) => Navigator.of(routeContext).pop(plan.id)
+                  : null,
             ),
           ),
-          body: GreenhouseDesignerModule(
-            ownerUid: widget.repository.ownerUid,
-            repository: widget.designerRepository,
-          ),
         ),
-      ),
-    );
-    _opening = false;
-    if (_valid) setState(_reload);
+      );
+      if (!_valid) return;
+      if (!createNew) {
+        setState(_reload);
+        return;
+      }
+      if (result == null) return;
+      final crops = await widget.repository.loadCrops();
+      if (!_valid) return;
+      final crop = crops
+          .where(
+            (crop) =>
+                crop.source == 'greenhousePlans' &&
+                crop.id.startsWith('$result:'),
+          )
+          .firstOrNull;
+      setState(() {
+        // Keep the existing feeding StreamBuilder mounted during a plan-only refresh.
+        _crops = SynchronousFuture(crops);
+        if (crop != null) _cropId = crop.id;
+      });
+      if (crop != null) {
+        _planMessage('Crop plan saved and selected.');
+      } else {
+        final plans =
+            await (widget.designerRepository ?? GreenhousePlanRepository())
+                .loadPlans(widget.repository.ownerUid);
+        if (!_valid) return;
+        final plan = plans.plans.where((plan) => plan.id == result).firstOrNull;
+        _planMessage(
+          plan != null &&
+                  (plan.activeCrop == null || plan.activeCrop!.endedAt != null)
+              ? 'No cloud-saved active crops yet. Save a plan with an active crop in Designer, then return. Device-only plans must finish cloud sync first.'
+              : "Plan saved. Pull to refresh if it isn't listed yet",
+        );
+      }
+    } on Object {
+      if (_valid) {
+        _planMessage(
+          'Could not open or reload crop plans. Check your connection and retry.',
+        );
+      }
+    } finally {
+      if (mounted) setState(() => _opening = false);
+    }
   }
+
+  void _planMessage(String message) => ScaffoldMessenger.of(context)
+    ..hideCurrentSnackBar()
+    ..showSnackBar(SnackBar(content: Text(message)));
+
   String _cropLoadError(Object? error) {
     if (error is FormatException) {
       return 'Saved crop data could not be read. The plan format or ownership is invalid.';
@@ -424,6 +480,15 @@ class _FertilizerSchedulePageState extends State<FertilizerSchedulePage> {
                                         crossAxisAlignment:
                                             WrapCrossAlignment.center,
                                         children: [
+                                          FilledButton.icon(
+                                            onPressed: _opening
+                                                ? null
+                                                : () => _openDesigner(
+                                                      createNew: true,
+                                                    ),
+                                            icon: const Icon(Icons.add),
+                                            label: const Text('New Crop Plan'),
+                                          ),
                                           FilledButton.icon(
                                             onPressed: crops.isEmpty
                                                 ? null

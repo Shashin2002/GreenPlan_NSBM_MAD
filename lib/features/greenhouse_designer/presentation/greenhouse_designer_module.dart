@@ -26,6 +26,7 @@ class GreenhouseDesignerModule extends StatefulWidget {
     this.repository,
     this.initialPlanId,
     this.openCreateFlow = false,
+    this.onPlanSaved,
     super.key,
   }) : assert(initialPlanId == null || !openCreateFlow);
 
@@ -33,6 +34,9 @@ class GreenhouseDesignerModule extends StatefulWidget {
   final GreenhousePlanRepository? repository;
   final String? initialPlanId;
   final bool openCreateFlow;
+
+  /// Optional completion hook, called only after an acknowledged cloud save.
+  final ValueChanged<GreenhousePlan>? onPlanSaved;
 
   @override
   State<GreenhouseDesignerModule> createState() =>
@@ -103,9 +107,8 @@ class _GreenhouseDesignerModuleState extends State<GreenhouseDesignerModule> {
         _isLoading = false;
         _pendingSyncPlanIds = result.pendingSyncPlanIds;
         if (widget.initialPlanId case final planId?) {
-          final selected = result.plans
-              .where((plan) => plan.id == planId)
-              .firstOrNull;
+          final selected =
+              result.plans.where((plan) => plan.id == planId).firstOrNull;
           if (selected == null) {
             _loadError = 'This greenhouse is no longer available.';
           } else {
@@ -401,20 +404,27 @@ class _GreenhouseDesignerModuleState extends State<GreenhouseDesignerModule> {
   }
 
   Future<void> _savePlanAndReturn(GreenhousePlan plan) async {
-    await _savePlan(plan);
+    final cloudSaved = await _savePlan(plan);
     if (!mounted) return;
+    if (cloudSaved && widget.onPlanSaved != null) {
+      widget.onPlanSaved!(plan);
+      return;
+    }
     setState(() {
       _editingLocation = false;
       _view = _GreenhouseDesignerView.dashboard;
     });
   }
 
-  Future<void> _savePlan(GreenhousePlan plan) async {
+  Future<bool> _savePlan(GreenhousePlan plan) async {
     final ownerUid = widget.ownerUid;
-    if (ownerUid == null) return;
+    if (ownerUid == null || ownerUid.isEmpty) {
+      _showMessage('Sign in to save a crop plan.');
+      return false;
+    }
     try {
       final result = await _repository.savePlan(ownerUid, plan);
-      if (!mounted) return;
+      if (!mounted) return false;
       setState(() {
         _plans = [
           for (final item in _plans)
@@ -434,8 +444,9 @@ class _GreenhouseDesignerModuleState extends State<GreenhouseDesignerModule> {
           'Plan saved on this device; cloud sync failed (${result.errorCode ?? 'unknown'}).',
         );
       }
+      return result.cloudSynced;
     } on FirebaseException catch (error) {
-      if (!mounted) return;
+      if (!mounted) return false;
       setState(() {
         _syncStatus = 'Could not save this plan (${error.code}).';
         _pendingSyncPlanIds = {..._pendingSyncPlanIds, plan.id};
@@ -443,13 +454,14 @@ class _GreenhouseDesignerModuleState extends State<GreenhouseDesignerModule> {
       _showMessage('Could not save this plan (${error.code}).');
     } on Object catch (error) {
       debugPrint('[GreenhouseDesigner] save failed: ${error.runtimeType}');
-      if (!mounted) return;
+      if (!mounted) return false;
       setState(() {
         _syncStatus = 'Could not save this plan on this device.';
         _pendingSyncPlanIds = {..._pendingSyncPlanIds, plan.id};
       });
       _showMessage('Could not save this plan on this device.');
     }
+    return false;
   }
 
   Future<void> _addActivity(GreenhouseActivity activity) async {

@@ -24,19 +24,19 @@ class _OnboardingPageState extends State<OnboardingPage> {
     _OnboardingItem(
       titleKey: 'onboardingCropPlanning',
       descriptionKey: 'onboardingCropPlanningDesc',
-      icon: Icons.agriculture_rounded,
+      artwork: 'assets/auth/onboarding_greenhouse.png',
       accent: Color(0xFF00A52B),
     ),
     _OnboardingItem(
       titleKey: 'onboardingDiseaseDetection',
       descriptionKey: 'onboardingDiseaseDetectionDesc',
-      icon: Icons.document_scanner_outlined,
+      artwork: 'assets/auth/onboarding_disease_scan.png',
       accent: Color(0xFF087A8C),
     ),
     _OnboardingItem(
       titleKey: 'planGrowHarvest',
       descriptionKey: 'onboardingWorksOfflineDesc',
-      icon: Icons.inventory_2_outlined,
+      artwork: 'assets/auth/onboarding_harvest.png',
       accent: Color(0xFF198A42),
     ),
   ];
@@ -84,9 +84,19 @@ class _OnboardingPageState extends State<OnboardingPage> {
             children: [
               Align(
                 alignment: Alignment.centerRight,
-                child: TextButton(
-                  onPressed: _completing ? null : _complete,
-                  child: Text(l10n.text('skip')),
+                child: Padding(
+                  padding: const EdgeInsets.only(right: 12),
+                  child: TextButton(
+                    onPressed: _completing ? null : _complete,
+                    style: TextButton.styleFrom(
+                      foregroundColor: const Color(0xFF006D17),
+                      textStyle: GoogleFonts.poppins(
+                        fontSize: 17,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                    child: Text(l10n.text('skip')),
+                  ),
                 ),
               ),
               Expanded(
@@ -152,18 +162,13 @@ class _OnboardingContent extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => LayoutBuilder(
-        builder: (context, constraints) => SingleChildScrollView(
-          padding: const EdgeInsets.symmetric(horizontal: 28),
-          child: ConstrainedBox(
-            constraints: BoxConstraints(minHeight: constraints.maxHeight),
+        builder: (context, constraints) {
+          final planningPage = item.titleKey == 'onboardingCropPlanning';
+          final copy = Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 28),
             child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Center(
-                  child: _FarmIllustration(icon: item.icon, color: item.accent),
-                ),
-                const SizedBox(height: 42),
                 Text(
                   title,
                   style: GoogleFonts.poppins(
@@ -184,61 +189,124 @@ class _OnboardingContent extends StatelessWidget {
                 ),
               ],
             ),
-          ),
-        ),
+          );
+          final illustration = _FarmIllustration(
+            artwork: item.artwork,
+            accent: item.accent,
+            page: item.titleKey,
+            height: constraints.maxHeight * .52,
+          );
+          final items = planningPage
+              ? [copy, const SizedBox(height: 24), illustration]
+              : [illustration, const SizedBox(height: 30), copy];
+
+          return SingleChildScrollView(
+            child: ConstrainedBox(
+              constraints: BoxConstraints(minHeight: constraints.maxHeight),
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: items,
+              ),
+            ),
+          );
+        },
       );
 }
 
 class _FarmIllustration extends StatelessWidget {
-  const _FarmIllustration({required this.icon, required this.color});
-  final IconData icon;
-  final Color color;
+  const _FarmIllustration({
+    required this.artwork,
+    required this.accent,
+    required this.page,
+    required this.height,
+  });
+  final String artwork;
+  final Color accent;
+  final String page;
+  final double height;
+
+  @override
+  Widget build(BuildContext context) => SizedBox(
+        height: height,
+        width: double.infinity,
+        child: Stack(
+          fit: StackFit.expand,
+          children: [
+            Image.asset(artwork, fit: BoxFit.cover),
+            if (page == 'onboardingDiseaseDetection')
+              const Positioned(
+                right: 12,
+                top: 85,
+                child: _ScanStatusCard(),
+              ),
+            if (page == 'planGrowHarvest')
+              const Positioned(right: 14, top: 16, child: _YieldCard()),
+          ],
+        ),
+      );
+}
+
+class _ScanStatusCard extends StatelessWidget {
+  const _ScanStatusCard();
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
+      decoration: BoxDecoration(
+        color: Colors.white.withValues(alpha: .94),
+        borderRadius: BorderRadius.circular(16),
+        boxShadow: const [BoxShadow(color: Color(0x22000000), blurRadius: 10)],
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(mainAxisSize: MainAxisSize.min, children: [
+            const Icon(Icons.error_rounded, color: Color(0xFFD92D20), size: 17),
+            const SizedBox(width: 5),
+            Text(l10n.text('diseaseDetected'),
+                style:
+                    const TextStyle(fontSize: 11, fontWeight: FontWeight.w700)),
+          ]),
+          SizedBox(height: 6),
+          Row(mainAxisSize: MainAxisSize.min, children: [
+            const Icon(Icons.check_circle_rounded,
+                color: Color(0xFF00A52B), size: 17),
+            const SizedBox(width: 5),
+            Text(l10n.text('suggestedCare'),
+                style:
+                    const TextStyle(fontSize: 11, fontWeight: FontWeight.w700)),
+          ]),
+        ],
+      ),
+    );
+  }
+}
+
+class _YieldCard extends StatelessWidget {
+  const _YieldCard();
 
   @override
   Widget build(BuildContext context) => Container(
-        height: 230,
-        width: 300,
+        padding: const EdgeInsets.fromLTRB(12, 10, 12, 8),
         decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(34),
-          gradient: const LinearGradient(
-            begin: Alignment.topCenter,
-            end: Alignment.bottomCenter,
-            colors: [Color(0xFFBCEBFF), Color(0xFFEEFFF2)],
-          ),
+          color: Colors.white.withValues(alpha: .94),
+          borderRadius: BorderRadius.circular(18),
         ),
-        child: Stack(
-          alignment: Alignment.center,
-          children: [
-            const Positioned(
-              bottom: 0,
-              left: 0,
-              right: 0,
-              child: DecoratedBox(
-                decoration: BoxDecoration(
-                  color: Color(0xFF70C878),
-                  borderRadius:
-                      BorderRadius.vertical(top: Radius.elliptical(220, 55)),
-                ),
-                child: SizedBox(height: 88),
-              ),
-            ),
-            Container(
-              height: 120,
-              width: 178,
-              decoration: BoxDecoration(
-                color: Colors.white.withValues(alpha: .88),
-                borderRadius: BorderRadius.circular(68),
-                border: Border.all(color: color, width: 5),
-              ),
-            ),
-            Icon(icon, size: 74, color: color),
-            const Positioned(
-              right: 25,
-              top: 26,
-              child: Icon(Icons.wb_sunny_rounded, color: Color(0xFFFFC83D)),
-            ),
-          ],
-        ),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Text(AppLocalizations.of(context).text('higherYield'),
+              style:
+                  const TextStyle(fontSize: 12, fontWeight: FontWeight.w700)),
+          const Text('+24%',
+              style: TextStyle(
+                  color: Color(0xFF008A18),
+                  fontSize: 24,
+                  fontWeight: FontWeight.w800)),
+          const Icon(Icons.trending_up_rounded,
+              color: Color(0xFF00A52B), size: 25),
+        ]),
       );
 }
 
@@ -246,11 +314,11 @@ class _OnboardingItem {
   const _OnboardingItem({
     required this.titleKey,
     required this.descriptionKey,
-    required this.icon,
+    required this.artwork,
     required this.accent,
   });
   final String titleKey;
   final String descriptionKey;
-  final IconData icon;
+  final String artwork;
   final Color accent;
 }

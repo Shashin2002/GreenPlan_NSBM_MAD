@@ -1,7 +1,7 @@
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:smart_gebere/auth/login/login.dart';
+import 'package:smart_gebere/auth/signup/account_created_page.dart';
 import 'package:smart_gebere/auth/phone_verification/verify_otp_page.dart';
 import 'package:smart_gebere/auth/signup/registration_readiness.dart';
 import 'package:smart_gebere/features/chamoth/presentation/widgets/green_plan_auth_scaffold.dart';
@@ -133,12 +133,12 @@ class _SignupVerificationPageState extends State<SignupVerificationPage> {
   Future<void> _finish() async {
     if (_finished) return;
     _finished = true;
-    // The Firebase provider is the authority. No Firestore flag is written.
-    await _gateway.signOut();
-    registrationReadiness.cancel();
+    // The Firebase provider is the authority. Reaching this point means an
+    // existing email or OTP verification callback has completed.
+    registrationReadiness.complete();
     if (mounted) {
       Navigator.of(context).pushAndRemoveUntil(
-        MaterialPageRoute<void>(builder: (_) => const LoginPage()),
+        MaterialPageRoute<void>(builder: (_) => const AccountCreatedPage()),
         (route) => route.isFirst,
       );
     }

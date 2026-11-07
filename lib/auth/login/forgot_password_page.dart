@@ -3,7 +3,8 @@ import 'dart:async';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:smart_gebere/features/chamoth/presentation/widgets/green_plan_logo.dart';
+import 'package:smart_gebere/features/chamoth/presentation/widgets/green_plan_auth_scaffold.dart';
+import 'package:smart_gebere/features/chamoth/presentation/widgets/green_plan_auth_ui.dart';
 import 'package:smart_gebere/l10n/app_localizations.dart';
 
 class ForgotPasswordPage extends StatefulWidget {
@@ -99,158 +100,138 @@ class _ForgotPasswordPageState extends State<ForgotPasswordPage> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final colorScheme = Theme.of(context).colorScheme;
-    return Scaffold(
-      backgroundColor: const Color(0xFFF1F8F2),
-      appBar: AppBar(
-        backgroundColor: Colors.transparent,
-        elevation: 0,
-        leading: IconButton(
-          tooltip: l10n.text('backToLogin'),
-          color: const Color(0xFF14532D),
-          icon: const Icon(Icons.arrow_back),
-          onPressed: () => Navigator.of(context).maybePop(),
-        ),
-      ),
-      body: Center(
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.all(24),
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 460),
-            child: Card(
-              color: Colors.white,
-              surfaceTintColor: Colors.white,
-              elevation: 4,
-              shadowColor: const Color(0xFF14532D).withValues(alpha: .12),
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(24),
+    return GreenPlanAuthScaffold(
+      showBottomArtwork: true,
+      child: Form(
+        key: _formKey,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Align(
+              alignment: Alignment.centerLeft,
+              child: AuthBackButton(
+                key: const Key('forgot-password-back'),
+                onPressed: () => Navigator.of(context).maybePop(),
               ),
-              child: Padding(
-                padding: const EdgeInsets.all(28),
-                child: Form(
-                  key: _formKey,
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          const GreenPlanLogo(size: 40),
-                          const SizedBox(width: 10),
-                          Text(
-                            'GreenPlan',
-                            style: GoogleFonts.poppins(
-                              fontSize: 20,
-                              fontWeight: FontWeight.w700,
-                              color: const Color(0xFF14532D),
-                            ),
-                          ),
-                        ],
-                      ),
-                      const SizedBox(height: 20),
-                      Semantics(
-                        label: l10n.text('passwordRecoveryIcon'),
-                        child: Container(
-                          width: 56,
-                          height: 56,
-                          alignment: Alignment.center,
-                          decoration: BoxDecoration(
-                            color: const Color(0xFFDDF3E1),
-                            borderRadius: BorderRadius.circular(18),
-                          ),
-                          child: const Icon(
-                            Icons.lock_reset_rounded,
-                            color: Color(0xFF166534),
-                            size: 30,
-                          ),
-                        ),
-                      ),
-                      const SizedBox(height: 20),
-                      Text(
-                        l10n.text('forgotPasswordHeading'),
-                        style: GoogleFonts.poppins(
-                          fontSize: 24,
-                          fontWeight: FontWeight.w700,
-                          color: const Color(0xFF14532D),
-                        ),
-                      ),
-                      const SizedBox(height: 8),
-                      Text(
-                        l10n.text('forgotPasswordDescription'),
-                        style: GoogleFonts.poppins(
-                          color: const Color(0xFF526359),
-                          height: 1.45,
-                        ),
-                      ),
-                      const SizedBox(height: 24),
-                      TextFormField(
-                        controller: _email,
-                        validator: _validate,
-                        enabled: !_sending,
-                        keyboardType: TextInputType.emailAddress,
-                        textInputAction: TextInputAction.send,
-                        autofillHints: const [AutofillHints.email],
-                        autocorrect: false,
-                        decoration: InputDecoration(
-                          labelText: l10n.text('emailAddress'),
-                          hintText: 'name@example.com',
-                          prefixIcon: const Icon(Icons.email_outlined),
-                          filled: true,
-                          fillColor: Colors.white,
-                          border: OutlineInputBorder(
-                            borderRadius: BorderRadius.circular(14),
-                          ),
-                        ),
-                        onFieldSubmitted: (_) => _send(),
-                      ),
-                      if (_error != null) ...[
-                        const SizedBox(height: 12),
-                        Text(
-                          _error!,
-                          style: TextStyle(color: colorScheme.error),
-                          semanticsLabel: _error,
-                        ),
-                      ],
-                      const SizedBox(height: 20),
-                      FilledButton(
-                        onPressed: _sending ? null : _send,
-                        style: FilledButton.styleFrom(
-                          backgroundColor: const Color(0xFF166534),
-                          foregroundColor: Colors.white,
-                          minimumSize: const Size.fromHeight(50),
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(14),
-                          ),
-                        ),
-                        child: _sending
-                            ? Row(
-                                mainAxisAlignment: MainAxisAlignment.center,
-                                children: [
-                                  const SizedBox(
-                                    width: 20,
-                                    height: 20,
-                                    child: CircularProgressIndicator(
-                                      strokeWidth: 2,
-                                      color: Colors.white,
-                                    ),
-                                  ),
-                                  const SizedBox(width: 12),
-                                  Text(l10n.text('sending')),
-                                ],
-                              )
-                            : Text(l10n.text('sendResetLink')),
-                      ),
-                      TextButton(
-                        onPressed: _sending
-                            ? null
-                            : () => Navigator.of(context).maybePop(),
-                        child: Text(l10n.text('backToLogin')),
-                      ),
-                    ],
+            ),
+            const SizedBox(height: 10),
+            const Center(child: GreenPlanBrandRow()),
+            const SizedBox(height: 28),
+            Text(
+              l10n.text('forgotPasswordHeading'),
+              textAlign: TextAlign.center,
+              style: GoogleFonts.poppins(
+                fontSize: 28,
+                height: 1.2,
+                fontWeight: FontWeight.w800,
+                color: const Color(0xFF111A14),
+              ),
+            ),
+            const SizedBox(height: 16),
+            Text(
+              l10n.text('forgotPasswordDescription'),
+              textAlign: TextAlign.center,
+              style: GoogleFonts.poppins(
+                color: const Color(0xFF35473B),
+                fontSize: 16,
+                height: 1.5,
+              ),
+            ),
+            const SizedBox(height: 32),
+            TextFormField(
+              controller: _email,
+              validator: _validate,
+              enabled: !_sending,
+              keyboardType: TextInputType.emailAddress,
+              textInputAction: TextInputAction.send,
+              autofillHints: const [AutofillHints.email],
+              autocorrect: false,
+              decoration: InputDecoration(
+                hintText: l10n.text('emailAddress'),
+                hintStyle: GoogleFonts.poppins(
+                  color: const Color(0xFF66776B),
+                  fontSize: 15,
+                ),
+                prefixIcon: const Icon(
+                  Icons.email_outlined,
+                  color: Color(0xFF171D19),
+                ),
+                filled: true,
+                fillColor: Colors.white,
+                border: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(20),
+                  borderSide: BorderSide.none,
+                ),
+                enabledBorder: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(20),
+                  borderSide: const BorderSide(color: Color(0xFFE7EFE9)),
+                ),
+                focusedBorder: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(20),
+                  borderSide:
+                      const BorderSide(color: Color(0xFF22A93A), width: 1.5),
+                ),
+                contentPadding:
+                    const EdgeInsets.symmetric(horizontal: 18, vertical: 18),
+              ),
+              onFieldSubmitted: (_) => _send(),
+            ),
+            if (_error != null) ...[
+              const SizedBox(height: 12),
+              Text(
+                _error!,
+                style: TextStyle(color: colorScheme.error),
+                semanticsLabel: _error,
+              ),
+            ],
+            const SizedBox(height: 30),
+            SizedBox(
+              height: 56,
+              child: DecoratedBox(
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(32),
+                  gradient: const LinearGradient(
+                    begin: Alignment.topCenter,
+                    end: Alignment.bottomCenter,
+                    colors: [Color(0xFF13D900), Color(0xFF006D17)],
                   ),
+                ),
+                child: ElevatedButton(
+                  onPressed: _sending ? null : _send,
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: Colors.transparent,
+                    disabledBackgroundColor: Colors.transparent,
+                    shadowColor: Colors.transparent,
+                    foregroundColor: Colors.white,
+                    shape: const StadiumBorder(),
+                  ),
+                  child: _sending
+                      ? Row(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            const SizedBox(
+                              width: 20,
+                              height: 20,
+                              child: CircularProgressIndicator(
+                                strokeWidth: 2,
+                                color: Colors.white,
+                              ),
+                            ),
+                            const SizedBox(width: 12),
+                            Text(l10n.text('sending')),
+                          ],
+                        )
+                      : Text(
+                          l10n.text('sendResetLink'),
+                          style: GoogleFonts.poppins(
+                            fontWeight: FontWeight.w700,
+                            fontSize: 16,
+                          ),
+                        ),
                 ),
               ),
             ),
-          ),
+          ],
         ),
       ),
     );
@@ -369,119 +350,141 @@ class _CheckYourEmailPageState extends State<CheckYourEmailPage> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    return Scaffold(
-      backgroundColor: const Color(0xFFF1F8F2),
-      body: Center(
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.all(24),
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 460),
-            child: Card(
-              color: Colors.white,
-              surfaceTintColor: Colors.white,
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(24),
-              ),
-              child: Padding(
-                padding: const EdgeInsets.all(28),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        const GreenPlanLogo(size: 40),
-                        const SizedBox(width: 10),
-                        Text(
-                          'GreenPlan',
-                          style: GoogleFonts.poppins(
-                            fontSize: 20,
-                            fontWeight: FontWeight.w700,
-                            color: const Color(0xFF14532D),
-                          ),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 20),
-                    const Icon(
-                      Icons.mark_email_read_outlined,
-                      color: Color(0xFF166534),
-                      size: 54,
-                    ),
-                    const SizedBox(height: 18),
-                    Text(
-                      l10n.text('checkYourEmail'),
-                      textAlign: TextAlign.center,
-                      style: GoogleFonts.poppins(
-                        fontSize: 24,
-                        fontWeight: FontWeight.w700,
-                        color: const Color(0xFF14532D),
-                      ),
-                    ),
-                    const SizedBox(height: 10),
-                    Text(
-                      l10n.text('resetEmailPrivacyMessage'),
-                      textAlign: TextAlign.center,
-                    ),
-                    const SizedBox(height: 8),
-                    Text(
-                      _maskedEmail(widget.email),
-                      textAlign: TextAlign.center,
-                      style: const TextStyle(fontWeight: FontWeight.w600),
-                    ),
-                    const SizedBox(height: 20),
-                    if (_error != null || _notice != null)
-                      Padding(
-                        padding: const EdgeInsets.only(bottom: 12),
-                        child: Text(
-                          _error ?? _notice!,
-                          textAlign: TextAlign.center,
-                          style: TextStyle(
-                            color: _error == null
-                                ? const Color(0xFF166534)
-                                : Theme.of(context).colorScheme.error,
-                          ),
-                        ),
-                      ),
-                    OutlinedButton(
-                      onPressed:
-                          _sending || _cooldownSeconds > 0 ? null : _resend,
-                      child: _sending
-                          ? Row(
-                              mainAxisAlignment: MainAxisAlignment.center,
-                              children: [
-                                const SizedBox(
-                                  width: 18,
-                                  height: 18,
-                                  child: CircularProgressIndicator(
-                                    strokeWidth: 2,
-                                  ),
-                                ),
-                                const SizedBox(width: 10),
-                                Text(l10n.text('sending')),
-                              ],
-                            )
-                          : Text(
-                              _cooldownSeconds > 0
-                                  ? l10n.text('resendAvailableIn').replaceAll(
-                                        '{seconds}',
-                                        '$_cooldownSeconds',
-                                      )
-                                  : l10n.text('resendResetLink'),
-                            ),
-                    ),
-                    TextButton(
-                      onPressed: _backToLogin,
-                      child: Text(l10n.text('backToLogin')),
-                    ),
-                  ],
+    return GreenPlanAuthScaffold(
+      showBottomArtwork: true,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Align(
+            alignment: Alignment.centerLeft,
+            child: AuthBackButton(onPressed: _backToLogin),
+          ),
+          const SizedBox(height: 26),
+          const Center(child: _ResetEmailIllustration()),
+          const SizedBox(height: 28),
+          Text(
+            l10n.text('resetLinkSent'),
+            textAlign: TextAlign.center,
+            style: GoogleFonts.poppins(
+              fontSize: 27,
+              fontWeight: FontWeight.w800,
+              color: const Color(0xFF111A14),
+            ),
+          ),
+          const SizedBox(height: 18),
+          Text(
+            l10n.text('resetEmailPrivacyMessage'),
+            textAlign: TextAlign.center,
+            style: GoogleFonts.poppins(
+              color: const Color(0xFF35473B),
+              fontSize: 16,
+              height: 1.5,
+            ),
+          ),
+          const SizedBox(height: 8),
+          Text(
+            _maskedEmail(widget.email),
+            textAlign: TextAlign.center,
+            style: GoogleFonts.poppins(
+              color: const Color(0xFF35473B),
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+          const SizedBox(height: 20),
+          if (_error != null || _notice != null)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 12),
+              child: Text(
+                _error ?? _notice!,
+                textAlign: TextAlign.center,
+                style: TextStyle(
+                  color: _error == null
+                      ? const Color(0xFF166534)
+                      : Theme.of(context).colorScheme.error,
                 ),
               ),
             ),
+          AuthGradientButton(
+            label: l10n.text('backToLogin'),
+            onPressed: _backToLogin,
           ),
-        ),
+          const SizedBox(height: 8),
+          TextButton(
+            onPressed: _sending || _cooldownSeconds > 0 ? null : _resend,
+            child: _sending
+                ? Row(
+                    mainAxisSize: MainAxisSize.min,
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      const SizedBox(
+                        width: 18,
+                        height: 18,
+                        child: CircularProgressIndicator(strokeWidth: 2),
+                      ),
+                      const SizedBox(width: 10),
+                      Text(l10n.text('sending')),
+                    ],
+                  )
+                : Text(
+                    _cooldownSeconds > 0
+                        ? l10n.text('resendAvailableIn').replaceAll(
+                              '{seconds}',
+                              '$_cooldownSeconds',
+                            )
+                        : l10n.text('resendResetLink'),
+                  ),
+          ),
+        ],
       ),
     );
   }
+}
+
+class _ResetEmailIllustration extends StatelessWidget {
+  const _ResetEmailIllustration();
+
+  @override
+  Widget build(BuildContext context) => SizedBox(
+        width: 160,
+        height: 160,
+        child: Stack(
+          alignment: Alignment.center,
+          children: [
+            Container(
+              width: 142,
+              height: 142,
+              decoration: BoxDecoration(
+                color: const Color(0xFFBDF4B6),
+                borderRadius: BorderRadius.circular(38),
+              ),
+            ),
+            const Icon(
+              Icons.mail_rounded,
+              color: Colors.white,
+              size: 86,
+              shadows: [Shadow(color: Color(0x22003D19), blurRadius: 12)],
+            ),
+            Positioned(
+              right: 3,
+              top: 2,
+              child: Container(
+                width: 58,
+                height: 58,
+                decoration: const BoxDecoration(
+                  color: Color(0xFF008A18),
+                  shape: BoxShape.circle,
+                  boxShadow: [
+                    BoxShadow(color: Color(0x33008A18), blurRadius: 12),
+                  ],
+                ),
+                child: const Icon(
+                  Icons.check_rounded,
+                  size: 36,
+                  color: Colors.white,
+                ),
+              ),
+            ),
+          ],
+        ),
+      );
 }

@@ -38,13 +38,13 @@ void main() {
         'selectCountry',
         'phoneNumber',
         'emailAddress',
-        'passwordHint',
         'confirmPasswordLabel',
-        'continue',
+        'signUp',
         'optionalFarmingUpdates',
       ]) {
         expect(find.text(l10n.text(key)), findsOneWidget, reason: key);
       }
+      expect(find.byType(TextFormField), findsNWidgets(5));
       expect(find.text('????'), findsNothing);
       expect(tester.takeException(), isNull);
     });

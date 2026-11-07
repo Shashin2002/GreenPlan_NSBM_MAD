@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:smart_gebere/auth/phone_verification/phone_verification.dart';
 import 'package:smart_gebere/auth/phone_verification/verify_otp_page.dart';
+import 'package:smart_gebere/l10n/app_localizations.dart';
 
 class FakePhoneGateway implements PhoneVerificationGateway {
   int starts = 0;
@@ -39,6 +41,13 @@ void main() {
     var verified = false;
     await tester.pumpWidget(
       MaterialApp(
+        localizationsDelegates: const [
+          GlobalMaterialLocalizations.delegate,
+          GlobalWidgetsLocalizations.delegate,
+          GlobalCupertinoLocalizations.delegate,
+          AppLocalizations.delegate,
+        ],
+        supportedLocales: AppLocalizations.supportedLocales,
         home: VerifyOtpPage(
           phoneNumber: '0771234567',
           gateway: gateway,
@@ -68,6 +77,13 @@ void main() {
       );
     await tester.pumpWidget(
       MaterialApp(
+        localizationsDelegates: const [
+          GlobalMaterialLocalizations.delegate,
+          GlobalWidgetsLocalizations.delegate,
+          GlobalCupertinoLocalizations.delegate,
+          AppLocalizations.delegate,
+        ],
+        supportedLocales: AppLocalizations.supportedLocales,
         home: VerifyOtpPage(phoneNumber: '0771234567', gateway: gateway),
       ),
     );
@@ -90,6 +106,13 @@ void main() {
       );
     await tester.pumpWidget(
       MaterialApp(
+        localizationsDelegates: const [
+          GlobalMaterialLocalizations.delegate,
+          GlobalWidgetsLocalizations.delegate,
+          GlobalCupertinoLocalizations.delegate,
+          AppLocalizations.delegate,
+        ],
+        supportedLocales: AppLocalizations.supportedLocales,
         home: VerifyOtpPage(phoneNumber: '0771234567', gateway: gateway),
       ),
     );

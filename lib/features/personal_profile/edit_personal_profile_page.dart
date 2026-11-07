@@ -1,3 +1,4 @@
+import 'package:smart_gebere/l10n/app_localizations.dart';
 import 'dart:async';
 import 'dart:typed_data';
 
@@ -374,7 +375,11 @@ class _EditPersonalProfilePageState extends State<EditPersonalProfilePage> {
                           children: [
                             _buildTextField(
                               controller: _first,
-                              label: 'First name',
+                              label: _localized(
+                                context,
+                                'firstNameLabel',
+                                'First name',
+                              ),
                               hint: 'Enter your first name',
                               icon: Icons.person_outline,
                               textCapitalization: TextCapitalization.words,
@@ -386,7 +391,11 @@ class _EditPersonalProfilePageState extends State<EditPersonalProfilePage> {
                             const SizedBox(height: 18),
                             _buildTextField(
                               controller: _last,
-                              label: 'Last name',
+                              label: _localized(
+                                context,
+                                'lastNameLabel',
+                                'Last name',
+                              ),
                               hint: 'Enter your last name',
                               icon: Icons.person_outline,
                               textCapitalization: TextCapitalization.words,
@@ -467,7 +476,11 @@ class _EditPersonalProfilePageState extends State<EditPersonalProfilePage> {
                                   ),
                                 )
                               : Text(
-                                  'Save Changes',
+                                  _localized(
+                                    context,
+                                    'saveChanges',
+                                    'Save Changes',
+                                  ),
                                   style: GoogleFonts.poppins(
                                     fontSize: 16,
                                     fontWeight: FontWeight.w600,
@@ -484,41 +497,49 @@ class _EditPersonalProfilePageState extends State<EditPersonalProfilePage> {
         ),
       );
 
-  Widget _buildHeader(BuildContext context) => Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Material(
-            color: Colors.white,
-            shape: const CircleBorder(),
-            child: IconButton(
-              tooltip: 'Back',
-              onPressed: () => Navigator.maybePop(context),
-              icon: const Icon(
-                Icons.arrow_back_rounded,
-                color: Color(0xFF1F5D3B),
-              ),
+  String _localized(BuildContext context, String key, String fallback) {
+    return Localizations.of<AppLocalizations>(context, AppLocalizations)
+            ?.text(key) ??
+        fallback;
+  }
+
+  Widget _buildHeader(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Material(
+          color: Colors.white,
+          shape: const CircleBorder(),
+          child: IconButton(
+            tooltip: 'Back',
+            onPressed: () => Navigator.maybePop(context),
+            icon: const Icon(
+              Icons.arrow_back_rounded,
+              color: Color(0xFF1F5D3B),
             ),
           ),
-          const SizedBox(height: 18),
-          Text(
-            'Edit Profile',
-            style: GoogleFonts.poppins(
-              color: const Color(0xFF17452D),
-              fontSize: 27,
-              fontWeight: FontWeight.w700,
-            ),
+        ),
+        const SizedBox(height: 18),
+        Text(
+          _localized(context, 'editProfile', 'Edit Profile'),
+          style: GoogleFonts.poppins(
+            color: const Color(0xFF17452D),
+            fontSize: 27,
+            fontWeight: FontWeight.w700,
           ),
-          const SizedBox(height: 6),
-          Text(
-            'Manage your personal information and profile photo.',
-            style: GoogleFonts.poppins(
-              color: const Color(0xFF66776B),
-              fontSize: 14,
-              height: 1.45,
-            ),
+        ),
+        const SizedBox(height: 6),
+        Text(
+          'Manage your personal information and profile photo.',
+          style: GoogleFonts.poppins(
+            color: const Color(0xFF66776B),
+            fontSize: 14,
+            height: 1.45,
           ),
-        ],
-      );
+        ),
+      ],
+    );
+  }
 
   Widget _buildCountryField() => FormField<Country>(
         key: _countryFieldKey,

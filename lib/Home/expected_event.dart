@@ -2,6 +2,7 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:smart_gebere/Home/home_dashboard_repository.dart';
+import 'package:smart_gebere/l10n/app_localizations.dart';
 
 class SlideableExpectedEvents extends StatefulWidget {
   const SlideableExpectedEvents({
@@ -149,7 +150,7 @@ class _SlideableExpectedEventsState extends State<SlideableExpectedEvents> {
           ),
           const SizedBox(height: 12),
           Text(
-            'No upcoming events',
+            AppLocalizations.of(context).text('noUpcomingEvents'),
             style: GoogleFonts.poppins(
               fontSize: 14,
               color: Colors.grey[600],
@@ -240,10 +241,10 @@ class _SlideableExpectedEventsState extends State<SlideableExpectedEvents> {
                               ),
                               child: Text(
                                 isOngoing
-                                    ? '🔥 Ongoing'
+                                    ? AppLocalizations.of(context).inProgress
                                     : daysLeft > 0
-                                        ? '📅 In $daysLeft days'
-                                        : '✅ Completed',
+                                        ? '📅 ${AppLocalizations.of(context).text('daysUntil').replaceAll('{n}', '$daysLeft')}'
+                                        : '? ${AppLocalizations.of(context).completed}',
                                 style: GoogleFonts.poppins(
                                   fontSize: 11,
                                   color: Colors.white,
@@ -284,7 +285,7 @@ class _SlideableExpectedEventsState extends State<SlideableExpectedEvents> {
                                   ),
                                 ),
                                 Text(
-                                  'done',
+                                  AppLocalizations.of(context).text('done'),
                                   style: GoogleFonts.poppins(
                                     fontSize: 8,
                                     color: Colors.white70,
@@ -326,7 +327,8 @@ class _SlideableExpectedEventsState extends State<SlideableExpectedEvents> {
                         const SizedBox(width: 8),
                         Expanded(
                           child: Text(
-                            'Tap to manage tasks',
+                            AppLocalizations.of(context)
+                                .text('tapToManageTasks'),
                             style: GoogleFonts.poppins(
                               fontSize: 13,
                               fontWeight: FontWeight.w600,
@@ -683,7 +685,7 @@ class _SlideableExpectedEventsState extends State<SlideableExpectedEvents> {
                             ),
                           ),
                           child: Text(
-                            'Complete All',
+                            AppLocalizations.of(context).text('completeAll'),
                             style: GoogleFonts.poppins(
                               color: gradient[0],
                               fontWeight: FontWeight.w600,
@@ -703,7 +705,7 @@ class _SlideableExpectedEventsState extends State<SlideableExpectedEvents> {
                             ),
                           ),
                           child: Text(
-                            'Done',
+                            AppLocalizations.of(context).text('done'),
                             style: GoogleFonts.poppins(
                               color: Colors.white,
                               fontWeight: FontWeight.w600,

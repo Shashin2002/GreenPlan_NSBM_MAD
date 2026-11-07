@@ -47,6 +47,39 @@ Widget _host(Widget child) => MaterialApp(
     );
 
 void main() {
+  testWidgets('Expected Events uses the stable ongoing key with localized text',
+      (tester) async {
+    final source = _DashboardSource()
+      ..eventLoader = (_) async => [
+            {
+              'name': 'Tomato',
+              'stage': 'Growing',
+              'isOngoing': true,
+              'daysLeft': 3,
+              'tasks': <String>[],
+              'completedTasks': <int>{},
+            },
+          ];
+    await tester.pumpWidget(
+      MaterialApp(
+        localizationsDelegates: const [AppLocalizations.delegate],
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: Scaffold(
+          body: SizedBox(
+            height: 340,
+            child:
+                SlideableExpectedEvents(userId: 'user-a', dataSource: source),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(
+      find.text(AppLocalizations(const Locale('en')).inProgress),
+      findsOneWidget,
+    );
+    expect(tester.takeException(), isNull);
+  });
   testWidgets('Created Tasks reports loading errors and retries',
       (tester) async {
     final source = _DashboardSource();

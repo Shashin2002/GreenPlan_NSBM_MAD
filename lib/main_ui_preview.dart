@@ -2,11 +2,14 @@ import 'dart:convert';
 import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:smart_gebere/auth/signup/registration_service.dart';
 import 'package:smart_gebere/auth/signup/sign_up.dart';
 import 'package:smart_gebere/features/personal_profile/edit_personal_profile_page.dart';
 import 'package:smart_gebere/features/personal_profile/personal_profile.dart';
 import 'package:smart_gebere/features/personal_profile/profile_photo.dart';
+import 'package:smart_gebere/l10n/app_localizations.dart';
+import 'package:smart_gebere/l10n/fallback_localizations.dart';
 
 /// Local-only UI preview. It intentionally does not initialize Firebase.
 void main() => runApp(const GreenPlanUiPreviewApp());
@@ -17,6 +20,16 @@ class GreenPlanUiPreviewApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) => MaterialApp(
         title: 'GreenPlan UI Preview',
+        supportedLocales: AppLocalizations.supportedLocales,
+        localizationsDelegates: const [
+          AppLocalizations.delegate,
+          GlobalMaterialLocalizations.delegate,
+          GlobalWidgetsLocalizations.delegate,
+          GlobalCupertinoLocalizations.delegate,
+          FallbackMaterialLocalizationsDelegate(),
+          FallbackWidgetsLocalizationsDelegate(),
+          FallbackCupertinoLocalizationsDelegate(),
+        ],
         theme: ThemeData(colorSchemeSeed: const Color(0xFF2E7D32)),
         home: const _PreviewHome(),
       );

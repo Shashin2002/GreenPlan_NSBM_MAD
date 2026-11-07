@@ -8,6 +8,7 @@ import 'package:smart_gebere/auth/signup/sign_up.dart';
 import 'package:smart_gebere/core/services/offline_storage.dart';
 
 import 'package:smart_gebere/features/chamoth/presentation/widgets/green_plan_auth_scaffold.dart';
+import 'package:smart_gebere/features/chamoth/presentation/widgets/green_plan_auth_ui.dart';
 import 'package:smart_gebere/features/chamoth/presentation/widgets/green_plan_logo.dart';
 import 'package:smart_gebere/features/chamoth/presentation/widgets/green_plan_primary_button.dart';
 import 'package:smart_gebere/l10n/app_localizations.dart';
@@ -176,6 +177,12 @@ class _LoginPageState extends State<LoginPage> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
+    if (_isLoading) {
+      return AuthLoadingScreen(
+        heading: l10n.text('loggingIn'),
+        description: l10n.text('loginDescription'),
+      );
+    }
     return GreenPlanAuthScaffold(
       child: Form(
         key: _formKey,

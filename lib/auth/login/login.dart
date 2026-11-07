@@ -3,6 +3,7 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
+import 'package:smart_gebere/auth/login/forgot_password_page.dart';
 import 'package:smart_gebere/auth/signup/sign_up.dart';
 import 'package:smart_gebere/core/services/offline_storage.dart';
 
@@ -63,7 +64,6 @@ class LoginPage extends StatefulWidget {
 }
 
 class _LoginPageState extends State<LoginPage> {
-  bool get _isTamil => Localizations.localeOf(context).languageCode == 'ta';
   final _formKey = GlobalKey<FormState>();
   final _emailController = TextEditingController();
   final _passwordController = TextEditingController();
@@ -101,8 +101,9 @@ class _LoginPageState extends State<LoginPage> {
 
   String? _validateEmail(String? value) {
     final email = value?.trim() ?? '';
-    if (email.isEmpty)
+    if (email.isEmpty) {
       return AppLocalizations.of(context).text('emailRequired');
+    }
     if (!RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$').hasMatch(email)) {
       return AppLocalizations.of(context).text('enterValidEmail');
     }
@@ -160,59 +161,21 @@ class _LoginPageState extends State<LoginPage> {
     }
   }
 
-  Future<void> _showPasswordResetDialog() async {
-    final controller = TextEditingController(text: _emailController.text);
-    await showDialog<void>(
-      context: context,
-      builder: (dialogContext) => AlertDialog(
-        title: Text(AppLocalizations.of(context).text('resetPassword')),
-        content: TextField(
-          controller: controller,
-          keyboardType: TextInputType.emailAddress,
-          autofillHints: const [AutofillHints.email],
-          decoration: InputDecoration(
-              labelText: AppLocalizations.of(context).text('emailAddress')),
+  void _openPasswordRecovery() {
+    final authGateway = _authGateway ??= FirebaseLoginAuthGateway();
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => ForgotPasswordPage(
+          initialEmail: _emailController.text,
+          sendResetEmail: authGateway.sendPasswordResetEmail,
         ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(dialogContext),
-            child: Text(AppLocalizations.of(context).cancel),
-          ),
-          TextButton(
-            onPressed: () async {
-              final email = controller.text.trim();
-              if (_validateEmail(email) != null) return;
-              try {
-                await (_authGateway ??= FirebaseLoginAuthGateway())
-                    .sendPasswordResetEmail(email);
-                if (!dialogContext.mounted) return;
-                Navigator.pop(dialogContext);
-                if (mounted) {
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    SnackBar(
-                        content: Text(AppLocalizations.of(context)
-                            .text('passwordResetEmailSent'))),
-                  );
-                }
-              } catch (_) {
-                if (dialogContext.mounted) {
-                  ScaffoldMessenger.of(dialogContext).showSnackBar(
-                    SnackBar(
-                        content: Text(AppLocalizations.of(context)
-                            .text('unableToSendResetEmail'))),
-                  );
-                }
-              }
-            },
-            child: Text(AppLocalizations.of(context).text('sendLink')),
-          ),
-        ],
       ),
     );
   }
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     return GreenPlanAuthScaffold(
       child: Form(
         key: _formKey,
@@ -224,10 +187,19 @@ class _LoginPageState extends State<LoginPage> {
               child: DropdownButton<String>(
                 value: Localizations.localeOf(context).languageCode,
                 underline: const SizedBox.shrink(),
-                items: const [
-                  DropdownMenuItem(value: 'en', child: Text('English')),
-                  DropdownMenuItem(value: 'si', child: Text('?????')),
-                  DropdownMenuItem(value: 'ta', child: Text('?????')),
+                items: [
+                  DropdownMenuItem(
+                    value: 'en',
+                    child: Text(l10n.languageEnglish),
+                  ),
+                  DropdownMenuItem(
+                    value: 'si',
+                    child: Text(l10n.languageSinhala),
+                  ),
+                  DropdownMenuItem(
+                    value: 'ta',
+                    child: Text(l10n.languageTamil),
+                  ),
                 ],
                 onChanged: (code) {
                   if (code == null) return;
@@ -247,8 +219,10 @@ class _LoginPageState extends State<LoginPage> {
             ),
             const Center(child: GreenPlanLogo(size: 56)),
             const SizedBox(height: 24),
-            Text(AppLocalizations.of(context).text('welcomeBack'),
-                style: _headingStyle),
+            Text(
+              AppLocalizations.of(context).text('welcomeBack'),
+              style: _headingStyle,
+            ),
             const SizedBox(height: 8),
             Text(
               AppLocalizations.of(context).text('loginDescription'),
@@ -311,7 +285,7 @@ class _LoginPageState extends State<LoginPage> {
                   ],
                 ),
                 TextButton(
-                  onPressed: _isLoading ? null : _showPasswordResetDialog,
+                  onPressed: _isLoading ? null : _openPasswordRecovery,
                   child:
                       Text(AppLocalizations.of(context).text('forgotPassword')),
                 ),
@@ -323,9 +297,7 @@ class _LoginPageState extends State<LoginPage> {
             ],
             const SizedBox(height: 20),
             GreenPlanPrimaryButton(
-              label: _isLoading
-                  ? (_isTamil ? 'உள்நுழைகிறது…' : 'Logging in…')
-                  : (_isTamil ? 'உள்நுழைக' : 'Log In'),
+              label: l10n.text(_isLoading ? 'loggingIn' : 'logIn'),
               onPressed: _isLoading ? null : _signIn,
             ),
             if (_isLoading) ...[
@@ -339,14 +311,17 @@ class _LoginPageState extends State<LoginPage> {
               alignment: WrapAlignment.center,
               crossAxisAlignment: WrapCrossAlignment.center,
               children: [
-                Text(AppLocalizations.of(context).text('newToGreenPlan'),
-                    style: _mutedStyle),
+                Text(
+                  AppLocalizations.of(context).text('newToGreenPlan'),
+                  style: _mutedStyle,
+                ),
                 TextButton(
                   onPressed: () => Navigator.of(context).push(
                     MaterialPageRoute<void>(builder: (_) => const SignupPage()),
                   ),
                   child: Text(
-                      AppLocalizations.of(context).text('createAnAccount')),
+                    AppLocalizations.of(context).text('createAnAccount'),
+                  ),
                 ),
               ],
             ),

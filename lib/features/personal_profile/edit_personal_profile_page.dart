@@ -375,7 +375,10 @@ class _EditPersonalProfilePageState extends State<EditPersonalProfilePage> {
                             _buildTextField(
                               controller: _first,
                               label: _localized(
-                                  context, 'firstNameLabel', 'First name'),
+                                context,
+                                'firstNameLabel',
+                                'First name',
+                              ),
                               hint: 'Enter your first name',
                               icon: Icons.person_outline,
                               textCapitalization: TextCapitalization.words,
@@ -388,7 +391,10 @@ class _EditPersonalProfilePageState extends State<EditPersonalProfilePage> {
                             _buildTextField(
                               controller: _last,
                               label: _localized(
-                                  context, 'lastNameLabel', 'Last name'),
+                                context,
+                                'lastNameLabel',
+                                'Last name',
+                              ),
                               hint: 'Enter your last name',
                               icon: Icons.person_outline,
                               textCapitalization: TextCapitalization.words,
@@ -469,7 +475,10 @@ class _EditPersonalProfilePageState extends State<EditPersonalProfilePage> {
                                 )
                               : Text(
                                   _localized(
-                                      context, 'saveChanges', 'Save Changes'),
+                                    context,
+                                    'saveChanges',
+                                    'Save Changes',
+                                  ),
                                   style: GoogleFonts.poppins(
                                     fontSize: 16,
                                     fontWeight: FontWeight.w600,

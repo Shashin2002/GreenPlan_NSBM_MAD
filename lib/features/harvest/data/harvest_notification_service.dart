@@ -14,8 +14,7 @@ class HarvestNotificationService {
       FlutterLocalNotificationsPlugin();
   Future<void>? _initialization;
 
-  Future<void> _initialize() =>
-      _initialization ??= _initializeOnce();
+  Future<void> _initialize() => _initialization ??= _initializeOnce();
 
   Future<void> _initializeOnce() async {
     timezone_data.initializeTimeZones();
@@ -47,14 +46,13 @@ class HarvestNotificationService {
       id: _notificationId(reminder.id),
       title: 'Harvest reminder',
       body: '${reminder.cropType} • ${reminder.plotName}',
-      scheduledDate: timezone.TZDateTime.from(reminder.remindAt, timezone.local),
+      scheduledDate:
+          timezone.TZDateTime.from(reminder.remindAt, timezone.local),
       notificationDetails: const NotificationDetails(
         android: AndroidNotificationDetails(
           'harvest_reminders',
           'Harvest reminders',
           channelDescription: 'Reminders for predicted collection dates',
-          importance: Importance.defaultImportance,
-          priority: Priority.defaultPriority,
         ),
         iOS: DarwinNotificationDetails(),
         macOS: DarwinNotificationDetails(),

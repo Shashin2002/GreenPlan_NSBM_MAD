@@ -230,9 +230,12 @@ Keep JSON keys, enum values, units and numeric fields in the specified format.
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-              content: Text(AppLocalizations.of(context)
+            content: Text(
+              AppLocalizations.of(context)
                   .text('errorGeneratingPrediction')
-                  .replaceFirst('{error}', '$e'))),
+                  .replaceFirst('{error}', '$e'),
+            ),
+          ),
         );
       }
     }

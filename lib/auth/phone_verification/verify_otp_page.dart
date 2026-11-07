@@ -52,7 +52,9 @@ class _VerifyOtpPageState extends State<VerifyOtpPage> {
   String get _code => _controllers.map((c) => c.text).join();
   String get _masked {
     final value = widget.phoneNumber.trim();
-    if (value.length < 7) return 'your mobile number';
+    if (value.length < 7) {
+      return AppLocalizations.of(context).phoneNumber;
+    }
     return '${value.substring(0, 3)}••••${value.substring(value.length - 3)}';
   }
 
@@ -77,12 +79,12 @@ class _VerifyOtpPageState extends State<VerifyOtpPage> {
           }
         },
         onFailure: (error) {
-          if (mounted) setState(() => _error = error.message);
+          if (mounted) setState(() => _error = _localizedError(error));
         },
         onVerified: _complete,
       );
     } on PhoneVerificationException catch (e) {
-      if (mounted) setState(() => _error = e.message);
+      if (mounted) setState(() => _error = _localizedError(e));
     }
   }
 
@@ -109,7 +111,7 @@ class _VerifyOtpPageState extends State<VerifyOtpPage> {
       await _gateway.verifyCode(_code);
       _complete();
     } on PhoneVerificationException catch (e) {
-      if (mounted) setState(() => _error = e.message);
+      if (mounted) setState(() => _error = _localizedError(e));
     } finally {
       if (mounted) setState(() => _verifying = false);
     }
@@ -122,30 +124,51 @@ class _VerifyOtpPageState extends State<VerifyOtpPage> {
     Navigator.of(context).pop(true);
   }
 
+  String _localizedError(PhoneVerificationException error) {
+    final key = switch (error.failure) {
+      PhoneVerificationFailure.invalidPhone => 'validSriLankanMobile',
+      PhoneVerificationFailure.invalidCode => 'otpInvalidCode',
+      PhoneVerificationFailure.expired => 'otpExpired',
+      PhoneVerificationFailure.rateLimited => 'otpRateLimited',
+      PhoneVerificationFailure.network => 'otpNetworkFailure',
+      PhoneVerificationFailure.alreadyInUse => 'otpAlreadyInUse',
+      PhoneVerificationFailure.alreadyLinked => 'otpAlreadyLinked',
+      PhoneVerificationFailure.unavailable => 'otpUnavailable',
+      PhoneVerificationFailure.cancelled => 'otpCancelled',
+      PhoneVerificationFailure.unknown => 'otpGenericFailure',
+    };
+    return AppLocalizations.of(context).text(key);
+  }
+
   @override
   Widget build(BuildContext context) => GreenPlanAuthScaffold(
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Align(
-                alignment: Alignment.centerLeft,
-                child: IconButton(
-                    tooltip: AppLocalizations.of(context).text('back'),
-                    onPressed: () => Navigator.maybePop(context),
-                    icon: const Icon(Icons.arrow_back_rounded))),
+              alignment: Alignment.centerLeft,
+              child: IconButton(
+                tooltip: AppLocalizations.of(context).text('back'),
+                onPressed: () => Navigator.maybePop(context),
+                icon: const Icon(Icons.arrow_back_rounded),
+              ),
+            ),
             const SizedBox(height: 16),
             const Icon(Icons.sms_outlined, size: 48, color: Color(0xFF1F5D3B)),
             const SizedBox(height: 16),
-            Text(AppLocalizations.of(context).text('verifyYourPhone'),
-                textAlign: TextAlign.center,
-                style: Theme.of(context).textTheme.headlineSmall?.copyWith(
+            Text(
+              AppLocalizations.of(context).text('verifyYourPhone'),
+              textAlign: TextAlign.center,
+              style: Theme.of(context).textTheme.headlineSmall?.copyWith(
                     color: const Color(0xFF163625),
                     fontWeight: FontWeight.w700,
                   ),
             ),
             const SizedBox(height: 8),
-            Text(AppLocalizations.of(context).text('verificationCodeSent'),
-                textAlign: TextAlign.center),
+            Text(
+              AppLocalizations.of(context).text('verificationCodeSent'),
+              textAlign: TextAlign.center,
+            ),
             const SizedBox(height: 8),
             Text(
               _masked,
@@ -190,22 +213,28 @@ class _VerifyOtpPageState extends State<VerifyOtpPage> {
                 style: const TextStyle(color: Colors.red),
               ),
             GreenPlanPrimaryButton(
-                label: _verifying
-                    ? AppLocalizations.of(context).text('verifying')
-                    : AppLocalizations.of(context).text('verify'),
-                onPressed:
-                    _sent && _code.length == 6 && !_verifying ? _verify : null),
+              label: _verifying
+                  ? AppLocalizations.of(context).text('verifying')
+                  : AppLocalizations.of(context).text('verify'),
+              onPressed:
+                  _sent && _code.length == 6 && !_verifying ? _verify : null,
+            ),
             const SizedBox(height: 12),
             TextButton(
-                onPressed: _remaining == 0 && !_verifying ? _start : null,
-                child: Text(_remaining == 0
+              onPressed: _remaining == 0 && !_verifying ? _start : null,
+              child: Text(
+                _remaining == 0
                     ? AppLocalizations.of(context).text('resendCode')
                     : AppLocalizations.of(context)
                         .text('resendCodeIn')
-                        .replaceFirst('{seconds}', '$_remaining'))),
+                        .replaceFirst('{seconds}', '$_remaining'),
+              ),
+            ),
             const SizedBox(height: 12),
-            Text(AppLocalizations.of(context).text('otpSecurityNotice'),
-                textAlign: TextAlign.center),
+            Text(
+              AppLocalizations.of(context).text('otpSecurityNotice'),
+              textAlign: TextAlign.center,
+            ),
           ],
         ),
       );

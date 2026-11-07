@@ -18,7 +18,7 @@ class _AgriculturePageState extends State<AgriculturePage> {
       appBar: AppBar(
         title: Text(
           AppLocalizations.of(context).appName,
-          style: TextStyle(
+          style: const TextStyle(
             fontWeight: FontWeight.bold,
             fontSize: 22,
           ),
@@ -97,7 +97,7 @@ class _AgriculturePageState extends State<AgriculturePage> {
             const SizedBox(height: 20),
             Text(
               AppLocalizations.of(context).text('innovateAgriculture'),
-              style: TextStyle(
+              style: const TextStyle(
                 fontSize: 26,
                 fontWeight: FontWeight.bold,
                 color: Colors.green,
@@ -107,7 +107,7 @@ class _AgriculturePageState extends State<AgriculturePage> {
             const SizedBox(height: 10),
             Text(
               AppLocalizations.of(context).text('modernFarmingDescription'),
-              style: TextStyle(
+              style: const TextStyle(
                 fontSize: 16,
                 color: Colors.black87,
               ),
@@ -136,7 +136,7 @@ class _AgriculturePageState extends State<AgriculturePage> {
               },
               child: Text(
                 AppLocalizations.of(context).text('continue'),
-                style: TextStyle(fontSize: 18),
+                style: const TextStyle(fontSize: 18),
               ),
             ),
             const SizedBox(height: 15),
@@ -155,8 +155,10 @@ class _AgriculturePageState extends State<AgriculturePage> {
                   context: context,
                   builder: (BuildContext context) {
                     return AlertDialog(
-                      title: Text(AppLocalizations.of(context)
-                          .text('detailedInformation')),
+                      title: Text(
+                        AppLocalizations.of(context)
+                            .text('detailedInformation'),
+                      ),
                       content: Text(
                         AppLocalizations.of(context)
                             .text('precisionFarmingBenefits'),
@@ -175,7 +177,7 @@ class _AgriculturePageState extends State<AgriculturePage> {
               },
               child: Text(
                 AppLocalizations.of(context).text('detailedInfo'),
-                style: TextStyle(
+                style: const TextStyle(
                   fontSize: 18,
                   color: Colors.green,
                 ),

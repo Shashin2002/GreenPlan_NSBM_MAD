@@ -29,14 +29,30 @@ class _BillOfMaterialsPageState extends State<BillOfMaterialsPage> {
       title: 'Structure & covering',
       icon: Icons.home_work_outlined,
       items: [
-        _BomItem('GI frame pipes', '32 mm • 6 m • 16 lengths', 54000,
-            Icons.straighten),
-        _BomItem('UV polythene 200μ', '96 m² • 1 roll (12m × 8m)', 42000,
-            Icons.wb_sunny_outlined),
         _BomItem(
-            'Shade net 50%', '42 m² • 1 roll (6m × 8m)', 18000, Icons.grid_4x4),
-        _BomItem('Fittings & clips', 'Brackets, bolts, tension wire', 12000,
-            Icons.build_outlined),
+          'GI frame pipes',
+          '32 mm • 6 m • 16 lengths',
+          54000,
+          Icons.straighten,
+        ),
+        _BomItem(
+          'UV polythene 200μ',
+          '96 m² • 1 roll (12m × 8m)',
+          42000,
+          Icons.wb_sunny_outlined,
+        ),
+        _BomItem(
+          'Shade net 50%',
+          '42 m² • 1 roll (6m × 8m)',
+          18000,
+          Icons.grid_4x4,
+        ),
+        _BomItem(
+          'Fittings & clips',
+          'Brackets, bolts, tension wire',
+          12000,
+          Icons.build_outlined,
+        ),
       ],
     ),
     _BomSection(
@@ -46,20 +62,36 @@ class _BillOfMaterialsPageState extends State<BillOfMaterialsPage> {
         _BomItem('Main PVC pipes', '25 mm • 18 m • 2 lines', 9000, Icons.water),
         _BomItem('Drip laterals', '16 mm × 12 rows', 8000, Icons.linear_scale),
         _BomItem('Emitters (2 L/h)', '288 units + spares', 6500, Icons.opacity),
-        _BomItem('Fittings & valves', 'Elbows, tees, taps, filter', 4500,
-            Icons.tune),
+        _BomItem(
+          'Fittings & valves',
+          'Elbows, tees, taps, filter',
+          4500,
+          Icons.tune,
+        ),
       ],
     ),
     _BomSection(
       title: 'Growing setup',
       icon: Icons.grass_outlined,
       items: [
-        _BomItem('Grow bags (30 cm)', '288 units • 10% buffer', 18000,
-            Icons.shopping_bag_outlined),
-        _BomItem('Coco peat substrate', '1.4 m³ • 5 blocks', 9000,
-            Icons.eco_outlined),
-        _BomItem('Tomato seedlings', '336 plants (incl. 10% loss)', 5000,
-            Icons.local_florist_outlined),
+        _BomItem(
+          'Grow bags (30 cm)',
+          '288 units • 10% buffer',
+          18000,
+          Icons.shopping_bag_outlined,
+        ),
+        _BomItem(
+          'Coco peat substrate',
+          '1.4 m³ • 5 blocks',
+          9000,
+          Icons.eco_outlined,
+        ),
+        _BomItem(
+          'Tomato seedlings',
+          '336 plants (incl. 10% loss)',
+          5000,
+          Icons.local_florist_outlined,
+        ),
       ],
     ),
   ];
@@ -99,10 +131,12 @@ class _BillOfMaterialsPageState extends State<BillOfMaterialsPage> {
             _pdfCell(section.title, bold: true),
             _pdfCell(''),
             _pdfCell(
-                _money(section.items
-                    .fold<double>(0, (sum, item) => sum + item.price)),
-                bold: true,
-                align: pw.TextAlign.right),
+              _money(
+                section.items.fold<double>(0, (sum, item) => sum + item.price),
+              ),
+              bold: true,
+              align: pw.TextAlign.right,
+            ),
           ],
         ),
       );
@@ -124,36 +158,42 @@ class _BillOfMaterialsPageState extends State<BillOfMaterialsPage> {
         pageFormat: format,
         margin: const pw.EdgeInsets.all(32),
         build: (context) => [
-          pw.Text('GreenPlan — Bill of Materials',
-              style:
-                  pw.TextStyle(fontSize: 20, fontWeight: pw.FontWeight.bold)),
+          pw.Text(
+            'GreenPlan — Bill of Materials',
+            style: const pw.TextStyle(
+                fontSize: 20, fontWeight: pw.FontWeight.bold),
+          ),
           pw.SizedBox(height: 4),
-          pw.Text('12 × 6 m tunnel • 90 m²',
-              style:
-                  const pw.TextStyle(fontSize: 10, color: PdfColors.grey700)),
+          pw.Text(
+            '12 × 6 m tunnel • 90 m²',
+            style: const pw.TextStyle(fontSize: 10, color: PdfColors.grey700),
+          ),
           pw.SizedBox(height: 18),
           pw.Table(
             border: pw.TableBorder.all(color: PdfColors.grey300, width: .5),
             columnWidths: {
               0: const pw.FlexColumnWidth(1.2),
               1: const pw.FlexColumnWidth(2),
-              2: const pw.FlexColumnWidth(1),
+              2: const pw.FlexColumnWidth(),
             },
             children: rows,
           ),
           pw.SizedBox(height: 16),
           pw.Align(
             alignment: pw.Alignment.centerRight,
-            child: pw.Text('Estimated total: ${_money(totalEstimatedCost)}',
-                style:
-                    pw.TextStyle(fontSize: 14, fontWeight: pw.FontWeight.bold)),
+            child: pw.Text(
+              'Estimated total: ${_money(totalEstimatedCost)}',
+              style: const pw.TextStyle(
+                  fontSize: 14, fontWeight: pw.FontWeight.bold),
+            ),
           ),
           pw.SizedBox(height: 5),
           pw.Align(
             alignment: pw.Alignment.centerRight,
-            child: pw.Text('Prices are estimated market averages.',
-                style:
-                    const pw.TextStyle(fontSize: 9, color: PdfColors.grey700)),
+            child: pw.Text(
+              'Prices are estimated market averages.',
+              style: const pw.TextStyle(fontSize: 9, color: PdfColors.grey700),
+            ),
           ),
         ],
       ),
@@ -172,8 +212,9 @@ class _BillOfMaterialsPageState extends State<BillOfMaterialsPage> {
         text,
         textAlign: align,
         style: pw.TextStyle(
-            fontSize: 9,
-            fontWeight: bold ? pw.FontWeight.bold : pw.FontWeight.normal),
+          fontSize: 9,
+          fontWeight: bold ? pw.FontWeight.bold : pw.FontWeight.normal,
+        ),
       ),
     );
   }
@@ -196,7 +237,8 @@ class _BillOfMaterialsPageState extends State<BillOfMaterialsPage> {
       ..writeln();
     for (final section in _sections) {
       buffer.writeln(
-          '${section.title} — ${_money(section.items.fold<double>(0, (sum, item) => sum + item.price))}');
+        '${section.title} — ${_money(section.items.fold<double>(0, (sum, item) => sum + item.price))}',
+      );
       for (final item in section.items) {
         buffer
             .writeln('• ${item.name} (${item.detail}): ${_money(item.price)}');
@@ -254,8 +296,10 @@ class _BillOfMaterialsPageState extends State<BillOfMaterialsPage> {
           FilledButton(
             onPressed: () {
               if (formKey.currentState!.validate()) {
-                Navigator.pop(dialogContext,
-                    double.parse(controller.text.replaceAll(',', '').trim()));
+                Navigator.pop(
+                  dialogContext,
+                  double.parse(controller.text.replaceAll(',', '').trim()),
+                );
               }
             },
             child: const Text('Save price'),
@@ -296,11 +340,14 @@ class _BillOfMaterialsPageState extends State<BillOfMaterialsPage> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text('Bill of Materials',
-                      style:
-                          TextStyle(fontSize: 18, fontWeight: FontWeight.w700)),
-                  Text('12 × 6 m tunnel • 90 m²',
-                      style: TextStyle(fontSize: 12, color: Colors.black54)),
+                  Text(
+                    'Bill of Materials',
+                    style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700),
+                  ),
+                  Text(
+                    '12 × 6 m tunnel • 90 m²',
+                    style: TextStyle(fontSize: 12, color: Colors.black54),
+                  ),
                 ],
               ),
             ),
@@ -346,12 +393,15 @@ class _BillOfMaterialsPageState extends State<BillOfMaterialsPage> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text('ESTIMATED TOTAL',
-              style: TextStyle(
-                  color: Colors.white70,
-                  fontSize: 11,
-                  letterSpacing: 1.2,
-                  fontWeight: FontWeight.w700)),
+          const Text(
+            'ESTIMATED TOTAL',
+            style: TextStyle(
+              color: Colors.white70,
+              fontSize: 11,
+              letterSpacing: 1.2,
+              fontWeight: FontWeight.w700,
+            ),
+          ),
           const SizedBox(height: 5),
           AnimatedSwitcher(
             duration: const Duration(milliseconds: 180),
@@ -359,14 +409,17 @@ class _BillOfMaterialsPageState extends State<BillOfMaterialsPage> {
               _money(totalEstimatedCost),
               key: ValueKey(totalEstimatedCost),
               style: const TextStyle(
-                  color: Colors.white,
-                  fontSize: 30,
-                  fontWeight: FontWeight.w800),
+                color: Colors.white,
+                fontSize: 30,
+                fontWeight: FontWeight.w800,
+              ),
             ),
           ),
           const SizedBox(height: 4),
-          const Text('22 line items • 3 suppliers suggested',
-              style: TextStyle(color: Colors.white70, fontSize: 13)),
+          const Text(
+            '22 line items • 3 suppliers suggested',
+            style: TextStyle(color: Colors.white70, fontSize: 13),
+          ),
           const SizedBox(height: 16),
           Wrap(
             spacing: 8,
@@ -384,13 +437,17 @@ class _BillOfMaterialsPageState extends State<BillOfMaterialsPage> {
   Widget _summaryChip(String label) => Container(
         padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 7),
         decoration: BoxDecoration(
-            color: Colors.white.withValues(alpha: .14),
-            borderRadius: BorderRadius.circular(30)),
-        child: Text(label,
-            style: const TextStyle(
-                color: Colors.white,
-                fontSize: 12,
-                fontWeight: FontWeight.w600)),
+          color: Colors.white.withValues(alpha: .14),
+          borderRadius: BorderRadius.circular(30),
+        ),
+        child: Text(
+          label,
+          style: const TextStyle(
+            color: Colors.white,
+            fontSize: 12,
+            fontWeight: FontWeight.w600,
+          ),
+        ),
       );
 
   Widget _buildSection(_BomSection section) {
@@ -406,24 +463,32 @@ class _BillOfMaterialsPageState extends State<BillOfMaterialsPage> {
               Icon(section.icon, color: _green, size: 19),
               const SizedBox(width: 8),
               Expanded(
-                  child: Text(section.title,
-                      style: const TextStyle(
-                          color: _ink,
-                          fontSize: 16,
-                          fontWeight: FontWeight.w700))),
-              Text(_money(sectionTotal),
+                child: Text(
+                  section.title,
                   style: const TextStyle(
-                      color: _green,
-                      fontSize: 13,
-                      fontWeight: FontWeight.w700)),
+                    color: _ink,
+                    fontSize: 16,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+              ),
+              Text(
+                _money(sectionTotal),
+                style: const TextStyle(
+                  color: _green,
+                  fontSize: 13,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
             ],
           ),
         ),
-        Container(
+        DecoratedBox(
           decoration: BoxDecoration(
-              color: Colors.white,
-              borderRadius: BorderRadius.circular(16),
-              border: Border.all(color: const Color(0xFFE8ECE7))),
+            color: Colors.white,
+            borderRadius: BorderRadius.circular(16),
+            border: Border.all(color: const Color(0xFFE8ECE7)),
+          ),
           child: Column(
             children: [
               for (var index = 0; index < section.items.length; index++) ...[
@@ -447,8 +512,9 @@ class _BillOfMaterialsPageState extends State<BillOfMaterialsPage> {
             width: 38,
             height: 38,
             decoration: BoxDecoration(
-                color: const Color(0xFFEAF4EC),
-                borderRadius: BorderRadius.circular(11)),
+              color: const Color(0xFFEAF4EC),
+              borderRadius: BorderRadius.circular(11),
+            ),
             child: Icon(item.icon, color: _green, size: 20),
           ),
           const SizedBox(width: 11),
@@ -456,15 +522,19 @@ class _BillOfMaterialsPageState extends State<BillOfMaterialsPage> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(item.name,
-                    style: const TextStyle(
-                        color: _ink,
-                        fontSize: 13,
-                        fontWeight: FontWeight.w700)),
+                Text(
+                  item.name,
+                  style: const TextStyle(
+                    color: _ink,
+                    fontSize: 13,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
                 const SizedBox(height: 3),
-                Text(item.detail,
-                    style:
-                        const TextStyle(color: Colors.black54, fontSize: 11.5)),
+                Text(
+                  item.detail,
+                  style: const TextStyle(color: Colors.black54, fontSize: 11.5),
+                ),
               ],
             ),
           ),
@@ -478,20 +548,25 @@ class _BillOfMaterialsPageState extends State<BillOfMaterialsPage> {
                 child: Padding(
                   padding:
                       const EdgeInsets.symmetric(vertical: 3, horizontal: 2),
-                  child: Text(_money(item.price),
-                      style: const TextStyle(
-                          color: _ink,
-                          fontSize: 12.5,
-                          fontWeight: FontWeight.w700,
-                          decoration: TextDecoration.underline,
-                          decorationStyle: TextDecorationStyle.dotted)),
+                  child: Text(
+                    _money(item.price),
+                    style: const TextStyle(
+                      color: _ink,
+                      fontSize: 12.5,
+                      fontWeight: FontWeight.w700,
+                      decoration: TextDecoration.underline,
+                      decorationStyle: TextDecorationStyle.dotted,
+                    ),
+                  ),
                 ),
               ),
               Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  const Text('Est.',
-                      style: TextStyle(color: Colors.black45, fontSize: 10)),
+                  const Text(
+                    'Est.',
+                    style: TextStyle(color: Colors.black45, fontSize: 10),
+                  ),
                   Tooltip(
                     message: 'Estimated market average. Tap the price to edit.',
                     child: IconButton(
@@ -499,10 +574,14 @@ class _BillOfMaterialsPageState extends State<BillOfMaterialsPage> {
                       constraints:
                           const BoxConstraints(minWidth: 24, minHeight: 24),
                       padding: EdgeInsets.zero,
-                      icon: const Icon(Icons.info_outline,
-                          size: 14, color: Colors.black45),
+                      icon: const Icon(
+                        Icons.info_outline,
+                        size: 14,
+                        color: Colors.black45,
+                      ),
                       onPressed: () => _message(
-                          'Estimated market average. Tap the price to edit.'),
+                        'Estimated market average. Tap the price to edit.',
+                      ),
                     ),
                   ),
                 ],
@@ -526,25 +605,33 @@ class _BillOfMaterialsPageState extends State<BillOfMaterialsPage> {
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Icon(Icons.shopping_cart_outlined,
-                  color: Color(0xFF9A5B18), size: 23),
+              Icon(
+                Icons.shopping_cart_outlined,
+                color: Color(0xFF9A5B18),
+                size: 23,
+              ),
               SizedBox(width: 12),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text('Suggested suppliers',
-                        style: TextStyle(
-                            color: _ink,
-                            fontSize: 14,
-                            fontWeight: FontWeight.w700)),
+                    Text(
+                      'Suggested suppliers',
+                      style: TextStyle(
+                        color: _ink,
+                        fontSize: 14,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
                     SizedBox(height: 5),
                     Text(
-                        '3 nearby shops can supply these materials within 15 km. Tap to view contact and prices.',
-                        style: TextStyle(
-                            color: Color(0xFF65594B),
-                            fontSize: 12,
-                            height: 1.4)),
+                      '3 nearby shops can supply these materials within 15 km. Tap to view contact and prices.',
+                      style: TextStyle(
+                        color: Color(0xFF65594B),
+                        fontSize: 12,
+                        height: 1.4,
+                      ),
+                    ),
                   ],
                 ),
               ),
@@ -601,8 +688,11 @@ class _BillOfMaterialsPageState extends State<BillOfMaterialsPage> {
 }
 
 class _BomSection {
-  const _BomSection(
-      {required this.title, required this.icon, required this.items});
+  const _BomSection({
+    required this.title,
+    required this.icon,
+    required this.items,
+  });
   final String title;
   final IconData icon;
   final List<_BomItem> items;

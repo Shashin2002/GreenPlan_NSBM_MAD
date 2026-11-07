@@ -5,17 +5,13 @@ import 'package:image_picker/image_picker.dart';
 import 'package:smart_gebere/features/harvest/harvest_ui.dart';
 
 import 'data/harvest_models.dart';
-import 'data/harvest_prediction_engine.dart';
-<<<<<<< HEAD
-import 'data/harvest_repository.dart';
-=======
-import 'data/harvest_photo_upload_service.dart';
-import 'data/harvest_repository.dart';
 import 'data/harvest_photo_thumbnail_web.dart'
     if (dart.library.io) 'data/harvest_photo_thumbnail_io.dart'
     as photo_thumbnail;
+import 'data/harvest_photo_upload_service.dart';
+import 'data/harvest_prediction_engine.dart';
+import 'data/harvest_repository.dart';
 import 'harvest_detail_page.dart';
->>>>>>> 65b556d (feat(harvest): add Cloudinary photo upload, fix save redirect, and show photos in harvest calendar and details)
 
 class LogHarvestPage extends StatefulWidget {
   const LogHarvestPage({super.key, this.initialDate, this.harvest});
@@ -47,16 +43,11 @@ class _LogHarvestPageState extends State<LogHarvestPage> {
   String _quality = 'Excellent';
   bool _isSubmitting = false;
   bool _allowPop = false;
-<<<<<<< HEAD
-  String? _photoLabel;
-  XFile? _pickedPhoto;
-=======
   bool _isSaved = false;
   final List<XFile> _pickedPhotos = [];
   final List<String> _retainedPhotoUrls = [];
   final List<String> _retainedPhotoPublicIds = [];
   late final List<String> _initialPhotoUrls;
->>>>>>> 65b556d (feat(harvest): add Cloudinary photo upload, fix save redirect, and show photos in harvest calendar and details)
   late final StreamSubscription<List<CropLibraryCrop>> _cropsSubscription;
   late final StreamSubscription<List<GreenhousePlot>> _plotsSubscription;
   late final StreamSubscription<List<Harvest>> _harvestsSubscription;
@@ -89,8 +80,6 @@ class _LogHarvestPageState extends State<LogHarvestPage> {
       text: existing?.crates.toString() ?? '',
     );
     _notesController.text = existing?.notes ?? '';
-<<<<<<< HEAD
-=======
     _retainedPhotoUrls.addAll(existing?.photoUrls ?? const <String>[]);
     _retainedPhotoPublicIds.addAll(
       existing?.photoPublicIds ?? const <String>[],
@@ -99,7 +88,6 @@ class _LogHarvestPageState extends State<LogHarvestPage> {
       _retainedPhotoPublicIds.add('');
     }
     _initialPhotoUrls = List.of(_retainedPhotoUrls);
->>>>>>> 65b556d (feat(harvest): add Cloudinary photo upload, fix save redirect, and show photos in harvest calendar and details)
     _initialCropName = existing?.cropType;
     _initialCropId = existing?.cropId;
     _initialPlot = _selectedGreenhouse;
@@ -109,12 +97,6 @@ class _LogHarvestPageState extends State<LogHarvestPage> {
     _initialCrates = _crateController.text;
     _initialQuality = _quality;
     _initialNotes = _notesController.text;
-<<<<<<< HEAD
-    _photoLabel = existing?.photoUrls.isNotEmpty == true
-        ? '${existing!.photoUrls.length} photo(s) attached'
-        : null;
-=======
->>>>>>> 65b556d (feat(harvest): add Cloudinary photo upload, fix save redirect, and show photos in harvest calendar and details)
     _cropsSubscription = _repository.watchCropLibrary().listen(
       (crops) {
         if (!mounted) return;
@@ -238,10 +220,7 @@ class _LogHarvestPageState extends State<LogHarvestPage> {
       .toList();
 
   bool get _hasUnsavedChanges {
-<<<<<<< HEAD
-=======
     if (_isSaved) return false;
->>>>>>> 65b556d (feat(harvest): add Cloudinary photo upload, fix save redirect, and show photos in harvest calendar and details)
     final cropChanged = _initialCropName == null
         ? _selectedCrop.isNotEmpty
         : _selectedCrop.toLowerCase() != _initialCropName!.toLowerCase() ||
@@ -254,9 +233,6 @@ class _LogHarvestPageState extends State<LogHarvestPage> {
         _crateController.text != _initialCrates ||
         _quality != _initialQuality ||
         _notesController.text != _initialNotes ||
-<<<<<<< HEAD
-        _pickedPhoto != null;
-=======
         _pickedPhotos.isNotEmpty ||
         _retainedPhotoUrls.length != _initialPhotoUrls.length ||
         List.generate(
@@ -265,7 +241,6 @@ class _LogHarvestPageState extends State<LogHarvestPage> {
               index < _initialPhotoUrls.length &&
               _retainedPhotoUrls[index] == _initialPhotoUrls[index],
         ).any((matches) => !matches);
->>>>>>> 65b556d (feat(harvest): add Cloudinary photo upload, fix save redirect, and show photos in harvest calendar and details)
   }
 
   Future<void> _requestClose() async {
@@ -340,40 +315,6 @@ class _LogHarvestPageState extends State<LogHarvestPage> {
     );
     controller.dispose();
     if (name == null || name.isEmpty) return;
-<<<<<<< HEAD
-    try {
-      await _repository.savePlot(
-        GreenhousePlot(
-          id: '',
-          userId: _repository.userId,
-          name: name,
-          cropType: _selectedCrop,
-          plantCount: 0,
-        ),
-      );
-      if (mounted) setState(() => _selectedGreenhouse = name);
-    } on Object catch (error) {
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Unable to save plot: $error')),
-        );
-      }
-    }
-  }
-
-  Future<void> _pickPhoto() async {
-    try {
-      final picked = await ImagePicker().pickImage(
-        source: ImageSource.gallery,
-        maxWidth: 1600,
-        imageQuality: 80,
-      );
-      if (picked != null && mounted) {
-        setState(() {
-          _pickedPhoto = picked;
-          _photoLabel = picked.name;
-        });
-=======
     try {
       await _repository.savePlot(
         GreenhousePlot(
@@ -431,7 +372,6 @@ class _LogHarvestPageState extends State<LogHarvestPage> {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(content: Text(messages.join(' '))),
         );
->>>>>>> 65b556d (feat(harvest): add Cloudinary photo upload, fix save redirect, and show photos in harvest calendar and details)
       }
     } on Exception catch (error) {
       if (mounted) {
@@ -465,18 +405,16 @@ class _LogHarvestPageState extends State<LogHarvestPage> {
       final crateCount = int.parse(_crateController.text);
       final now = DateTime.now();
       final notes = _notesController.text.trim();
-      final date = DateTime(_harvestDate.year, _harvestDate.month,
-          _harvestDate.day, _harvestTime.hour, _harvestTime.minute);
+      final date = DateTime(
+        _harvestDate.year,
+        _harvestDate.month,
+        _harvestDate.day,
+        _harvestTime.hour,
+        _harvestTime.minute,
+      );
       final old = widget.harvest;
-<<<<<<< HEAD
-      final photos = [
-        ...?old?.photoUrls,
-        if (_pickedPhoto != null) await _repository.uploadPhoto(_pickedPhoto!),
-      ];
-=======
       final uploadResult = await _repository.uploadPhotos(_pickedPhotos);
       if (!mounted) return;
->>>>>>> 65b556d (feat(harvest): add Cloudinary photo upload, fix save redirect, and show photos in harvest calendar and details)
       final record = await _repository.saveHarvest(
         Harvest(
           id: old?.id ?? '',
@@ -495,9 +433,6 @@ class _LogHarvestPageState extends State<LogHarvestPage> {
             _ => 'C',
           },
           notes: notes,
-<<<<<<< HEAD
-          photoUrls: photos,
-=======
           photoUrls: [
             ..._retainedPhotoUrls,
             ...uploadResult.assets.map((asset) => asset.secureUrl),
@@ -506,7 +441,6 @@ class _LogHarvestPageState extends State<LogHarvestPage> {
             ..._retainedPhotoPublicIds,
             ...uploadResult.assets.map((asset) => asset.publicId),
           ],
->>>>>>> 65b556d (feat(harvest): add Cloudinary photo upload, fix save redirect, and show photos in harvest calendar and details)
           status: old?.status ?? 'Collected',
           buyerId: old?.buyerId,
           pricePerKg: old?.pricePerKg ?? 0,
@@ -527,16 +461,6 @@ class _LogHarvestPageState extends State<LogHarvestPage> {
       });
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-<<<<<<< HEAD
-          content: Text(
-            old == null ? 'Harvest saved successfully.' : 'Harvest updated.',
-          ),
-        ),
-      );
-      setState(() => _allowPop = true);
-      await WidgetsBinding.instance.endOfFrame;
-      if (mounted) Navigator.of(context).pop(record);
-=======
           content: Text(uploadResult.failures.isNotEmpty
               ? 'Harvest saved, but the photo could not be uploaded'
               : old == null
@@ -549,7 +473,6 @@ class _LogHarvestPageState extends State<LogHarvestPage> {
           builder: (_) => HarvestDetailPage(harvestId: record.id),
         ),
       );
->>>>>>> 65b556d (feat(harvest): add Cloudinary photo upload, fix save redirect, and show photos in harvest calendar and details)
     } on Object catch (error) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(

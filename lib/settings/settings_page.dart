@@ -11,6 +11,7 @@ import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
 import 'package:smart_gebere/core/services/offline_storage.dart';
+import 'package:smart_gebere/core/services/weather_alert_service.dart';
 import 'package:smart_gebere/features/personal_profile/edit_personal_profile_page.dart';
 
 class SettingsPage extends StatefulWidget {
@@ -99,6 +100,145 @@ class _SettingsPageState extends State<SettingsPage>
   Future<void> _saveSetting(String key, dynamic value) async {
     await OfflineStorage.setUserPref(key, value);
     HapticFeedback.lightImpact();
+  }
+
+  Future<void> _showWeatherAlertsDialog() async {
+    final initial = WeatherAlertService.preferences;
+    final values = Map<String, dynamic>.from(initial);
+    var checking = false;
+    String? status;
+    await showDialog<void>(
+      context: context,
+      builder: (dialogContext) => StatefulBuilder(
+        builder: (context, setDialogState) => AlertDialog(
+          title: const Text('Weather alerts'),
+          content: SizedBox(
+            width: 420,
+            child: SingleChildScrollView(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  SwitchListTile(
+                    contentPadding: EdgeInsets.zero,
+                    title: const Text('Enable weather alerts'),
+                    subtitle: const Text('Check the local 7-day forecast'),
+                    value: values['enabled'] as bool,
+                    onChanged: (value) =>
+                        setDialogState(() => values['enabled'] = value),
+                  ),
+                  const Divider(),
+                  SwitchListTile(
+                    contentPadding: EdgeInsets.zero,
+                    title: const Text('Heavy rain'),
+                    subtitle: Text(
+                      'Alert at ${values['rainThreshold'].round()} mm/day',
+                    ),
+                    value: values['heavyRain'] as bool,
+                    onChanged: (value) =>
+                        setDialogState(() => values['heavyRain'] = value),
+                  ),
+                  if (values['heavyRain'] == true)
+                    Slider(
+                      min: 5,
+                      max: 80,
+                      divisions: 15,
+                      label: '${values['rainThreshold'].round()} mm',
+                      value: (values['rainThreshold'] as num).toDouble(),
+                      onChanged: (value) => setDialogState(
+                        () => values['rainThreshold'] = value,
+                      ),
+                    ),
+                  SwitchListTile(
+                    contentPadding: EdgeInsets.zero,
+                    title: const Text('Thunderstorms'),
+                    value: values['storms'] as bool,
+                    onChanged: (value) =>
+                        setDialogState(() => values['storms'] = value),
+                  ),
+                  SwitchListTile(
+                    contentPadding: EdgeInsets.zero,
+                    title: const Text('Extreme heat'),
+                    subtitle: Text(
+                      'Alert at ${values['heatThreshold'].round()}°C',
+                    ),
+                    value: values['extremeHeat'] as bool,
+                    onChanged: (value) =>
+                        setDialogState(() => values['extremeHeat'] = value),
+                  ),
+                  if (values['extremeHeat'] == true)
+                    Slider(
+                      min: 30,
+                      max: 45,
+                      divisions: 15,
+                      label: '${values['heatThreshold'].round()}°C',
+                      value: (values['heatThreshold'] as num).toDouble(),
+                      onChanged: (value) => setDialogState(
+                        () => values['heatThreshold'] = value,
+                      ),
+                    ),
+                  if (status != null) ...[
+                    const SizedBox(height: 8),
+                    Text(status!, style: TextStyle(color: Colors.grey[700])),
+                  ],
+                ],
+              ),
+            ),
+          ),
+          actions: [
+            TextButton(
+              onPressed: checking
+                  ? null
+                  : () async {
+                      if (values['enabled'] != true) {
+                        setDialogState(
+                          () => status = 'Enable alerts to check the forecast.',
+                        );
+                        return;
+                      }
+                      await WeatherAlertService.savePreferences(values);
+                      setDialogState(() {
+                        checking = true;
+                        status = 'Checking local forecast…';
+                      });
+                      try {
+                        final warnings =
+                            await WeatherAlertService.checkForecast();
+                        setDialogState(() {
+                          status = warnings.isEmpty
+                              ? 'No matching weather alerts in the 7-day forecast.'
+                              : warnings.join('\n');
+                        });
+                      } catch (_) {
+                        setDialogState(
+                          () => status = 'Could not load the forecast. '
+                              'Check location permission and internet access.',
+                        );
+                      } finally {
+                        setDialogState(() => checking = false);
+                      }
+                    },
+              child: checking
+                  ? const SizedBox(
+                      width: 18,
+                      height: 18,
+                      child: CircularProgressIndicator(strokeWidth: 2),
+                    )
+                  : const Text('Check forecast'),
+            ),
+            TextButton(
+              onPressed: checking
+                  ? null
+                  : () async {
+                      await WeatherAlertService.savePreferences(values);
+                      if (mounted) Navigator.pop(dialogContext);
+                    },
+              child: const Text('Save'),
+            ),
+          ],
+        ),
+      ),
+    );
   }
 
   @override
@@ -351,9 +491,11 @@ class _SettingsPageState extends State<SettingsPage>
                           icon: Icons.wb_sunny,
                           title: l10n.text('weatherAlertsSetting'),
                           subtitle: l10n.text('weatherChangesNotification'),
-                          onTap: () => _showComingSoon(
-                            l10n.text('weatherAlertsSetting'),
+                          trailing: const Icon(
+                            Icons.chevron_right,
+                            color: Colors.grey,
                           ),
+                          onTap: _showWeatherAlertsDialog,
                         ),
                       ],
                     ]),

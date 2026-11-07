@@ -1,4 +1,5 @@
 import 'package:smart_gebere/settings/app_settings.dart';
+import 'package:smart_gebere/features/farmer/presentation/add_crop_page.dart';
 import 'package:provider/provider.dart';
 import 'package:google_generative_ai/google_generative_ai.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -76,6 +77,15 @@ class _YieldPredictionPageState extends State<YieldPredictionPage>
     } catch (e) {
       debugPrint('[YieldPrediction] Error loading crops: $e');
       setState(() => _isLoading = false);
+    }
+  }
+
+  Future<void> _openAddCrop() async {
+    final added = await Navigator.of(context).push<bool>(
+      MaterialPageRoute<bool>(builder: (_) => const AddCropPage()),
+    );
+    if (added == true && mounted) {
+      await _loadCrops();
     }
   }
 
@@ -230,9 +240,12 @@ Keep JSON keys, enum values, units and numeric fields in the specified format.
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-              content: Text(AppLocalizations.of(context)
+            content: Text(
+              AppLocalizations.of(context)
                   .text('errorGeneratingPrediction')
-                  .replaceFirst('{error}', '$e'))),
+                  .replaceFirst('{error}', '$e'),
+            ),
+          ),
         );
       }
     }
@@ -317,10 +330,24 @@ Keep JSON keys, enum values, units and numeric fields in the specified format.
                 ? Center(
                     child: Padding(
                       padding: const EdgeInsets.all(20),
-                      child: Text(
-                        AppLocalizations.of(context)
-                            .text('noCropPlanPrediction'),
-                        style: GoogleFonts.poppins(color: Colors.grey[600]),
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Text(
+                            AppLocalizations.of(context)
+                                .text('noCropPlanPrediction'),
+                            textAlign: TextAlign.center,
+                            style: GoogleFonts.poppins(
+                              color: Colors.grey[600],
+                            ),
+                          ),
+                          const SizedBox(height: 12),
+                          OutlinedButton.icon(
+                            onPressed: _openAddCrop,
+                            icon: const Icon(Icons.add),
+                            label: const Text('Add Crop'),
+                          ),
+                        ],
                       ),
                     ),
                   )

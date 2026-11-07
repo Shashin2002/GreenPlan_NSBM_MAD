@@ -23,6 +23,27 @@ void main() {
     expect(phone.country.countryCode, 'LK');
   });
 
+  test('validates a national number using the selected non-Sri Lankan plan',
+      () {
+    final india = CountryPhone.resolveStoredCountry('IN')!;
+    final phone = CountryPhone.normalize(
+      country: india,
+      input: '9876543210',
+    );
+
+    expect(phone.e164, '+919876543210');
+    expect(phone.country.countryCode, 'IN');
+  });
+
+  test('rejects an invalid national number for the selected country', () {
+    final sriLanka = CountryPhone.resolveStoredCountry('LK')!;
+
+    expect(
+      () => CountryPhone.normalize(country: sriLanka, input: '07123'),
+      throwsA(isA<CountryPhoneValidationException>()),
+    );
+  });
+
   test('does not accept an international number for another country', () {
     final ethiopia = CountryPhone.resolveStoredCountry('ET')!;
 

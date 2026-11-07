@@ -1,4 +1,3 @@
-import 'package:smart_gebere/features/phone/country_phone.dart';
 import 'package:country_picker/country_picker.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
@@ -8,7 +7,8 @@ import 'package:smart_gebere/auth/login/login.dart';
 import 'package:smart_gebere/auth/signup/registration_service.dart';
 import 'package:smart_gebere/auth/verification/signup_verification_page.dart';
 import 'package:smart_gebere/features/chamoth/presentation/widgets/green_plan_auth_scaffold.dart';
-import 'package:smart_gebere/features/chamoth/presentation/widgets/green_plan_logo.dart';
+import 'package:smart_gebere/features/chamoth/presentation/widgets/green_plan_auth_ui.dart';
+import 'package:smart_gebere/features/phone/country_phone.dart';
 import 'package:smart_gebere/l10n/app_localizations.dart';
 
 class SignupPage extends StatefulWidget {
@@ -124,7 +124,7 @@ class _SignupPageState extends State<SignupPage> {
                   ),
                 ),
                 const SizedBox(height: 12),
-                const Center(child: GreenPlanLogo(size: 56)),
+                const Center(child: GreenPlanBrandRow()),
                 const SizedBox(height: 20),
                 Text(
                   l10n.text('createYourAccount'),
@@ -224,13 +224,18 @@ class _SignupPageState extends State<SignupPage> {
                     if (_country == null) {
                       return l10n.text('selectCountryFirst');
                     }
-                    final number =
-                        value?.replaceAll(RegExp(r'[\s-]'), '') ?? '';
-                    if (number.isEmpty) {
+                    if (value?.trim().isEmpty ?? true) {
                       return l10n.text('phoneNumberRequired');
                     }
-                    if (!RegExp(r'^(\+94|0)?7\d{8}$').hasMatch(number)) {
-                      return l10n.text('validSriLankanMobile');
+                    try {
+                      CountryPhone.normalize(
+                        country: _country!,
+                        input: value!,
+                      );
+                    } on CountryPhoneValidationException {
+                      // The shared parser keeps the selected country's dial
+                      // code and the number validation in sync.
+                      return l10n.text('validPhoneRequired');
                     }
                     return null;
                   },
@@ -371,7 +376,7 @@ class _SignupPageState extends State<SignupPage> {
                         TextSpan(text: l10n.text('agreeToTermsPrefix')),
                         TextSpan(
                           text: l10n.termsOfService,
-                          style: const TextStyle(
+                          style: TextStyle(
                             color: const Color(0xFF1F5D3B),
                             fontWeight: FontWeight.w600,
                           ),
@@ -379,7 +384,7 @@ class _SignupPageState extends State<SignupPage> {
                         TextSpan(text: l10n.text('and')),
                         TextSpan(
                           text: l10n.privacyPolicy,
-                          style: const TextStyle(
+                          style: TextStyle(
                             color: const Color(0xFF1F5D3B),
                             fontWeight: FontWeight.w600,
                           ),
@@ -424,39 +429,49 @@ class _SignupPageState extends State<SignupPage> {
                 ],
                 const SizedBox(height: 16),
                 SizedBox(
-                  height: 54,
-                  child: ElevatedButton(
-                    onPressed: _isLoading ? null : _handleSignup,
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: const Color(0xFF1F5D3B),
-                      foregroundColor: Colors.white,
-                      disabledBackgroundColor: const Color(0xFF9AB8A6),
-                      elevation: 0,
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(16),
+                  height: 56,
+                  child: DecoratedBox(
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(32),
+                      gradient: const LinearGradient(
+                        begin: Alignment.topCenter,
+                        end: Alignment.bottomCenter,
+                        colors: [Color(0xFF13D900), Color(0xFF006D17)],
                       ),
                     ),
-                    child: _isLoading
-                        ? Semantics(
-                            label: l10n.text('creatingAccount'),
-                            child: const SizedBox(
-                              height: 22,
-                              width: 22,
-                              child: CircularProgressIndicator(
-                                strokeWidth: 2.5,
-                                valueColor: AlwaysStoppedAnimation<Color>(
-                                  Colors.white,
+                    child: ElevatedButton(
+                      onPressed: _isLoading ? null : _handleSignup,
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: Colors.transparent,
+                        disabledBackgroundColor: Colors.transparent,
+                        foregroundColor: Colors.white,
+                        disabledForegroundColor: Colors.white70,
+                        shadowColor: Colors.transparent,
+                        elevation: 0,
+                        shape: const StadiumBorder(),
+                      ),
+                      child: _isLoading
+                          ? Semantics(
+                              label: l10n.text('creatingAccount'),
+                              child: const SizedBox(
+                                height: 22,
+                                width: 22,
+                                child: CircularProgressIndicator(
+                                  strokeWidth: 2.5,
+                                  valueColor: AlwaysStoppedAnimation<Color>(
+                                    Colors.white,
+                                  ),
                                 ),
                               ),
+                            )
+                          : Text(
+                              l10n.signUp,
+                              style: GoogleFonts.poppins(
+                                fontSize: 16,
+                                fontWeight: FontWeight.w700,
+                              ),
                             ),
-                          )
-                        : Text(
-                            l10n.text('continue'),
-                            style: GoogleFonts.poppins(
-                              fontSize: 16,
-                              fontWeight: FontWeight.w600,
-                            ),
-                          ),
+                    ),
                   ),
                 ),
                 const SizedBox(height: 20),
@@ -518,80 +533,75 @@ class _SignupPageState extends State<SignupPage> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(
-          label,
-          style: GoogleFonts.poppins(
-            color: const Color(0xFF35473B),
-            fontSize: 13,
-            fontWeight: FontWeight.w600,
-          ),
-        ),
-        const SizedBox(height: 7),
-        TextFormField(
-          controller: controller,
-          obscureText: obscureText,
-          keyboardType: keyboardType,
-          textCapitalization: textCapitalization,
-          autocorrect: false,
-          enableSuggestions: !obscureText,
-          style: GoogleFonts.poppins(
-            color: const Color(0xFF26382D),
-            fontSize: 14,
-          ),
-          decoration: InputDecoration(
-            hintText: hint,
-            hintStyle: GoogleFonts.poppins(
-              color: const Color(0xFF9AA79E),
-              fontSize: 13,
+        Semantics(
+          label: label,
+          hint: hint,
+          child: TextFormField(
+            controller: controller,
+            obscureText: obscureText,
+            keyboardType: keyboardType,
+            textCapitalization: textCapitalization,
+            autocorrect: false,
+            enableSuggestions: !obscureText,
+            style: GoogleFonts.poppins(
+              color: const Color(0xFF26382D),
+              fontSize: 14,
             ),
-            prefixIcon: Icon(
-              icon,
-              color: const Color(0xFF527762),
-              size: 21,
-            ),
-            prefixText: prefixText,
-            suffixIcon: onToggleVisibility == null
-                ? null
-                : IconButton(
-                    tooltip: obscureText
-                        ? AppLocalizations.of(context).text('showPassword')
-                        : AppLocalizations.of(context).text('hidePassword'),
-                    onPressed: onToggleVisibility,
-                    icon: Icon(
-                      obscureText ? Icons.visibility : Icons.visibility_off,
-                      color: const Color(0xFF718278),
-                      size: 20,
-                    ),
-                  ),
-            filled: true,
-            fillColor: Colors.white,
-            border: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(14),
-              borderSide: BorderSide.none,
-            ),
-            enabledBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(14),
-              borderSide: const BorderSide(color: Color(0xFFE2EBE4)),
-            ),
-            focusedBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(14),
-              borderSide: const BorderSide(
-                color: Color(0xFF4E8762),
-                width: 1.5,
+            decoration: InputDecoration(
+              hintText: label,
+              hintStyle: GoogleFonts.poppins(
+                color: const Color(0xFF65756B),
+                fontSize: 14,
               ),
+              prefixIcon: Icon(
+                icon,
+                color: const Color(0xFF171D19),
+                size: 21,
+              ),
+              prefixText: prefixText,
+              suffixIcon: onToggleVisibility == null
+                  ? null
+                  : IconButton(
+                      tooltip: obscureText
+                          ? AppLocalizations.of(context).text('showPassword')
+                          : AppLocalizations.of(context).text('hidePassword'),
+                      onPressed: onToggleVisibility,
+                      icon: Icon(
+                        obscureText ? Icons.visibility : Icons.visibility_off,
+                        color: const Color(0xFF171D19),
+                        size: 20,
+                      ),
+                    ),
+              filled: true,
+              fillColor: Colors.white,
+              border: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(18),
+                borderSide: BorderSide.none,
+              ),
+              enabledBorder: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(18),
+                borderSide: const BorderSide(color: Color(0xFFE2EBE4)),
+              ),
+              focusedBorder: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(18),
+                borderSide: const BorderSide(
+                  color: Color(0xFF4E8762),
+                  width: 1.5,
+                ),
+              ),
+              errorBorder: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(18),
+                borderSide: BorderSide(color: Colors.red.shade300),
+              ),
+              focusedErrorBorder: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(18),
+                borderSide: BorderSide(color: Colors.red.shade500, width: 1.5),
+              ),
+              contentPadding:
+                  const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
             ),
-            errorBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(14),
-              borderSide: BorderSide(color: Colors.red.shade300),
-            ),
-            focusedErrorBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(14),
-              borderSide: BorderSide(color: Colors.red.shade500, width: 1.5),
-            ),
-            contentPadding:
-                const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
+            validator: validator,
           ),
-          validator: validator,
         ),
       ],
     );

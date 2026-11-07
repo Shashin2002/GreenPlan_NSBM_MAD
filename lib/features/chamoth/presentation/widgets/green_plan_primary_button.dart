@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
+import 'package:smart_gebere/features/chamoth/presentation/widgets/green_plan_auth_ui.dart';
 
 class GreenPlanPrimaryButton extends StatelessWidget {
   const GreenPlanPrimaryButton({
@@ -12,24 +12,6 @@ class GreenPlanPrimaryButton extends StatelessWidget {
   final VoidCallback? onPressed;
 
   @override
-  Widget build(BuildContext context) {
-    return SizedBox(
-      width: double.infinity,
-      height: 54,
-      child: ElevatedButton(
-        onPressed: onPressed,
-        style: ElevatedButton.styleFrom(
-          backgroundColor: const Color(0xFF1F5D3B),
-          foregroundColor: Colors.white,
-          disabledBackgroundColor: const Color(0xFF9AB8A6),
-          elevation: 0,
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-        ),
-        child: Text(
-          label,
-          style: GoogleFonts.poppins(fontSize: 16, fontWeight: FontWeight.w600),
-        ),
-      ),
-    );
-  }
+  Widget build(BuildContext context) =>
+      AuthGradientButton(label: label, onPressed: onPressed);
 }

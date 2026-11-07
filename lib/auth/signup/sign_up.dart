@@ -224,13 +224,18 @@ class _SignupPageState extends State<SignupPage> {
                     if (_country == null) {
                       return l10n.text('selectCountryFirst');
                     }
-                    final number =
-                        value?.replaceAll(RegExp(r'[\s-]'), '') ?? '';
-                    if (number.isEmpty) {
+                    if (value?.trim().isEmpty ?? true) {
                       return l10n.text('phoneNumberRequired');
                     }
-                    if (!RegExp(r'^(\+94|0)?7\d{8}$').hasMatch(number)) {
-                      return l10n.text('validSriLankanMobile');
+                    try {
+                      CountryPhone.normalize(
+                        country: _country!,
+                        input: value!,
+                      );
+                    } on CountryPhoneValidationException {
+                      // The shared parser keeps the selected country's dial
+                      // code and the number validation in sync.
+                      return l10n.text('validPhoneRequired');
                     }
                     return null;
                   },

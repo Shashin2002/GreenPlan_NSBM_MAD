@@ -7,7 +7,8 @@ import 'package:smart_gebere/features/finance/finance_store.dart';
 
 void main() {
   setUp(() => SharedPreferences.setMockInitialValues({}));
-  testWidgets('finance forms fit phone tablet and desktop screens', (tester) async {
+  testWidgets('finance forms fit phone tablet and desktop screens',
+      (tester) async {
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
@@ -21,16 +22,19 @@ void main() {
       const Size(1440, 900),
     ]) {
       tester.view.physicalSize = size;
-      await tester.pumpWidget(MaterialApp(
-        home: SaleForm(store: store, sale: store.sales.first),
-      ));
+      await tester.pumpWidget(
+        MaterialApp(
+          home: SaleForm(store: store, sale: store.sales.first),
+        ),
+      );
       await tester.pumpAndSettle();
       await tester.scrollUntilVisible(
         find.text('Save sale'),
         350,
         scrollable: find.byType(Scrollable).first,
       );
-      expect(tester.takeException(), isNull, reason: '${size.width}px sale form');
+      expect(tester.takeException(), isNull,
+          reason: '${size.width}px sale form');
       await tester.pumpWidget(const SizedBox.shrink());
       await tester.pumpWidget(MaterialApp(home: BuyerForm(store: store)));
       await tester.pumpAndSettle();
@@ -39,7 +43,8 @@ void main() {
         350,
         scrollable: find.byType(Scrollable).first,
       );
-      expect(tester.takeException(), isNull, reason: '${size.width}px buyer form');
+      expect(tester.takeException(), isNull,
+          reason: '${size.width}px buyer form');
       await tester.pumpWidget(const SizedBox.shrink());
     }
   });

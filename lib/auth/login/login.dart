@@ -2,12 +2,16 @@
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:provider/provider.dart';
+import 'package:smart_gebere/auth/login/forgot_password_page.dart';
 import 'package:smart_gebere/auth/signup/sign_up.dart';
 import 'package:smart_gebere/core/services/offline_storage.dart';
 
 import 'package:smart_gebere/features/chamoth/presentation/widgets/green_plan_auth_scaffold.dart';
 import 'package:smart_gebere/features/chamoth/presentation/widgets/green_plan_logo.dart';
 import 'package:smart_gebere/features/chamoth/presentation/widgets/green_plan_primary_button.dart';
+import 'package:smart_gebere/l10n/app_localizations.dart';
+import 'package:smart_gebere/settings/app_settings.dart';
 
 abstract interface class LoginAuthGateway {
   Future<void> signIn({required String email, required String password});
@@ -60,7 +64,6 @@ class LoginPage extends StatefulWidget {
 }
 
 class _LoginPageState extends State<LoginPage> {
-  bool get _isTamil => Localizations.localeOf(context).languageCode == 'ta';
   final _formKey = GlobalKey<FormState>();
   final _emailController = TextEditingController();
   final _passwordController = TextEditingController();
@@ -99,20 +102,16 @@ class _LoginPageState extends State<LoginPage> {
   String? _validateEmail(String? value) {
     final email = value?.trim() ?? '';
     if (email.isEmpty) {
-      return (_isTamil
-          ? 'மின்னஞ்சல் முகவரி தேவை.'
-          : 'Email address is required.');
+      return AppLocalizations.of(context).text('emailRequired');
     }
     if (!RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$').hasMatch(email)) {
-      return (_isTamil
-          ? 'சரியான மின்னஞ்சல் முகவரியை உள்ளிடவும்.'
-          : 'Enter a valid email address.');
+      return AppLocalizations.of(context).text('enterValidEmail');
     }
     return null;
   }
 
   String? _validatePassword(String? value) => (value == null || value.isEmpty)
-      ? (_isTamil ? 'கடவுச்சொல் தேவை.' : 'Password is required.')
+      ? AppLocalizations.of(context).text('passwordRequired')
       : null;
 
   Future<void> _signIn() async {
@@ -137,9 +136,7 @@ class _LoginPageState extends State<LoginPage> {
     } on FirebaseAuthException catch (error) {
       _showError(_firebaseError(error.code));
     } catch (_) {
-      _showError((_isTamil
-          ? 'உள்நுழைய முடியவில்லை. இணைய இணைப்பைச் சரிபார்த்து மீண்டும் முயற்சிக்கவும்.'
-          : 'Unable to log in. Check your connection and try again.'));
+      _showError(AppLocalizations.of(context).text('unableToLogInConnection'));
     } finally {
       if (mounted) setState(() => _isLoading = false);
     }
@@ -154,81 +151,31 @@ class _LoginPageState extends State<LoginPage> {
       case 'user-not-found':
       case 'wrong-password':
       case 'invalid-credential':
-        return (_isTamil
-            ? 'மின்னஞ்சல் அல்லது கடவுச்சொல் தவறானது.'
-            : 'Incorrect email or password.');
+        return AppLocalizations.of(context).text('incorrectEmailOrPassword');
       case 'invalid-email':
-        return (_isTamil
-            ? 'சரியான மின்னஞ்சல் முகவரியை உள்ளிடவும்.'
-            : 'Enter a valid email address.');
+        return AppLocalizations.of(context).text('enterValidEmail');
       case 'too-many-requests':
-        return (_isTamil
-            ? 'பல முயற்சிகள் செய்யப்பட்டுள்ளன. பின்னர் மீண்டும் முயற்சிக்கவும்.'
-            : 'Too many attempts. Please try again later.');
+        return AppLocalizations.of(context).text('tooManyAttempts');
       default:
-        return (_isTamil
-            ? 'உள்நுழைய முடியவில்லை. மீண்டும் முயற்சிக்கவும்.'
-            : 'Unable to log in. Please try again.');
+        return AppLocalizations.of(context).text('unableToLogIn');
     }
   }
 
-  Future<void> _showPasswordResetDialog() async {
-    final controller = TextEditingController(text: _emailController.text);
-    await showDialog<void>(
-      context: context,
-      builder: (dialogContext) => AlertDialog(
-        title:
-            Text((_isTamil ? 'கடவுச்சொல்லை மீட்டமைக்கவும்' : 'Reset password')),
-        content: TextField(
-          controller: controller,
-          keyboardType: TextInputType.emailAddress,
-          autofillHints: const [AutofillHints.email],
-          decoration: InputDecoration(
-              labelText: (_isTamil ? 'மின்னஞ்சல் முகவரி' : 'Email address')),
+  void _openPasswordRecovery() {
+    final authGateway = _authGateway ??= FirebaseLoginAuthGateway();
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => ForgotPasswordPage(
+          initialEmail: _emailController.text,
+          sendResetEmail: authGateway.sendPasswordResetEmail,
         ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(dialogContext),
-            child: Text((_isTamil ? 'ரத்து செய்' : 'Cancel')),
-          ),
-          TextButton(
-            onPressed: () async {
-              final email = controller.text.trim();
-              if (_validateEmail(email) != null) return;
-              try {
-                await (_authGateway ??= FirebaseLoginAuthGateway())
-                    .sendPasswordResetEmail(email);
-                if (!dialogContext.mounted) return;
-                Navigator.pop(dialogContext);
-                if (mounted) {
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    SnackBar(
-                        content: Text((_isTamil
-                            ? 'கடவுச்சொல் மீட்டமைப்பு மின்னஞ்சல் அனுப்பப்பட்டது.'
-                            : 'Password reset email sent.'))),
-                  );
-                }
-              } catch (_) {
-                if (dialogContext.mounted) {
-                  ScaffoldMessenger.of(dialogContext).showSnackBar(
-                    const SnackBar(
-                      content: Text(
-                        'If an account uses this address, a password reset link has been sent.',
-                      ),
-                    ),
-                  );
-                }
-              }
-            },
-            child: Text((_isTamil ? 'இணைப்பை அனுப்பு' : 'Send link')),
-          ),
-        ],
       ),
     );
   }
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     return GreenPlanAuthScaffold(
       child: Form(
         key: _formKey,
@@ -236,26 +183,53 @@ class _LoginPageState extends State<LoginPage> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Align(
+              alignment: Alignment.centerRight,
+              child: DropdownButton<String>(
+                value: Localizations.localeOf(context).languageCode,
+                underline: const SizedBox.shrink(),
+                items: [
+                  DropdownMenuItem(
+                    value: 'en',
+                    child: Text(l10n.languageEnglish),
+                  ),
+                  DropdownMenuItem(
+                    value: 'si',
+                    child: Text(l10n.languageSinhala),
+                  ),
+                  DropdownMenuItem(
+                    value: 'ta',
+                    child: Text(l10n.languageTamil),
+                  ),
+                ],
+                onChanged: (code) {
+                  if (code == null) return;
+                  context.read<AppSettings>().setLocale(
+                        code == 'si' ? const Locale('si', 'LK') : Locale(code),
+                      );
+                },
+              ),
+            ),
+            Align(
               alignment: Alignment.centerLeft,
               child: IconButton(
-                tooltip: (_isTamil ? 'பின்னால்' : 'Back'),
+                tooltip: AppLocalizations.of(context).text('back'),
                 onPressed: () => Navigator.maybePop(context),
                 icon: const Icon(Icons.arrow_back_rounded),
               ),
             ),
             const Center(child: GreenPlanLogo(size: 56)),
             const SizedBox(height: 24),
-            Text((_isTamil ? 'மீண்டும் வரவேற்கிறோம் 👋' : 'Welcome back 👋'),
-                style: _headingStyle),
+            Text(
+              AppLocalizations.of(context).text('welcomeBack'),
+              style: _headingStyle,
+            ),
             const SizedBox(height: 8),
             Text(
-              (_isTamil
-                  ? 'உங்கள் பசுமைக்குடிலைத் திட்டமிட உள்நுழையவும்.'
-                  : 'Log in to continue planning your greenhouse.'),
+              AppLocalizations.of(context).text('loginDescription'),
               style: _mutedStyle,
             ),
             const SizedBox(height: 32),
-            _fieldLabel((_isTamil ? 'மின்னஞ்சல் முகவரி' : 'EMAIL ADDRESS')),
+            _fieldLabel(AppLocalizations.of(context).text('emailAddressUpper')),
             const SizedBox(height: 8),
             TextFormField(
               controller: _emailController,
@@ -268,7 +242,7 @@ class _LoginPageState extends State<LoginPage> {
               ),
             ),
             const SizedBox(height: 20),
-            _fieldLabel((_isTamil ? 'கடவுச்சொல்' : 'PASSWORD')),
+            _fieldLabel(AppLocalizations.of(context).text('passwordUpper')),
             const SizedBox(height: 8),
             TextFormField(
               controller: _passwordController,
@@ -280,13 +254,8 @@ class _LoginPageState extends State<LoginPage> {
                 hint: '••••••••',
                 icon: Icons.lock_outline,
                 suffix: IconButton(
-                  tooltip: _obscurePassword
-                      ? (_isTamil
-                          ? 'கடவுச்சொல்லைக் காட்டவும்'
-                          : 'Show password')
-                      : (_isTamil
-                          ? 'கடவுச்சொல்லை மறைக்கவும்'
-                          : 'Hide password'),
+                  tooltip: AppLocalizations.of(context)
+                      .text(_obscurePassword ? 'showPassword' : 'hidePassword'),
                   onPressed: () =>
                       setState(() => _obscurePassword = !_obscurePassword),
                   icon: Icon(
@@ -312,15 +281,13 @@ class _LoginPageState extends State<LoginPage> {
                           : (value) =>
                               setState(() => _rememberEmail = value ?? false),
                     ),
-                    Text(
-                        (_isTamil ? 'என்னை நினைவில் வைத்திரு' : 'Remember me')),
+                    Text(AppLocalizations.of(context).text('rememberMe')),
                   ],
                 ),
                 TextButton(
-                  onPressed: _isLoading ? null : _showPasswordResetDialog,
-                  child: Text((_isTamil
-                      ? 'கடவுச்சொல் மறந்துவிட்டதா?'
-                      : 'Forgot password?')),
+                  onPressed: _isLoading ? null : _openPasswordRecovery,
+                  child:
+                      Text(AppLocalizations.of(context).text('forgotPassword')),
                 ),
               ],
             ),
@@ -330,9 +297,7 @@ class _LoginPageState extends State<LoginPage> {
             ],
             const SizedBox(height: 20),
             GreenPlanPrimaryButton(
-              label: _isLoading
-                  ? (_isTamil ? 'உள்நுழைகிறது…' : 'Logging in…')
-                  : (_isTamil ? 'உள்நுழைக' : 'Log In'),
+              label: l10n.text(_isLoading ? 'loggingIn' : 'logIn'),
               onPressed: _isLoading ? null : _signIn,
             ),
             if (_isLoading) ...[
@@ -347,24 +312,22 @@ class _LoginPageState extends State<LoginPage> {
               crossAxisAlignment: WrapCrossAlignment.center,
               children: [
                 Text(
-                    (_isTamil
-                        ? 'GreenPlan-க்கு புதியவரா?'
-                        : 'New to GreenPlan?'),
-                    style: _mutedStyle),
+                  AppLocalizations.of(context).text('newToGreenPlan'),
+                  style: _mutedStyle,
+                ),
                 TextButton(
                   onPressed: () => Navigator.of(context).push(
                     MaterialPageRoute<void>(builder: (_) => const SignupPage()),
                   ),
                   child: Text(
-                      (_isTamil ? 'கணக்கை உருவாக்கவும்' : 'Create an account')),
+                    AppLocalizations.of(context).text('createAnAccount'),
+                  ),
                 ),
               ],
             ),
             const SizedBox(height: 8),
             Text(
-              (_isTamil
-                  ? 'பகிரப்பட்ட சாதனத்தைப் பயன்படுத்தும்போது உங்கள் கணக்கு விவரங்களைப் பாதுகாப்பாக வைத்திருங்கள்.'
-                  : 'Keep your account details private when using a shared device.'),
+              AppLocalizations.of(context).text('keepAccountPrivate'),
               textAlign: TextAlign.center,
               style: _mutedStyle.copyWith(fontSize: 12),
             ),

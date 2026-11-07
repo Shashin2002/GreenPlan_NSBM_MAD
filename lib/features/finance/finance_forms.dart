@@ -1,9 +1,12 @@
+import 'dart:async';
 import 'dart:convert';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'finance_store.dart';
 import 'finance_widgets.dart';
+import '../harvest/data/harvest_models.dart';
+import '../harvest/data/harvest_repository.dart';
 
 class BuyerForm extends StatefulWidget {
   const BuyerForm({required this.store, super.key, this.buyer});
@@ -16,8 +19,10 @@ class BuyerForm extends StatefulWidget {
 class _BuyerFormState extends State<BuyerForm> {
   final form = GlobalKey<FormState>();
   final fields = List.generate(5, (_) => TextEditingController());
-  final crops = <String>['Tomato', 'Cucumber', 'Pepper', 'Lettuce', 'Chili'];
+  final List<String> crops = [];
+  final List<CropLibraryCrop> _libraryCrops = [];
   final selected = <String>{};
+  late final StreamSubscription<List<CropLibraryCrop>> _cropSubscription;
   String terms = 'Cash on delivery';
   bool saving = false;
   @override
@@ -31,17 +36,93 @@ class _BuyerFormState extends State<BuyerForm> {
                 .toString();
       }
       selected.addAll((b['crops'] as List).cast<String>());
-      crops.addAll(selected.where((c) => !crops.contains(c)));
       terms = b['terms'] as String;
     }
+    _cropSubscription = HarvestRepository.instance.watchCropLibrary().listen(
+      (library) {
+        if (!mounted) return;
+        setState(() {
+          _libraryCrops
+            ..clear()
+            ..addAll(library);
+          crops
+            ..clear()
+            ..addAll({
+              ...library.map((crop) => crop.name),
+              ...selected,
+            });
+        });
+      },
+      onError: (Object error) {
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(content: Text('Could not load crops: $error')),
+          );
+        }
+      },
+    );
   }
 
   @override
   void dispose() {
+    _cropSubscription.cancel();
     for (final c in fields) {
       c.dispose();
     }
     super.dispose();
+  }
+
+  String _cropEmoji(String crop) =>
+      _libraryCrops
+          .where((item) => item.name.toLowerCase() == crop.toLowerCase())
+          .firstOrNull
+          ?.emoji ??
+      '🌱';
+
+  Future<void> _addPreferredCrop() async {
+    final controller = TextEditingController();
+    final name = await showDialog<String>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('Add custom crop'),
+        content: TextField(
+          controller: controller,
+          autofocus: true,
+          maxLength: 30,
+          decoration: const InputDecoration(labelText: 'Crop name'),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context),
+            child: const Text('Cancel'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(context, controller.text.trim()),
+            child: const Text('Save'),
+          ),
+        ],
+      ),
+    );
+    controller.dispose();
+    if (name == null || !mounted) return;
+    try {
+      final crop = await HarvestRepository.instance.saveCustomCrop(
+        name: name,
+        emoji: '🌱',
+      );
+      if (!mounted) return;
+      setState(() {
+        crops.add(crop.name);
+        _libraryCrops.add(crop);
+        selected.add(crop.name);
+      });
+    } on Object catch (error) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Could not add crop: $error')),
+        );
+      }
+    }
   }
 
   Future<void> save() async {
@@ -58,6 +139,23 @@ class _BuyerFormState extends State<BuyerForm> {
         'crops': selected.toList(),
         'terms': terms,
       };
+      await HarvestRepository.instance.saveBuyer(
+        HarvestBuyer(
+          id: buyer['id']! as String,
+          userId: HarvestRepository.instance.userId,
+          name: buyer['name']! as String,
+          phone: buyer['phone']! as String,
+          location: buyer['location']! as String,
+          notes: buyer['notes']! as String,
+          contact: buyer['contact']! as String,
+          crops: (buyer['crops']! as List).cast<String>(),
+          terms: buyer['terms']! as String,
+        ),
+      );
+      // The harvest repository mirrors buyers into the finance store for the
+      // authenticated user. Keep the store injected into this form in sync as
+      // well: it can represent a different locally scoped ledger (for example
+      // while a user session is still being established).
       await widget.store.saveBuyer(buyer);
       if (mounted) Navigator.pop(context, buyer['id']);
     } catch (_) {
@@ -190,7 +288,7 @@ class _BuyerFormState extends State<BuyerForm> {
             children: [
               ...crops.map(
                 (c) => FilterChip(
-                  label: Text('${cropEmoji(c)} $c'),
+                  label: Text('${_cropEmoji(c)} $c'),
                   selected: selected.contains(c),
                   selectedColor: financeGreen,
                   labelStyle: TextStyle(
@@ -207,37 +305,7 @@ class _BuyerFormState extends State<BuyerForm> {
               ),
               ActionChip(
                 label: const Text('+ Add'),
-                onPressed: () async {
-                  final c = TextEditingController();
-                  final value = await showDialog<String>(
-                    context: context,
-                    builder: (ctx) => AlertDialog(
-                      title: const Text('Add crop'),
-                      content: TextField(
-                        controller: c,
-                        autofocus: true,
-                        maxLength: 40,
-                      ),
-                      actions: [
-                        TextButton(
-                          onPressed: () => Navigator.pop(ctx),
-                          child: const Text('Cancel'),
-                        ),
-                        TextButton(
-                          onPressed: () => Navigator.pop(ctx, c.text.trim()),
-                          child: const Text('Add'),
-                        ),
-                      ],
-                    ),
-                  );
-                  c.dispose();
-                  if (value != null && value.isNotEmpty && mounted) {
-                    setState(() {
-                      if (!crops.contains(value)) crops.add(value);
-                      selected.add(value);
-                    });
-                  }
-                },
+                onPressed: _addPreferredCrop,
               ),
             ],
           ),
@@ -361,19 +429,38 @@ class _SaleFormState extends State<SaleForm> {
     setState(() => saving = true);
     try {
       final h = widget.store.harvests.firstWhere((h) => h['id'] == harvestId);
-      await widget.store.saveSale({
-        'id': widget.sale?['id'] ?? widget.store.id(),
-        'harvestId': harvestId,
-        'buyerId': buyerId,
-        'crop': h['crop'],
-        'weight': double.parse(weight.text),
-        'rate': double.parse(rate.text),
-        'date': date.toIso8601String(),
-        'status': status,
-        'method': method,
-        'notes': notes.text.trim(),
-        'draft': draft,
-      });
+      if (widget.store.demo) {
+        await widget.store.saveSale({
+          'id': widget.sale?['id'] ?? widget.store.id(),
+          'harvestId': harvestId,
+          'buyerId': buyerId,
+          'crop': h['crop'],
+          'weight': double.parse(weight.text),
+          'rate': double.parse(rate.text),
+          'date': date.toIso8601String(),
+          'status': status,
+          'method': method,
+          'notes': notes.text.trim(),
+          'draft': draft,
+        });
+      } else {
+        await HarvestRepository.instance.saveSale(
+          HarvestSale(
+            id: widget.sale?['id'] as String? ?? '',
+            userId: HarvestRepository.instance.userId,
+            harvestId: harvestId!,
+            buyerId: buyerId,
+            marketName: '',
+            date: date,
+            weightKg: double.parse(weight.text),
+            pricePerKg: double.parse(rate.text),
+            total: total,
+            paymentStatus: status,
+            paymentMethod: method,
+          ),
+        );
+        await widget.store.load();
+      }
       if (mounted) Navigator.pop(context, true);
     } catch (e) {
       if (mounted) {
@@ -480,7 +567,8 @@ class _SaleFormState extends State<SaleForm> {
                 children: [
                   financeLabel('Harvest entry'),
                   DropdownButtonFormField<String>(
-                    key: ValueKey('harvest-$harvestId-${widget.store.harvests.length}'),
+                    key: ValueKey(
+                        'harvest-$harvestId-${widget.store.harvests.length}'),
                     initialValue: harvestId,
                     isExpanded: true,
                     icon: const Icon(
@@ -494,7 +582,7 @@ class _SaleFormState extends State<SaleForm> {
                           (h) => DropdownMenuItem<String>(
                             value: h['id'] as String,
                             child: Text(
-                              '${cropEmoji(h['crop'] as String)} ${h['crop']} • ${NumberFormat('0.##').format(widget.store.available(h, excluding: widget.sale?['id'] as String?))} kg • ${DateFormat('MMM d').format(DateTime.parse(h['date'] as String))}',
+                              '${cropEmoji((h['cropEmoji'] as String?)?.isNotEmpty ?? false ? h['cropEmoji'] as String : h['crop'] as String)} ${h['crop']} • ${NumberFormat('0.##').format(widget.store.available(h, excluding: widget.sale?['id'] as String?))} kg available • ${DateFormat('MMM d').format(DateTime.parse(h['date'] as String))}',
                               overflow: TextOverflow.ellipsis,
                               style: const TextStyle(
                                 fontSize: 13,
@@ -511,13 +599,15 @@ class _SaleFormState extends State<SaleForm> {
                   if (widget.store.harvests.isEmpty)
                     const Padding(
                       padding: EdgeInsets.only(top: 8),
-                      child: Text('Add a harvest entry to record your first sale.'),
+                      child: Text(
+                          'Add a harvest entry to record your first sale.'),
                     ),
-                  if (widget.store.harvests.isEmpty) TextButton.icon(
-                    onPressed: saving ? null : addHarvest,
-                    icon: const Icon(Icons.add, color: financeGreen),
-                    label: const Text('Add harvest entry'),
-                  ),
+                  if (widget.store.harvests.isEmpty)
+                    TextButton.icon(
+                      onPressed: saving ? null : addHarvest,
+                      icon: const Icon(Icons.add, color: financeGreen),
+                      label: const Text('Add harvest entry'),
+                    ),
                   const SizedBox(height: 18),
                   Row(
                     crossAxisAlignment: CrossAxisAlignment.start,

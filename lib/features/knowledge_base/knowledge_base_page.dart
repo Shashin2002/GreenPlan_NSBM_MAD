@@ -7,7 +7,6 @@ import '../../core/models/knowledge_article.dart';
 import '../../core/services/connectivity_service.dart';
 import '../../core/services/offline_storage.dart';
 import '../../l10n/app_localizations.dart';
-import '../../l10n/localized_text.dart';
 import '../../settings/app_settings.dart';
 
 class KnowledgeBasePage extends StatefulWidget {
@@ -517,7 +516,11 @@ class ArticleDetailPage extends StatelessWidget {
                       const Spacer(),
                       Icon(Icons.visibility, size: 16, color: Colors.grey[400]),
                       const SizedBox(width: 4),
-                      Text('${article.viewCount} views'),
+                      Text(
+                        AppLocalizations.of(context)
+                            .text('views')
+                            .replaceFirst('{count}', '${article.viewCount}'),
+                      ),
                     ],
                   ),
                   const SizedBox(height: 16),
@@ -577,11 +580,7 @@ class ArticleDetailPage extends StatelessWidget {
                       },
                       icon: const Icon(Icons.play_circle_outline),
                       label: Text(
-                        localizedText(
-                          context,
-                          'Watch Video Guide',
-                          'வழிகாட்டி காணொளியைப் பார்க்கவும்',
-                        ),
+                        AppLocalizations.of(context).text('watchVideoGuide'),
                       ),
                       style: OutlinedButton.styleFrom(
                         foregroundColor: const Color(0xFF00695C),

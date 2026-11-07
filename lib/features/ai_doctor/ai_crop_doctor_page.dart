@@ -1,3 +1,5 @@
+import 'package:smart_gebere/l10n/app_localizations.dart';
+import 'package:google_fonts/google_fonts.dart';
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
@@ -510,17 +512,17 @@ $languageInstruction
               ),
             ),
             const SizedBox(height: 20),
-            const Text(
-              '📸 Add Photo for Diagnosis',
-              style: TextStyle(
+            Text(
+              AppLocalizations.of(context).text('addPhotoDiagnosis'),
+              style: GoogleFonts.poppins(
                 fontSize: 18,
                 fontWeight: FontWeight.bold,
               ),
             ),
             const SizedBox(height: 8),
             Text(
-              'Take a close-up photo of the affected plant part',
-              style: TextStyle(
+              AppLocalizations.of(context).text('closeupPhotoGuidance'),
+              style: GoogleFonts.poppins(
                 fontSize: 13,
                 color: Colors.grey[600],
               ),
@@ -611,9 +613,9 @@ $languageInstruction
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const Text(
-                    'GreenPlan Greenhouse Advisor',
-                    style: TextStyle(
+                  Text(
+                    AppLocalizations.of(context).text('aiCropDoctorTitle'),
+                    style: GoogleFonts.poppins(
                       fontSize: 16,
                       fontWeight: FontWeight.bold,
                     ),
@@ -648,7 +650,7 @@ $languageInstruction
         actions: [
           IconButton(
             icon: const Icon(Icons.refresh),
-            tooltip: 'New Conversation',
+            tooltip: AppLocalizations.of(context).text('newConversation'),
             onPressed: () {
               setState(() {
                 _messages.clear();
@@ -665,13 +667,13 @@ $languageInstruction
               }
             },
             itemBuilder: (context) => [
-              PopupMenuItem<String>(
+              PopupMenuItem(
                 value: 'tips',
                 child: Row(
                   children: [
                     const Icon(Icons.lightbulb_outline, color: Colors.amber),
                     const SizedBox(width: 8),
-                    const Text('Tips for Better Diagnosis'),
+                    Text(AppLocalizations.of(context).text('tipsForDiagnosis')),
                   ],
                 ),
               ),
@@ -689,7 +691,7 @@ $languageInstruction
               itemCount: _messages.length + (_isLoading ? 1 : 0),
               itemBuilder: (context, index) {
                 if (index == _messages.length && _isLoading) {
-                  return _buildTypingIndicator();
+                  return _buildTypingIndicator(context);
                 }
                 return _buildMessageBubble(_messages[index]);
               },
@@ -800,8 +802,9 @@ $languageInstruction
                       child: TextField(
                         controller: _messageController,
                         decoration: InputDecoration(
-                          hintText: 'Ask in English / සිංහල / தமிழ்...',
-                          hintStyle: TextStyle(
+                          hintText: AppLocalizations.of(context)
+                              .text('askAboutCrops'),
+                          hintStyle: GoogleFonts.poppins(
                             color: Colors.grey[500],
                             fontSize: 14,
                           ),
@@ -850,13 +853,16 @@ $languageInstruction
       context: context,
       builder: (context) => AlertDialog(
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-        title: const Row(
+        title: Row(
           children: [
-            Text('💡', style: TextStyle(fontSize: 24)),
-            SizedBox(width: 8),
+            const Text('💡', style: TextStyle(fontSize: 24)),
+            const SizedBox(width: 8),
             Text(
-              'Tips for Better Results',
-              style: TextStyle(fontWeight: FontWeight.bold, fontSize: 18),
+              AppLocalizations.of(context).text('tipsBetterResults'),
+              style: GoogleFonts.poppins(
+                fontWeight: FontWeight.bold,
+                fontSize: 18,
+              ),
             ),
           ],
         ),
@@ -867,15 +873,27 @@ $languageInstruction
             children: [
               _buildTip(
                 '📸',
-                'For photos, take close-up shots of affected areas',
+                AppLocalizations.of(context).text('tipPhotoCloseup'),
               ),
-              _buildTip('🌡️', 'Mention your location and current weather'),
-              _buildTip('📅', 'Tell me when the problem started'),
-              _buildTip('🌱', 'Specify the crop type and growth stage'),
-              _buildTip('💊', "List any treatments you've already tried"),
+              _buildTip(
+                '🌡️',
+                AppLocalizations.of(context).text('tipMentionLocationWeather'),
+              ),
+              _buildTip(
+                '📅',
+                AppLocalizations.of(context).text('tipProblemStarted'),
+              ),
+              _buildTip(
+                '🌱',
+                AppLocalizations.of(context).text('tipCropStage'),
+              ),
+              _buildTip(
+                '💊',
+                AppLocalizations.of(context).text('tipTreatmentsTried'),
+              ),
               _buildTip(
                 '📍',
-                'Describe if the problem is widespread or localized',
+                AppLocalizations.of(context).text('tipWidespread'),
               ),
             ],
           ),
@@ -883,10 +901,10 @@ $languageInstruction
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context),
-            child: const Text(
-              'Got it!',
-              style: TextStyle(
-                color: Color(0xFF2E7D32),
+            child: Text(
+              AppLocalizations.of(context).text('gotIt'),
+              style: GoogleFonts.poppins(
+                color: const Color(0xFF2E7D32),
                 fontWeight: FontWeight.w600,
               ),
             ),
@@ -1013,7 +1031,7 @@ $languageInstruction
     );
   }
 
-  Widget _buildTypingIndicator() {
+  Widget _buildTypingIndicator(BuildContext context) {
     return Align(
       alignment: Alignment.centerLeft,
       child: Container(
@@ -1038,8 +1056,8 @@ $languageInstruction
             ),
             const SizedBox(width: 8),
             Text(
-              'Preparing your advice...',
-              style: TextStyle(
+              AppLocalizations.of(context).text('analyzing'),
+              style: GoogleFonts.poppins(
                 color: Colors.grey[600],
                 fontSize: 13,
               ),

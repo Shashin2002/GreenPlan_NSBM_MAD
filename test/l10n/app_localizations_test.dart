@@ -1,39 +1,206 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 import 'package:smart_gebere/l10n/app_localizations.dart';
-import 'package:smart_gebere/settings/app_settings.dart';
-import 'package:smart_gebere/settings/locale_store.dart';
+import 'package:smart_gebere/l10n/fallback_localizations.dart';
+import 'package:smart_gebere/onboarding/onboarding_page.dart';
 
 void main() {
-  test('labels the greenhouse list and existing farm profile separately', () {
-    final english = AppLocalizations(const Locale('en'));
-    expect(english.myGreenhouses, 'My Greenhouses');
-    expect(english.farmProfile, 'Farm Profile');
+  test('language selector labels are native and fully translated', () {
+    for (final locale in <Locale>[
+      const Locale('en'),
+      const Locale('si', 'LK'),
+      const Locale('ta'),
+    ]) {
+      final l10n = AppLocalizations(locale);
+      expect(l10n.languageEnglish, 'English');
+      expect(l10n.languageSinhala, 'සිංහල');
+      expect(l10n.languageTamil, 'தமிழ்');
+      expect(l10n.text('languageTamil'), isNot('languageTamil'));
+      for (final key in [
+        'getStarted',
+        'planGrowHarvest',
+        'welcomeBack',
+        'loginDescription',
+        'logIn',
+        'rememberMe',
+        'forgotPassword',
+        'createAnAccount',
+        'verificationCodeSent',
+        'verify',
+      ]) {
+        final value = l10n.text(key);
+        expect(value, isNotEmpty, reason: '$key for ${locale.toLanguageTag()}');
+        expect(value, isNot(key), reason: '$key for ${locale.toLanguageTag()}');
+        expect(
+          value,
+          isNot(contains(RegExp(r'\?{3,}'))),
+          reason: '$key for ${locale.toLanguageTag()}',
+        );
+      }
+    }
   });
 
-  test('supports configured interface languages', () {
+  test('unknown localization keys fail explicitly instead of leaking', () {
     expect(
-      AppLocalizations.supportedLocales,
-      const [Locale('en'), Locale('am'), Locale('om'), Locale('ta')],
+      () => AppLocalizations(const Locale('en')).text('missingKey'),
+      throwsA(isA<StateError>()),
     );
-    for (final code in ['en', 'am', 'om', 'ta']) {
-      expect(normalizeLocaleCode(code), code);
-      expect(AppSettings(initialLocale: Locale(code)).locale, Locale(code));
-      expect(AppLocalizations.delegate.isSupported(Locale(code)), isTrue);
+  });
+
+  test('settings labels are translated in Sinhala and Tamil', () {
+    final english = AppLocalizations(const Locale('en'));
+    for (final locale in <Locale>[
+      const Locale('si', 'LK'),
+      const Locale('ta'),
+    ]) {
+      final localized = AppLocalizations(locale);
+      for (final key in [
+        'customizeExperience',
+        'account',
+        'manageYourProfile',
+        'aiLanguage',
+        'languageForAiResponses',
+        'notifications',
+        'dataStorage',
+        'offlineMode',
+        'clear',
+        'cacheCleared',
+        'signOut',
+        'confirmSignOut',
+      ]) {
+        expect(
+          localized.text(key),
+          isNot(english.text(key)),
+          reason: '$key for ${locale.toLanguageTag()}',
+        );
+      }
     }
-    expect(normalizeLocaleCode('unsupported'), 'en');
   });
-  test('AI language persists independently of the English interface', () async {
-    SharedPreferences.setMockInitialValues({});
-    final settings = await AppSettings.load();
-    await settings.setAiLanguage('si');
-    expect(settings.aiLanguageName(), 'Sinhala');
-    expect(settings.locale, const Locale('en'));
-    expect((await AppSettings.load()).aiLanguageName(), 'Sinhala');
-    await settings.setAiLanguage('ta');
-    expect((await AppSettings.load()).aiLanguageName(), 'Tamil');
-    await settings.setAiLanguage('am');
-    expect(settings.aiLanguageName(), 'English');
+
+  test('placeholder names remain consistent across supported locales', () {
+    final keys = [
+      'countrySemantics',
+      'phoneNumberClearedAfterCountryChange',
+      'resendCodeIn',
+    ];
+    final locales = <Locale>[
+      const Locale('en'),
+      const Locale('si', 'LK'),
+      const Locale('ta'),
+    ];
+    final placeholders = RegExp(r'\{([^}]+)\}');
+
+    for (final key in keys) {
+      final expected = placeholders
+          .allMatches(AppLocalizations(locales.first).text(key))
+          .map((match) => match.group(1))
+          .toSet();
+      for (final locale in locales.skip(1)) {
+        expect(
+          placeholders
+              .allMatches(AppLocalizations(locale).text(key))
+              .map((match) => match.group(1))
+              .toSet(),
+          expected,
+          reason: '$key for ${locale.toLanguageTag()}',
+        );
+      }
+    }
   });
+
+  test('all supported locale catalogs have identical keys', () {
+    final locales = <Locale>[
+      const Locale('en'),
+      const Locale('si', 'LK'),
+      const Locale('ta'),
+    ];
+    final expected = AppLocalizations.keysFor(locales.first);
+    for (final locale in locales.skip(1)) {
+      expect(
+        AppLocalizations.keysFor(locale),
+        expected,
+        reason:
+            '${locale.toLanguageTag()} has a different localization key set',
+      );
+    }
+  });
+
+  for (final locale in <Locale>[
+    const Locale('en'),
+    const Locale('si', 'LK'),
+    const Locale('ta'),
+  ]) {
+    testWidgets(
+        'onboarding screen resolves strings for ${locale.toLanguageTag()}',
+        (tester) async {
+      await tester.pumpWidget(
+        MaterialApp(
+          locale: locale,
+          supportedLocales: AppLocalizations.supportedLocales,
+          localizationsDelegates: const [
+            AppLocalizations.delegate,
+            GlobalMaterialLocalizations.delegate,
+            GlobalWidgetsLocalizations.delegate,
+            GlobalCupertinoLocalizations.delegate,
+            FallbackMaterialLocalizationsDelegate(),
+            FallbackWidgetsLocalizationsDelegate(),
+            FallbackCupertinoLocalizationsDelegate(),
+          ],
+          home: const OnboardingPage(),
+        ),
+      );
+      await tester.pump();
+      final l10n = AppLocalizations(locale);
+      expect(find.text(l10n.text('onboardingCropPlanning')), findsOneWidget);
+      expect(find.text(l10n.text('skip')), findsOneWidget);
+    });
+
+    testWidgets(
+        'localized catalog resolves core screen labels for ${locale.toLanguageTag()}',
+        (tester) async {
+      await tester.pumpWidget(
+        MaterialApp(
+          locale: locale,
+          supportedLocales: AppLocalizations.supportedLocales,
+          localizationsDelegates: const [
+            AppLocalizations.delegate,
+            GlobalMaterialLocalizations.delegate,
+            GlobalWidgetsLocalizations.delegate,
+            GlobalCupertinoLocalizations.delegate,
+            FallbackMaterialLocalizationsDelegate(),
+            FallbackWidgetsLocalizationsDelegate(),
+            FallbackCupertinoLocalizationsDelegate(),
+          ],
+          home: Builder(
+            builder: (context) {
+              final l10n = AppLocalizations.of(context);
+              return Scaffold(
+                body: Column(
+                  children: [
+                    Text(l10n.text('noUpcomingEvents')),
+                    Text(l10n.text('weatherForecast')),
+                    Text(l10n.text('getStarted')),
+                    Text(l10n.text('mapYourField')),
+                    Text(l10n.text('yieldPrediction')),
+                  ],
+                ),
+              );
+            },
+          ),
+        ),
+      );
+      await tester.pump();
+      final l10n = AppLocalizations(locale);
+      for (final key in [
+        'noUpcomingEvents',
+        'weatherForecast',
+        'getStarted',
+        'mapYourField',
+        'yieldPrediction',
+      ]) {
+        expect(find.text(l10n.text(key)), findsOneWidget);
+      }
+    });
+  }
 }

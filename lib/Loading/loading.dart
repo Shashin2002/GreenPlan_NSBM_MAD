@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:smart_gebere/l10n/app_localizations.dart';
 
 //This is loading page
 class LoadingPage extends StatelessWidget {
@@ -6,29 +7,29 @@ class LoadingPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return const Scaffold(
+    return Scaffold(
       backgroundColor:
-          Color.fromARGB(255, 33, 169, 47), // Modern gradient background
+          const Color.fromARGB(255, 33, 169, 47), // Modern gradient background
       body: Center(
         child: Padding(
-          padding: EdgeInsets.symmetric(horizontal: 24),
+          padding: const EdgeInsets.symmetric(horizontal: 24),
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              AnimatedLogo(),
-              SizedBox(height: 30),
+              const AnimatedLogo(),
+              const SizedBox(height: 30),
               Text(
-                'We are processing your request...',
-                style: TextStyle(
+                AppLocalizations.of(context).text('processingRequest'),
+                style: const TextStyle(
                   color: Colors.white,
                   fontSize: 18,
                   fontWeight: FontWeight.w600,
                 ),
               ),
-              SizedBox(height: 30),
-              CircularProgressIndicator(
+              const SizedBox(height: 30),
+              const CircularProgressIndicator(
                 strokeWidth: 6,
-                valueColor: AlwaysStoppedAnimation<Color>(Colors.white),
+                valueColor: const AlwaysStoppedAnimation<Color>(Colors.white),
               ),
             ],
           ),

@@ -123,7 +123,6 @@ const homeFeatureEntries = <HomeFeatureEntry>[
     label: 'My Greenhouses',
     icon: Icons.roofing_outlined,
     color: Color(0xFF558B2F),
-    disabledReason: 'Greenhouse portfolios are not available yet.',
   ),
   HomeFeatureEntry(
     destination: HomeFeatureDestination.cropAdvisor,

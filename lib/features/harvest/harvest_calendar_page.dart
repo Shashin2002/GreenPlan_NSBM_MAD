@@ -77,11 +77,7 @@ class _HarvestCalendarPageState extends State<HarvestCalendarPage> {
                           const SizedBox(height: 20),
                           _selectedDateCard(harvests, forecasts),
                           const SizedBox(height: 20),
-<<<<<<< HEAD
-                          _upcomingSection(forecasts),
-=======
                           _upcomingSection(forecasts, harvests),
->>>>>>> 65b556d (feat(harvest): add Cloudinary photo upload, fix save redirect, and show photos in harvest calendar and details)
                           const SizedBox(height: 20),
                           _forecastSection(harvests, forecasts),
                           const SizedBox(height: 20),
@@ -336,14 +332,10 @@ class _HarvestCalendarPageState extends State<HarvestCalendarPage> {
     );
   }
 
-<<<<<<< HEAD
-  Widget _upcomingSection(List<HarvestForecast> forecasts) {
-=======
   Widget _upcomingSection(
     List<HarvestForecast> forecasts,
     List<Harvest> harvests,
   ) {
->>>>>>> 65b556d (feat(harvest): add Cloudinary photo upload, fix save redirect, and show photos in harvest calendar and details)
     final now = DateTime.now();
     final upcoming = forecasts
         .where(
@@ -373,64 +365,15 @@ class _HarvestCalendarPageState extends State<HarvestCalendarPage> {
                 color: HarvestUi.muted,
                 fontSize: 12,
                 height: 1.4,
-<<<<<<< HEAD
-              ),
-            ),
-          )
-        else
-          for (final forecast in upcoming)
-            Padding(
-              padding: const EdgeInsets.only(bottom: 10),
-              child: HarvestCard(
-                padding: const EdgeInsets.all(12),
-                child: Row(
-                  children: [
-                    _emojiTile(forecast.cropEmoji ?? '🌱', size: 44),
-                    const SizedBox(width: 10),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            '${forecast.plotName} • ${forecast.cropType}',
-                            style: const TextStyle(
-                              color: HarvestUi.greenDark,
-                              fontWeight: FontWeight.w800,
-                              fontSize: 12,
-                            ),
-                          ),
-                          const SizedBox(height: 4),
-                          Text(
-                            '${forecast.averageYieldKg.toStringAsFixed(1)} kg • '
-                            '${forecast.confidence}% confidence',
-                            style: const TextStyle(
-                              color: HarvestUi.muted,
-                              fontSize: 10,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                    HarvestBadge(
-                      label: DateFormat.MMMd().format(forecast.nextDate),
-                    ),
-                  ],
-                ),
-              ),
-            ),
-=======
               ),
             ),
           )
         else
           for (final forecast in upcoming) _upcomingCard(forecast, harvests),
->>>>>>> 65b556d (feat(harvest): add Cloudinary photo upload, fix save redirect, and show photos in harvest calendar and details)
       ],
     );
   }
 
-<<<<<<< HEAD
-=======
   Widget _upcomingCard(
     HarvestForecast forecast,
     List<Harvest> harvests,
@@ -484,7 +427,6 @@ class _HarvestCalendarPageState extends State<HarvestCalendarPage> {
     );
   }
 
->>>>>>> 65b556d (feat(harvest): add Cloudinary photo upload, fix save redirect, and show photos in harvest calendar and details)
   Widget _forecastSection(
     List<Harvest> harvests,
     List<HarvestForecast> forecasts,
@@ -704,38 +646,6 @@ class _HarvestCalendarPageState extends State<HarvestCalendarPage> {
                           padding: const EdgeInsets.symmetric(vertical: 11),
                           child: Row(
                             children: [
-<<<<<<< HEAD
-                              _emojiTile(
-                                recent[index].displayCropEmoji,
-                                size: 38,
-                              ),
-                              const SizedBox(width: 10),
-                              Expanded(
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    Text(
-                                      '${recent[index].cropType} • ${recent[index].plotName}',
-                                      style: const TextStyle(
-                                        color: HarvestUi.greenDark,
-                                        fontWeight: FontWeight.w700,
-                                        fontSize: 11,
-                                      ),
-                                    ),
-                                    const SizedBox(height: 4),
-                                    Text(
-                                      '${DateFormat.MMMd().format(recent[index].dateTime)} • '
-                                      '${recent[index].weightKg.toStringAsFixed(1)} kg • '
-                                      '${recent[index].crates} crates',
-                                      style: const TextStyle(
-                                        color: HarvestUi.muted,
-                                        fontSize: 10,
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                              ),
-=======
                               _harvestThumbnail(recent[index], size: 38),
                               const SizedBox(width: 10),
                               Expanded(
@@ -763,7 +673,6 @@ class _HarvestCalendarPageState extends State<HarvestCalendarPage> {
                                   ],
                                 ),
                               ),
->>>>>>> 65b556d (feat(harvest): add Cloudinary photo upload, fix save redirect, and show photos in harvest calendar and details)
                               HarvestBadge(label: recent[index].status),
                             ],
                           ),
@@ -933,8 +842,6 @@ class _HarvestCalendarPageState extends State<HarvestCalendarPage> {
     );
   }
 
-<<<<<<< HEAD
-=======
   Harvest? _harvestForForecast(
     HarvestForecast forecast,
     List<Harvest> harvests,
@@ -951,7 +858,6 @@ class _HarvestCalendarPageState extends State<HarvestCalendarPage> {
     return matching.isEmpty ? null : matching.first;
   }
 
->>>>>>> 65b556d (feat(harvest): add Cloudinary photo upload, fix save redirect, and show photos in harvest calendar and details)
   void _changeMonth(int offset) {
     setState(() {
       _month = DateTime(_month.year, _month.month + offset);
@@ -989,8 +895,6 @@ class _HarvestCalendarPageState extends State<HarvestCalendarPage> {
         child: Text(emoji, style: TextStyle(fontSize: size * 0.48)),
       );
 
-<<<<<<< HEAD
-=======
   Widget _harvestThumbnail(Harvest harvest, {required double size}) {
     final photoUrl = harvest.photoUrls.firstOrNull;
     final uri = photoUrl == null ? null : Uri.tryParse(photoUrl);
@@ -1017,7 +921,6 @@ class _HarvestCalendarPageState extends State<HarvestCalendarPage> {
     );
   }
 
->>>>>>> 65b556d (feat(harvest): add Cloudinary photo upload, fix save redirect, and show photos in harvest calendar and details)
   String _dateKey(DateTime date) => '${date.year.toString().padLeft(4, '0')}-'
       '${date.month.toString().padLeft(2, '0')}-'
       '${date.day.toString().padLeft(2, '0')}';

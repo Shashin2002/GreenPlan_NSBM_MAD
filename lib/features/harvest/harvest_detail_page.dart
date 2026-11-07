@@ -100,8 +100,7 @@ class HarvestDetailPage extends StatelessWidget {
           final related = records
               .where(
                 (item) =>
-                    item.cropKey == record.cropKey &&
-                    item.id != record.id,
+                    item.cropKey == record.cropKey && item.id != record.id,
               )
               .toList()
             ..sort((a, b) => a.dateTime.compareTo(b.dateTime));
@@ -311,20 +310,12 @@ class HarvestDetailPage extends StatelessWidget {
                 scrollDirection: Axis.horizontal,
                 itemCount: urls.length,
                 separatorBuilder: (_, __) => const SizedBox(width: 10),
-<<<<<<< HEAD
-                itemBuilder: (context, index) => _photo(urls[index]),
-=======
-                itemBuilder: (context, index) =>
-                    _photo(context, urls[index]),
->>>>>>> 65b556d (feat(harvest): add Cloudinary photo upload, fix save redirect, and show photos in harvest calendar and details)
+                itemBuilder: (context, index) => _photo(context, urls[index]),
               ),
             ),
         ],
       );
 
-<<<<<<< HEAD
-  Widget _photo(String url) {
-=======
   Widget _photo(BuildContext context, String url) {
     final image = _photoImage(url, width: 120);
     return ClipRRect(
@@ -337,52 +328,11 @@ class HarvestDetailPage extends StatelessWidget {
   }
 
   Widget _photoImage(String url, {double? width}) {
->>>>>>> 65b556d (feat(harvest): add Cloudinary photo upload, fix save redirect, and show photos in harvest calendar and details)
     Widget image;
     if (url.startsWith('data:')) {
       try {
         image = Image.memory(
           base64Decode(url.substring(url.indexOf(',') + 1)),
-<<<<<<< HEAD
-          width: 120,
-          fit: BoxFit.cover,
-          errorBuilder: (_, __, ___) => _brokenPhoto(),
-        );
-      } on FormatException {
-        image = _brokenPhoto();
-      }
-    } else {
-      image = Image.network(
-        url,
-        width: 120,
-        fit: BoxFit.cover,
-        errorBuilder: (_, __, ___) => _brokenPhoto(),
-      );
-    }
-    return ClipRRect(
-      borderRadius: BorderRadius.circular(16),
-      child: image,
-    );
-  }
-
-  Widget _brokenPhoto() => Container(
-        width: 120,
-        color: HarvestUi.greenLight,
-        alignment: Alignment.center,
-        child: const Icon(Icons.broken_image_outlined),
-      );
-
-  Widget _notesSection(Harvest record) => Column(
-        children: [
-          const HarvestSectionHeading(title: 'Notes'),
-          HarvestCard(
-            child: Text(
-              record.notes.isEmpty ? 'No notes added.' : record.notes,
-              style: const TextStyle(
-                color: Color(0xFF526C54),
-                fontSize: 12,
-                height: 1.5,
-=======
           width: width,
           fit: BoxFit.cover,
           errorBuilder: (_, __, ___) => _brokenPhoto(width: width),
@@ -423,7 +373,6 @@ class HarvestDetailPage extends StatelessWidget {
                 child: InteractiveViewer(
                   child: _photoImage(url),
                 ),
->>>>>>> 65b556d (feat(harvest): add Cloudinary photo upload, fix save redirect, and show photos in harvest calendar and details)
               ),
               Positioned(
                 top: 24,
@@ -648,11 +597,7 @@ class HarvestDetailPage extends StatelessWidget {
           Expanded(
             child: HarvestPrimaryButton(
               label: 'Edit harvest',
-<<<<<<< HEAD
-              onPressed: () => Navigator.of(context).push(
-=======
               onPressed: () => Navigator.of(context).pushReplacement(
->>>>>>> 65b556d (feat(harvest): add Cloudinary photo upload, fix save redirect, and show photos in harvest calendar and details)
                 MaterialPageRoute<void>(
                   builder: (_) => LogHarvestPage(harvest: record),
                 ),

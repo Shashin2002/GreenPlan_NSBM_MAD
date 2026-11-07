@@ -4,18 +4,12 @@ import 'dart:convert';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_core/firebase_core.dart';
-<<<<<<< HEAD
-import 'package:firebase_storage/firebase_storage.dart';
-=======
->>>>>>> 65b556d (feat(harvest): add Cloudinary photo upload, fix save redirect, and show photos in harvest calendar and details)
 import 'package:image_picker/image_picker.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:uuid/uuid.dart';
 
 import '../../finance/finance_store.dart';
 import 'harvest_models.dart';
-<<<<<<< HEAD
-=======
 import 'harvest_photo_upload_service.dart';
 
 class HarvestPhotoUploadFailure {
@@ -44,18 +38,14 @@ class HarvestPhotoUploadResult {
   final List<HarvestPhotoAsset> assets;
   final List<HarvestPhotoUploadFailure> failures;
 }
->>>>>>> 65b556d (feat(harvest): add Cloudinary photo upload, fix save redirect, and show photos in harvest calendar and details)
 
 class HarvestRepository {
   HarvestRepository._();
 
   static final HarvestRepository instance = HarvestRepository._();
   static const Uuid _uuid = Uuid();
-<<<<<<< HEAD
-=======
   final HarvestPhotoUploadService _photoUploadService =
       HarvestPhotoUploadService();
->>>>>>> 65b556d (feat(harvest): add Cloudinary photo upload, fix save redirect, and show photos in harvest calendar and details)
   final StreamController<void> _localChanges =
       StreamController<void>.broadcast();
 
@@ -453,13 +443,9 @@ class HarvestRepository {
           _ => 3,
         },
         'notes': harvest.notes,
-<<<<<<< HEAD
-        'imageUrls': harvest.photoUrls,
-=======
         'photoUrls': harvest.photoUrls,
         'imageUrls': harvest.photoUrls,
         'photoPublicIds': harvest.photoPublicIds,
->>>>>>> 65b556d (feat(harvest): add Cloudinary photo upload, fix save redirect, and show photos in harvest calendar and details)
         'createdAt': harvest.createdAt.toIso8601String(),
         'updatedAt': harvest.updatedAt.toIso8601String(),
       };
@@ -684,21 +670,6 @@ class HarvestRepository {
 
   Future<void> deleteReminder(String id) => _delete('reminders', id);
 
-<<<<<<< HEAD
-  Future<String> uploadPhoto(XFile file) async {
-    if (!_useCloud) {
-      return 'data:${file.mimeType ?? 'image/jpeg'};base64,'
-          '${base64Encode(await file.readAsBytes())}';
-    }
-    final ref = FirebaseStorage.instance.ref(
-      'farmers/$userId/harvests/${_uuid.v4()}_${file.name}',
-    );
-    final result = await ref.putData(
-      await file.readAsBytes(),
-      SettableMetadata(contentType: file.mimeType),
-    );
-    return result.ref.getDownloadURL();
-=======
   Future<HarvestPhotoUploadResult> uploadPhotos(Iterable<XFile> files) async {
     final assets = <HarvestPhotoAsset>[];
     final failures = <HarvestPhotoUploadFailure>[];
@@ -716,6 +687,5 @@ class HarvestRepository {
       }
     }
     return HarvestPhotoUploadResult(assets: assets, failures: failures);
->>>>>>> 65b556d (feat(harvest): add Cloudinary photo upload, fix save redirect, and show photos in harvest calendar and details)
   }
 }

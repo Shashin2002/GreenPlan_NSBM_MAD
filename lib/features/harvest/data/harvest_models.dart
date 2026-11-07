@@ -30,10 +30,7 @@ class Harvest {
     required this.grade,
     required this.notes,
     required this.photoUrls,
-<<<<<<< HEAD
-=======
     this.photoPublicIds = const [],
->>>>>>> 65b556d (feat(harvest): add Cloudinary photo upload, fix save redirect, and show photos in harvest calendar and details)
     required this.status,
     required this.buyerId,
     required this.pricePerKg,
@@ -62,10 +59,7 @@ class Harvest {
   final String grade;
   final String notes;
   final List<String> photoUrls;
-<<<<<<< HEAD
-=======
   final List<String> photoPublicIds;
->>>>>>> 65b556d (feat(harvest): add Cloudinary photo upload, fix save redirect, and show photos in harvest calendar and details)
   final String status;
   final String? buyerId;
   final double pricePerKg;
@@ -93,12 +87,9 @@ class Harvest {
         photoUrls: (map['photoUrls'] as List? ?? map['imageUrls'] as List? ?? [])
             .map((value) => value.toString())
             .toList(),
-<<<<<<< HEAD
-=======
         photoPublicIds: (map['photoPublicIds'] as List? ?? [])
             .map((value) => value.toString())
             .toList(),
->>>>>>> 65b556d (feat(harvest): add Cloudinary photo upload, fix save redirect, and show photos in harvest calendar and details)
         status: map['status'] as String? ?? 'Collected',
         buyerId: map['buyerId'] as String?,
         pricePerKg: harvestNumber(map['pricePerKg']),
@@ -125,10 +116,7 @@ class Harvest {
         'grade': grade,
         'notes': notes,
         'photoUrls': photoUrls,
-<<<<<<< HEAD
-=======
         'photoPublicIds': photoPublicIds,
->>>>>>> 65b556d (feat(harvest): add Cloudinary photo upload, fix save redirect, and show photos in harvest calendar and details)
         'status': status,
         'buyerId': buyerId,
         'pricePerKg': pricePerKg,
@@ -155,10 +143,7 @@ class Harvest {
     String? grade,
     String? notes,
     List<String>? photoUrls,
-<<<<<<< HEAD
-=======
     List<String>? photoPublicIds,
->>>>>>> 65b556d (feat(harvest): add Cloudinary photo upload, fix save redirect, and show photos in harvest calendar and details)
     String? status,
     String? buyerId,
     double? pricePerKg,
@@ -184,10 +169,7 @@ class Harvest {
         grade: grade ?? this.grade,
         notes: notes ?? this.notes,
         photoUrls: photoUrls ?? this.photoUrls,
-<<<<<<< HEAD
-=======
         photoPublicIds: photoPublicIds ?? this.photoPublicIds,
->>>>>>> 65b556d (feat(harvest): add Cloudinary photo upload, fix save redirect, and show photos in harvest calendar and details)
         status: status ?? this.status,
         buyerId: buyerId ?? this.buyerId,
         pricePerKg: pricePerKg ?? this.pricePerKg,

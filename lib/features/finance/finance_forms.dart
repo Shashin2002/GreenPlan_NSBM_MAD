@@ -152,7 +152,11 @@ class _BuyerFormState extends State<BuyerForm> {
           terms: buyer['terms']! as String,
         ),
       );
-      await widget.store.load();
+      // The harvest repository mirrors buyers into the finance store for the
+      // authenticated user. Keep the store injected into this form in sync as
+      // well: it can represent a different locally scoped ledger (for example
+      // while a user session is still being established).
+      await widget.store.saveBuyer(buyer);
       if (mounted) Navigator.pop(context, buyer['id']);
     } catch (_) {
       if (mounted) {
@@ -563,7 +567,8 @@ class _SaleFormState extends State<SaleForm> {
                 children: [
                   financeLabel('Harvest entry'),
                   DropdownButtonFormField<String>(
-                    key: ValueKey('harvest-$harvestId-${widget.store.harvests.length}'),
+                    key: ValueKey(
+                        'harvest-$harvestId-${widget.store.harvests.length}'),
                     initialValue: harvestId,
                     isExpanded: true,
                     icon: const Icon(
@@ -577,7 +582,7 @@ class _SaleFormState extends State<SaleForm> {
                           (h) => DropdownMenuItem<String>(
                             value: h['id'] as String,
                             child: Text(
-                              '${cropEmoji((h['cropEmoji'] as String?)?.isNotEmpty == true ? h['cropEmoji'] as String : h['crop'] as String)} ${h['crop']} • ${NumberFormat('0.##').format(widget.store.available(h, excluding: widget.sale?['id'] as String?))} kg available • ${DateFormat('MMM d').format(DateTime.parse(h['date'] as String))}',
+                              '${cropEmoji((h['cropEmoji'] as String?)?.isNotEmpty ?? false ? h['cropEmoji'] as String : h['crop'] as String)} ${h['crop']} • ${NumberFormat('0.##').format(widget.store.available(h, excluding: widget.sale?['id'] as String?))} kg available • ${DateFormat('MMM d').format(DateTime.parse(h['date'] as String))}',
                               overflow: TextOverflow.ellipsis,
                               style: const TextStyle(
                                 fontSize: 13,
@@ -594,13 +599,15 @@ class _SaleFormState extends State<SaleForm> {
                   if (widget.store.harvests.isEmpty)
                     const Padding(
                       padding: EdgeInsets.only(top: 8),
-                      child: Text('Add a harvest entry to record your first sale.'),
+                      child: Text(
+                          'Add a harvest entry to record your first sale.'),
                     ),
-                  if (widget.store.harvests.isEmpty) TextButton.icon(
-                    onPressed: saving ? null : addHarvest,
-                    icon: const Icon(Icons.add, color: financeGreen),
-                    label: const Text('Add harvest entry'),
-                  ),
+                  if (widget.store.harvests.isEmpty)
+                    TextButton.icon(
+                      onPressed: saving ? null : addHarvest,
+                      icon: const Icon(Icons.add, color: financeGreen),
+                      label: const Text('Add harvest entry'),
+                    ),
                   const SizedBox(height: 18),
                   Row(
                     crossAxisAlignment: CrossAxisAlignment.start,

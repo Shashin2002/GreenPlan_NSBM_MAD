@@ -78,13 +78,13 @@ class GeneratedAppLocalizationsSi extends GeneratedAppLocalizations {
   String get dontHaveAccount => 'Don\'t have an account?';
 
   @override
-  String get language => '?????';
+  String get language => 'භාෂාව';
 
   @override
-  String get languageEnglish => '?????????';
+  String get languageEnglish => 'English';
 
   @override
-  String get languageTamil => '????';
+  String get languageTamil => 'தமிழ்';
 
   @override
   String get save => 'Save';

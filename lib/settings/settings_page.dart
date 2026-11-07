@@ -1,6 +1,8 @@
 import 'package:smart_gebere/settings/settings_card.dart';
 import 'package:smart_gebere/settings/about_us_page.dart';
+import 'package:smart_gebere/settings/settings_change_password_dialog.dart';
 import 'package:smart_gebere/settings/app_settings.dart';
+import 'package:smart_gebere/auth/login/login.dart';
 import 'package:smart_gebere/l10n/localized_text.dart';
 import 'package:smart_gebere/l10n/app_localizations.dart';
 import 'package:firebase_auth/firebase_auth.dart';
@@ -12,7 +14,9 @@ import 'package:smart_gebere/core/services/offline_storage.dart';
 import 'package:smart_gebere/features/personal_profile/edit_personal_profile_page.dart';
 
 class SettingsPage extends StatefulWidget {
-  const SettingsPage({super.key});
+  const SettingsPage({this.authGateway, super.key});
+
+  final LoginAuthGateway? authGateway;
 
   @override
   State<SettingsPage> createState() => _SettingsPageState();
@@ -187,8 +191,11 @@ class _SettingsPageState extends State<SettingsPage>
                     // ═══════════════════════════════════════════════════════
                     // Account Section
                     // ═══════════════════════════════════════════════════════
-                    _buildSectionHeader('👤', l10n.text('account'),
-                        l10n.text('manageYourProfile')),
+                    _buildSectionHeader(
+                      '👤',
+                      l10n.text('account'),
+                      l10n.text('manageYourProfile'),
+                    ),
                     _buildSettingsCard([
                       _buildAccountTile(user),
                       _buildDivider(),
@@ -208,7 +215,7 @@ class _SettingsPageState extends State<SettingsPage>
                         icon: Icons.lock_outline,
                         title: l10n.text('changePassword'),
                         subtitle: l10n.text('updateSecurityCredentials'),
-                        onTap: _showChangePasswordDialog,
+                        onTap: () => _showChangePasswordDialog(user),
                       ),
                     ]),
                     const SizedBox(height: 24),
@@ -216,8 +223,11 @@ class _SettingsPageState extends State<SettingsPage>
                     // ═══════════════════════════════════════════════════════
                     // Language & Region
                     // ═══════════════════════════════════════════════════════
-                    _buildSectionHeader('🌍', l10n.text('languageRegion'),
-                        l10n.text('localizationSettings')),
+                    _buildSectionHeader(
+                      '🌍',
+                      l10n.text('languageRegion'),
+                      l10n.text('localizationSettings'),
+                    ),
                     _buildSettingsCard([
                       _buildLanguageSelector(settings, l10n),
                       ListTile(
@@ -225,17 +235,23 @@ class _SettingsPageState extends State<SettingsPage>
                           Icons.auto_awesome,
                           color: Color(0xFF2E7D32),
                         ),
-                        title: const Text('AI response language'),
-                        subtitle: const Text('Language for new AI replies'),
+                        title: Text(l10n.text('aiLanguage')),
+                        subtitle: Text(l10n.text('languageForAiResponses')),
                         trailing: DropdownButton<String>(
                           value: settings.aiLanguageCode,
-                          items: const [
+                          items: [
                             DropdownMenuItem(
                               value: 'en',
-                              child: Text('English'),
+                              child: Text(l10n.languageEnglish),
                             ),
-                            DropdownMenuItem(value: 'si', child: Text('සිංහල')),
-                            DropdownMenuItem(value: 'ta', child: Text('தமிழ்')),
+                            DropdownMenuItem(
+                              value: 'si',
+                              child: Text(l10n.languageSinhala),
+                            ),
+                            DropdownMenuItem(
+                              value: 'ta',
+                              child: Text(l10n.languageTamil),
+                            ),
                           ],
                           onChanged: (code) async {
                             if (code != null) {
@@ -252,12 +268,17 @@ class _SettingsPageState extends State<SettingsPage>
                         value: _measurementUnit,
                         items: [
                           DropdownMenuItem(
-                              value: 'hectares',
-                              child: Text(l10n.text('hectares'))),
+                            value: 'hectares',
+                            child: Text(l10n.text('hectares')),
+                          ),
                           DropdownMenuItem(
-                              value: 'acres', child: Text(l10n.text('acres'))),
+                            value: 'acres',
+                            child: Text(l10n.text('acres')),
+                          ),
                           DropdownMenuItem(
-                              value: 'timad', child: Text(l10n.text('timad'))),
+                            value: 'timad',
+                            child: Text(l10n.text('timad')),
+                          ),
                         ],
                         onChanged: (value) async {
                           if (value == null) return;
@@ -273,11 +294,13 @@ class _SettingsPageState extends State<SettingsPage>
                         value: _temperatureUnit,
                         items: [
                           DropdownMenuItem(
-                              value: 'celsius',
-                              child: Text(l10n.text('celsius'))),
+                            value: 'celsius',
+                            child: Text(l10n.text('celsius')),
+                          ),
                           DropdownMenuItem(
-                              value: 'fahrenheit',
-                              child: Text(l10n.text('fahrenheit'))),
+                            value: 'fahrenheit',
+                            child: Text(l10n.text('fahrenheit')),
+                          ),
                         ],
                         onChanged: (value) async {
                           if (value == null) return;
@@ -291,8 +314,11 @@ class _SettingsPageState extends State<SettingsPage>
                     // ═══════════════════════════════════════════════════════
                     // Notifications
                     // ═══════════════════════════════════════════════════════
-                    _buildSectionHeader('🔔', l10n.text('notifications'),
-                        l10n.text('alertPreferences')),
+                    _buildSectionHeader(
+                      '🔔',
+                      l10n.text('notifications'),
+                      l10n.text('alertPreferences'),
+                    ),
                     _buildSettingsCard([
                       _buildSwitchTile(
                         icon: Icons.notifications_active,
@@ -326,7 +352,8 @@ class _SettingsPageState extends State<SettingsPage>
                           title: l10n.text('weatherAlertsSetting'),
                           subtitle: l10n.text('weatherChangesNotification'),
                           onTap: () => _showComingSoon(
-                              l10n.text('weatherAlertsSetting')),
+                            l10n.text('weatherAlertsSetting'),
+                          ),
                         ),
                       ],
                     ]),
@@ -335,8 +362,11 @@ class _SettingsPageState extends State<SettingsPage>
                     // ═══════════════════════════════════════════════════════
                     // Data & Storage
                     // ═══════════════════════════════════════════════════════
-                    _buildSectionHeader('💾', l10n.text('dataStorage'),
-                        l10n.text('manageAppData')),
+                    _buildSectionHeader(
+                      '💾',
+                      l10n.text('dataStorage'),
+                      l10n.text('manageAppData'),
+                    ),
                     _buildSettingsCard([
                       _buildSwitchTile(
                         icon: Icons.wifi_off,
@@ -364,7 +394,9 @@ class _SettingsPageState extends State<SettingsPage>
                         icon: Icons.storage,
                         title: l10n.text('cacheSize'),
                         subtitle: l10n.text('cacheSizeUsed').replaceFirst(
-                            '{size}', _cacheSize.toStringAsFixed(1)),
+                              '{size}',
+                              _cacheSize.toStringAsFixed(1),
+                            ),
                         trailing: TextButton(
                           onPressed: _clearCache,
                           child: Text(
@@ -436,8 +468,11 @@ class _SettingsPageState extends State<SettingsPage>
                     // ═══════════════════════════════════════════════════════
                     // AI Settings
                     // ═══════════════════════════════════════════════════════
-                    _buildSectionHeader('🤖', l10n.text('aiAssistant'),
-                        l10n.text('configureAiFeatures')),
+                    _buildSectionHeader(
+                      '🤖',
+                      l10n.text('aiAssistant'),
+                      l10n.text('configureAiFeatures'),
+                    ),
                     _buildSettingsCard([
                       _buildNavigationTile(
                         icon: Icons.psychology,
@@ -474,7 +509,10 @@ class _SettingsPageState extends State<SettingsPage>
                     // About
                     // ═══════════════════════════════════════════════════════
                     _buildSectionHeader(
-                        'ℹ️', l10n.text('about'), l10n.text('appInformation')),
+                      'ℹ️',
+                      l10n.text('about'),
+                      l10n.text('appInformation'),
+                    ),
                     _buildSettingsCard([
                       _buildNavigationTile(
                         icon: Icons.groups_outlined,
@@ -656,30 +694,15 @@ class _SettingsPageState extends State<SettingsPage>
             items: [
               DropdownMenuItem(
                 value: 'en',
-                child: Row(
-                  children: [
-                    const Text('🇬🇧 '),
-                    Text(l10n.languageEnglish),
-                  ],
-                ),
+                child: Text(l10n.languageEnglish),
               ),
               DropdownMenuItem(
                 value: 'si',
-                child: Row(
-                  children: [
-                    const Text('🇱🇰 '),
-                    Text(l10n.languageSinhala),
-                  ],
-                ),
+                child: Text(l10n.languageSinhala),
               ),
               DropdownMenuItem(
                 value: 'ta',
-                child: Row(
-                  children: [
-                    const Text('???? '),
-                    Text(l10n.languageTamil),
-                  ],
-                ),
+                child: Text(l10n.languageTamil),
               ),
             ],
             onChanged: (code) async {
@@ -837,9 +860,11 @@ class _SettingsPageState extends State<SettingsPage>
   void _showComingSoon(String feature) {
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
-        content: Text(AppLocalizations.of(context)
-            .text('comingSoon')
-            .replaceFirst('{feature}', feature)),
+        content: Text(
+          AppLocalizations.of(context)
+              .text('comingSoon')
+              .replaceFirst('{feature}', feature),
+        ),
         backgroundColor: const Color(0xFF2E7D32),
         behavior: SnackBarBehavior.floating,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
@@ -898,7 +923,8 @@ class _SettingsPageState extends State<SettingsPage>
         title:
             Text(AppLocalizations.of(context).text('clearAiHistoryQuestion')),
         content: Text(
-            AppLocalizations.of(context).text('clearAiHistoryConfirmation')),
+          AppLocalizations.of(context).text('clearAiHistoryConfirmation'),
+        ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context),
@@ -910,7 +936,8 @@ class _SettingsPageState extends State<SettingsPage>
               ScaffoldMessenger.of(context).showSnackBar(
                 SnackBar(
                   content: Text(
-                      AppLocalizations.of(context).text('aiHistoryCleared')),
+                    AppLocalizations.of(context).text('aiHistoryCleared'),
+                  ),
                   backgroundColor: const Color(0xFF2E7D32),
                   behavior: SnackBarBehavior.floating,
                   shape: RoundedRectangleBorder(
@@ -929,91 +956,137 @@ class _SettingsPageState extends State<SettingsPage>
     );
   }
 
-  void _showChangePasswordDialog() {
-    showDialog(
+  void _showChangePasswordDialog(User? user) {
+    showDialog<void>(
       context: context,
-      builder: (context) => AlertDialog(
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-        title: Text(AppLocalizations.of(context).text('changePassword')),
-        content: Text(
-            AppLocalizations.of(context).text('passwordResetConfirmation')),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context),
-            child: Text(AppLocalizations.of(context).cancel),
-          ),
-          ElevatedButton(
-            onPressed: () async {
-              final user = FirebaseAuth.instance.currentUser;
-              if (user?.email != null) {
-                await FirebaseAuth.instance
-                    .sendPasswordResetEmail(email: user!.email!);
-              }
-              if (mounted) {
-                Navigator.pop(context);
-                ScaffoldMessenger.of(context).showSnackBar(
-                  SnackBar(
-                    content: Text(AppLocalizations.of(context)
-                        .text('passwordResetEmailSent')),
-                    backgroundColor: const Color(0xFF2E7D32),
-                    behavior: SnackBarBehavior.floating,
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(10),
-                    ),
-                  ),
-                );
-              }
-            },
-            style: ElevatedButton.styleFrom(
-              backgroundColor: const Color(0xFF2E7D32),
-            ),
-            child: Text(AppLocalizations.of(context).text('sendEmail')),
-          ),
-        ],
+      builder: (_) => SettingsChangePasswordDialog(
+        user: user,
+        authGateway: widget.authGateway ?? FirebaseLoginAuthGateway(),
       ),
     );
   }
 
   void _showLogoutDialog() {
-    showDialog(
+    showDialog<void>(
       context: context,
-      builder: (context) => AlertDialog(
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-        title: Row(
-          children: [
-            Container(
-              padding: const EdgeInsets.all(8),
-              decoration: BoxDecoration(
-                color: Colors.red.withValues(alpha: 0.1),
-                shape: BoxShape.circle,
-              ),
-              child: const Icon(Icons.logout, color: Colors.red),
-            ),
-            const SizedBox(width: 12),
-            Text(AppLocalizations.of(context).text('signOut')),
-          ],
-        ),
-        content: Text(AppLocalizations.of(context).text('confirmSignOut')),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context),
-            child: Text(AppLocalizations.of(context).cancel),
-          ),
-          ElevatedButton(
-            onPressed: () async {
-              await FirebaseAuth.instance.signOut();
-              if (mounted) {
-                Navigator.pop(context);
-                Navigator.of(context).popUntil((route) => route.isFirst);
+      builder: (dialogContext) {
+        var signingOut = false;
+        return StatefulBuilder(
+          builder: (context, setDialogState) {
+            final l10n = AppLocalizations.of(context);
+            Future<void> confirm() async {
+              if (signingOut) return;
+              setDialogState(() => signingOut = true);
+              try {
+                await FirebaseAuth.instance.signOut();
+                if (!mounted || !context.mounted) return;
+                Navigator.of(context).pop();
+                Navigator.of(this.context).popUntil((route) => route.isFirst);
+              } on Object {
+                if (!mounted || !context.mounted) return;
+                setDialogState(() => signingOut = false);
+                ScaffoldMessenger.of(this.context).showSnackBar(
+                  SnackBar(
+                    content: Text(
+                        '${l10n.text('signOut')} ${l10n.text('tryAgain')}'),
+                    backgroundColor: const Color(0xFFB91C1C),
+                    behavior: SnackBarBehavior.floating,
+                  ),
+                );
               }
-            },
-            style: ElevatedButton.styleFrom(
-              backgroundColor: Colors.red,
-            ),
-            child: Text(AppLocalizations.of(context).text('signOut')),
-          ),
-        ],
-      ),
+            }
+
+            return Dialog(
+              insetPadding:
+                  const EdgeInsets.symmetric(horizontal: 20, vertical: 24),
+              shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(24)),
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 480),
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(24, 24, 24, 20),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Container(
+                        width: 48,
+                        height: 48,
+                        decoration: BoxDecoration(
+                          color: const Color(0xFFFEE2E2),
+                          borderRadius: BorderRadius.circular(16),
+                        ),
+                        child: const Icon(Icons.logout_rounded,
+                            color: Color(0xFFB91C1C)),
+                      ),
+                      const SizedBox(height: 18),
+                      Text(
+                        l10n.confirmLogoutTitle,
+                        style: GoogleFonts.poppins(
+                          color: const Color(0xFF14532D),
+                          fontSize: 21,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                      const SizedBox(height: 8),
+                      Text(
+                        l10n.confirmLogoutBody,
+                        style: GoogleFonts.poppins(
+                          color: const Color(0xFF526359),
+                          fontSize: 14,
+                          height: 1.45,
+                        ),
+                      ),
+                      const SizedBox(height: 24),
+                      LayoutBuilder(
+                        builder: (context, constraints) => Wrap(
+                          alignment: WrapAlignment.end,
+                          spacing: 12,
+                          runSpacing: 10,
+                          children: [
+                            OutlinedButton(
+                              onPressed: signingOut
+                                  ? null
+                                  : () => Navigator.of(context).pop(),
+                              style: OutlinedButton.styleFrom(
+                                foregroundColor: const Color(0xFF14532D),
+                                side:
+                                    const BorderSide(color: Color(0xFF86A897)),
+                                minimumSize: const Size(112, 48),
+                                shape: RoundedRectangleBorder(
+                                    borderRadius: BorderRadius.circular(12)),
+                              ),
+                              child: Text(l10n.cancel),
+                            ),
+                            FilledButton(
+                              onPressed: signingOut ? null : confirm,
+                              style: FilledButton.styleFrom(
+                                backgroundColor: const Color(0xFFB91C1C),
+                                foregroundColor: Colors.white,
+                                minimumSize: const Size(112, 48),
+                                shape: RoundedRectangleBorder(
+                                    borderRadius: BorderRadius.circular(12)),
+                              ),
+                              child: signingOut
+                                  ? const SizedBox(
+                                      width: 20,
+                                      height: 20,
+                                      child: CircularProgressIndicator(
+                                          strokeWidth: 2, color: Colors.white),
+                                    )
+                                  : Text(l10n.text('signOut')),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            );
+          },
+        );
+      },
     );
   }
 }

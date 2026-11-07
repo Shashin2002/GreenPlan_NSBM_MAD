@@ -3,8 +3,8 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:hive/hive.dart';
 import 'package:provider/provider.dart';
+import 'package:hive/hive.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:smart_gebere/auth/login/login.dart';
 import 'package:smart_gebere/auth/signup/sign_up.dart';
@@ -35,19 +35,23 @@ void main() {
     VoidCallback? onLogIn,
     AppSettings? settings,
   }) {
+    final appSettings = settings ?? AppSettings();
     return ChangeNotifierProvider.value(
-      value: settings ?? AppSettings(),
-      child: MaterialApp(
-        supportedLocales: AppLocalizations.supportedLocales,
-        localizationsDelegates: const [
-          AppLocalizations.delegate,
-          GlobalMaterialLocalizations.delegate,
-          GlobalWidgetsLocalizations.delegate,
-          GlobalCupertinoLocalizations.delegate,
-        ],
-        home: SplashScreen(
-          onGetStarted: onGetStarted,
-          onLogIn: onLogIn,
+      value: appSettings,
+      child: Consumer<AppSettings>(
+        builder: (context, settings, _) => MaterialApp(
+          locale: settings.locale,
+          supportedLocales: AppLocalizations.supportedLocales,
+          localizationsDelegates: const [
+            AppLocalizations.delegate,
+            GlobalMaterialLocalizations.delegate,
+            GlobalWidgetsLocalizations.delegate,
+            GlobalCupertinoLocalizations.delegate,
+          ],
+          home: SplashScreen(
+            onGetStarted: onGetStarted,
+            onLogIn: onLogIn,
+          ),
         ),
       ),
     );
@@ -113,12 +117,14 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(settings.locale, const Locale('si', 'LK'));
-    final pill = tester.widget<Container>(find
-        .ancestor(
-          of: find.text('සිංහල'),
-          matching: find.byType(Container),
-        )
-        .first);
+    final pill = tester.widget<Container>(
+      find
+          .ancestor(
+            of: find.text('සිංහල'),
+            matching: find.byType(Container),
+          )
+          .first,
+    );
     expect((pill.decoration! as BoxDecoration).color, const Color(0xFF1F5D3B));
   });
 
@@ -131,6 +137,49 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(settings.locale, const Locale('en'));
+  });
+
+  testWidgets('Tamil selection translates Welcome and the Login screen',
+      (tester) async {
+    final settings = AppSettings();
+    await tester.pumpWidget(buildSubject(settings: settings));
+
+    await tapWhenVisible(tester, find.text('தமிழ்'));
+    await tester.pumpAndSettle();
+
+    expect(settings.locale, const Locale('ta'));
+    expect(
+      find.text('நம்பிக்கையுடன் திட்டமிட்டு, வளர்த்து, அறுவடை செய்யுங்கள் 🌱'),
+      findsOneWidget,
+    );
+    expect(find.text('தொடங்குங்கள்'), findsOneWidget);
+    expect(find.text('languageTamil'), findsNothing);
+    expect(find.text('????'), findsNothing);
+
+    await tapWhenVisible(tester, find.text('உள்நுழைக'));
+    await tester.pumpAndSettle();
+    expect(find.text('மீண்டும் வருக 👋'), findsOneWidget);
+    expect(find.text('மின்னஞ்சல் முகவரி'), findsOneWidget);
+    expect(find.text('கடவுச்சொல்'), findsOneWidget);
+    expect(find.text('கடவுச்சொல்லை மறந்துவிட்டீர்களா?'), findsOneWidget);
+    expect(find.text('உள்நுழைக'), findsOneWidget);
+  });
+
+  testWidgets('Sinhala selection translates the Welcome screen',
+      (tester) async {
+    final settings = AppSettings();
+    await tester.pumpWidget(buildSubject(settings: settings));
+
+    await tapWhenVisible(tester, find.text('සිංහල'));
+    await tester.pumpAndSettle();
+
+    expect(settings.locale, const Locale('si', 'LK'));
+    expect(find.text('ආරම්භ කරන්න'), findsOneWidget);
+    expect(
+      find.text('විශ්වාසයෙන් සැලසුම් කරන්න, වගා කරන්න සහ අස්වැන්න නෙළන්න 🌱'),
+      findsOneWidget,
+    );
+    expect(find.text('????'), findsNothing);
   });
 
   testWidgets('does not overflow across supported viewport sizes',

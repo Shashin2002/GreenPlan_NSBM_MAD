@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 
@@ -54,6 +55,7 @@ class _FertilizerSchedulePageState extends State<FertilizerSchedulePage> {
   final _deleted = <String>{};
   final _deleteErrors = <String>{};
   FeedingFilter _filter = FeedingFilter.all;
+  String? _recentlySavedId;
   Timer? _clock;
   @override
   void initState() {
@@ -77,6 +79,7 @@ class _FertilizerSchedulePageState extends State<FertilizerSchedulePage> {
           _retainedDeletes.clear();
           _deleted.clear();
           _deleteErrors.clear();
+          _recentlySavedId = null;
         });
       }
     });
@@ -121,7 +124,6 @@ class _FertilizerSchedulePageState extends State<FertilizerSchedulePage> {
     _opening = false;
     if (_valid) setState(_reload);
   }
-
   String _cropLoadError(Object? error) {
     if (error is FormatException) {
       return 'Saved crop data could not be read. The plan format or ownership is invalid.';
@@ -141,10 +143,18 @@ class _FertilizerSchedulePageState extends State<FertilizerSchedulePage> {
     List<FeedingCrop> crops, {
     FertilizerFeedingEntry? entry,
   }) async {
-    if (!_valid || _opening) return;
+    if (!_valid || _opening) {
+      if (kDebugMode) {
+        debugPrint(
+          '[FertilizerSchedule] open-form ignored account-valid=$_valid route-pending=$_opening',
+        );
+      }
+      return;
+    }
+    if (kDebugMode) debugPrint('[FertilizerSchedule] open-form');
     _opening = true;
-    await Navigator.of(context).push<void>(
-      MaterialPageRoute(
+    final saved = await Navigator.of(context).push<FertilizerFeedingEntry>(
+      MaterialPageRoute<FertilizerFeedingEntry>(
         builder: (_) => _FeedingForm(
           repository: widget.repository,
           crops: crops,
@@ -154,6 +164,20 @@ class _FertilizerSchedulePageState extends State<FertilizerSchedulePage> {
       ),
     );
     _opening = false;
+    if (saved != null && mounted && _valid) {
+      setState(() {
+        _cropId = saved.cropId;
+        _filter = FeedingFilter.all;
+        _recentlySavedId = saved.id;
+        _reload();
+      });
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content:
+              Text('Feeding saved. Showing all statuses for its crop plan.'),
+        ),
+      );
+    }
   }
 
   Future<void> _transition(
@@ -327,8 +351,17 @@ class _FertilizerSchedulePageState extends State<FertilizerSchedulePage> {
                                 )
                                 .toList()
                               ..sort(
-                                (a, b) =>
-                                    a.scheduledAt.compareTo(b.scheduledAt),
+                                (a, b) {
+                                  if (a.id == _recentlySavedId &&
+                                      b.id != _recentlySavedId) {
+                                    return -1;
+                                  }
+                                  if (b.id == _recentlySavedId &&
+                                      a.id != _recentlySavedId) {
+                                    return 1;
+                                  }
+                                  return a.scheduledAt.compareTo(b.scheduledAt);
+                                },
                               );
                             return ListView(
                               padding: const EdgeInsets.all(16),
@@ -379,8 +412,10 @@ class _FertilizerSchedulePageState extends State<FertilizerSchedulePage> {
                                             ),
                                           ),
                                         ],
-                                        onChanged: (id) =>
-                                            setState(() => _cropId = id),
+                                        onChanged: (id) => setState(() {
+                                          _cropId = id;
+                                          _recentlySavedId = null;
+                                        }),
                                       ),
                                       const SizedBox(height: 16),
                                       Wrap(
@@ -402,8 +437,10 @@ class _FertilizerSchedulePageState extends State<FertilizerSchedulePage> {
                                             message:
                                                 'Refresh plans and entries',
                                             child: TextButton.icon(
-                                              onPressed: () =>
-                                                  setState(_reload),
+                                              onPressed: () => setState(() {
+                                                _recentlySavedId = null;
+                                                _reload();
+                                              }),
                                               icon: const Icon(
                                                 Icons.refresh,
                                               ),
@@ -444,7 +481,10 @@ class _FertilizerSchedulePageState extends State<FertilizerSchedulePage> {
                                         label: Text(filter.label),
                                         selected: _filter == filter,
                                         onSelected: (_) => setState(
-                                          () => _filter = filter,
+                                          () {
+                                            _filter = filter;
+                                            _recentlySavedId = null;
+                                          },
                                         ),
                                       ),
                                   ],
@@ -468,6 +508,28 @@ class _FertilizerSchedulePageState extends State<FertilizerSchedulePage> {
                                     ),
                                   )
                                 else ...[
+                                  Padding(
+                                    padding:
+                                        const EdgeInsets.symmetric(vertical: 8),
+                                    child: Text(
+                                      entries.length ==
+                                              combined.keys
+                                                  .where(
+                                                    (id) =>
+                                                        !_deleted.contains(id),
+                                                  )
+                                                  .length
+                                          ? '${entries.length} ${entries.length == 1 ? 'feeding' : 'feedings'}'
+                                          : '${entries.length} of ${combined.keys.where((id) => !_deleted.contains(id)).length} feedings',
+                                      style: Theme.of(context)
+                                          .textTheme
+                                          .titleSmall,
+                                    ),
+                                  ),
+                                  if (_recentlySavedId != null &&
+                                      entries
+                                          .any((e) => e.id == _recentlySavedId))
+                                    const Text('Just saved is shown first.'),
                                   if (data.data!.fromCache)
                                     const SchedulePanel(
                                       child: Text(
@@ -552,6 +614,14 @@ class _FertilizerSchedulePageState extends State<FertilizerSchedulePage> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
+          if (entry.id == _recentlySavedId)
+            const Padding(
+              padding: EdgeInsets.only(bottom: 8),
+              child: Text(
+                'Just saved',
+                style: TextStyle(color: _green, fontWeight: FontWeight.w700),
+              ),
+            ),
           FeedingStatusLabel(label: entry.labelAt(DateTime.now())),
           const SizedBox(height: 12),
           Text(
@@ -711,6 +781,9 @@ class _FeedingForm extends StatefulWidget {
 
 class _FeedingFormState extends State<_FeedingForm> {
   final _form = GlobalKey<FormState>();
+  late final _fieldKeys =
+      List.generate(5, (_) => GlobalKey<FormFieldState<String>>());
+  String? _validationError;
   late final List<TextEditingController> _fields;
   late String _crop;
   late FertilizerProduct _product;
@@ -750,6 +823,7 @@ class _FeedingFormState extends State<_FeedingForm> {
   }
 
   Future<void> _pickDate() async {
+    if (kDebugMode) debugPrint('[FertilizerSchedule] date-picker opened');
     final now = DateTime.now();
     final date = await showDatePicker(
       context: context,
@@ -757,30 +831,85 @@ class _FeedingFormState extends State<_FeedingForm> {
       firstDate: DateTime(2000),
       lastDate: DateTime(2100),
     );
-    if (date == null || !mounted) return;
+    if (date == null || !mounted) {
+      if (kDebugMode) {
+        debugPrint('[FertilizerSchedule] date-picker cancelled or form closed');
+      }
+      return;
+    }
     final time = await showTimePicker(
       context: context,
       initialTime: TimeOfDay.fromDateTime(_date ?? now),
     );
-    if (time == null || !mounted) return;
+    if (time == null || !mounted) {
+      if (kDebugMode) {
+        debugPrint('[FertilizerSchedule] time-picker cancelled or form closed');
+      }
+      return;
+    }
     setState(() {
       _date = DateTime(date.year, date.month, date.day, time.hour, time.minute);
       _utcOffsetMinutes = _date!.timeZoneOffset.inMinutes;
     });
+    if (kDebugMode) debugPrint('[FertilizerSchedule] date-and-time selected');
   }
 
   Future<void> _save() async {
-    if (_saving ||
-        _confirming ||
-        !widget.repository.isCurrentOwner ||
-        !_form.currentState!.validate()) {
+    if (kDebugMode) {
+      debugPrint(
+        '[FertilizerSchedule] Save tapped saving=$_saving confirmation-pending=$_confirming',
+      );
+    }
+    if (_saving || _confirming) {
+      if (kDebugMode) debugPrint('[FertilizerSchedule] duplicate Save ignored');
       return;
     }
+    if (!widget.repository.isCurrentOwner) {
+      setState(
+        () => _error =
+            'Your account changed. Return to Schedule and sign in again.',
+      );
+      return;
+    }
+    if (!_form.currentState!.validate()) {
+      final invalid = List.generate(5, (i) => i)
+          .where((i) => _fieldKeys[i].currentState?.hasError ?? false)
+          .toList();
+      setState(
+        () => _validationError = 'Check the highlighted fields before saving.',
+      );
+      if (kDebugMode) {
+        const labels = [
+          'plant-count',
+          'water-per-plant',
+          'concentration',
+          'tank-capacity',
+          'notes',
+        ];
+        debugPrint(
+          '[FertilizerSchedule] form validation failed fields=${invalid.map((i) => labels[i]).join(',')}',
+        );
+      }
+      if (invalid.isNotEmpty &&
+          _fieldKeys[invalid.first].currentContext != null) {
+        await Scrollable.ensureVisible(
+          _fieldKeys[invalid.first].currentContext!,
+          duration: const Duration(milliseconds: 200),
+          alignment: 0.2,
+        );
+      }
+      return;
+    }
+    setState(() => _validationError = null);
     if (_date == null) {
+      if (kDebugMode) {
+        debugPrint('[FertilizerSchedule] save stopped: date-and-time missing');
+      }
       setState(() => _error = 'Choose a scheduled date and time.');
       return;
     }
     _confirming = true;
+    if (kDebugMode) debugPrint('[FertilizerSchedule] save confirmation opened');
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (context) => Theme(
@@ -813,6 +942,11 @@ class _FeedingFormState extends State<_FeedingForm> {
     );
     _confirming = false;
     if (!mounted || !widget.repository.isCurrentOwner || confirmed != true) {
+      if (kDebugMode) {
+        debugPrint(
+          '[FertilizerSchedule] save confirmation cancelled or account/form changed',
+        );
+      }
       return;
     }
     setState(() {
@@ -820,39 +954,73 @@ class _FeedingFormState extends State<_FeedingForm> {
       _error = null;
     });
     try {
-      await widget.repository.save(
-        FertilizerFeedingEntry(
-          id: _id,
-          cropId: _crop,
-          cropSource: widget.entry?.cropSource ??
-              widget.crops.firstWhere((c) => c.id == _crop).source,
-          product: _product,
-          parameters: FertilizerMixParameters(
-            plantCount: int.parse(_fields[0].text.trim()),
-            waterPerPlantMl: double.parse(_fields[1].text.trim()),
-            concentrationGramsPerLitre: double.parse(_fields[2].text.trim()),
-            tankCapacityLitres: double.parse(_fields[3].text.trim()),
-          ),
-          scheduledAt: _date!.toUtc(),
-          utcOffsetMinutes: _utcOffsetMinutes!,
-          notes: _fields[4].text.trim(),
+      final entry = FertilizerFeedingEntry(
+        id: _id,
+        cropId: _crop,
+        cropSource: widget.entry?.cropSource ??
+            widget.crops.firstWhere((c) => c.id == _crop).source,
+        product: _product,
+        parameters: FertilizerMixParameters(
+          plantCount: int.parse(_fields[0].text.trim()),
+          waterPerPlantMl: double.parse(_fields[1].text.trim()),
+          concentrationGramsPerLitre: double.parse(_fields[2].text.trim()),
+          tankCapacityLitres: double.parse(_fields[3].text.trim()),
         ),
+        scheduledAt: _date!.toUtc(),
+        utcOffsetMinutes: _utcOffsetMinutes!,
+        notes: _fields[4].text.trim(),
+      );
+      await widget.repository.save(
+        entry,
         create: widget.entry == null,
       );
-      if (mounted && widget.repository.isCurrentOwner) Navigator.pop(context);
-    } on Object {
       if (mounted && widget.repository.isCurrentOwner) {
-        setState(
-          () => _error =
-              'Save was not confirmed. Check your connection or refresh the plan, then retry.',
-        );
+        Navigator.pop(context, entry);
+      }
+    } on Object catch (error) {
+      if (kDebugMode) {
+        final code = error is FirebaseException
+            ? error.code
+            : error.runtimeType.toString();
+        debugPrint('[FertilizerSchedule] form save failed code=$code');
+      }
+      if (mounted && widget.repository.isCurrentOwner) {
+        setState(() => _error = _saveError(error));
       }
     } finally {
       if (mounted) setState(() => _saving = false);
     }
   }
 
+  String _saveError(Object error) {
+    if (error is FirebaseException) {
+      final code = error.code;
+      if (code == 'permission-denied') {
+        return 'Save was not confirmed (permission-denied). Firebase rejected the operation. '
+            'An authorized project maintainer must review the deployed schedule rules and crop-reference checks. Your values are preserved.';
+      }
+      if (code == 'unauthenticated') {
+        return 'Save was not confirmed (unauthenticated). Sign in again before retrying.';
+      }
+      return 'Save was not confirmed ($code). Check your connection or ask the project maintainer to review this error. Your values are preserved.';
+    }
+    if (error is TimeoutException) {
+      return 'Save was not confirmed (timeout). The request may still complete. Return to Schedule and refresh before retrying. Your values are preserved here.';
+    }
+    if (error is FormatException) {
+      return 'Save was not confirmed. Saved crop data could not be read. Refresh the crop plans before retrying.';
+    }
+    if (error is StateError && error.message == 'Invalid new entry.') {
+      return 'Save was not confirmed. This feeding may already exist. Return to Schedule and refresh before retrying.';
+    }
+    if (error is StateError && error.message.contains('crop')) {
+      return 'Save was not confirmed. The crop reference changed or is unavailable. Refresh the crop plans before retrying.';
+    }
+    return 'Save was not confirmed. Check your connection or refresh the plan, then retry.';
+  }
+
   Widget _quantity(int i) => TextFormField(
+        key: _fieldKeys[i],
         controller: _fields[i],
         enabled: !_saving,
         keyboardType: TextInputType.numberWithOptions(decimal: i != 0),
@@ -1041,6 +1209,7 @@ class _FeedingFormState extends State<_FeedingForm> {
                         ]),
                         _section('Notes', Icons.notes_outlined, [
                           TextFormField(
+                            key: _fieldKeys[4],
                             controller: _fields[4],
                             enabled: !_saving,
                             maxLength: 2000,
@@ -1058,6 +1227,16 @@ class _FeedingFormState extends State<_FeedingForm> {
                                 : null,
                           ),
                         ]),
+                        if (_validationError != null)
+                          Semantics(
+                            liveRegion: true,
+                            child: Text(
+                              _validationError!,
+                              style: TextStyle(
+                                color: Theme.of(context).colorScheme.error,
+                              ),
+                            ),
+                          ),
                         if (_error != null)
                           Padding(
                             padding: const EdgeInsets.symmetric(vertical: 12),

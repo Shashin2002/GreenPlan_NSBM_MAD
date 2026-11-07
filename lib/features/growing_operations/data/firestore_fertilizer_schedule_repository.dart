@@ -1,5 +1,6 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:flutter/foundation.dart';
 import '../../greenhouse_designer/domain/greenhouse_plan.dart';
 
 import '../domain/fertilizer_feeding_entry.dart';
@@ -154,70 +155,94 @@ class FirestoreFertilizerScheduleRepository
     if (entry.id.contains('/') || entry.id == '.' || entry.id == '..') {
       throw ArgumentError('Invalid entry ID');
     }
-    await _db.runTransaction((transaction) async {
-      _guard();
-      final parent = await transaction.get(_parent);
-      final target = _entries.doc(entry.id);
-      final existing = await transaction.get(target);
-      _guard();
-      // Validate the same schema used by the selector before resolving a hint.
-      _eligibleCrops(parent.data());
-      final raw = parent.data()?[entry.cropSource];
-      final crops = raw is List ? raw : const <dynamic>[];
-      final index = crops.indexWhere(
-        (c) =>
-            c is Map &&
-            (entry.cropSource == 'crops'
-                ? c['id'] == entry.cropId
-                : c['ownerUid'] == ownerUid &&
-                    c['activeCrop'] is Map &&
-                    (c['activeCrop'] as Map)['endedAt'] == null &&
-                    '${c['id']}:${(c['activeCrop'] as Map)['plantedAt']}' ==
-                        entry.cropId),
+    var stage = 'transaction-start';
+    if (kDebugMode) {
+      debugPrint(
+        '[FertilizerSchedule] save start source=${entry.cropSource} create=$create',
       );
-      if (index < 0) {
-        throw StateError(
-          'This crop is no longer available. Refresh your plans.',
+    }
+    try {
+      await _db.runTransaction((transaction) async {
+        _guard();
+        stage = 'parent-read';
+        final parent = await transaction.get(_parent);
+        final target = _entries.doc(entry.id);
+        stage = 'entry-read';
+        final existing = await transaction.get(target);
+        _guard();
+        stage = 'crop-reference-validation';
+        // Validate the same schema used by the selector before resolving a hint.
+        _eligibleCrops(parent.data());
+        final raw = parent.data()?[entry.cropSource];
+        final crops = raw is List ? raw : const <dynamic>[];
+        final index = crops.indexWhere(
+          (c) =>
+              c is Map &&
+              (entry.cropSource == 'crops'
+                  ? c['id'] == entry.cropId
+                  : c['ownerUid'] == ownerUid &&
+                      c['activeCrop'] is Map &&
+                      (c['activeCrop'] as Map)['endedAt'] == null &&
+                      '${c['id']}:${(c['activeCrop'] as Map)['plantedAt']}' ==
+                          entry.cropId),
         );
-      }
-      if (create) {
-        if (existing.exists || entry.status != FeedingStatus.scheduled) {
-          throw StateError('Invalid new entry.');
+        if (index < 0) {
+          throw StateError(
+            'This crop is no longer available. Refresh your plans.',
+          );
         }
-      } else {
-        if (!existing.exists) throw StateError('This entry no longer exists.');
-        final old = decode(entry.id, existing.data()!);
-        if (old.cropId != entry.cropId ||
-            old.cropSource != entry.cropSource ||
-            old.status != FeedingStatus.scheduled) {
-          throw StateError('This entry has changed. Refresh and try again.');
+        if (create) {
+          if (existing.exists || entry.status != FeedingStatus.scheduled) {
+            throw StateError('Invalid new entry.');
+          }
+        } else {
+          if (!existing.exists) {
+            throw StateError('This entry no longer exists.');
+          }
+          final old = decode(entry.id, existing.data()!);
+          if (old.cropId != entry.cropId ||
+              old.cropSource != entry.cropSource ||
+              old.status != FeedingStatus.scheduled) {
+            throw StateError('This entry has changed. Refresh and try again.');
+          }
         }
-      }
-      final p = entry.parameters;
-      transaction.set(target, {
-        'cropId': entry.cropId,
-        if (entry.cropSource != 'crops' ||
-            (existing.data()?.containsKey('cropSource') ?? false))
-          'cropSource': entry.cropSource,
-        'cropIndex': index,
-        'product': entry.product.name,
-        'scheduledAt': Timestamp.fromDate(entry.scheduledAt.toUtc()),
-        'utcOffsetMinutes': entry.utcOffsetMinutes,
-        'plantCount': p.plantCount,
-        'waterPerPlantMl': p.waterPerPlantMl,
-        'concentrationGramsPerLitre': p.concentrationGramsPerLitre,
-        'tankCapacityLitres': p.tankCapacityLitres,
-        'status': entry.status.name,
-        'notes': entry.notes,
-        'createdAt': create
-            ? FieldValue.serverTimestamp()
-            : existing.data()!['createdAt'],
-        'updatedAt': FieldValue.serverTimestamp(),
-        'completedAt': entry.status == FeedingStatus.completed
-            ? FieldValue.serverTimestamp()
-            : null,
+        final p = entry.parameters;
+        stage = 'write-and-server-acknowledgement';
+        transaction.set(target, {
+          'cropId': entry.cropId,
+          if (entry.cropSource != 'crops' ||
+              (existing.data()?.containsKey('cropSource') ?? false))
+            'cropSource': entry.cropSource,
+          'cropIndex': index,
+          'product': entry.product.name,
+          'scheduledAt': Timestamp.fromDate(entry.scheduledAt.toUtc()),
+          'utcOffsetMinutes': entry.utcOffsetMinutes,
+          'plantCount': p.plantCount,
+          'waterPerPlantMl': p.waterPerPlantMl,
+          'concentrationGramsPerLitre': p.concentrationGramsPerLitre,
+          'tankCapacityLitres': p.tankCapacityLitres,
+          'status': entry.status.name,
+          'notes': entry.notes,
+          'createdAt': create
+              ? FieldValue.serverTimestamp()
+              : existing.data()!['createdAt'],
+          'updatedAt': FieldValue.serverTimestamp(),
+          'completedAt': entry.status == FeedingStatus.completed
+              ? FieldValue.serverTimestamp()
+              : null,
+        });
       });
-    });
-    _guard();
+      _guard();
+      if (kDebugMode) debugPrint('[FertilizerSchedule] save acknowledged');
+    } on Object catch (error) {
+      // Never log UIDs, entry/crop IDs, notes, quantities or raw server messages.
+      if (kDebugMode) {
+        final code = error is FirebaseException
+            ? error.code
+            : error.runtimeType.toString();
+        debugPrint('[FertilizerSchedule] save failed stage=$stage code=$code');
+      }
+      rethrow;
+    }
   }
 }

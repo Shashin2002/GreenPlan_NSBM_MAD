@@ -26,20 +26,25 @@ void main() {
     expect(find.byType(LinearProgressIndicator), findsNothing);
   });
 
-  testWidgets('search and status filter combine and update counts',
+  testWidgets('search and lifecycle filter combine and update counts',
       (tester) async {
     final firestore = FakeFirebaseFirestore();
     final repository = _repository(firestore);
     await _seed(firestore, [
-      _plan(id: 'north', name: 'North greenhouse', activeCrop: _crop()),
+      _plan(
+        id: 'north',
+        name: 'North greenhouse',
+        activeCrop: _crop(),
+        lifecycle: GreenhousePlanLifecycle.completed,
+      ),
       _plan(id: 'south', name: 'South greenhouse'),
     ]);
     await _pumpPage(tester, repository: repository);
     await _settle(tester);
 
     expect(find.text('All (2)'), findsOneWidget);
-    expect(find.text('Growing (1)'), findsOneWidget);
-    expect(find.text('Planned (1)'), findsOneWidget);
+    expect(find.text('Drafts (1)'), findsOneWidget);
+    expect(find.text('Completed (1)'), findsOneWidget);
 
     await tester.enterText(find.byType(TextField), '  NORTH ');
     await tester.pumpAndSettle();
@@ -47,7 +52,7 @@ void main() {
     expect(find.text('South greenhouse'), findsNothing);
     expect(find.text('All (1)'), findsOneWidget);
 
-    await tester.tap(find.text('Planned (0)'));
+    await tester.tap(find.text('Drafts (0)'));
     await tester.pumpAndSettle();
     expect(find.text('No greenhouses in this category'), findsOneWidget);
   });
@@ -61,7 +66,7 @@ void main() {
     await tester.tap(find.text('Create greenhouse'));
     await tester.pumpAndSettle();
 
-    expect(find.text('New greenhouse · 1 of 3'), findsOneWidget);
+    expect(find.text('Basic setup · 1 of 4'), findsOneWidget);
   });
 
   testWidgets('selecting a plan opens that plan dashboard', (tester) async {
@@ -80,6 +85,51 @@ void main() {
     expect(find.text('Greenhouse dashboard'), findsOneWidget);
     expect(find.text('South greenhouse'), findsOneWidget);
     expect(find.text('North greenhouse'), findsNothing);
+  });
+
+  testWidgets('cancelled deletion keeps the selected plan', (tester) async {
+    final firestore = FakeFirebaseFirestore();
+    final repository = _repository(firestore);
+    await _seed(firestore, [_plan(id: 'north', name: 'North greenhouse')]);
+    await _pumpPage(tester, repository: repository);
+    await _settle(tester);
+
+    await tester.tap(find.byIcon(Icons.more_vert));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Delete Plan'));
+    await tester.pumpAndSettle();
+    expect(find.text('Delete “North greenhouse”? This cannot be undone.'),
+        findsOneWidget);
+    await tester.tap(find.text('Cancel'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('North greenhouse'), findsOneWidget);
+    final stored = await firestore.collection('Farmers').doc('owner-1').get();
+    expect(stored.data()!['greenhousePlans'], hasLength(1));
+  });
+
+  testWidgets('confirmed deletion removes only the selected plan',
+      (tester) async {
+    final firestore = FakeFirebaseFirestore();
+    final repository = _repository(firestore);
+    await _seed(firestore, [
+      _plan(id: 'north', name: 'North greenhouse'),
+      _plan(id: 'south', name: 'South greenhouse'),
+    ]);
+    await _pumpPage(tester, repository: repository);
+    await _settle(tester);
+
+    await tester.tap(find.byIcon(Icons.more_vert).first);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Delete Plan'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Delete'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('North greenhouse'), findsNothing);
+    expect(find.text('South greenhouse'), findsOneWidget);
+    final stored = await firestore.collection('Farmers').doc('owner-1').get();
+    expect((stored.data()!['greenhousePlans'] as List), hasLength(1));
   });
 
   testWidgets('only loads plans belonging to the supplied owner',
@@ -176,7 +226,7 @@ void main() {
     await _pumpPage(tester, repository: repository);
     await _settle(tester);
 
-    expect(find.text('Planned'), findsOneWidget);
+    expect(find.text('Draft'), findsOneWidget);
     expect(find.text('Tomato'), findsNothing);
     expect(find.byType(LinearProgressIndicator), findsNothing);
   });
@@ -286,6 +336,7 @@ GreenhousePlan _plan({
   required String name,
   String ownerUid = 'owner-1',
   GreenhouseCropCycle? activeCrop,
+  GreenhousePlanLifecycle lifecycle = GreenhousePlanLifecycle.draft,
 }) {
   final now = DateTime(2026, 6);
   return GreenhousePlan(
@@ -314,15 +365,21 @@ GreenhousePlan _plan({
     createdAt: now,
     updatedAt: now,
     activeCrop: activeCrop,
+    lifecycle: lifecycle,
   );
 }
 
 class _MemoryPlanStore implements GreenhousePlanLocalStore {
-  @override
-  Future<List<GreenhousePlan>> load(String ownerUid) async => const [];
+  final Map<String, List<GreenhousePlan>> _plansByOwner = {};
 
   @override
-  Future<void> save(String ownerUid, List<GreenhousePlan> plans) async {}
+  Future<List<GreenhousePlan>> load(String ownerUid) async =>
+      List<GreenhousePlan>.of(_plansByOwner[ownerUid] ?? const []);
+
+  @override
+  Future<void> save(String ownerUid, List<GreenhousePlan> plans) async {
+    _plansByOwner[ownerUid] = List<GreenhousePlan>.of(plans);
+  }
 }
 
 class _FailingPlanStore extends _MemoryPlanStore {

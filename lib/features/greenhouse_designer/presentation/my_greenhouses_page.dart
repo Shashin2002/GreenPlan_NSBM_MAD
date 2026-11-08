@@ -16,7 +16,8 @@ class MyGreenhousesPage extends StatefulWidget {
     super.key,
   });
 
-  MyGreenhousesPage.forOwner(String? ownerUid, {GreenhousePlanRepository? repository})
+  MyGreenhousesPage.forOwner(String? ownerUid,
+      {GreenhousePlanRepository? repository})
       : this(
           key: ValueKey<String?>(ownerUid),
           ownerUid: ownerUid,
@@ -131,6 +132,7 @@ class _MyGreenhousesPageState extends State<MyGreenhousesPage> {
   Future<void> _openDesigner({
     String? planId,
     bool createNew = false,
+    bool editPlan = false,
   }) async {
     final ownerUid = widget.ownerUid;
     if (ownerUid == null || ownerUid.isEmpty) return;
@@ -141,6 +143,7 @@ class _MyGreenhousesPageState extends State<MyGreenhousesPage> {
           repository: _repository,
           initialPlanId: planId,
           openCreateFlow: createNew,
+          openEditFlow: editPlan,
         ),
       ),
     );
@@ -175,6 +178,52 @@ class _MyGreenhousesPageState extends State<MyGreenhousesPage> {
     setState(() {
       _syncWarning = 'Some changes still need cloud sync ($failureCode).';
     });
+  }
+
+  Future<void> _confirmDelete(GreenhousePlan plan) async {
+    final approved = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('Delete greenhouse plan?'),
+        content: Text('Delete “${plan.name}”? This cannot be undone.'),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(false),
+            child: const Text('Cancel'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.of(context).pop(true),
+            style: FilledButton.styleFrom(backgroundColor: Colors.red.shade700),
+            child: const Text('Delete'),
+          ),
+        ],
+      ),
+    );
+    if (approved != true || !mounted) return;
+    final ownerUid = widget.ownerUid;
+    if (ownerUid == null || ownerUid.isEmpty) return;
+    try {
+      await _repository.deletePlan(ownerUid, plan.id);
+      if (!mounted) return;
+      setState(() {
+        _plans = _plans.where((item) => item.id != plan.id).toList();
+        _pendingSyncPlanIds = _pendingSyncPlanIds.difference({plan.id});
+      });
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Deleted ${plan.name}.')),
+      );
+    } on FirebaseException catch (error) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+            content: Text('Could not delete ${plan.name} (${error.code}).')),
+      );
+    } on Object {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Could not delete ${plan.name}.')),
+      );
+    }
   }
 
   List<GreenhousePlan> get _searchedPlans =>
@@ -302,6 +351,8 @@ class _MyGreenhousesPageState extends State<MyGreenhousesPage> {
               plan: plan,
               pendingSync: _pendingSyncPlanIds.contains(plan.id),
               onTap: () => _openDesigner(planId: plan.id),
+              onEdit: () => _openDesigner(planId: plan.id, editPlan: true),
+              onDelete: () => _confirmDelete(plan),
             ),
             const SizedBox(height: 12),
           ],
@@ -354,8 +405,8 @@ class _MyGreenhousesPageState extends State<MyGreenhousesPage> {
   ) {
     final filters = [
       (GreenhouseListFilter.all, l10n.all),
-      (GreenhouseListFilter.growing, l10n.growing),
-      (GreenhouseListFilter.planned, l10n.planned),
+      (GreenhouseListFilter.drafts, 'Drafts'),
+      (GreenhouseListFilter.completed, 'Completed'),
     ];
     return SingleChildScrollView(
       scrollDirection: Axis.horizontal,
@@ -379,8 +430,9 @@ class _MyGreenhousesPageState extends State<MyGreenhousesPage> {
                       : const Color(0xFFDCE9DC),
                 ),
                 labelStyle: TextStyle(
-                  color:
-                      _filter == filter ? Colors.white : const Color(0xFF285A31),
+                  color: _filter == filter
+                      ? Colors.white
+                      : const Color(0xFF285A31),
                   fontWeight: FontWeight.w600,
                 ),
                 onSelected: (_) => setState(() => _filter = filter),
@@ -435,9 +487,8 @@ class _MyGreenhousesPageState extends State<MyGreenhousesPage> {
       title: searchHasMatches
           ? l10n.noFilterMatches
           : l10n.noGreenhouseSearchMatches,
-      message: searchHasMatches
-          ? l10n.noFilterMatchesHelp
-          : l10n.tryDifferentSearch,
+      message:
+          searchHasMatches ? l10n.noFilterMatchesHelp : l10n.tryDifferentSearch,
     );
   }
 }
@@ -447,19 +498,25 @@ class _GreenhousePlanCard extends StatelessWidget {
     required this.plan,
     required this.pendingSync,
     required this.onTap,
+    required this.onEdit,
+    required this.onDelete,
   });
 
   final GreenhousePlan plan;
   final bool pendingSync;
   final VoidCallback onTap;
+  final VoidCallback onEdit;
+  final VoidCallback onDelete;
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final status = GreenhouseCollection.statusOf(plan);
-    final isGrowing = status == GreenhouseDisplayStatus.growing;
-    final crop = isGrowing ? plan.activeCrop : null;
-    final progress = GreenhouseEstimates.cropProgressPercent(crop) ?? 0;
+    final isCompleted = GreenhouseCollection.lifecycleOf(plan) ==
+        GreenhousePlanLifecycle.completed;
+    final crop = plan.activeCrop;
+    final progress = crop == null || crop.endedAt != null
+        ? 0
+        : GreenhouseEstimates.cropProgressPercent(crop) ?? 0;
     final structure = GreenhouseEstimates.structureFor(
       plan.location.climateZone,
     );
@@ -481,7 +538,8 @@ class _GreenhousePlanCard extends StatelessWidget {
               Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  _GreenhouseThumbnail(previewBase64: plan.landPhotoPreviewBase64),
+                  _GreenhouseThumbnail(
+                      previewBase64: plan.landPhotoPreviewBase64),
                   const SizedBox(width: 12),
                   Expanded(
                     child: Column(
@@ -491,13 +549,11 @@ class _GreenhousePlanCard extends StatelessWidget {
                           plan.name,
                           maxLines: 2,
                           overflow: TextOverflow.ellipsis,
-                          style: Theme.of(context)
-                              .textTheme
-                              .titleMedium
-                              ?.copyWith(
-                                color: const Color(0xFF183D20),
-                                fontWeight: FontWeight.w800,
-                              ),
+                          style:
+                              Theme.of(context).textTheme.titleMedium?.copyWith(
+                                    color: const Color(0xFF183D20),
+                                    fontWeight: FontWeight.w800,
+                                  ),
                         ),
                         const SizedBox(height: 4),
                         Text(
@@ -539,17 +595,35 @@ class _GreenhousePlanCard extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.end,
                     children: [
                       _StatusBadge(
-                        label: isGrowing ? l10n.growing : l10n.planned,
-                        growing: isGrowing,
+                        label: isCompleted ? 'Completed' : 'Draft',
+                        growing: isCompleted,
                       ),
                       if (pendingSync) ...[
                         const SizedBox(height: 6),
                         _PendingSyncBadge(label: l10n.pendingSync),
                       ],
-                      const SizedBox(height: 8),
-                      const Icon(
-                        Icons.chevron_right,
-                        color: Color(0xFF78917B),
+                      PopupMenuButton<String>(
+                        tooltip: 'Plan actions',
+                        onSelected: (action) => switch (action) {
+                          'view' => onTap(),
+                          'edit' => onEdit(),
+                          'delete' => onDelete(),
+                          _ => null,
+                        },
+                        itemBuilder: (context) => const [
+                          PopupMenuItem(
+                            value: 'view',
+                            child: Text('View Plan Details'),
+                          ),
+                          PopupMenuItem(
+                              value: 'edit', child: Text('Edit Plan')),
+                          PopupMenuItem(
+                            value: 'delete',
+                            child: Text('Delete Plan'),
+                          ),
+                        ],
+                        icon: const Icon(Icons.more_vert,
+                            color: Color(0xFF47744D)),
                       ),
                     ],
                   ),
@@ -558,7 +632,7 @@ class _GreenhousePlanCard extends StatelessWidget {
               const SizedBox(height: 14),
               const Divider(height: 1, color: Color(0xFFE7EEE7)),
               const SizedBox(height: 12),
-              if (crop == null)
+              if (crop == null || crop.endedAt != null)
                 Row(
                   children: [
                     const Icon(
@@ -640,13 +714,25 @@ class _GreenhousePlanCard extends StatelessWidget {
                   text: '$pendingTasks ${l10n.upcomingTasks}',
                 ),
               ],
-              const SizedBox(height: 8),
-              Text(
-                '${plan.areaSquareMeters.toStringAsFixed(1)} ${l10n.squareMeters}',
-                style: const TextStyle(
-                  color: Color(0xFF708172),
-                  fontSize: 11,
-                ),
+              const SizedBox(height: 10),
+              Wrap(
+                spacing: 14,
+                runSpacing: 4,
+                children: [
+                  _DetailLabel(
+                    icon: Icons.grid_view_outlined,
+                    text: '${plan.layout.plantCount} plant positions',
+                  ),
+                  _DetailLabel(
+                    icon: Icons.square_foot_outlined,
+                    text:
+                        '${plan.areaSquareMeters.toStringAsFixed(1)} m² usable area',
+                  ),
+                  const _DetailLabel(
+                    icon: Icons.receipt_long_outlined,
+                    text: 'BOM cost unavailable',
+                  ),
+                ],
               ),
             ],
           ),

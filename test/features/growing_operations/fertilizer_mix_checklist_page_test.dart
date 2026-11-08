@@ -1,17 +1,36 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:smart_gebere/features/growing_operations/domain/fertilizer_mix_calculation.dart';
 import 'package:smart_gebere/features/growing_operations/domain/fertilizer_recipe.dart';
 import 'package:smart_gebere/features/growing_operations/presentation/fertilizer_mix_calculator_page.dart';
 import 'package:smart_gebere/features/growing_operations/presentation/fertilizer_mix_checklist_page.dart';
+import 'package:smart_gebere/features/growing_operations/presentation/fertilizer_mixing_timer_page.dart';
+import 'package:smart_gebere/l10n/app_localizations.dart';
+
+Widget _app(
+  Widget home, {
+  Widget Function(BuildContext, Widget?)? builder,
+}) =>
+    MaterialApp(
+      builder: builder,
+      localizationsDelegates: const [
+        AppLocalizations.delegate,
+        GlobalMaterialLocalizations.delegate,
+        GlobalWidgetsLocalizations.delegate,
+        GlobalCupertinoLocalizations.delegate,
+      ],
+      supportedLocales: AppLocalizations.supportedLocales,
+      home: home,
+    );
 
 void main() {
   testWidgets(
       'current values, progress, rebuild, back and finish preserve inputs',
       (tester) async {
     await tester.pumpWidget(
-      const MaterialApp(
-        home: FertilizerMixCalculatorPage(
+      _app(
+        const FertilizerMixCalculatorPage(
           initialProduct: FertilizerProduct.calciumNitrate,
           initialValues: FertilizerMixParameters(
             plantCount: 288,
@@ -39,7 +58,11 @@ void main() {
     expect(find.text('Total batches: 1'), findsOneWidget);
     expect(find.text('Additional refills: 0'), findsOneWidget);
     final finish = find.byKey(const Key('finish-mixing-button'));
-    await tester.scrollUntilVisible(finish, 300);
+    await tester.scrollUntilVisible(
+      finish,
+      300,
+      scrollable: find.byType(Scrollable).first,
+    );
     await tester.pumpAndSettle();
     expect(tester.widget<FilledButton>(finish).onPressed, isNull);
     final first = find.byKey(const Key('checklist-step-0'));
@@ -63,7 +86,11 @@ void main() {
     expect(find.text('0 of 3 steps checked'), findsOneWidget);
     for (var i = 0; i < 3; i++) {
       final step = find.byKey(Key('checklist-step-$i'));
-      await tester.scrollUntilVisible(step, 200);
+      await tester.scrollUntilVisible(
+        step,
+        200,
+        scrollable: find.byType(Scrollable).first,
+      );
       await tester.ensureVisible(
         find.descendant(of: step, matching: find.byType(Checkbox)),
       );
@@ -94,8 +121,7 @@ void main() {
 
   testWidgets('invalid calculator inputs cannot open checklist',
       (tester) async {
-    await tester
-        .pumpWidget(const MaterialApp(home: FertilizerMixCalculatorPage()));
+    await tester.pumpWidget(_app(const FertilizerMixCalculatorPage()));
     final start = find.byKey(const Key('start-mixing-button'));
     await tester.ensureVisible(start);
     await tester.tap(start);
@@ -112,13 +138,8 @@ void main() {
       addTearDown(tester.view.resetPhysicalSize);
       addTearDown(tester.view.resetDevicePixelRatio);
       await tester.pumpWidget(
-        MaterialApp(
-          builder: (context, child) => MediaQuery(
-            data: MediaQuery.of(context)
-                .copyWith(textScaler: const TextScaler.linear(2)),
-            child: child!,
-          ),
-          home: FertilizerMixChecklistPage(
+        _app(
+          FertilizerMixChecklistPage(
             product: FertilizerProduct.potassiumSulfate,
             calculation: FertilizerMixCalculation.calculate(
               const FertilizerMixParameters(
@@ -129,6 +150,11 @@ void main() {
               ),
             ),
           ),
+          builder: (context, child) => MediaQuery(
+            data: MediaQuery.of(context)
+                .copyWith(textScaler: const TextScaler.linear(2)),
+            child: child!,
+          ),
         ),
       );
       expect(find.text('Total water: 250 L'), findsOneWidget);
@@ -137,7 +163,11 @@ void main() {
       expect(find.text('Additional refills: 2'), findsOneWidget);
       for (var i = 0; i < 5; i++) {
         final step = find.byKey(Key('checklist-step-$i'));
-        await tester.scrollUntilVisible(step, 200);
+        await tester.scrollUntilVisible(
+          step,
+          200,
+          scrollable: find.byType(Scrollable).first,
+        );
         await tester.ensureVisible(
           find.descendant(of: step, matching: find.byType(Checkbox)),
         );
@@ -159,9 +189,66 @@ void main() {
       await tester.scrollUntilVisible(
         find.byKey(const Key('finish-mixing-button')),
         200,
+        scrollable: find.byType(Scrollable).first,
       );
       await tester.pump();
       expect(tester.takeException(), isNull);
     });
   }
+
+  testWidgets('checklist opens a label-timed session-only mixing timer',
+      (tester) async {
+    await tester.pumpWidget(
+      _app(
+        FertilizerMixChecklistPage(
+          product: FertilizerProduct.npk202020,
+          calculation: FertilizerMixCalculation.calculate(
+            const FertilizerMixParameters(
+              plantCount: 2,
+              waterPerPlantMl: 250,
+              concentrationGramsPerLitre: 1,
+              tankCapacityLitres: 10,
+            ),
+          ),
+        ),
+      ),
+    );
+    final openTimer = find.byKey(const Key('open-guided-mixing-timer'));
+    await tester.scrollUntilVisible(
+      openTimer,
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(openTimer);
+    await tester.pump();
+    expect(
+      find.text('Enter a whole number from 1 to 86400 seconds.'),
+      findsOneWidget,
+    );
+    expect(find.byType(FertilizerMixingTimerPage), findsNothing);
+
+    await tester.enterText(
+      find.byKey(const Key('mixing-timer-duration-input')),
+      '30',
+    );
+    await tester.scrollUntilVisible(
+      openTimer,
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(openTimer);
+    await tester.pumpAndSettle();
+    expect(find.byType(FertilizerMixingTimerPage), findsOneWidget);
+    expect(find.text('Batch 1'), findsOneWidget);
+    expect(
+      find.textContaining('This timer does not apply the mix'),
+      findsOneWidget,
+    );
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+    expect(find.byType(FertilizerMixingTimerPage), findsNothing);
+    expect(tester.takeException(), isNull);
+  });
 }

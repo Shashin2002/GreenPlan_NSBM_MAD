@@ -77,6 +77,27 @@ void main() {
     ]);
   });
   test(
+      'legacy crop metadata exposes an optional growth cycle without changing ids',
+      () async {
+    final plantedAt = DateTime.utc(2026).toIso8601String();
+    await db.doc('Farmers/alice').update({
+      'crops': [
+        {
+          'id': 'crop-a',
+          'name': 'Tomatoes',
+          'plantedAt': plantedAt,
+          'durationDays': 90,
+        },
+      ],
+    });
+
+    final crop = (await repo.loadCrops()).single;
+    expect(crop.id, 'crop-a');
+    expect(crop.plantedAt, DateTime.parse(plantedAt));
+    expect(crop.durationDays, 90);
+    expect(crop.hasGrowthCycle, isTrue);
+  });
+  test(
       'resolves original unfiltered array index after reordering and rejects missing crop',
       () async {
     await db.doc('Farmers/alice').update({

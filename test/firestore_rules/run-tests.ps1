@@ -32,7 +32,7 @@ try {
     if (!$scheduleReady) { throw 'The isolated Firestore emulator did not become ready.' }
     Push-Location $PSScriptRoot
     try {
-        & node --test --test-concurrency=1 --test-force-exit recipes.test.cjs schedules.test.cjs
+        & node --test --test-concurrency=1 --test-force-exit recipes.test.cjs schedules.test.cjs inventory.test.cjs
         $scheduleTestExit = $LASTEXITCODE
     } finally { Pop-Location }
 } finally {

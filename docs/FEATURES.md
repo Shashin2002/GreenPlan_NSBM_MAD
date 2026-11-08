@@ -103,14 +103,6 @@ A comprehensive list of all features available in Smart Gebere.
 | Use in Recommendations | Integrate with crop AI | ✅ |
 | Altitude Display | Show elevation | ✅ |
 
-### 9. Market Prices 📈
-
-| Feature | Description | Status |
-|---------|-------------|--------|
-| Price Display | Current commodity prices | ✅ |
-| Price Trends | Historical charts | ✅ |
-| Price Alerts | Notifications | 🔜 Planned |
-
 ### 10. Weather Advisor 🌤️
 
 | Feature | Description | Status |

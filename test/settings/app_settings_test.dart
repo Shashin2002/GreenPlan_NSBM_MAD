@@ -24,4 +24,28 @@ void main() {
     final restoredSettings = await AppSettings.load();
     expect(restoredSettings.locale, const Locale('si', 'LK'));
   });
+
+  test('serializes and restores the Tamil locale', () async {
+    final settings = await AppSettings.load();
+    await settings.setLocale(const Locale('ta'));
+
+    final preferences = await SharedPreferences.getInstance();
+    expect(preferences.getString('app_locale'), 'ta');
+
+    final restoredSettings = await AppSettings.load();
+    expect(restoredSettings.locale, const Locale('ta'));
+  });
+
+  test('unsupported locale values fall back to English', () async {
+    SharedPreferences.setMockInitialValues({'app_locale': 'fr'});
+
+    final settings = await AppSettings.load();
+    expect(settings.locale, const Locale('en'));
+
+    await settings.setLocale(const Locale('fr'));
+    expect(settings.locale, const Locale('en'));
+
+    final preferences = await SharedPreferences.getInstance();
+    expect(preferences.getString('app_locale'), 'en');
+  });
 }

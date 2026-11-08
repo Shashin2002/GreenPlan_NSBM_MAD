@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
+import 'package:smart_gebere/utils/theme/popup_theme.dart';
 
 import 'data/harvest_models.dart';
 import 'data/harvest_report_service.dart';
@@ -420,7 +421,9 @@ class HarvestDetailPage extends StatelessWidget {
         cycles.length > 5 ? cycles.sublist(cycles.length - 5) : cycles;
     if (visible.isEmpty) return const SizedBox.shrink();
     final maxYield = visible.fold<double>(
-        0, (max, item) => item.weightKg > max ? item.weightKg : max);
+      0,
+      (max, item) => item.weightKg > max ? item.weightKg : max,
+    );
     final avg = visible.fold<double>(0, (sum, item) => sum + item.weightKg) /
         visible.length;
     return Column(
@@ -658,6 +661,10 @@ class HarvestDetailPage extends StatelessWidget {
             child: const Text('Cancel'),
           ),
           FilledButton(
+            style: FilledButton.styleFrom(
+              backgroundColor: GreenPlanPopupTheme.destructiveSurface,
+              foregroundColor: GreenPlanPopupTheme.error,
+            ),
             onPressed: () => Navigator.pop(context, true),
             child: const Text('Delete'),
           ),
@@ -823,7 +830,7 @@ class _SaleDialogState extends State<_SaleDialog> {
             mainAxisSize: MainAxisSize.min,
             children: [
               DropdownButtonFormField<String>(
-                value: _buyerId,
+                initialValue: _buyerId,
                 decoration: const InputDecoration(labelText: 'Buyer'),
                 items: widget.buyers
                     .map(
@@ -850,7 +857,7 @@ class _SaleDialogState extends State<_SaleDialog> {
                 decoration: const InputDecoration(labelText: 'Price per kg'),
               ),
               DropdownButtonFormField<String>(
-                value: _status,
+                initialValue: _status,
                 decoration: const InputDecoration(labelText: 'Payment status'),
                 items: const [
                   DropdownMenuItem(value: 'Pending', child: Text('Pending')),
@@ -860,7 +867,7 @@ class _SaleDialogState extends State<_SaleDialog> {
                     setState(() => _status = value ?? 'Pending'),
               ),
               DropdownButtonFormField<String>(
-                value: _method,
+                initialValue: _method,
                 decoration: const InputDecoration(labelText: 'Payment method'),
                 items: const [
                   DropdownMenuItem(value: 'Cash', child: Text('Cash')),

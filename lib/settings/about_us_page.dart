@@ -26,21 +26,30 @@ class AboutUsPage extends StatelessWidget {
                   Center(
                     child: ClipRRect(
                       borderRadius: BorderRadius.circular(24),
-                      child: Image.asset('assets/apkIcon.jpg',
-                          width: 96, height: 96, fit: BoxFit.cover),
+                      child: Image.asset(
+                        'assets/apkIcon.jpg',
+                        width: 96,
+                        height: 96,
+                        fit: BoxFit.cover,
+                      ),
                     ),
                   ),
                   const SizedBox(height: 16),
-                  const Text('GreenPlan',
-                      textAlign: TextAlign.center,
-                      style: TextStyle(
-                          fontSize: 28,
-                          fontWeight: FontWeight.w800,
-                          color: _green)),
+                  const Text(
+                    'GreenPlan',
+                    textAlign: TextAlign.center,
+                    style: TextStyle(
+                      fontSize: 28,
+                      fontWeight: FontWeight.w800,
+                      color: _green,
+                    ),
+                  ),
                   const SizedBox(height: 6),
-                  const Text('Plan better. Grow with confidence.',
-                      textAlign: TextAlign.center,
-                      style: TextStyle(color: Color(0xFF66776B))),
+                  const Text(
+                    'Plan better. Grow with confidence.',
+                    textAlign: TextAlign.center,
+                    style: TextStyle(color: Color(0xFF66776B)),
+                  ),
                   const SizedBox(height: 28),
                   _section(
                       Icons.eco_outlined,
@@ -63,10 +72,14 @@ class AboutUsPage extends StatelessWidget {
                       'Created by the GreenPlan development team, with a focus on '
                           'practical tools for farming and greenhouse management.'),
                   const SizedBox(height: 8),
-                  const Text('Thank you for growing with GreenPlan.',
-                      textAlign: TextAlign.center,
-                      style: TextStyle(
-                          color: _green, fontWeight: FontWeight.w600)),
+                  const Text(
+                    'Thank you for growing with GreenPlan.',
+                    textAlign: TextAlign.center,
+                    style: TextStyle(
+                      color: _green,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
                   const SizedBox(height: 24),
                 ],
               ),
@@ -85,19 +98,26 @@ class AboutUsPage extends StatelessWidget {
         ),
         child: Padding(
           padding: const EdgeInsets.all(20),
-          child:
-              Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Icon(icon, color: _green, size: 28),
-            const SizedBox(height: 12),
-            Text(title,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Icon(icon, color: _green, size: 28),
+              const SizedBox(height: 12),
+              Text(
+                title,
                 style: const TextStyle(
-                    fontSize: 17,
-                    fontWeight: FontWeight.w700,
-                    color: Color(0xFF17452D))),
-            const SizedBox(height: 8),
-            Text(description,
-                style: const TextStyle(height: 1.6, color: Color(0xFF66776B))),
-          ]),
+                  fontSize: 17,
+                  fontWeight: FontWeight.w700,
+                  color: Color(0xFF17452D),
+                ),
+              ),
+              const SizedBox(height: 8),
+              Text(
+                description,
+                style: const TextStyle(height: 1.6, color: Color(0xFF66776B)),
+              ),
+            ],
+          ),
         ),
       );
 }

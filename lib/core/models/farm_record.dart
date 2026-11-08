@@ -7,6 +7,8 @@ class FarmRecord {
     required this.cropName,
     required this.date,
     required this.description,
+    required this.createdAt,
+    required this.updatedAt,
     this.amount,
     this.currency = 'ETB',
     this.expenseCategory,
@@ -21,8 +23,6 @@ class FarmRecord {
     this.notes,
     this.imageUrls,
     this.isSynced = false,
-    required this.createdAt,
-    required this.updatedAt,
   });
 
   factory FarmRecord.fromJson(Map<String, dynamic> json) {
@@ -37,7 +37,8 @@ class FarmRecord {
       currency: _asString(json['currency'], 'ETB'),
       expenseCategory: json['expenseCategory'] != null
           ? ExpenseCategory.fromString(
-              _asString(json['expenseCategory'], 'other'))
+              _asString(json['expenseCategory'], 'other'),
+            )
           : null,
       inputType: json['inputType'] as String?,
       quantity: _asDoubleNullable(json['quantity']),
@@ -272,7 +273,7 @@ class FarmAnalytics {
     double totalExpenses = 0;
     double totalIncome = 0;
     double totalHarvest = 0;
-    int totalLaborHours = 0;
+    var totalLaborHours = 0;
 
     final expensesByCategory = <String, double>{};
     final incomeByMonth = <String, double>{};

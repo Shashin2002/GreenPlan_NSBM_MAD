@@ -1,12 +1,18 @@
-import 'package:smart_gebere/l10n/app_localizations.dart';
-import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:intl/intl.dart';
+import 'package:smart_gebere/Home/home_dashboard_repository.dart';
+import 'package:smart_gebere/l10n/app_localizations.dart';
 
 class SlideableExpectedEvents extends StatefulWidget {
-  const SlideableExpectedEvents({super.key});
+  const SlideableExpectedEvents({
+    super.key,
+    this.userId,
+    this.dataSource,
+  });
+
+  final String? userId;
+  final HomeDashboardDataSource? dataSource;
 
   @override
   State<SlideableExpectedEvents> createState() =>
@@ -16,7 +22,8 @@ class SlideableExpectedEvents extends StatefulWidget {
 class _SlideableExpectedEventsState extends State<SlideableExpectedEvents> {
   final PageController _pageController = PageController(viewportFraction: 0.92);
   int _currentPage = 0;
-  final FirebaseFirestore _firestore = FirebaseFirestore.instance;
+  late final HomeDashboardDataSource _repository =
+      widget.dataSource ?? HomeDashboardRepository();
   late Future<List<Map<String, dynamic>>> _eventsFuture;
 
   // Color palette for events
@@ -41,89 +48,9 @@ class _SlideableExpectedEventsState extends State<SlideableExpectedEvents> {
   }
 
   Future<List<Map<String, dynamic>>> _fetchEvents() async {
-    try {
-      final user = FirebaseAuth.instance.currentUser;
-      if (user == null) return [];
-
-      final userId = user.uid;
-      final userDoc = await _firestore.collection('Farmers').doc(userId).get();
-
-      if (!userDoc.exists) return [];
-
-      final data = userDoc.data();
-      final crops =
-          data?['crops'] is List ? data!['crops'] as List : <dynamic>[];
-      final today = DateTime.now();
-      final dateFormat = DateFormat('yyyy-MM-dd');
-
-      final filteredEvents = <Map<String, dynamic>>[];
-
-      for (var cropIndex = 0; cropIndex < crops.length; cropIndex++) {
-        final crop = crops[cropIndex];
-        if (crop is! Map) continue;
-        final weeks =
-            crop['weeks'] is List ? crop['weeks'] as List : <dynamic>[];
-
-        for (var weekIndex = 0; weekIndex < weeks.length; weekIndex++) {
-          final week = weeks[weekIndex];
-          if (week is! Map) continue;
-          final dateRangeRaw = week['date_range'] is List
-              ? week['date_range'] as List
-              : <dynamic>[];
-          if (dateRangeRaw.length < 2) continue;
-
-          final dateRange = dateRangeRaw.map((e) => e.toString()).toList();
-          final startDate = DateTime.tryParse(dateRange[0]);
-          final endDate = DateTime.tryParse(dateRange[1]);
-
-          if (startDate == null || endDate == null) continue;
-
-          // Include events within 7 days window
-          if (today.isAfter(startDate.subtract(const Duration(days: 7))) &&
-              today.isBefore(endDate.add(const Duration(days: 7)))) {
-            final tasks = (week['tasks'] as List<dynamic>?)
-                    ?.map((t) => t.toString())
-                    .toList() ??
-                [];
-
-            // Get completed tasks from Firebase
-            final completedTasks = (week['completedTasks'] as List<dynamic>?)
-                    ?.map((t) => t as int)
-                    .toSet() ??
-                <int>{};
-
-            filteredEvents.add({
-              'cropId': crop['id']?.toString() ?? '',
-              'cropIndex': cropIndex,
-              'weekIndex': weekIndex,
-              'name': crop['name']?.toString() ?? 'Unknown',
-              'stage': week['stage']?.toString() ?? '',
-              'tasks': tasks,
-              'completedTasks': completedTasks,
-              'start_date': dateFormat.format(startDate),
-              'end_date': dateFormat.format(endDate),
-              'daysLeft': endDate.difference(today).inDays,
-              '?? ${AppLocalizations.of(context).inProgress}':
-                  today.isAfter(startDate) && today.isBefore(endDate),
-            });
-          }
-        }
-      }
-
-      // Sort by closest date first
-      filteredEvents.sort((a, b) {
-        final aDate = DateTime.tryParse(a['start_date']?.toString() ?? '') ??
-            DateTime.now();
-        final bDate = DateTime.tryParse(b['start_date']?.toString() ?? '') ??
-            DateTime.now();
-        return aDate.compareTo(bDate);
-      });
-
-      return filteredEvents;
-    } catch (e) {
-      debugPrint('[ExpectedEvents] Error fetching events: $e');
-      return [];
-    }
+    final userId = widget.userId ?? FirebaseAuth.instance.currentUser?.uid;
+    if (userId == null) return [];
+    return _repository.loadExpectedEvents(userId);
   }
 
   @override
@@ -139,9 +66,22 @@ class _SlideableExpectedEventsState extends State<SlideableExpectedEvents> {
 
         if (snapshot.hasError) {
           return Center(
-            child: Text(
-              AppLocalizations.of(context).text('errorLoadingEvents'),
-              style: GoogleFonts.poppins(color: Colors.grey[600]),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(
+                  'Expected events could not be loaded. Check your connection and try again.',
+                  textAlign: TextAlign.center,
+                  style: GoogleFonts.poppins(color: Colors.grey[600]),
+                ),
+                TextButton.icon(
+                  onPressed: () => setState(() {
+                    _eventsFuture = _fetchEvents();
+                  }),
+                  icon: const Icon(Icons.refresh),
+                  label: const Text('Retry'),
+                ),
+              ],
             ),
           );
         }
@@ -225,15 +165,14 @@ class _SlideableExpectedEventsState extends State<SlideableExpectedEvents> {
   Widget _buildEventCard(Map<String, dynamic> event, int index) {
     final gradient = _gradients[index % _gradients.length];
     final daysLeft = event['daysLeft'] as int? ?? 0;
-    final isOngoing =
-        event['?? ${AppLocalizations.of(context).inProgress}'] as bool? ??
-            false;
+    final isOngoing = event['isOngoing'] as bool? ?? false;
     final tasks = event['tasks'] as List<dynamic>? ?? [];
     final completedTasks = event['completedTasks'] as Set<int>? ?? <int>{};
     final completedCount = completedTasks.length;
     final totalTasks = tasks.length;
 
-    return GestureDetector(
+    return InkWell(
+      borderRadius: BorderRadius.circular(24),
       onTap: () => _showTaskDialog(event, gradient),
       child: Container(
         margin: const EdgeInsets.symmetric(horizontal: 6, vertical: 8),
@@ -302,7 +241,7 @@ class _SlideableExpectedEventsState extends State<SlideableExpectedEvents> {
                               ),
                               child: Text(
                                 isOngoing
-                                    ? '?? ${AppLocalizations.of(context).inProgress}'
+                                    ? AppLocalizations.of(context).inProgress
                                     : daysLeft > 0
                                         ? '📅 ${AppLocalizations.of(context).text('daysUntil').replaceAll('{n}', '$daysLeft')}'
                                         : '? ${AppLocalizations.of(context).completed}',
@@ -415,6 +354,7 @@ class _SlideableExpectedEventsState extends State<SlideableExpectedEvents> {
   }
 
   void _showTaskDialog(Map<String, dynamic> event, List<Color> gradient) {
+    final messenger = ScaffoldMessenger.of(context);
     final taskValues = event['tasks'];
     final tasks = taskValues is List
         ? taskValues.map((task) => task.toString()).toList()
@@ -438,7 +378,7 @@ class _SlideableExpectedEventsState extends State<SlideableExpectedEvents> {
             height: MediaQuery.of(context).size.height * 0.75,
             decoration: const BoxDecoration(
               color: Colors.white,
-              borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
+              borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
             ),
             child: Column(
               children: [
@@ -459,7 +399,7 @@ class _SlideableExpectedEventsState extends State<SlideableExpectedEvents> {
                   decoration: BoxDecoration(
                     gradient: LinearGradient(colors: gradient),
                     borderRadius: const BorderRadius.vertical(
-                      top: Radius.circular(28),
+                      top: Radius.circular(24),
                     ),
                   ),
                   child: Column(
@@ -566,9 +506,10 @@ class _SlideableExpectedEventsState extends State<SlideableExpectedEvents> {
                     itemBuilder: (context, index) {
                       final isCompleted = completedTasks.contains(index);
 
-                      return GestureDetector(
+                      return InkWell(
+                        borderRadius: BorderRadius.circular(16),
                         onTap: () async {
-                          // Toggle completion
+                          final previous = Set<int>.from(completedTasks);
                           setModalState(() {
                             if (isCompleted) {
                               completedTasks.remove(index);
@@ -577,17 +518,31 @@ class _SlideableExpectedEventsState extends State<SlideableExpectedEvents> {
                             }
                           });
 
-                          // Save to Firebase
-                          await _updateTaskCompletion(
-                            event['cropIndex'] as int,
-                            event['weekIndex'] as int,
-                            completedTasks.toList(),
-                          );
-
-                          // Refresh the main list
-                          setState(() {
-                            _eventsFuture = _fetchEvents();
-                          });
+                          try {
+                            await _updateTaskCompletion(
+                              event['userId']?.toString(),
+                              event['cropIndex'] as int,
+                              event['weekIndex'] as int,
+                              completedTasks.toList(),
+                            );
+                            if (mounted) {
+                              setState(() => _eventsFuture = _fetchEvents());
+                            }
+                          } on Object catch (error) {
+                            setModalState(() => completedTasks = previous);
+                            if (mounted) {
+                              messenger.showSnackBar(
+                                const SnackBar(
+                                  content: Text(
+                                    'Could not update tasks. Check your connection and try again.',
+                                  ),
+                                ),
+                              );
+                            }
+                            debugPrint(
+                              '[ExpectedEvents] Save failed: $error',
+                            );
+                          }
                         },
                         child: AnimatedContainer(
                           duration: const Duration(milliseconds: 200),
@@ -690,20 +645,37 @@ class _SlideableExpectedEventsState extends State<SlideableExpectedEvents> {
                       Expanded(
                         child: OutlinedButton(
                           onPressed: () async {
-                            // Mark all as complete
+                            final previous = Set<int>.from(completedTasks);
                             setModalState(() {
                               completedTasks = Set<int>.from(
                                 List.generate(tasks.length, (i) => i),
                               );
                             });
-                            await _updateTaskCompletion(
-                              event['cropIndex'] as int,
-                              event['weekIndex'] as int,
-                              completedTasks.toList(),
-                            );
-                            setState(() {
-                              _eventsFuture = _fetchEvents();
-                            });
+                            try {
+                              await _updateTaskCompletion(
+                                event['userId']?.toString(),
+                                event['cropIndex'] as int,
+                                event['weekIndex'] as int,
+                                completedTasks.toList(),
+                              );
+                              if (mounted) {
+                                setState(() => _eventsFuture = _fetchEvents());
+                              }
+                            } on Object catch (error) {
+                              setModalState(() => completedTasks = previous);
+                              if (mounted) {
+                                messenger.showSnackBar(
+                                  const SnackBar(
+                                    content: Text(
+                                      'Could not update tasks. Check your connection and try again.',
+                                    ),
+                                  ),
+                                );
+                              }
+                              debugPrint(
+                                '[ExpectedEvents] Save failed: $error',
+                              );
+                            }
                           },
                           style: OutlinedButton.styleFrom(
                             side: BorderSide(color: gradient[0]),
@@ -753,57 +725,23 @@ class _SlideableExpectedEventsState extends State<SlideableExpectedEvents> {
   }
 
   Future<void> _updateTaskCompletion(
+    String? expectedUserId,
     int cropIndex,
     int weekIndex,
     List<int> completedTasks,
   ) async {
-    try {
-      final user = FirebaseAuth.instance.currentUser;
-      if (user == null) return;
-
-      final docRef = _firestore.collection('Farmers').doc(user.uid);
-      final doc = await docRef.get();
-
-      if (!doc.exists) return;
-
-      final data = doc.data()!;
-      final rawCrops = data['crops'];
-      if (rawCrops is! List) return;
-      final crops =
-          rawCrops.whereType<Map>().map(Map<String, dynamic>.from).toList();
-
-      if (cropIndex >= crops.length) return;
-
-      final rawWeeks = crops[cropIndex]['weeks'];
-      if (rawWeeks is! List) return;
-      final weeks =
-          rawWeeks.whereType<Map>().map(Map<String, dynamic>.from).toList();
-
-      if (weekIndex >= weeks.length) return;
-
-      // Update completed tasks
-      weeks[weekIndex]['completedTasks'] = completedTasks;
-      crops[cropIndex]['weeks'] = weeks;
-
-      // Recalculate overall progress
-      var totalTasks = 0;
-      var completedTotal = 0;
-      for (final week in weeks) {
-        final tasks = week['tasks'] as List<dynamic>? ?? [];
-        final completed = week['completedTasks'] as List<dynamic>? ?? [];
-        totalTasks += tasks.length;
-        completedTotal += completed.length;
-      }
-
-      final progressPercentage =
-          totalTasks > 0 ? ((completedTotal / totalTasks) * 100).round() : 0;
-      crops[cropIndex]['progressPercentage'] = progressPercentage;
-
-      await docRef.update({'crops': crops});
-
-      debugPrint('[ExpectedEvents] Updated progress: $progressPercentage%');
-    } catch (e) {
-      debugPrint('[ExpectedEvents] Error updating task completion: $e');
+    final userId = expectedUserId;
+    if (userId == null) throw StateError('You are no longer signed in.');
+    if (FirebaseAuth.instance.currentUser?.uid != userId) {
+      throw StateError(
+        'Your account changed. Reload the dashboard to continue.',
+      );
     }
+    await _repository.updateTaskCompletion(
+      userId: userId,
+      cropIndex: cropIndex,
+      weekIndex: weekIndex,
+      completedTasks: completedTasks,
+    );
   }
 }

@@ -1,18 +1,13 @@
 import 'greenhouse_estimates.dart';
 import 'greenhouse_plan.dart';
 
-enum GreenhouseListFilter { all, growing, planned }
-
-enum GreenhouseDisplayStatus { growing, planned }
+enum GreenhouseListFilter { all, drafts, completed }
 
 class GreenhouseCollection {
   const GreenhouseCollection._();
 
-  // The persisted model has crop cycles, but no greenhouse lifecycle status.
-  static GreenhouseDisplayStatus statusOf(GreenhousePlan plan) =>
-      plan.activeCrop == null || plan.activeCrop!.endedAt != null
-          ? GreenhouseDisplayStatus.planned
-          : GreenhouseDisplayStatus.growing;
+  static GreenhousePlanLifecycle lifecycleOf(GreenhousePlan plan) =>
+      plan.lifecycle;
 
   static List<GreenhousePlan> search(
     Iterable<GreenhousePlan> plans,
@@ -49,27 +44,22 @@ class GreenhouseCollection {
     GreenhouseListFilter filter,
   ) {
     if (filter == GreenhouseListFilter.all) return List.of(plans);
-    return plans
-        .where(
-          (plan) =>
-              (filter == GreenhouseListFilter.growing) ==
-              (statusOf(plan) == GreenhouseDisplayStatus.growing),
-        )
-        .toList();
+    final lifecycle = filter == GreenhouseListFilter.drafts
+        ? GreenhousePlanLifecycle.draft
+        : GreenhousePlanLifecycle.completed;
+    return plans.where((plan) => lifecycleOf(plan) == lifecycle).toList();
   }
 
   static Map<GreenhouseListFilter, int> counts(Iterable<GreenhousePlan> plans) {
     final allPlans = plans.toList();
     return {
       GreenhouseListFilter.all: allPlans.length,
-      GreenhouseListFilter.growing: allPlans
-          .where(
-            (plan) => statusOf(plan) == GreenhouseDisplayStatus.growing,
-          )
+      GreenhouseListFilter.drafts: allPlans
+          .where((plan) => lifecycleOf(plan) == GreenhousePlanLifecycle.draft)
           .length,
-      GreenhouseListFilter.planned: allPlans
+      GreenhouseListFilter.completed: allPlans
           .where(
-            (plan) => statusOf(plan) == GreenhouseDisplayStatus.planned,
+            (plan) => lifecycleOf(plan) == GreenhousePlanLifecycle.completed,
           )
           .length,
     };

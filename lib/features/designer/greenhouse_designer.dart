@@ -22,7 +22,6 @@ class _GreenhouseDesignerState extends State<GreenhouseDesigner> {
     try {
       final result = await FilePicker.platform.pickFiles(
         type: FileType.image,
-        withData: false,
       );
       if (!mounted || result == null || result.files.isEmpty) return;
       setState(() => _landReferenceName = result.files.single.name);
@@ -77,7 +76,9 @@ class _GreenhouseDesignerState extends State<GreenhouseDesigner> {
             _buildMaterialsCard(),
             const SizedBox(height: 22),
             _buildSectionHeading(
-                'Irrigation method', 'Choose a watering system'),
+              'Irrigation method',
+              'Choose a watering system',
+            ),
             const SizedBox(height: 10),
             _buildIrrigationOptions(),
             const SizedBox(height: 24),
@@ -167,14 +168,19 @@ class _GreenhouseDesignerState extends State<GreenhouseDesigner> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text('Land area',
-                    style: TextStyle(color: Color(0xFF667168), fontSize: 12)),
+                Text(
+                  'Land area',
+                  style: TextStyle(color: Color(0xFF667168), fontSize: 12),
+                ),
                 SizedBox(height: 3),
-                Text('90 m²',
-                    style: TextStyle(
-                        color: _ink,
-                        fontSize: 19,
-                        fontWeight: FontWeight.w800)),
+                Text(
+                  '90 m²',
+                  style: TextStyle(
+                    color: _ink,
+                    fontSize: 19,
+                    fontWeight: FontWeight.w800,
+                  ),
+                ),
               ],
             ),
           ),
@@ -217,15 +223,21 @@ class _GreenhouseDesignerState extends State<GreenhouseDesigner> {
                   color: const Color(0xFFEAF4EC),
                   borderRadius: BorderRadius.circular(15),
                 ),
-                child: const Icon(Icons.add_photo_alternate_outlined,
-                    color: _green, size: 24),
+                child: const Icon(
+                  Icons.add_photo_alternate_outlined,
+                  color: _green,
+                  size: 24,
+                ),
               ),
               const SizedBox(height: 10),
               Text(
                 _landReferenceName ?? 'Upload land reference',
                 textAlign: TextAlign.center,
                 style: const TextStyle(
-                    color: _ink, fontSize: 14, fontWeight: FontWeight.w700),
+                  color: _ink,
+                  fontSize: 14,
+                  fontWeight: FontWeight.w700,
+                ),
               ),
               const SizedBox(height: 4),
               Text(
@@ -260,16 +272,22 @@ class _GreenhouseDesignerState extends State<GreenhouseDesigner> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text('AI recommendation',
-                    style: TextStyle(
-                        color: _darkGreen,
-                        fontSize: 14,
-                        fontWeight: FontWeight.w800)),
+                Text(
+                  'AI recommendation',
+                  style: TextStyle(
+                    color: _darkGreen,
+                    fontSize: 14,
+                    fontWeight: FontWeight.w800,
+                  ),
+                ),
                 SizedBox(height: 5),
                 Text(
                   'A naturally ventilated 12 × 6 m tunnel with drip irrigation is a good fit for this 90 m² area.',
                   style: TextStyle(
-                      color: Color(0xFF526359), fontSize: 12, height: 1.45),
+                    color: Color(0xFF526359),
+                    fontSize: 12,
+                    height: 1.45,
+                  ),
                 ),
               ],
             ),
@@ -287,13 +305,22 @@ class _GreenhouseDesignerState extends State<GreenhouseDesigner> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(title,
-                  style: const TextStyle(
-                      color: _ink, fontSize: 16, fontWeight: FontWeight.w800)),
+              Text(
+                title,
+                style: const TextStyle(
+                  color: _ink,
+                  fontSize: 16,
+                  fontWeight: FontWeight.w800,
+                ),
+              ),
               const SizedBox(height: 3),
-              Text(subtitle,
-                  style: const TextStyle(
-                      color: Color(0xFF78827A), fontSize: 11.5)),
+              Text(
+                subtitle,
+                style: const TextStyle(
+                  color: Color(0xFF78827A),
+                  fontSize: 11.5,
+                ),
+              ),
             ],
           ),
         ),
@@ -309,7 +336,7 @@ class _GreenhouseDesignerState extends State<GreenhouseDesigner> {
       ('Grow bags', '30 cm • 288 units', Icons.shopping_bag_outlined),
     ];
 
-    return Container(
+    return DecoratedBox(
       decoration: _cardDecoration(),
       child: Column(
         children: [
@@ -327,14 +354,18 @@ class _GreenhouseDesignerState extends State<GreenhouseDesigner> {
                 ),
                 child: Icon(materials[index].$3, color: _green, size: 19),
               ),
-              title: Text(materials[index].$1,
-                  style: const TextStyle(
-                      color: _ink,
-                      fontSize: 12.5,
-                      fontWeight: FontWeight.w700)),
-              subtitle: Text(materials[index].$2,
-                  style:
-                      const TextStyle(color: Color(0xFF78827A), fontSize: 11)),
+              title: Text(
+                materials[index].$1,
+                style: const TextStyle(
+                  color: _ink,
+                  fontSize: 12.5,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+              subtitle: Text(
+                materials[index].$2,
+                style: const TextStyle(color: Color(0xFF78827A), fontSize: 11),
+              ),
               trailing: const Icon(Icons.check_circle, color: _green, size: 18),
             ),
             if (index != materials.length - 1)
@@ -386,15 +417,22 @@ class _GreenhouseDesignerState extends State<GreenhouseDesigner> {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Text(option.$1,
-                                style: const TextStyle(
-                                    color: _ink,
-                                    fontSize: 12.5,
-                                    fontWeight: FontWeight.w700)),
+                            Text(
+                              option.$1,
+                              style: const TextStyle(
+                                color: _ink,
+                                fontSize: 12.5,
+                                fontWeight: FontWeight.w700,
+                              ),
+                            ),
                             const SizedBox(height: 3),
-                            Text(option.$2,
-                                style: const TextStyle(
-                                    color: Color(0xFF78827A), fontSize: 11)),
+                            Text(
+                              option.$2,
+                              style: const TextStyle(
+                                color: Color(0xFF78827A),
+                                fontSize: 11,
+                              ),
+                            ),
                           ],
                         ),
                       ),

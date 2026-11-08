@@ -169,10 +169,13 @@ void main() {
         country: 'Sri Lanka',
       ),
     );
-    await tester.pumpWidget(MaterialApp(
+    await tester.pumpWidget(
+      MaterialApp(
         localizationsDelegates: const [AppLocalizations.delegate],
         supportedLocales: AppLocalizations.supportedLocales,
-        home: EditPersonalProfilePage(repository: fake)));
+        home: EditPersonalProfilePage(repository: fake),
+      ),
+    );
     await tester.pump();
     expect(find.text('ada@example.com'), findsOneWidget);
     final save = find.text('Save Changes', skipOffstage: false);
@@ -230,10 +233,13 @@ void main() {
   });
   testWidgets('shows read-only legacy state for a missing document',
       (tester) async {
-    await tester.pumpWidget(MaterialApp(
+    await tester.pumpWidget(
+      MaterialApp(
         localizationsDelegates: const [AppLocalizations.delegate],
         supportedLocales: AppLocalizations.supportedLocales,
-        home: EditPersonalProfilePage(repository: FakeProfileGateway(null))));
+        home: EditPersonalProfilePage(repository: FakeProfileGateway(null)),
+      ),
+    );
     await tester.pump();
     expect(find.textContaining('setup is required'), findsOneWidget);
   });

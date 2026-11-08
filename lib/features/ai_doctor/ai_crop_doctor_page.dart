@@ -17,6 +17,7 @@ import 'package:smart_gebere/core/services/ai_user_data.dart';
 import 'package:smart_gebere/core/services/greenhouse_advisor.dart';
 import 'package:smart_gebere/core/widgets/ai_response.dart';
 import 'package:smart_gebere/settings/app_settings.dart';
+import 'package:smart_gebere/utils/theme/popup_theme.dart';
 
 class AICropDoctorPage extends StatefulWidget {
   const AICropDoctorPage({super.key});
@@ -146,12 +147,11 @@ I can help you explore likely causes and choose practical next steps. A photo ca
     if (!mounted) return;
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(message),
-          backgroundColor: Colors.red[700],
-          behavior: SnackBarBehavior.floating,
-        ),
+      GreenPlanPopupTheme.showSnackBar(
+        context,
+        message: message,
+        tone: GreenPlanFeedbackTone.error,
+        icon: Icons.error_outline,
       );
     });
   }
@@ -852,7 +852,7 @@ $languageInstruction
     showDialog<void>(
       context: context,
       builder: (context) => AlertDialog(
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
         title: Row(
           children: [
             const Text('💡', style: TextStyle(fontSize: 24)),

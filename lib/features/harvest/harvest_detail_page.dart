@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
+import 'package:smart_gebere/utils/theme/popup_theme.dart';
 
 import 'data/harvest_models.dart';
 import 'data/harvest_report_service.dart';
@@ -613,6 +614,10 @@ class HarvestDetailPage extends StatelessWidget {
             child: const Text('Cancel'),
           ),
           FilledButton(
+            style: FilledButton.styleFrom(
+              backgroundColor: GreenPlanPopupTheme.destructiveSurface,
+              foregroundColor: GreenPlanPopupTheme.error,
+            ),
             onPressed: () => Navigator.pop(context, true),
             child: const Text('Delete'),
           ),

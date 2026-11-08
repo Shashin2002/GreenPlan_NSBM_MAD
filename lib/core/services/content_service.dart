@@ -2,7 +2,6 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/foundation.dart';
 
 import '../models/knowledge_article.dart';
-import '../models/market_price.dart';
 import 'offline_storage.dart';
 
 /// Content Service for dynamic content updates without app release.
@@ -126,45 +125,6 @@ class ContentService {
   }
 
   // ─────────────────────────────────────────────────────────────────────────
-  // Market Prices
-  // ─────────────────────────────────────────────────────────────────────────
-
-  /// Fetch latest market prices from Firestore
-  Future<List<MarketPrice>> fetchMarketPrices({
-    String region = 'ethiopia',
-  }) async {
-    // Check cache first
-    final cached = OfflineStorage.getCachedMarketPrices(region);
-    if (cached != null) {
-      return cached.map(MarketPrice.fromJson).toList();
-    }
-
-    try {
-      final snapshot = await _firestore
-          .collection('market_prices')
-          .where('region', isEqualTo: region)
-          .orderBy('recordedAt', descending: true)
-          .limit(50)
-          .get();
-
-      final prices = snapshot.docs
-          .map((doc) => MarketPrice.fromJson({...doc.data(), 'id': doc.id}))
-          .toList();
-
-      // Cache locally
-      await OfflineStorage.cacheMarketPrices(
-        region,
-        prices.map((p) => p.toJson()).toList(),
-      );
-
-      return prices;
-    } catch (e) {
-      debugPrint('[ContentService] Error fetching market prices: $e');
-      return [];
-    }
-  }
-
-  // ─────────────────────────────────────────────────────────────────────────
   // Announcements / Alerts
   // ─────────────────────────────────────────────────────────────────────────
 
@@ -233,14 +193,6 @@ class ContentService {
         .collection('knowledge_base')
         .doc(article.id)
         .set(article.toJson());
-  }
-
-  /// Update market prices
-  Future<void> updateMarketPrice(MarketPrice price) async {
-    await _firestore
-        .collection('market_prices')
-        .doc(price.id)
-        .set(price.toJson());
   }
 
   /// Update app configuration

@@ -32,6 +32,7 @@ class GreenhouseDesignerModule extends StatefulWidget {
     this.initialPlanId,
     this.openCreateFlow = false,
     this.openEditFlow = false,
+    this.onPlanSaved,
     super.key,
   })  : assert(initialPlanId == null || !openCreateFlow),
         assert(!openCreateFlow || !openEditFlow),
@@ -42,6 +43,9 @@ class GreenhouseDesignerModule extends StatefulWidget {
   final String? initialPlanId;
   final bool openCreateFlow;
   final bool openEditFlow;
+
+  /// Optional completion hook, called only after an acknowledged cloud save.
+  final ValueChanged<GreenhousePlan>? onPlanSaved;
 
   @override
   State<GreenhouseDesignerModule> createState() =>
@@ -522,8 +526,12 @@ class _GreenhouseDesignerModuleState extends State<GreenhouseDesignerModule> {
   }
 
   Future<void> _savePlanAndReturn(GreenhousePlan plan) async {
-    await _savePlan(plan);
+    final cloudSaved = await _savePlan(plan);
     if (!mounted) return;
+    if (cloudSaved && widget.onPlanSaved != null) {
+      widget.onPlanSaved!(plan);
+      return;
+    }
     setState(() {
       _editingLocation = false;
       _view = _GreenhouseDesignerView.dashboard;
@@ -532,7 +540,10 @@ class _GreenhouseDesignerModuleState extends State<GreenhouseDesignerModule> {
 
   Future<bool> _savePlan(GreenhousePlan plan) async {
     final ownerUid = widget.ownerUid;
-    if (ownerUid == null) return false;
+    if (ownerUid == null || ownerUid.isEmpty) {
+      _showMessage('Sign in to save a crop plan.');
+      return false;
+    }
     try {
       final result = await _repository.savePlan(ownerUid, plan);
       if (!mounted) return false;
@@ -574,6 +585,7 @@ class _GreenhouseDesignerModuleState extends State<GreenhouseDesignerModule> {
       _showMessage('Could not save this plan on this device.');
       return false;
     }
+    return false;
   }
 
   Future<void> _addActivity(GreenhouseActivity activity) async {

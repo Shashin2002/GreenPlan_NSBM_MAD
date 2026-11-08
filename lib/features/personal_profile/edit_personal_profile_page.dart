@@ -11,6 +11,7 @@ import 'package:smart_gebere/features/personal_profile/cloudinary_profile_photo_
 import 'package:smart_gebere/features/personal_profile/personal_profile.dart';
 import 'package:smart_gebere/features/personal_profile/profile_photo.dart';
 import 'package:smart_gebere/features/phone/country_phone.dart';
+import 'package:smart_gebere/l10n/localized_text.dart';
 
 Stream<T> _withInitialTimeout<T>(
   Stream<T> source,
@@ -406,7 +407,8 @@ class _EditPersonalProfilePageState extends State<EditPersonalProfilePage> {
                             const SizedBox(height: 18),
                             _buildTextField(
                               initialValue: profile.email,
-                              label: 'Email address',
+                              label: localizedText(
+                                  context, 'Email address', 'மின்னஞ்சல்'),
                               hint: 'Email address',
                               icon: Icons.email_outlined,
                               readOnly: true,

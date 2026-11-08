@@ -2,6 +2,7 @@
   "@@locale": "am",
   "appName": "ስማርት ገበሬ",
   "logout": "ውጣ",
+  "openProfile": "መገለጫን ክፈት",
   "settings": "ቅንብሮች",
   "confirmLogoutTitle": "መውጣት አረጋግጥ",
   "confirmLogoutBody": "በእርግጥ መውጣት ትፈልጋለህ?",

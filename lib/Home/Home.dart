@@ -32,7 +32,9 @@ import 'package:smart_gebere/core/services/weather_service.dart';
 import 'package:smart_gebere/Home/home_dashboard_repository.dart';
 import 'package:smart_gebere/core/widgets/green_plan_bottom_navigation_bar.dart';
 import 'package:smart_gebere/features/finance/finance_page.dart';
+import 'package:smart_gebere/features/growing_operations/data/firestore_fertilizer_inventory_repository.dart';
 import 'package:smart_gebere/features/growing_operations/data/firestore_fertilizer_recipe_repository.dart';
+import 'package:smart_gebere/features/growing_operations/presentation/fertilizer_inventory_page.dart';
 import 'package:smart_gebere/features/greenhouse_designer/presentation/greenhouse_designer_module.dart';
 import 'package:smart_gebere/features/greenhouse_designer/presentation/my_greenhouses_page.dart';
 import 'package:smart_gebere/features/growing_operations/data/firestore_fertilizer_schedule_repository.dart';
@@ -711,7 +713,24 @@ class _Home_ScreenState extends State<Home_Screen>
         final uid = FirebaseAuth.instance.currentUser?.uid;
         if (uid == null) return;
         page = FertilizerSchedulePage(
-            repository: FirestoreFertilizerScheduleRepository(ownerUid: uid));
+          repository: FirestoreFertilizerScheduleRepository(ownerUid: uid),
+        );
+        break;
+      case HomeFeatureDestination.inventory:
+        final uid = FirebaseAuth.instance.currentUser?.uid;
+        if (uid == null) {
+          GreenPlanPopupTheme.showSnackBar(
+            context,
+            message: AppLocalizations.of(context)
+                .text('fertilizerInventorySignIn'),
+            tone: GreenPlanFeedbackTone.warning,
+            icon: Icons.lock_outline,
+          );
+          return;
+        }
+        page = FertilizerInventoryPage(
+          repository: FirestoreFertilizerInventoryRepository(ownerUid: uid),
+        );
         break;
       case HomeFeatureDestination.costAnalysis:
         page = const CostAnalysisPage();
@@ -723,7 +742,6 @@ class _Home_ScreenState extends State<Home_Screen>
         page = const CropLibraryPage();
         break;
       case HomeFeatureDestination.newPlan:
-      case HomeFeatureDestination.inventory:
       case HomeFeatureDestination.plantingLog:
       case HomeFeatureDestination.growthCalendar:
         return;
@@ -1156,8 +1174,7 @@ class _Home_ScreenState extends State<Home_Screen>
                       icon: const Icon(Icons.logout),
                       label: Text(l10n.logout),
                       style: ElevatedButton.styleFrom(
-                        backgroundColor:
-                            GreenPlanPopupTheme.destructiveSurface,
+                        backgroundColor: GreenPlanPopupTheme.destructiveSurface,
                         foregroundColor: GreenPlanPopupTheme.error,
                         padding: const EdgeInsets.symmetric(vertical: 14),
                         shape: RoundedRectangleBorder(

@@ -3,6 +3,7 @@ import 'package:intl/intl.dart';
 
 import '../domain/fertilizer_feeding_entry.dart';
 import '../domain/fertilizer_mix_calculation.dart';
+import 'fertilizer_ui_components.dart';
 
 enum FeedingFilter {
   all('All'),
@@ -32,15 +33,12 @@ class SchedulePanel extends StatelessWidget {
   const SchedulePanel({required this.child, super.key});
   final Widget child;
   @override
-  Widget build(BuildContext context) => Card(
+  Widget build(BuildContext context) => FertilizerSurfaceCard(
         margin: const EdgeInsets.symmetric(vertical: 8),
-        elevation: 0,
-        color: Colors.white,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(20),
-          side: const BorderSide(color: Color(0xFFE1E9DE)),
-        ),
-        child: Padding(padding: const EdgeInsets.all(20), child: child),
+        padding: const EdgeInsets.all(20),
+        borderRadius: 20,
+        borderColor: const Color(0xFFE1E9DE),
+        child: child,
       );
 }
 

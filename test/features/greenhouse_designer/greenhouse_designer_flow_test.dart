@@ -6,7 +6,7 @@ import 'package:smart_gebere/features/greenhouse_designer/domain/greenhouse_plan
 import 'package:smart_gebere/features/greenhouse_designer/presentation/greenhouse_designer_module.dart';
 
 void main() {
-  testWidgets('completes setup, location, design, and dashboard flow',
+  testWidgets('completes the wizard, saves once, and opens saved plan details',
       (tester) async {
     tester.view.physicalSize = const Size(800, 1200);
     tester.view.devicePixelRatio = 1;
@@ -27,14 +27,14 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    await tester.tap(find.text('Create greenhouse plan'));
+    await tester.tap(find.text('New Greenhouse Plan'));
     await tester.pumpAndSettle();
     final setupFields = find.byType(TextFormField);
     await tester.enterText(setupFields.at(0), 'North greenhouse');
     await tester.enterText(setupFields.at(1), '12');
     await tester.enterText(setupFields.at(2), '6');
     await tester.enterText(setupFields.at(3), '2');
-    await tester.enterText(setupFields.at(4), '250');
+    await tester.enterText(setupFields.at(6), '250');
     await tester.ensureVisible(find.text('Continue to farm location'));
     await tester.tap(find.text('Continue to farm location'));
     await tester.pumpAndSettle();
@@ -72,11 +72,36 @@ void main() {
     await tester.tap(find.text('Start crop'));
     await tester.pumpAndSettle();
     await tester.scrollUntilVisible(
-      find.text('Save plan and open dashboard'),
+      find.text('Next: Review & Cost'),
       240,
       scrollable: find.byType(Scrollable).first,
     );
-    await tester.tap(find.text('Save plan and open dashboard'));
+    await tester.tap(find.text('Next: Review & Cost'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Plan summary'), findsOneWidget);
+    expect(find.text('Planting positions'), findsOneWidget);
+    expect(find.textContaining('not BOM cost'), findsOneWidget);
+    await tester.tap(find.byIcon(Icons.arrow_back));
+    await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(
+      find.text('Next: Review & Cost'),
+      240,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.tap(find.text('Next: Review & Cost'));
+    await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(
+      find.text('Save plan'),
+      240,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.tap(find.text('Save plan'));
+    await tester.tap(find.text('Save plan'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Greenhouse Plan Created!'), findsOneWidget);
+    await tester.tap(find.text('View Plan Details'));
     await tester.pumpAndSettle();
 
     expect(find.text('Greenhouse dashboard'), findsOneWidget);
@@ -86,6 +111,7 @@ void main() {
     expect(find.text('Tomato'), findsOneWidget);
     final stored = await firestore.collection('Farmers').doc('owner-1').get();
     final planData = (stored.data()!['greenhousePlans'] as List).single as Map;
+    expect(stored.data()!['greenhousePlans'], hasLength(1));
     expect(planData['name'], 'North greenhouse');
     expect(planData['lengthMeters'], 12);
     expect(planData['widthMeters'], 6);

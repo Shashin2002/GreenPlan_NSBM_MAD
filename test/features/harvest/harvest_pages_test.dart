@@ -78,7 +78,10 @@ void main() {
     expect(find.text('Strawberry'), findsOneWidget);
 
     await tester.tap(find.byKey(const Key('cropLibrarySearch')).first);
-    tester.testTextInput.enterText('not in library');
+    await tester.enterText(
+      find.byKey(const Key('cropLibrarySearch')).first,
+      'not in library',
+    );
     await tester.pumpAndSettle();
     expect(find.text('No crops found'), findsOneWidget);
     await tester.tap(find.text('Add custom crop').last);
@@ -126,7 +129,7 @@ void main() {
     expect((strawberryTile.trailing! as Icon).icon, Icons.check_circle);
   });
 
-  testWidgets('prediction page explains when history is insufficient',
+  testWidgets('prediction renders empty-history guidance without shell nav',
       (tester) async {
     tester.view.physicalSize = const Size(390, 844);
     tester.view.devicePixelRatio = 1;
@@ -135,10 +138,8 @@ void main() {
     await tester.pumpWidget(const MaterialApp(home: HarvestPredictionPage()));
     await tester.pumpAndSettle();
 
-    expect(
-      find.text('Forecast based on your harvest history'),
-      findsOneWidget,
-    );
+    expect(find.text('Harvest Prediction'), findsOneWidget);
+    expect(find.text('Forecast based on your harvest history'), findsOneWidget);
     expect(find.text('Not enough harvest history yet'), findsOneWidget);
     expect(find.text('Log a harvest'), findsOneWidget);
     expect(find.byKey(const Key('greenPlanNav3')), findsNothing);
@@ -150,34 +151,12 @@ void main() {
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
-    final harvest = Harvest(
-      id: 'test-harvest',
-      userId: 'local',
-      cropType: 'Tomato',
-      plotName: 'North Plot',
-      dateTime: DateTime(2026, 10, 4, 7, 30),
-      weightKg: 18,
-      crates: 2,
-      quality: 'Excellent',
-      grade: 'A',
-      notes: 'Harvested after morning inspection.',
-      photoUrls: const [],
-      status: 'Collected',
-      buyerId: null,
-      pricePerKg: 0,
-      totalValue: 0,
-      paymentStatus: 'Pending',
-      paymentMethod: '',
-      cycleNumber: 1,
-      avgPerPlantGrams: 0,
-      createdAt: DateTime(2026, 10, 4),
-      updatedAt: DateTime(2026, 10, 4),
-    );
     await tester.pumpWidget(
-      MaterialApp(home: HarvestDetailPage(harvest: harvest)),
+      MaterialApp(home: HarvestDetailPage(harvest: _testHarvest)),
     );
     await tester.pumpAndSettle();
 
+    expect(find.text('Harvest Detail'), findsOneWidget);
     expect(find.text('HARVEST WEIGHT'), findsOneWidget);
     expect(find.textContaining('TOMATO'), findsOneWidget);
     expect(find.text('Photos'), findsOneWidget);
@@ -189,3 +168,27 @@ void main() {
     expect(find.byKey(const Key('greenPlanNav3')), findsNothing);
   });
 }
+
+final _testHarvest = Harvest(
+  id: 'test-harvest',
+  userId: 'local',
+  cropType: 'Tomato',
+  plotName: 'North greenhouse',
+  dateTime: DateTime(2026, 10, 4, 7, 30),
+  weightKg: 12,
+  crates: 3,
+  quality: 'Excellent',
+  grade: 'A',
+  notes: 'Harvested after morning inspection.',
+  photoUrls: const [],
+  status: 'Collected',
+  buyerId: null,
+  pricePerKg: 120,
+  totalValue: 1440,
+  paymentStatus: 'Pending',
+  paymentMethod: 'Cash',
+  cycleNumber: 1,
+  avgPerPlantGrams: 100,
+  createdAt: DateTime(2026, 10, 4),
+  updatedAt: DateTime(2026, 10, 4),
+);

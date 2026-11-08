@@ -66,8 +66,10 @@ class HarvestRepository {
     T Function(String, Map<String, dynamic>) decode,
   ) {
     if (_useCloud) {
-      return _cloudCollection(collection).snapshots().map((snapshot) =>
-          snapshot.docs.map((doc) => decode(doc.id, doc.data())).toList());
+      return _cloudCollection(collection).snapshots().map(
+            (snapshot) =>
+                snapshot.docs.map((doc) => decode(doc.id, doc.data())).toList(),
+          );
     }
     return Stream<List<T>>.multi((controller) async {
       Future<void> emit() async {
@@ -90,12 +92,14 @@ class HarvestRepository {
     final values =
         (jsonDecode(raw) as List<dynamic>).cast<Map<dynamic, dynamic>>();
     return values
-        .map((row) => MapEntry(
-              row['id'] as String,
-              Map<String, dynamic>.from(
-                row['data'] as Map<dynamic, dynamic>,
-              ),
-            ))
+        .map(
+          (row) => MapEntry(
+            row['id'] as String,
+            Map<String, dynamic>.from(
+              row['data'] as Map<dynamic, dynamic>,
+            ),
+          ),
+        )
         .toList();
   }
 
@@ -117,7 +121,7 @@ class HarvestRepository {
     final saved = await prefs.setString(
       _localKey(collection),
       jsonEncode([
-        for (final row in next) {'id': row.key, 'data': row.value}
+        for (final row in next) {'id': row.key, 'data': row.value},
       ]),
     );
     if (!saved) throw StateError('Could not save harvest data on this device.');
@@ -135,11 +139,12 @@ class HarvestRepository {
     final saved = await prefs.setString(
       _localKey(collection),
       jsonEncode([
-        for (final row in next) {'id': row.key, 'data': row.value}
+        for (final row in next) {'id': row.key, 'data': row.value},
       ]),
     );
-    if (!saved)
+    if (!saved) {
       throw StateError('Could not update harvest data on this device.');
+    }
     _localChanges.add(null);
   }
 
@@ -167,12 +172,14 @@ class HarvestRepository {
   Stream<List<Harvest>> watchHarvests() {
     if (!_useCloud) return _watch('harvests', Harvest.fromMap);
     return Stream<List<Harvest>>.multi((controller) {
-      Map<String, Harvest> current = {};
-      Map<String, Harvest> legacy = {};
+      var current = <String, Harvest>{};
+      var legacy = <String, Harvest>{};
       void emit() {
         final combined = {...legacy, ...current};
-        controller.add(combined.values.toList()
-          ..sort((a, b) => a.dateTime.compareTo(b.dateTime)));
+        controller.add(
+          combined.values.toList()
+            ..sort((a, b) => a.dateTime.compareTo(b.dateTime)),
+        );
       }
 
       final currentSubscription =
@@ -285,9 +292,8 @@ class HarvestRepository {
   Future<void> _ensureCropLibrary() async {
     final existing = await _load('cropLibrary', CropLibraryCrop.fromMap);
     final existingIds = existing.map((crop) => crop.id).toSet();
-    final missing = _defaultCrops
-        .where((crop) => !existingIds.contains(crop.id))
-        .toList();
+    final missing =
+        _defaultCrops.where((crop) => !existingIds.contains(crop.id)).toList();
     if (_useCloud && missing.isNotEmpty) {
       final batch = FirebaseFirestore.instance.batch();
       for (final crop in missing) {
@@ -336,14 +342,29 @@ class HarvestRepository {
   }
 
   Stream<List<CropLibraryCrop>> watchCropLibrary() async* {
+    // The built-in catalog is usable offline. Emit it immediately so callers
+    // never remain behind an indeterminate loader while cloud/local seeding is
+    // in progress; the repository stream below replaces it with synced data.
+    yield _sortCropLibrary(
+      _defaultCrops
+          .map(
+            (crop) => CropLibraryCrop(
+              id: crop.id,
+              userId: userId,
+              name: crop.name,
+              emoji: crop.emoji,
+            ),
+          )
+          .toList(),
+    );
     await _ensureCropLibrary();
-    yield* _watch('cropLibrary', CropLibraryCrop.fromMap)
-        .map(_sortCropLibrary);
+    yield* _watch('cropLibrary', CropLibraryCrop.fromMap).map(_sortCropLibrary);
   }
 
   Future<List<CropLibraryCrop>> loadCropLibrary() async {
     await _ensureCropLibrary();
-    return _sortCropLibrary(await _load('cropLibrary', CropLibraryCrop.fromMap));
+    return _sortCropLibrary(
+        await _load('cropLibrary', CropLibraryCrop.fromMap));
   }
 
   Future<CropLibraryCrop> saveCustomCrop({
@@ -355,9 +376,9 @@ class HarvestRepository {
       throw StateError('Crop name must be 2 to 30 characters.');
     }
     await _ensureCropLibrary();
-    final duplicate = (await _load('cropLibrary', CropLibraryCrop.fromMap))
-        .any((crop) => crop.name.trim().toLowerCase() ==
-            trimmedName.toLowerCase());
+    final duplicate = (await _load('cropLibrary', CropLibraryCrop.fromMap)).any(
+      (crop) => crop.name.trim().toLowerCase() == trimmedName.toLowerCase(),
+    );
     if (duplicate) throw StateError('A crop with this name already exists.');
     final crop = CropLibraryCrop(
       id: _uuid.v4(),

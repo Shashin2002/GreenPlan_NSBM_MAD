@@ -11,6 +11,7 @@ import 'package:smart_gebere/features/personal_profile/cloudinary_profile_photo_
 import 'package:smart_gebere/features/personal_profile/personal_profile.dart';
 import 'package:smart_gebere/features/personal_profile/profile_photo.dart';
 import 'package:smart_gebere/features/phone/country_phone.dart';
+import 'package:smart_gebere/l10n/localized_text.dart';
 
 Stream<T> _withInitialTimeout<T>(
   Stream<T> source,
@@ -375,7 +376,10 @@ class _EditPersonalProfilePageState extends State<EditPersonalProfilePage> {
                             _buildTextField(
                               controller: _first,
                               label: _localized(
-                                  context, 'firstNameLabel', 'First name'),
+                                context,
+                                'firstNameLabel',
+                                'First name',
+                              ),
                               hint: 'Enter your first name',
                               icon: Icons.person_outline,
                               textCapitalization: TextCapitalization.words,
@@ -388,7 +392,10 @@ class _EditPersonalProfilePageState extends State<EditPersonalProfilePage> {
                             _buildTextField(
                               controller: _last,
                               label: _localized(
-                                  context, 'lastNameLabel', 'Last name'),
+                                context,
+                                'lastNameLabel',
+                                'Last name',
+                              ),
                               hint: 'Enter your last name',
                               icon: Icons.person_outline,
                               textCapitalization: TextCapitalization.words,
@@ -400,7 +407,8 @@ class _EditPersonalProfilePageState extends State<EditPersonalProfilePage> {
                             const SizedBox(height: 18),
                             _buildTextField(
                               initialValue: profile.email,
-                              label: 'Email address',
+                              label: localizedText(
+                                  context, 'Email address', 'மின்னஞ்சல்'),
                               hint: 'Email address',
                               icon: Icons.email_outlined,
                               readOnly: true,
@@ -469,7 +477,10 @@ class _EditPersonalProfilePageState extends State<EditPersonalProfilePage> {
                                 )
                               : Text(
                                   _localized(
-                                      context, 'saveChanges', 'Save Changes'),
+                                    context,
+                                    'saveChanges',
+                                    'Save Changes',
+                                  ),
                                   style: GoogleFonts.poppins(
                                     fontSize: 16,
                                     fontWeight: FontWeight.w600,

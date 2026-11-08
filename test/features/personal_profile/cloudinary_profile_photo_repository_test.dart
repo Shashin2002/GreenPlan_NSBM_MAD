@@ -135,7 +135,9 @@ void main() {
       '/v1/profile-image/upload-signature',
     );
     expect(
-        signatureRequest.headers['authorization'], 'Bearer firebase-id-token');
+      signatureRequest.headers['authorization'],
+      'Bearer firebase-id-token',
+    );
 
     final uploadRequest = client.requests[1] as http.MultipartRequest;
     expect(uploadRequest.url.host, 'api.cloudinary.com');

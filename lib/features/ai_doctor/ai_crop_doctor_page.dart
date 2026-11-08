@@ -17,6 +17,7 @@ import 'package:smart_gebere/core/services/ai_user_data.dart';
 import 'package:smart_gebere/core/services/greenhouse_advisor.dart';
 import 'package:smart_gebere/core/widgets/ai_response.dart';
 import 'package:smart_gebere/settings/app_settings.dart';
+import 'package:smart_gebere/utils/theme/popup_theme.dart';
 
 class AICropDoctorPage extends StatefulWidget {
   const AICropDoctorPage({super.key});
@@ -146,12 +147,11 @@ I can help you explore likely causes and choose practical next steps. A photo ca
     if (!mounted) return;
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(message),
-          backgroundColor: Colors.red[700],
-          behavior: SnackBarBehavior.floating,
-        ),
+      GreenPlanPopupTheme.showSnackBar(
+        context,
+        message: message,
+        tone: GreenPlanFeedbackTone.error,
+        icon: Icons.error_outline,
       );
     });
   }
@@ -671,8 +671,8 @@ $languageInstruction
                 value: 'tips',
                 child: Row(
                   children: [
-                    Icon(Icons.lightbulb_outline, color: Colors.amber),
-                    SizedBox(width: 8),
+                    const Icon(Icons.lightbulb_outline, color: Colors.amber),
+                    const SizedBox(width: 8),
                     Text(AppLocalizations.of(context).text('tipsForDiagnosis')),
                   ],
                 ),
@@ -852,7 +852,7 @@ $languageInstruction
     showDialog<void>(
       context: context,
       builder: (context) => AlertDialog(
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
         title: Row(
           children: [
             const Text('💡', style: TextStyle(fontSize: 24)),
@@ -860,7 +860,9 @@ $languageInstruction
             Text(
               AppLocalizations.of(context).text('tipsBetterResults'),
               style: GoogleFonts.poppins(
-                  fontWeight: FontWeight.bold, fontSize: 18),
+                fontWeight: FontWeight.bold,
+                fontSize: 18,
+              ),
             ),
           ],
         ),
@@ -870,19 +872,29 @@ $languageInstruction
             mainAxisSize: MainAxisSize.min,
             children: [
               _buildTip(
-                  '📸', AppLocalizations.of(context).text('tipPhotoCloseup')),
+                '📸',
+                AppLocalizations.of(context).text('tipPhotoCloseup'),
+              ),
               _buildTip(
-                  '🌡️',
-                  AppLocalizations.of(context)
-                      .text('tipMentionLocationWeather')),
+                '🌡️',
+                AppLocalizations.of(context).text('tipMentionLocationWeather'),
+              ),
               _buildTip(
-                  '📅', AppLocalizations.of(context).text('tipProblemStarted')),
+                '📅',
+                AppLocalizations.of(context).text('tipProblemStarted'),
+              ),
               _buildTip(
-                  '🌱', AppLocalizations.of(context).text('tipCropStage')),
-              _buildTip('💊',
-                  AppLocalizations.of(context).text('tipTreatmentsTried')),
+                '🌱',
+                AppLocalizations.of(context).text('tipCropStage'),
+              ),
               _buildTip(
-                  '📍', AppLocalizations.of(context).text('tipWidespread')),
+                '💊',
+                AppLocalizations.of(context).text('tipTreatmentsTried'),
+              ),
+              _buildTip(
+                '📍',
+                AppLocalizations.of(context).text('tipWidespread'),
+              ),
             ],
           ),
         ),

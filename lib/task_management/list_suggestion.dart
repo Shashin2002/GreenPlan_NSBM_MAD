@@ -116,9 +116,12 @@ class _CropListPageState extends State<CropListPage> {
         });
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-              content: Text(AppLocalizations.of(context)
+            content: Text(
+              AppLocalizations.of(context)
                   .text('errorPrefix')
-                  .replaceFirst('{error}', '$e'))),
+                  .replaceFirst('{error}', '$e'),
+            ),
+          ),
         );
       }
     } finally {
@@ -279,8 +282,9 @@ class _CropListPageState extends State<CropListPage> {
               ),
             )
           else
-            ...savedFields.map((field) =>
-                _buildFieldOption(field, AppLocalizations.of(context))),
+            ...savedFields.map(
+              (field) => _buildFieldOption(field, AppLocalizations.of(context)),
+            ),
 
           const SizedBox(height: 24),
 
@@ -496,7 +500,9 @@ class _CropListPageState extends State<CropListPage> {
                       Expanded(
                         child: Text(
                           l10n.text('recommendationsFor').replaceAll(
-                              '{field}', '${selectedField!['name']}'),
+                                '{field}',
+                                '${selectedField!['name']}',
+                              ),
                           style: GoogleFonts.poppins(
                             fontWeight: FontWeight.w500,
                             color: const Color(0xFF00695C),

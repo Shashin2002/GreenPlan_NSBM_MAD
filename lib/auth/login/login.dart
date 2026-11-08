@@ -3,11 +3,12 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
+import 'package:smart_gebere/auth/login/forgot_password_page.dart';
 import 'package:smart_gebere/auth/signup/sign_up.dart';
 import 'package:smart_gebere/core/services/offline_storage.dart';
 
 import 'package:smart_gebere/features/chamoth/presentation/widgets/green_plan_auth_scaffold.dart';
-import 'package:smart_gebere/features/chamoth/presentation/widgets/green_plan_logo.dart';
+import 'package:smart_gebere/features/chamoth/presentation/widgets/green_plan_auth_ui.dart';
 import 'package:smart_gebere/features/chamoth/presentation/widgets/green_plan_primary_button.dart';
 import 'package:smart_gebere/l10n/app_localizations.dart';
 import 'package:smart_gebere/settings/app_settings.dart';
@@ -63,7 +64,6 @@ class LoginPage extends StatefulWidget {
 }
 
 class _LoginPageState extends State<LoginPage> {
-  bool get _isTamil => Localizations.localeOf(context).languageCode == 'ta';
   final _formKey = GlobalKey<FormState>();
   final _emailController = TextEditingController();
   final _passwordController = TextEditingController();
@@ -101,8 +101,9 @@ class _LoginPageState extends State<LoginPage> {
 
   String? _validateEmail(String? value) {
     final email = value?.trim() ?? '';
-    if (email.isEmpty)
+    if (email.isEmpty) {
       return AppLocalizations.of(context).text('emailRequired');
+    }
     if (!RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$').hasMatch(email)) {
       return AppLocalizations.of(context).text('enterValidEmail');
     }
@@ -134,7 +135,8 @@ class _LoginPageState extends State<LoginPage> {
       }
     } on FirebaseAuthException catch (error) {
       _showError(_firebaseError(error.code));
-    } catch (_) {
+    } on Object {
+      if (!mounted) return;
       _showError(AppLocalizations.of(context).text('unableToLogInConnection'));
     } finally {
       if (mounted) setState(() => _isLoading = false);
@@ -160,59 +162,27 @@ class _LoginPageState extends State<LoginPage> {
     }
   }
 
-  Future<void> _showPasswordResetDialog() async {
-    final controller = TextEditingController(text: _emailController.text);
-    await showDialog<void>(
-      context: context,
-      builder: (dialogContext) => AlertDialog(
-        title: Text(AppLocalizations.of(context).text('resetPassword')),
-        content: TextField(
-          controller: controller,
-          keyboardType: TextInputType.emailAddress,
-          autofillHints: const [AutofillHints.email],
-          decoration: InputDecoration(
-              labelText: AppLocalizations.of(context).text('emailAddress')),
+  void _openPasswordRecovery() {
+    final authGateway = _authGateway ??= FirebaseLoginAuthGateway();
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => ForgotPasswordPage(
+          initialEmail: _emailController.text,
+          sendResetEmail: authGateway.sendPasswordResetEmail,
         ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(dialogContext),
-            child: Text(AppLocalizations.of(context).cancel),
-          ),
-          TextButton(
-            onPressed: () async {
-              final email = controller.text.trim();
-              if (_validateEmail(email) != null) return;
-              try {
-                await (_authGateway ??= FirebaseLoginAuthGateway())
-                    .sendPasswordResetEmail(email);
-                if (!dialogContext.mounted) return;
-                Navigator.pop(dialogContext);
-                if (mounted) {
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    SnackBar(
-                        content: Text(AppLocalizations.of(context)
-                            .text('passwordResetEmailSent'))),
-                  );
-                }
-              } catch (_) {
-                if (dialogContext.mounted) {
-                  ScaffoldMessenger.of(dialogContext).showSnackBar(
-                    SnackBar(
-                        content: Text(AppLocalizations.of(context)
-                            .text('unableToSendResetEmail'))),
-                  );
-                }
-              }
-            },
-            child: Text(AppLocalizations.of(context).text('sendLink')),
-          ),
-        ],
       ),
     );
   }
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    if (_isLoading) {
+      return AuthLoadingScreen(
+        heading: l10n.text('loggingIn'),
+        description: l10n.text('loginDescription'),
+      );
+    }
     return GreenPlanAuthScaffold(
       child: Form(
         key: _formKey,
@@ -224,10 +194,19 @@ class _LoginPageState extends State<LoginPage> {
               child: DropdownButton<String>(
                 value: Localizations.localeOf(context).languageCode,
                 underline: const SizedBox.shrink(),
-                items: const [
-                  DropdownMenuItem(value: 'en', child: Text('English')),
-                  DropdownMenuItem(value: 'si', child: Text('?????')),
-                  DropdownMenuItem(value: 'ta', child: Text('?????')),
+                items: [
+                  DropdownMenuItem(
+                    value: 'en',
+                    child: Text(l10n.languageEnglish),
+                  ),
+                  DropdownMenuItem(
+                    value: 'si',
+                    child: Text(l10n.languageSinhala),
+                  ),
+                  DropdownMenuItem(
+                    value: 'ta',
+                    child: Text(l10n.languageTamil),
+                  ),
                 ],
                 onChanged: (code) {
                   if (code == null) return;
@@ -245,31 +224,31 @@ class _LoginPageState extends State<LoginPage> {
                 icon: const Icon(Icons.arrow_back_rounded),
               ),
             ),
-            const Center(child: GreenPlanLogo(size: 56)),
-            const SizedBox(height: 24),
-            Text(AppLocalizations.of(context).text('welcomeBack'),
-                style: _headingStyle),
+            const Center(child: GreenPlanBrandRow()),
+            const SizedBox(height: 26),
+            Text(
+              l10n.text('welcomeBack'),
+              textAlign: TextAlign.center,
+              style: _headingStyle,
+            ),
             const SizedBox(height: 8),
             Text(
-              AppLocalizations.of(context).text('loginDescription'),
+              l10n.text('loginDescription'),
+              textAlign: TextAlign.center,
               style: _mutedStyle,
             ),
-            const SizedBox(height: 32),
-            _fieldLabel(AppLocalizations.of(context).text('emailAddressUpper')),
-            const SizedBox(height: 8),
+            const SizedBox(height: 26),
             TextFormField(
               controller: _emailController,
               keyboardType: TextInputType.emailAddress,
               autofillHints: const [AutofillHints.email],
               validator: _validateEmail,
               decoration: _inputDecoration(
-                hint: 'you@example.com',
+                hint: l10n.text('emailAddress'),
                 icon: Icons.email_outlined,
               ),
             ),
-            const SizedBox(height: 20),
-            _fieldLabel(AppLocalizations.of(context).text('passwordUpper')),
-            const SizedBox(height: 8),
+            const SizedBox(height: 14),
             TextFormField(
               controller: _passwordController,
               obscureText: _obscurePassword,
@@ -277,10 +256,10 @@ class _LoginPageState extends State<LoginPage> {
               validator: _validatePassword,
               onFieldSubmitted: (_) => _signIn(),
               decoration: _inputDecoration(
-                hint: '••••••••',
+                hint: l10n.text('password'),
                 icon: Icons.lock_outline,
                 suffix: IconButton(
-                  tooltip: AppLocalizations.of(context)
+                  tooltip: l10n
                       .text(_obscurePassword ? 'showPassword' : 'hidePassword'),
                   onPressed: () =>
                       setState(() => _obscurePassword = !_obscurePassword),
@@ -290,7 +269,7 @@ class _LoginPageState extends State<LoginPage> {
                 ),
               ),
             ),
-            const SizedBox(height: 8),
+            const SizedBox(height: 6),
             Wrap(
               alignment: WrapAlignment.spaceBetween,
               crossAxisAlignment: WrapCrossAlignment.center,
@@ -306,14 +285,14 @@ class _LoginPageState extends State<LoginPage> {
                           ? null
                           : (value) =>
                               setState(() => _rememberEmail = value ?? false),
+                      activeColor: const Color(0xFF00941F),
                     ),
-                    Text(AppLocalizations.of(context).text('rememberMe')),
+                    Text(l10n.text('rememberMe')),
                   ],
                 ),
                 TextButton(
-                  onPressed: _isLoading ? null : _showPasswordResetDialog,
-                  child:
-                      Text(AppLocalizations.of(context).text('forgotPassword')),
+                  onPressed: _isLoading ? null : _openPasswordRecovery,
+                  child: Text(l10n.text('forgotPassword')),
                 ),
               ],
             ),
@@ -323,9 +302,7 @@ class _LoginPageState extends State<LoginPage> {
             ],
             const SizedBox(height: 20),
             GreenPlanPrimaryButton(
-              label: _isLoading
-                  ? (_isTamil ? 'உள்நுழைகிறது…' : 'Logging in…')
-                  : (_isTamil ? 'உள்நுழைக' : 'Log In'),
+              label: l10n.text(_isLoading ? 'loggingIn' : 'logIn'),
               onPressed: _isLoading ? null : _signIn,
             ),
             if (_isLoading) ...[
@@ -334,27 +311,23 @@ class _LoginPageState extends State<LoginPage> {
             ],
             const SizedBox(height: 28),
             const Divider(),
-            const SizedBox(height: 12),
             Wrap(
               alignment: WrapAlignment.center,
               crossAxisAlignment: WrapCrossAlignment.center,
               children: [
-                Text(AppLocalizations.of(context).text('newToGreenPlan'),
-                    style: _mutedStyle),
+                Text(
+                  l10n.text('newToGreenPlan'),
+                  style: _mutedStyle,
+                ),
                 TextButton(
                   onPressed: () => Navigator.of(context).push(
                     MaterialPageRoute<void>(builder: (_) => const SignupPage()),
                   ),
                   child: Text(
-                      AppLocalizations.of(context).text('createAnAccount')),
+                    l10n.text('createAnAccount'),
+                  ),
                 ),
               ],
-            ),
-            const SizedBox(height: 8),
-            Text(
-              AppLocalizations.of(context).text('keepAccountPrivate'),
-              textAlign: TextAlign.center,
-              style: _mutedStyle.copyWith(fontSize: 12),
             ),
           ],
         ),
@@ -371,16 +344,6 @@ class _LoginPageState extends State<LoginPage> {
   TextStyle get _mutedStyle =>
       GoogleFonts.poppins(color: const Color(0xFF607568), fontSize: 14);
 
-  Widget _fieldLabel(String value) => Text(
-        value,
-        style: GoogleFonts.poppins(
-          color: const Color(0xFF456B55),
-          fontSize: 12,
-          fontWeight: FontWeight.w700,
-          letterSpacing: .8,
-        ),
-      );
-
   InputDecoration _inputDecoration({
     required String hint,
     required IconData icon,
@@ -388,13 +351,27 @@ class _LoginPageState extends State<LoginPage> {
   }) =>
       InputDecoration(
         hintText: hint,
-        prefixIcon: Icon(icon),
+        hintStyle: GoogleFonts.poppins(
+          color: const Color(0xFF66776B),
+          fontSize: 15,
+        ),
+        prefixIcon: Icon(icon, color: const Color(0xFF171D19)),
         suffixIcon: suffix,
         filled: true,
         fillColor: Colors.white,
         border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(16),
+          borderRadius: BorderRadius.circular(18),
           borderSide: BorderSide.none,
         ),
+        enabledBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(18),
+          borderSide: const BorderSide(color: Color(0xFFE7EFE9)),
+        ),
+        focusedBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(18),
+          borderSide: const BorderSide(color: Color(0xFF22A93A), width: 1.5),
+        ),
+        contentPadding:
+            const EdgeInsets.symmetric(horizontal: 18, vertical: 18),
       );
 }

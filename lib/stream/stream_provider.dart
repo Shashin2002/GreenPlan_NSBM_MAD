@@ -93,16 +93,23 @@ class AuthSessionGate extends StatelessWidget {
               body: Center(
                 child: Padding(
                   padding: const EdgeInsets.all(24),
-                  child: Column(mainAxisSize: MainAxisSize.min, children: [
-                    Text(AppLocalizations.of(context)
-                        .text('registrationProfileIncomplete')),
-                    const SizedBox(height: 12),
-                    ElevatedButton(
-                      onPressed: readiness.retry,
-                      child: Text(AppLocalizations.of(context)
-                          .text('retryProfileSetup')),
-                    ),
-                  ]),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text(
+                        AppLocalizations.of(context)
+                            .text('registrationProfileIncomplete'),
+                      ),
+                      const SizedBox(height: 12),
+                      ElevatedButton(
+                        onPressed: readiness.retry,
+                        child: Text(
+                          AppLocalizations.of(context)
+                              .text('retryProfileSetup'),
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
               ),
             );

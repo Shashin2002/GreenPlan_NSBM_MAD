@@ -15,6 +15,9 @@ class GeneratedAppLocalizationsEn extends GeneratedAppLocalizations {
   String get logout => 'Logout';
 
   @override
+  String get openProfile => 'Open profile';
+
+  @override
   String get settings => 'Settings';
 
   @override

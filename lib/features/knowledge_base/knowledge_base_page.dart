@@ -7,7 +7,6 @@ import '../../core/models/knowledge_article.dart';
 import '../../core/services/connectivity_service.dart';
 import '../../core/services/offline_storage.dart';
 import '../../l10n/app_localizations.dart';
-import '../../l10n/localized_text.dart';
 import '../../settings/app_settings.dart';
 
 class KnowledgeBasePage extends StatefulWidget {

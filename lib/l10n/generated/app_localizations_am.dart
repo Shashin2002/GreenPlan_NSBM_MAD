@@ -15,6 +15,9 @@ class GeneratedAppLocalizationsAm extends GeneratedAppLocalizations {
   String get logout => 'ውጣ';
 
   @override
+  String get openProfile => 'መገለጫን ክፈት';
+
+  @override
   String get settings => 'ቅንብሮች';
 
   @override

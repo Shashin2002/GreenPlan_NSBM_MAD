@@ -2,6 +2,7 @@
   "@@locale": "en",
   "appName": "Smart Gebere",
   "logout": "Logout",
+  "openProfile": "Open profile",
   "settings": "Settings",
   "confirmLogoutTitle": "Confirm Logout",
   "confirmLogoutBody": "Are you sure you want to log out?",

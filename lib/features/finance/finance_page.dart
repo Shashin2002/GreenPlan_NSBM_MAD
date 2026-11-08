@@ -4,6 +4,7 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
+import 'package:smart_gebere/utils/theme/popup_theme.dart';
 
 import '../../core/services/offline_storage.dart';
 import '../harvest/log_harvest_page.dart';
@@ -1822,6 +1823,10 @@ class _FinancePageState extends State<FinancePage> {
             child: const Text('Cancel'),
           ),
           FilledButton(
+            style: FilledButton.styleFrom(
+              backgroundColor: GreenPlanPopupTheme.destructiveSurface,
+              foregroundColor: GreenPlanPopupTheme.error,
+            ),
             onPressed: () => Navigator.pop(ctx, true),
             child: const Text('Clear demo'),
           ),

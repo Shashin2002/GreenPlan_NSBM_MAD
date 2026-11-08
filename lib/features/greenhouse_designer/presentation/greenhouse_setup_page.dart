@@ -10,6 +10,9 @@ class GreenhouseSetupDraft {
     required this.heightMeters,
     required this.budgetLkr,
     required this.orientation,
+    this.aisleWidthMeters = 0,
+    this.tiers = 1,
+    this.cropName,
   });
 
   final String name;
@@ -18,17 +21,22 @@ class GreenhouseSetupDraft {
   final double heightMeters;
   final double budgetLkr;
   final GreenhouseOrientation orientation;
+  final double aisleWidthMeters;
+  final int tiers;
+  final String? cropName;
 }
 
 class GreenhouseSetupPage extends StatefulWidget {
   const GreenhouseSetupPage({
     required this.onContinue,
     required this.onBack,
+    this.initialDraft,
     super.key,
   });
 
   final ValueChanged<GreenhouseSetupDraft> onContinue;
   final VoidCallback onBack;
+  final GreenhouseSetupDraft? initialDraft;
 
   @override
   State<GreenhouseSetupPage> createState() => _GreenhouseSetupPageState();
@@ -41,7 +49,26 @@ class _GreenhouseSetupPageState extends State<GreenhouseSetupPage> {
   final _widthController = TextEditingController();
   final _heightController = TextEditingController();
   final _budgetController = TextEditingController();
+  final _aisleController = TextEditingController(text: '0.8');
+  final _tiersController = TextEditingController(text: '1');
+  String? _cropName;
   GreenhouseOrientation _orientation = GreenhouseOrientation.northSouth;
+
+  @override
+  void initState() {
+    super.initState();
+    final draft = widget.initialDraft;
+    if (draft == null) return;
+    _nameController.text = draft.name;
+    _lengthController.text = draft.lengthMeters.toString();
+    _widthController.text = draft.widthMeters.toString();
+    _heightController.text = draft.heightMeters.toString();
+    _budgetController.text = (draft.budgetLkr / 1000).toString();
+    _aisleController.text = draft.aisleWidthMeters.toString();
+    _tiersController.text = draft.tiers.toString();
+    _cropName = draft.cropName;
+    _orientation = draft.orientation;
+  }
 
   @override
   void dispose() {
@@ -50,6 +77,8 @@ class _GreenhouseSetupPageState extends State<GreenhouseSetupPage> {
     _widthController.dispose();
     _heightController.dispose();
     _budgetController.dispose();
+    _aisleController.dispose();
+    _tiersController.dispose();
     super.dispose();
   }
 
@@ -59,6 +88,8 @@ class _GreenhouseSetupPageState extends State<GreenhouseSetupPage> {
     final width = double.parse(_widthController.text.trim());
     final height = double.parse(_heightController.text.trim());
     final budgetThousands = double.parse(_budgetController.text.trim());
+    final aisle = double.tryParse(_aisleController.text.trim());
+    final tiers = int.tryParse(_tiersController.text.trim());
     final error = GreenhousePlanValidator.validateDimensions(
       lengthMeters: length,
       widthMeters: width,
@@ -70,6 +101,16 @@ class _GreenhouseSetupPageState extends State<GreenhouseSetupPage> {
           .showSnackBar(SnackBar(content: Text(error)));
       return;
     }
+    if (aisle == null ||
+        aisle < 0 ||
+        aisle >= width ||
+        tiers == null ||
+        tiers < 1 ||
+        tiers > 20) {
+      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+          content: Text('Enter a valid aisle width and tier count.')));
+      return;
+    }
     widget.onContinue(
       GreenhouseSetupDraft(
         name: _nameController.text.trim(),
@@ -78,6 +119,9 @@ class _GreenhouseSetupPageState extends State<GreenhouseSetupPage> {
         heightMeters: height,
         budgetLkr: budgetThousands * 1000,
         orientation: _orientation,
+        aisleWidthMeters: aisle,
+        tiers: tiers,
+        cropName: _cropName,
       ),
     );
   }
@@ -86,7 +130,7 @@ class _GreenhouseSetupPageState extends State<GreenhouseSetupPage> {
   Widget build(BuildContext context) => Scaffold(
         backgroundColor: const Color(0xFFF4F8F1),
         appBar: AppBar(
-          title: const Text('New greenhouse · 1 of 3'),
+          title: const Text('Basic setup · 1 of 4'),
           leading: IconButton(
             onPressed: widget.onBack,
             icon: const Icon(Icons.arrow_back),
@@ -152,6 +196,31 @@ class _GreenhouseSetupPageState extends State<GreenhouseSetupPage> {
                       controller: _heightController,
                       label: 'Overall height',
                       suffix: 'm',
+                    ),
+                    const SizedBox(height: 14),
+                    Row(children: [
+                      Expanded(
+                          child: _numberField(
+                              controller: _aisleController,
+                              label: 'Aisle width',
+                              suffix: 'm')),
+                      const SizedBox(width: 12),
+                      Expanded(
+                          child: _numberField(
+                              controller: _tiersController,
+                              label: 'Tiers',
+                              suffix: 'levels')),
+                    ]),
+                    const SizedBox(height: 14),
+                    DropdownButtonFormField<String>(
+                      initialValue: _cropName,
+                      decoration: const InputDecoration(
+                          labelText: 'Main crop', border: OutlineInputBorder()),
+                      items: const ['Tomato', 'Cucumber', 'Pepper']
+                          .map((crop) =>
+                              DropdownMenuItem(value: crop, child: Text(crop)))
+                          .toList(),
+                      onChanged: (value) => setState(() => _cropName = value),
                     ),
                     const SizedBox(height: 14),
                     _numberField(

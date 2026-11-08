@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:mocktail/mocktail.dart';
@@ -13,9 +14,11 @@ import 'package:smart_gebere/features/growing_operations/domain/fertilizer_feedi
 import 'package:smart_gebere/features/growing_operations/domain/fertilizer_mix_calculation.dart';
 import 'package:smart_gebere/features/growing_operations/domain/fertilizer_recipe.dart';
 import 'package:smart_gebere/features/growing_operations/domain/fertilizer_schedule_repository.dart';
+import 'package:smart_gebere/features/growing_operations/presentation/fertilizer_growth_stage_panel.dart';
 import 'package:smart_gebere/features/growing_operations/presentation/fertilizer_mix_calculator_page.dart';
 import 'package:smart_gebere/features/growing_operations/presentation/fertilizer_schedule_page.dart';
 import 'package:smart_gebere/features/growing_operations/presentation/fertilizer_schedule_widgets.dart';
+import 'package:smart_gebere/l10n/app_localizations.dart';
 
 FertilizerFeedingEntry _entry({String notes = ''}) => FertilizerFeedingEntry(
       id: 'one',
@@ -924,5 +927,51 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byType(FeedingStatusLabel), findsNothing);
     expect(repo.calls, 1);
+  });
+
+  testWidgets('active Designer crop shows estimates separately from feedings',
+      (tester) async {
+    final repo = _Repository();
+    addTearDown(repo.dispose);
+    repo.crops = [
+      FeedingCrop(
+        'crop-a',
+        'Tomatoes',
+        source: 'greenhousePlans',
+        plantedAt: DateTime.now().subtract(const Duration(days: 10)),
+        durationDays: 40,
+      ),
+    ];
+    await tester.pumpWidget(
+      MaterialApp(
+        localizationsDelegates: const [
+          AppLocalizations.delegate,
+          GlobalMaterialLocalizations.delegate,
+          GlobalWidgetsLocalizations.delegate,
+          GlobalCupertinoLocalizations.delegate,
+        ],
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: FertilizerSchedulePage(
+          repository: repo,
+          initialCropId: 'crop-a',
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.pump(const Duration(milliseconds: 100));
+
+    expect(find.byType(FertilizerGrowthStagePanel), findsOneWidget);
+    await tester.scrollUntilVisible(
+      find.text('Growth-stage timeline'),
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.tap(find.text('Growth-stage timeline'));
+    await tester.pumpAndSettle();
+    expect(find.text('Growth-stage timeline'), findsOneWidget);
+    expect(find.text('Sample recommendation'), findsOneWidget);
+    expect(find.text('Feeding saved'), findsNothing);
+    expect(repo.entries, hasLength(1));
+    expect(tester.takeException(), isNull);
   });
 }

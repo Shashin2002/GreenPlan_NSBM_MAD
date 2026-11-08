@@ -86,6 +86,7 @@ void main() {
     expect(find.text('Prices'), findsNothing);
     expect(find.text('Market Prices'), findsNothing);
     expect(find.text('Mix Calculator'), findsOneWidget);
+    expect(find.text('Inventory'), findsOneWidget);
     expect(find.text('Income Tracker'), findsOneWidget);
     expect(find.text('Cost Analysis'), findsOneWidget);
     expect(find.text('My Greenhouses'), findsOneWidget);
@@ -95,11 +96,13 @@ void main() {
     await tester.tap(find.text('Create Task'));
     await tester.tap(find.text('Weather'));
     await tester.tap(find.text('Mix Calculator'));
+    await tester.tap(find.text('Inventory'));
     await tester.tap(find.text('Income Tracker'));
     await tester.tap(find.text('Cost Analysis'));
     expect(existingOpened, ['createTask', 'weather']);
     expect(opened, [
       HomeFeatureDestination.mixCalculator,
+      HomeFeatureDestination.inventory,
       HomeFeatureDestination.incomeTracker,
       HomeFeatureDestination.costAnalysis,
     ]);
@@ -184,7 +187,7 @@ void main() {
       expect(find.text('Show less'), findsOneWidget);
       expect(find.textContaining('Prices'), findsNothing);
       expect(find.text('New Plan'), findsOneWidget);
-      expect(find.text('Coming soon'), findsNWidgets(4));
+      expect(find.text('Coming soon'), findsNWidgets(3));
       final newPlanSemantics = tester
           .getSemantics(find.byKey(const Key('quick-action-newPlan')))
           .getSemanticsData();
@@ -217,6 +220,16 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(schedule);
       expect(opened, [HomeFeatureDestination.fertilizerSchedule]);
+
+      final inventory = find.byKey(const Key('quick-action-inventory'));
+      expect(
+        tester
+            .getSemantics(inventory)
+            .getSemanticsData()
+            .flagsCollection
+            .isEnabled,
+        Tristate.isTrue,
+      );
 
       final greenhousesSemantics = tester
           .getSemantics(find.byKey(const Key('quick-action-myGreenhouses')))

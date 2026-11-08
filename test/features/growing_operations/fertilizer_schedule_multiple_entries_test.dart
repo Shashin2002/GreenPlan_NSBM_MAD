@@ -1,6 +1,7 @@
 import 'package:fake_cloud_firestore/fake_cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:mocktail/mocktail.dart';
@@ -11,6 +12,7 @@ import 'package:smart_gebere/features/growing_operations/data/in_memory_demo_fer
 import 'package:smart_gebere/features/growing_operations/domain/fertilizer_feeding_entry.dart';
 import 'package:smart_gebere/features/growing_operations/presentation/fertilizer_schedule_page.dart';
 import 'package:smart_gebere/features/growing_operations/presentation/fertilizer_schedule_widgets.dart';
+import 'package:smart_gebere/l10n/app_localizations.dart';
 
 class _Auth extends Mock implements FirebaseAuth {}
 
@@ -88,6 +90,13 @@ void main() {
     Future<void> open(FirestoreFertilizerScheduleRepository source) async {
       await tester.pumpWidget(
         MaterialApp(
+          localizationsDelegates: const [
+            AppLocalizations.delegate,
+            GlobalMaterialLocalizations.delegate,
+            GlobalWidgetsLocalizations.delegate,
+            GlobalCupertinoLocalizations.delegate,
+          ],
+          supportedLocales: AppLocalizations.supportedLocales,
           home: FertilizerSchedulePage(
             key: UniqueKey(),
             repository: source,

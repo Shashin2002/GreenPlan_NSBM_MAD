@@ -73,7 +73,7 @@ class _GreenhouseMaterialsPageState extends State<GreenhouseMaterialsPage> {
   Widget build(BuildContext context) => Scaffold(
         backgroundColor: const Color(0xFFF4F8F1),
         appBar: AppBar(
-          title: const Text('Materials & irrigation'),
+          title: const Text('Review & cost · 3 of 4'),
           leading: IconButton(
             onPressed: widget.onBack,
             icon: const Icon(Icons.arrow_back),
@@ -96,9 +96,11 @@ class _GreenhouseMaterialsPageState extends State<GreenhouseMaterialsPage> {
                   ),
                   const SizedBox(height: 8),
                   const Text(
-                    'Calculated quantities are editable planning estimates. No supplier pricing or purchase order is generated.',
+                    'Review the calculated BOM quantities before saving. Supplier unit prices are not configured, so the plan does not invent a monetary BOM cost.',
                   ),
                   const SizedBox(height: 16),
+                  _planSummary(),
+                  const SizedBox(height: 14),
                   for (var index = 0; index < _materials.length; index++)
                     _materialCard(index),
                   const SizedBox(height: 14),
@@ -107,7 +109,7 @@ class _GreenhouseMaterialsPageState extends State<GreenhouseMaterialsPage> {
                   FilledButton.icon(
                     onPressed: _save,
                     icon: const Icon(Icons.save_outlined),
-                    label: const Text('Save materials and return'),
+                    label: const Text('Save plan'),
                     style: FilledButton.styleFrom(
                       backgroundColor: const Color(0xFF2E7D32),
                       padding: const EdgeInsets.symmetric(vertical: 16),
@@ -117,6 +119,62 @@ class _GreenhouseMaterialsPageState extends State<GreenhouseMaterialsPage> {
               ),
             ),
           ),
+        ),
+      );
+
+  Widget _planSummary() => Card(
+        child: Padding(
+          padding: const EdgeInsets.all(16),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const Text(
+                'Plan summary',
+                style: TextStyle(fontWeight: FontWeight.w800, fontSize: 17),
+              ),
+              const SizedBox(height: 10),
+              _summaryRow(
+                'Crop',
+                widget.plan.activeCrop?.name ??
+                    widget.plan.templateId ??
+                    'Not selected',
+              ),
+              _summaryRow(
+                'Dimensions',
+                '${widget.plan.lengthMeters.toStringAsFixed(1)} × ${widget.plan.widthMeters.toStringAsFixed(1)} × ${widget.plan.heightMeters.toStringAsFixed(1)} m',
+              ),
+              _summaryRow(
+                'Usable area',
+                '${widget.plan.areaSquareMeters.toStringAsFixed(1)} m²',
+              ),
+              _summaryRow('Aisle width', '${widget.plan.aisleWidthMeters} m'),
+              _summaryRow('Tiers', '${widget.plan.layout.tiers}'),
+              _summaryRow(
+                'Planting positions',
+                '${widget.plan.layout.plantCount}',
+              ),
+              _summaryRow(
+                'Planning budget',
+                'Rs. ${widget.plan.budgetLkr.toStringAsFixed(0)} (not BOM cost)',
+              ),
+            ],
+          ),
+        ),
+      );
+
+  Widget _summaryRow(String label, String value) => Padding(
+        padding: const EdgeInsets.only(bottom: 6),
+        child: Row(
+          children: [
+            Expanded(child: Text(label)),
+            Flexible(
+              child: Text(
+                value,
+                textAlign: TextAlign.end,
+                style: const TextStyle(fontWeight: FontWeight.w700),
+              ),
+            ),
+          ],
         ),
       );
 

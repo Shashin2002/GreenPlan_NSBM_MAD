@@ -21,7 +21,6 @@ import 'package:smart_gebere/features/privacy/privacy_page.dart';
 import 'package:smart_gebere/features/ai_doctor/ai_crop_doctor_page.dart';
 import 'package:smart_gebere/features/yield_prediction/yield_prediction_page.dart';
 import 'package:smart_gebere/features/field_mapping/field_mapping_page.dart';
-import 'package:smart_gebere/features/designer/greenhouse_designer.dart';
 import 'package:smart_gebere/Disease_page/DiseaseDetection.dart' as disease;
 import 'package:smart_gebere/Home/dashboard_summary.dart';
 import 'package:smart_gebere/Home/widgets/animated_hero_section.dart';
@@ -584,12 +583,6 @@ class _Home_ScreenState extends State<Home_Screen>
           icon: Icons.add_circle_outline,
           color: const Color(0xFF4CAF50),
           onTap: () => _openDestination(const AgriculturePage()),
-        ),
-        HomeQuickAction(
-          label: 'Designer',
-          icon: Icons.eco_outlined,
-          color: const Color(0xFF176B45),
-          onTap: () => _openDestination(const GreenhouseDesigner()),
         ),
         HomeQuickAction(
           label: l10n.scanDisease,

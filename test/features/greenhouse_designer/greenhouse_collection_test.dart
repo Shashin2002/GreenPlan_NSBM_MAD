@@ -13,6 +13,7 @@ void main() {
       plantedAt: now,
       durationDays: 60,
     ),
+    lifecycle: GreenhousePlanLifecycle.completed,
   );
   final planned = _plan(
     id: 'planned',
@@ -56,17 +57,17 @@ void main() {
       GreenhouseCollection.counts(searched),
       {
         GreenhouseListFilter.all: 3,
-        GreenhouseListFilter.growing: 1,
-        GreenhouseListFilter.planned: 2,
+        GreenhouseListFilter.drafts: 2,
+        GreenhouseListFilter.completed: 1,
       },
     );
     expect(
-      GreenhouseCollection.filter(searched, GreenhouseListFilter.growing)
+      GreenhouseCollection.filter(searched, GreenhouseListFilter.completed)
           .map((plan) => plan.id),
       [growing.id],
     );
     expect(
-      GreenhouseCollection.filter(searched, GreenhouseListFilter.planned)
+      GreenhouseCollection.filter(searched, GreenhouseListFilter.drafts)
           .map((plan) => plan.id),
       [ended.id, planned.id],
     );
@@ -84,14 +85,14 @@ void main() {
     expect(unsorted.first.id, planned.id);
   });
 
-  test('does not present an ended crop cycle as currently growing', () {
+  test('uses persisted lifecycle independently of crop state', () {
     expect(
-      GreenhouseCollection.statusOf(ended),
-      GreenhouseDisplayStatus.planned,
+      GreenhouseCollection.lifecycleOf(ended),
+      GreenhousePlanLifecycle.draft,
     );
     expect(
-      GreenhouseCollection.statusOf(growing),
-      GreenhouseDisplayStatus.growing,
+      GreenhouseCollection.lifecycleOf(growing),
+      GreenhousePlanLifecycle.completed,
     );
   });
 
@@ -131,6 +132,7 @@ GreenhousePlan _plan({
   required String name,
   required DateTime createdAt,
   GreenhouseCropCycle? activeCrop,
+  GreenhousePlanLifecycle lifecycle = GreenhousePlanLifecycle.draft,
 }) =>
     GreenhousePlan(
       id: id,
@@ -158,4 +160,5 @@ GreenhousePlan _plan({
       createdAt: createdAt,
       updatedAt: createdAt,
       activeCrop: activeCrop,
+      lifecycle: lifecycle,
     );

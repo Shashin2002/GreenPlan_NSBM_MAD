@@ -43,6 +43,7 @@ import 'package:smart_gebere/features/harvest/harvest_calendar_page.dart';
 import 'package:smart_gebere/features/harvest/log_harvest_page.dart';
 import 'package:smart_gebere/l10n/app_localizations.dart';
 import 'package:smart_gebere/task_management/descrition.dart';
+import 'package:smart_gebere/utils/theme/popup_theme.dart';
 
 class Home_Screen extends StatefulWidget {
   const Home_Screen({super.key});
@@ -175,7 +176,10 @@ class _Home_ScreenState extends State<Home_Screen>
   }
 
   /// Prevents a double tap from placing the same protected page on the stack.
-  Future<void> _openDestination(Widget page) async {
+  Future<void> _openDestination(
+    Widget page, {
+    bool refreshDashboardOnReturn = true,
+  }) async {
     if (_isOpeningDestination || !mounted) return;
     setState(() => _isOpeningDestination = true);
     try {
@@ -184,9 +188,17 @@ class _Home_ScreenState extends State<Home_Screen>
     } finally {
       if (mounted) {
         setState(() => _isOpeningDestination = false);
-        _refreshDashboardContent();
+        if (refreshDashboardOnReturn) _refreshDashboardContent();
       }
     }
+  }
+
+  Future<void> _openProfile() async {
+    if (!mounted || FirebaseAuth.instance.currentUser == null) return;
+    await _openDestination(
+      _buildProfilePage(AppLocalizations.of(context)),
+      refreshDashboardOnReturn: false,
+    );
   }
 
   void _refreshDashboardContent() {
@@ -414,7 +426,7 @@ class _Home_ScreenState extends State<Home_Screen>
             getGreeting: _getGreeting,
             getWeatherTemperature: _getWeatherTemperature,
             connectivity: connectivity,
-            onProfileTap: () => setState(() => _selectedIndex = 4),
+            onProfileTap: () => unawaited(_openProfile()),
             onNotificationsTap: _showNotificationsUnavailable,
           ),
         ),
@@ -1024,7 +1036,6 @@ class _Home_ScreenState extends State<Home_Screen>
   }
 
   // ===================== PROFILE PAGE =====================
-  // ignore: unused_element
   Widget _buildProfilePage(AppLocalizations l10n) {
     final user = FirebaseAuth.instance.currentUser;
 
@@ -1049,7 +1060,7 @@ class _Home_ScreenState extends State<Home_Screen>
                   child: Column(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
-                      const SizedBox(height: 40),
+                      const SizedBox(height: 32),
                       Container(
                         padding: const EdgeInsets.all(4),
                         decoration: BoxDecoration(
@@ -1145,8 +1156,9 @@ class _Home_ScreenState extends State<Home_Screen>
                       icon: const Icon(Icons.logout),
                       label: Text(l10n.logout),
                       style: ElevatedButton.styleFrom(
-                        backgroundColor: Colors.red,
-                        foregroundColor: Colors.white,
+                        backgroundColor:
+                            GreenPlanPopupTheme.destructiveSurface,
+                        foregroundColor: GreenPlanPopupTheme.error,
                         padding: const EdgeInsets.symmetric(vertical: 14),
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(14),
@@ -1574,7 +1586,8 @@ class _Home_ScreenState extends State<Home_Screen>
           ElevatedButton(
             onPressed: () => Navigator.pop(context, true),
             style: ElevatedButton.styleFrom(
-              backgroundColor: Colors.red,
+              backgroundColor: GreenPlanPopupTheme.destructiveSurface,
+              foregroundColor: GreenPlanPopupTheme.error,
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(10),
               ),

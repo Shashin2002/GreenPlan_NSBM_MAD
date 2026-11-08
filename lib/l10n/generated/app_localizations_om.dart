@@ -15,6 +15,9 @@ class GeneratedAppLocalizationsOm extends GeneratedAppLocalizations {
   String get logout => 'Ba\'i';
 
   @override
+  String get openProfile => 'Piroofaayilii bani';
+
+  @override
   String get settings => 'Qindaa\'ina';
 
   @override

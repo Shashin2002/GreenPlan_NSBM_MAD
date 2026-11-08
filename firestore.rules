@@ -52,6 +52,74 @@ service cloud.firestore {
     // Farmer/crop data (some screens read from here today)
     match /Farmers/{uid} {
       allow read, write: if isOwner(uid);
+      match /fertilizer_inventory/{itemId} {
+        function validInventoryItem(d) {
+          return d.keys().hasAll(['name', 'description', 'category', 'quantity',
+              'maximumQuantity', 'lowStockThreshold', 'unit', 'createdAt',
+              'updatedAt'])
+            && d.keys().hasOnly(['name', 'description', 'category', 'quantity',
+              'maximumQuantity', 'lowStockThreshold', 'unit', 'createdAt',
+              'updatedAt'])
+            && d.name is string && d.name.size() > 0 && d.name.size() <= 120
+            && d.description is string && d.description.size() <= 500
+            && d.category in ['fertilizer', 'growBags', 'seeds', 'dripEmitters', 'custom']
+            && d.quantity is number && d.quantity >= 0
+            && d.quantity - d.quantity == 0
+            && d.maximumQuantity is number && d.maximumQuantity > 0
+            && d.maximumQuantity - d.maximumQuantity == 0
+            && d.lowStockThreshold is number && d.lowStockThreshold >= 0
+            && d.lowStockThreshold - d.lowStockThreshold == 0
+            && d.lowStockThreshold <= d.maximumQuantity
+            && d.unit in ['g', 'kg', 'ml', 'L', 'pcs']
+            && d.createdAt is timestamp
+            && d.updatedAt is timestamp && d.updatedAt == request.time;
+        }
+        allow read: if isOwner(uid);
+        allow create: if isOwner(uid) && validInventoryItem(request.resource.data)
+          && request.resource.data.createdAt == request.time;
+        allow update: if isOwner(uid) && validInventoryItem(request.resource.data)
+          && request.resource.data.createdAt == resource.data.createdAt;
+        allow delete: if isOwner(uid);
+      }
+      match /fertilizer_purchase_history/{purchaseId} {
+        function validPurchase(d) {
+          return d.keys().hasAll(['itemId', 'itemName', 'quantity', 'unit',
+              'purchasedAt', 'supplier', 'totalPriceLkr', 'notes', 'createdAt'])
+            && d.keys().hasOnly(['itemId', 'itemName', 'quantity', 'unit',
+              'purchasedAt', 'supplier', 'totalPriceLkr', 'notes', 'createdAt'])
+            && d.itemId is string && d.itemId.size() > 0
+            && d.itemName is string && d.itemName.size() > 0 && d.itemName.size() <= 120
+            && d.quantity is number && d.quantity > 0
+            && d.quantity - d.quantity == 0
+            && d.unit in ['g', 'kg', 'ml', 'L', 'pcs']
+            && d.purchasedAt is timestamp && d.purchasedAt <= request.time
+            && d.supplier is string && d.supplier.size() <= 120
+            && d.totalPriceLkr is number && d.totalPriceLkr >= 0
+            && d.totalPriceLkr - d.totalPriceLkr == 0
+            && d.notes is string && d.notes.size() <= 500
+            && d.createdAt is timestamp && d.createdAt == request.time;
+        }
+        allow read: if isOwner(uid);
+        allow create: if isOwner(uid) && validPurchase(request.resource.data);
+        allow update, delete: if false;
+      }
+      match /fertilizer_inventory_operations/{operationId} {
+        function validInventoryOperation(d) {
+          return d.keys().hasAll(['itemId', 'type', 'quantity', 'unit', 'createdAt'])
+            && d.keys().hasOnly(['itemId', 'type', 'quantity', 'unit', 'createdAt'])
+            && d.itemId is string && d.itemId.size() > 0
+            && d.type in ['create', 'restock', 'deduct']
+            && d.quantity is number
+            && d.quantity - d.quantity == 0
+            && ((d.type == 'create' && d.quantity >= 0)
+              || (d.type != 'create' && d.quantity > 0))
+            && d.unit in ['g', 'kg', 'ml', 'L', 'pcs']
+            && d.createdAt is timestamp && d.createdAt == request.time;
+        }
+        allow read: if isOwner(uid);
+        allow create: if isOwner(uid) && validInventoryOperation(request.resource.data);
+        allow update, delete: if false;
+      }
       match /fertilizer_entries/{entryId} {
         function validCropReference(d, parent) {
           let source = d.get('cropSource', 'crops');
@@ -127,5 +195,3 @@ service cloud.firestore {
     }
   }
 }
-
-

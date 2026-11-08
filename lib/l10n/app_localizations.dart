@@ -938,6 +938,13 @@ class AppLocalizations {
       'sending': 'Sending…',
       'backToLogin': 'Back to Login',
       'checkYourEmail': 'Check your email',
+      'resetLinkSent': 'Reset link sent!',
+      'accountCreatedSuccessfully': 'Account Created Successfully! 🎉',
+      'accountCreatedDescription':
+          'Your GreenPlan account is ready. Let\'s set up your greenhouse next.',
+      'diseaseDetected': 'Disease Detected',
+      'suggestedCare': 'Suggested Care',
+      'higherYield': 'Higher Yield',
       'resetEmailPrivacyMessage':
           'If an account exists for this email address, you will receive a password reset link. Follow the instructions in the email to continue.',
       'resendResetLink': 'Resend Reset Link',
@@ -1613,6 +1620,13 @@ class AppLocalizations {
       'sending': 'යවමින්…',
       'backToLogin': 'පිවිසුමට ආපසු',
       'checkYourEmail': 'ඔබගේ ඊමේල් පරීක්ෂා කරන්න',
+      'resetLinkSent': 'යළි සැකසීමේ සබැඳිය යවා ඇත!',
+      'accountCreatedSuccessfully': 'ගිණුම සාර්ථකව නිර්මාණය විය! 🎉',
+      'accountCreatedDescription':
+          'ඔබගේ GreenPlan ගිණුම සූදානම්. දැන් ඔබගේ හරිතාගාරය සකස් කරමු.',
+      'diseaseDetected': 'රෝගයක් හඳුනා ගන්නා ලදී',
+      'suggestedCare': 'යෝජිත සත්කාරය',
+      'higherYield': 'වැඩි අස්වැන්න',
       'resetEmailPrivacyMessage':
           'මෙම ඊමේල් ලිපිනයට ගිණුමක් තිබේ නම්, මුරපදය යළි සැකසීමේ සබැඳියක් ලැබෙනු ඇත. ඉදිරියට යාමට ඊමේල් පණිවිඩයේ උපදෙස් අනුගමනය කරන්න.',
       'resendResetLink': 'යළි සැකසීමේ සබැඳිය නැවත යවන්න',
@@ -3587,6 +3601,13 @@ class AppLocalizations {
       'sending': 'அனுப்புகிறது…',
       'backToLogin': 'உள்நுழைவுக்குத் திரும்பு',
       'checkYourEmail': 'உங்கள் மின்னஞ்சலைச் சரிபார்க்கவும்',
+      'resetLinkSent': 'மீட்டமைப்பு இணைப்பு அனுப்பப்பட்டது!',
+      'accountCreatedSuccessfully': 'கணக்கு வெற்றிகரமாக உருவாக்கப்பட்டது! 🎉',
+      'accountCreatedDescription':
+          'உங்கள் GreenPlan கணக்கு தயாராக உள்ளது. அடுத்து உங்கள் பசுமைக்குடிலை அமைப்போம்.',
+      'diseaseDetected': 'நோய் கண்டறியப்பட்டது',
+      'suggestedCare': 'பரிந்துரைக்கப்பட்ட பராமரிப்பு',
+      'higherYield': 'அதிக விளைச்சல்',
       'resetEmailPrivacyMessage':
           'இந்த மின்னஞ்சல் முகவரிக்கு கணக்கு இருந்தால், கடவுச்சொல் மீட்டமைப்பு இணைப்பு கிடைக்கும். தொடர மின்னஞ்சலில் உள்ள வழிமுறைகளைப் பின்பற்றவும்.',
       'resendResetLink': 'மீட்டமைப்பு இணைப்பை மீண்டும் அனுப்பு',

@@ -104,8 +104,8 @@ void main() {
     await tester.pumpWidget(buildSubject());
 
     expect(find.text('Welcome back 👋'), findsOneWidget);
-    expect(find.text('EMAIL ADDRESS'), findsOneWidget);
-    expect(find.text('PASSWORD'), findsOneWidget);
+    expect(find.text('Email address'), findsOneWidget);
+    expect(find.text('Password'), findsOneWidget);
     expect(find.text('Forgot password?'), findsOneWidget);
   });
 
@@ -217,7 +217,7 @@ void main() {
     await tester.tap(find.text('Send Reset Link'));
     await tester.pumpAndSettle();
     expect(auth.resetEmails, ['grower@example.com']);
-    expect(find.text('Check your email'), findsOneWidget);
+    expect(find.text('Reset link sent!'), findsOneWidget);
     expect(
       find.text(
         'If an account exists for this email address, you will receive a password reset link. Follow the instructions in the email to continue.',

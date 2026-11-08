@@ -311,44 +311,91 @@ class HarvestDetailPage extends StatelessWidget {
                 scrollDirection: Axis.horizontal,
                 itemCount: urls.length,
                 separatorBuilder: (_, __) => const SizedBox(width: 10),
-                itemBuilder: (context, index) => _photo(urls[index]),
+                itemBuilder: (context, index) => _photo(context, urls[index]),
               ),
             ),
         ],
       );
 
-  Widget _photo(String url) {
+  Widget _photo(BuildContext context, String url) {
+    final image = _photoImage(url, width: 120);
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(16),
+      child: GestureDetector(
+        onTap: () => _showPhotoViewer(context, url),
+        child: image,
+      ),
+    );
+  }
+
+  Widget _photoImage(String url, {double? width}) {
     Widget image;
     if (url.startsWith('data:')) {
       try {
         image = Image.memory(
           base64Decode(url.substring(url.indexOf(',') + 1)),
-          width: 120,
+          width: width,
           fit: BoxFit.cover,
-          errorBuilder: (_, __, ___) => _brokenPhoto(),
+          errorBuilder: (_, __, ___) => _brokenPhoto(width: width),
         );
       } on FormatException {
-        image = _brokenPhoto();
+        image = _brokenPhoto(width: width);
       }
     } else {
-      image = Image.network(
-        url,
-        width: 120,
-        fit: BoxFit.cover,
-        errorBuilder: (_, __, ___) => _brokenPhoto(),
-      );
+      final uri = Uri.tryParse(url);
+      if (uri == null ||
+          (uri.scheme != 'http' && uri.scheme != 'https') ||
+          uri.host.isEmpty) {
+        image = _brokenPhoto(width: width);
+      } else {
+        image = Image.network(
+          url,
+          width: width,
+          fit: BoxFit.cover,
+          loadingBuilder: (context, child, loadingProgress) {
+            if (loadingProgress == null) return child;
+            return _brokenPhoto(width: width, loading: true);
+          },
+          errorBuilder: (_, __, ___) => _brokenPhoto(width: width),
+        );
+      }
     }
-    return ClipRRect(
-      borderRadius: BorderRadius.circular(16),
-      child: image,
-    );
+    return image;
   }
 
-  Widget _brokenPhoto() => Container(
-        width: 120,
+  Future<void> _showPhotoViewer(BuildContext context, String url) =>
+      showDialog<void>(
+        context: context,
+        builder: (context) => Dialog.fullscreen(
+          backgroundColor: Colors.black,
+          child: Stack(
+            children: [
+              Center(
+                child: InteractiveViewer(
+                  child: _photoImage(url),
+                ),
+              ),
+              Positioned(
+                top: 24,
+                right: 12,
+                child: IconButton(
+                  color: Colors.white,
+                  onPressed: () => Navigator.of(context).pop(),
+                  icon: const Icon(Icons.close),
+                ),
+              ),
+            ],
+          ),
+        ),
+      );
+
+  Widget _brokenPhoto({double? width, bool loading = false}) => Container(
+        width: width,
         color: HarvestUi.greenLight,
         alignment: Alignment.center,
-        child: const Icon(Icons.broken_image_outlined),
+        child: loading
+            ? const CircularProgressIndicator(strokeWidth: 2)
+            : const Text('📷', style: TextStyle(fontSize: 28)),
       );
 
   Widget _notesSection(Harvest record) => Column(
@@ -553,7 +600,7 @@ class HarvestDetailPage extends StatelessWidget {
           Expanded(
             child: HarvestPrimaryButton(
               label: 'Edit harvest',
-              onPressed: () => Navigator.of(context).push(
+              onPressed: () => Navigator.of(context).pushReplacement(
                 MaterialPageRoute<void>(
                   builder: (_) => LogHarvestPage(harvest: record),
                 ),

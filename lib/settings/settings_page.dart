@@ -11,6 +11,7 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
 import 'package:smart_gebere/core/services/offline_storage.dart';
 import 'package:smart_gebere/features/personal_profile/edit_personal_profile_page.dart';
+import 'package:smart_gebere/utils/theme/popup_theme.dart';
 
 class SettingsPage extends StatefulWidget {
   const SettingsPage({this.authGateway, super.key});
@@ -857,17 +858,13 @@ class _SettingsPageState extends State<SettingsPage>
   }
 
   void _showComingSoon(String feature) {
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(
-          AppLocalizations.of(context)
-              .text('comingSoon')
-              .replaceFirst('{feature}', feature),
-        ),
-        backgroundColor: const Color(0xFF2E7D32),
-        behavior: SnackBarBehavior.floating,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
-      ),
+    GreenPlanPopupTheme.showSnackBar(
+      context,
+      message: AppLocalizations.of(context)
+          .text('comingSoon')
+          .replaceFirst('{feature}', feature),
+      tone: GreenPlanFeedbackTone.info,
+      icon: Icons.info_outline,
     );
   }
 
@@ -875,7 +872,7 @@ class _SettingsPageState extends State<SettingsPage>
     showDialog(
       context: context,
       builder: (context) => AlertDialog(
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
         title: Text(AppLocalizations.of(context).text('clearCacheQuestion')),
         content:
             Text(AppLocalizations.of(context).text('clearCacheConfirmation')),
@@ -891,21 +888,18 @@ class _SettingsPageState extends State<SettingsPage>
               await OfflineStorage.clearBox(OfflineStorage.cropSuggestionsBox);
               if (mounted) {
                 setState(() => _cacheSize = 0.0);
-                ScaffoldMessenger.of(context).showSnackBar(
-                  SnackBar(
-                    content:
-                        Text(AppLocalizations.of(context).text('cacheCleared')),
-                    backgroundColor: const Color(0xFF2E7D32),
-                    behavior: SnackBarBehavior.floating,
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(10),
-                    ),
-                  ),
+                GreenPlanPopupTheme.showSnackBar(
+                  context,
+                  message: AppLocalizations.of(context).text('cacheCleared'),
+                  tone: GreenPlanFeedbackTone.success,
+                  icon: Icons.check_circle_outline,
                 );
               }
             },
             style: ElevatedButton.styleFrom(
-              backgroundColor: Colors.red,
+              backgroundColor: GreenPlanPopupTheme.destructiveSurface,
+              foregroundColor: GreenPlanPopupTheme.error,
+              elevation: 0,
             ),
             child: Text(AppLocalizations.of(context).clear),
           ),
@@ -918,7 +912,7 @@ class _SettingsPageState extends State<SettingsPage>
     showDialog(
       context: context,
       builder: (context) => AlertDialog(
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
         title:
             Text(AppLocalizations.of(context).text('clearAiHistoryQuestion')),
         content: Text(
@@ -932,21 +926,17 @@ class _SettingsPageState extends State<SettingsPage>
           ElevatedButton(
             onPressed: () {
               Navigator.pop(context);
-              ScaffoldMessenger.of(context).showSnackBar(
-                SnackBar(
-                  content: Text(
-                    AppLocalizations.of(context).text('aiHistoryCleared'),
-                  ),
-                  backgroundColor: const Color(0xFF2E7D32),
-                  behavior: SnackBarBehavior.floating,
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(10),
-                  ),
-                ),
+              GreenPlanPopupTheme.showSnackBar(
+                context,
+                message: AppLocalizations.of(context).text('aiHistoryCleared'),
+                tone: GreenPlanFeedbackTone.success,
+                icon: Icons.check_circle_outline,
               );
             },
             style: ElevatedButton.styleFrom(
-              backgroundColor: const Color(0xFF2E7D32),
+              backgroundColor: GreenPlanPopupTheme.destructiveSurface,
+              foregroundColor: GreenPlanPopupTheme.error,
+              elevation: 0,
             ),
             child: Text(AppLocalizations.of(context).clear),
           ),
@@ -984,13 +974,11 @@ class _SettingsPageState extends State<SettingsPage>
               } on Object {
                 if (!mounted || !context.mounted) return;
                 setDialogState(() => signingOut = false);
-                ScaffoldMessenger.of(this.context).showSnackBar(
-                  SnackBar(
-                    content: Text(
-                        '${l10n.text('signOut')} ${l10n.text('tryAgain')}'),
-                    backgroundColor: const Color(0xFFB91C1C),
-                    behavior: SnackBarBehavior.floating,
-                  ),
+                GreenPlanPopupTheme.showSnackBar(
+                  this.context,
+                  message: '${l10n.text('signOut')} ${l10n.text('tryAgain')}',
+                  tone: GreenPlanFeedbackTone.error,
+                  icon: Icons.error_outline,
                 );
               }
             }
@@ -1060,8 +1048,9 @@ class _SettingsPageState extends State<SettingsPage>
                             FilledButton(
                               onPressed: signingOut ? null : confirm,
                               style: FilledButton.styleFrom(
-                                backgroundColor: const Color(0xFFB91C1C),
-                                foregroundColor: Colors.white,
+                                backgroundColor:
+                                    GreenPlanPopupTheme.destructiveSurface,
+                                foregroundColor: const Color(0xFFB91C1C),
                                 minimumSize: const Size(112, 48),
                                 shape: RoundedRectangleBorder(
                                     borderRadius: BorderRadius.circular(12)),

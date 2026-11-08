@@ -378,7 +378,7 @@ class _SlideableExpectedEventsState extends State<SlideableExpectedEvents> {
             height: MediaQuery.of(context).size.height * 0.75,
             decoration: const BoxDecoration(
               color: Colors.white,
-              borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
+              borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
             ),
             child: Column(
               children: [
@@ -399,7 +399,7 @@ class _SlideableExpectedEventsState extends State<SlideableExpectedEvents> {
                   decoration: BoxDecoration(
                     gradient: LinearGradient(colors: gradient),
                     borderRadius: const BorderRadius.vertical(
-                      top: Radius.circular(28),
+                      top: Radius.circular(24),
                     ),
                   ),
                   child: Column(

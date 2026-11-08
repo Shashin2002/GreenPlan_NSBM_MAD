@@ -4,6 +4,7 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
+import 'package:smart_gebere/utils/theme/popup_theme.dart';
 
 import '../../greenhouse_designer/data/greenhouse_plan_repository.dart';
 import '../../greenhouse_designer/presentation/greenhouse_designer_module.dart';
@@ -308,7 +309,8 @@ class _FertilizerSchedulePageState extends State<FertilizerSchedulePage> {
           ),
           FilledButton(
             style: FilledButton.styleFrom(
-              backgroundColor: Theme.of(context).colorScheme.error,
+              backgroundColor: GreenPlanPopupTheme.destructiveSurface,
+              foregroundColor: GreenPlanPopupTheme.error,
             ),
             onPressed: () => Navigator.pop(context, true),
             child: const Text('Delete'),

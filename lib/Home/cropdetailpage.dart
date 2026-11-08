@@ -6,6 +6,7 @@ import 'package:smart_gebere/Home/weeklydetailpage.dart';
 import 'package:smart_gebere/features/growing_operations/data/firestore_fertilizer_schedule_repository.dart';
 import 'package:smart_gebere/features/growing_operations/presentation/fertilizer_schedule_page.dart';
 import 'package:smart_gebere/l10n/app_localizations.dart';
+import 'package:smart_gebere/utils/theme/popup_theme.dart';
 
 class CropDetailPage extends StatefulWidget {
   const CropDetailPage({required this.event, super.key});
@@ -910,7 +911,8 @@ class _CropDetailPageState extends State<CropDetailPage>
                 _deleteCrop(context, widget.event['id']?.toString() ?? '');
               },
               style: ElevatedButton.styleFrom(
-                backgroundColor: Colors.red,
+                backgroundColor: GreenPlanPopupTheme.destructiveSurface,
+                foregroundColor: GreenPlanPopupTheme.error,
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(10),
                 ),
@@ -931,13 +933,11 @@ class _CropDetailPageState extends State<CropDetailPage>
     String message, {
     bool isError = false,
   }) {
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(message),
-        backgroundColor: isError ? Colors.red : const Color(0xFF4CAF50),
-        behavior: SnackBarBehavior.floating,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
-      ),
+    GreenPlanPopupTheme.showSnackBar(
+      context,
+      message: message,
+      tone:
+          isError ? GreenPlanFeedbackTone.error : GreenPlanFeedbackTone.success,
     );
   }
 }

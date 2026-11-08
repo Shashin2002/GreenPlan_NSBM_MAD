@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/intl.dart';
+import 'package:smart_gebere/utils/theme/popup_theme.dart';
 
 import '../domain/fertilizer_recipe.dart';
 import '../domain/fertilizer_recipe_repository.dart';
@@ -79,8 +80,8 @@ class _SavedRecipesState extends State<SavedFertilizerRecipesPage> {
           FilledButton(
             key: const Key('confirm-delete-recipe'),
             style: FilledButton.styleFrom(
-              backgroundColor: const Color(0xFFB3261E),
-              foregroundColor: Colors.white,
+              backgroundColor: GreenPlanPopupTheme.destructiveSurface,
+              foregroundColor: GreenPlanPopupTheme.error,
             ),
             onPressed: () {
               if (decisionMade) return;

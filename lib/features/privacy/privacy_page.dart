@@ -7,6 +7,7 @@ import '../../auth/login/login.dart';
 import '../../core/services/connectivity_service.dart';
 import '../../core/services/offline_storage.dart';
 import '../../l10n/app_localizations.dart';
+import '../../utils/theme/popup_theme.dart';
 
 class PrivacyPage extends StatefulWidget {
   const PrivacyPage({super.key});
@@ -355,8 +356,8 @@ class _PrivacyPageState extends State<PrivacyPage> {
           ElevatedButton(
             onPressed: () => Navigator.pop(context, true),
             style: ElevatedButton.styleFrom(
-              backgroundColor: Colors.red,
-              foregroundColor: Colors.white,
+              backgroundColor: GreenPlanPopupTheme.destructiveSurface,
+              foregroundColor: GreenPlanPopupTheme.error,
             ),
             child: Text(loc.deleteAccount),
           ),
@@ -428,21 +429,21 @@ class _PrivacyPageState extends State<PrivacyPage> {
     } on FirebaseAuthException catch (e) {
       if (mounted) {
         Navigator.pop(context); // Close loading dialog
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(e.message ?? loc.errorDeletingAccount),
-            backgroundColor: Colors.red,
-          ),
+        GreenPlanPopupTheme.showSnackBar(
+          context,
+          message: e.message ?? loc.errorDeletingAccount,
+          tone: GreenPlanFeedbackTone.error,
+          icon: Icons.error_outline,
         );
       }
     } catch (e) {
       if (mounted) {
         Navigator.pop(context); // Close loading dialog
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(loc.errorDeletingAccount),
-            backgroundColor: Colors.red,
-          ),
+        GreenPlanPopupTheme.showSnackBar(
+          context,
+          message: loc.errorDeletingAccount,
+          tone: GreenPlanFeedbackTone.error,
+          icon: Icons.error_outline,
         );
       }
     }

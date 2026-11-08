@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/intl.dart';
+import 'package:smart_gebere/utils/theme/popup_theme.dart';
 
 import '../domain/fertilizer_mix_calculation.dart';
 import '../domain/fertilizer_recipe.dart';
@@ -234,15 +235,13 @@ class _FertilizerMixCalculatorPageState
   }
 
   void _showMessage(String message, {bool isError = false}) {
-    ScaffoldMessenger.of(context)
-      ..hideCurrentSnackBar()
-      ..showSnackBar(
-        SnackBar(
-          content: Text(message),
-          backgroundColor: isError ? const Color(0xFFB3261E) : _greenDark,
-          behavior: SnackBarBehavior.floating,
-        ),
-      );
+    GreenPlanPopupTheme.showSnackBar(
+      context,
+      message: message,
+      tone:
+          isError ? GreenPlanFeedbackTone.error : GreenPlanFeedbackTone.success,
+      replaceCurrent: true,
+    );
   }
 
   void _onInputsChanged(String _) {

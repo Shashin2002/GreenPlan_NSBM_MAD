@@ -1,9 +1,13 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/intl.dart';
+import 'package:smart_gebere/l10n/app_localizations.dart';
 
 import '../domain/fertilizer_mix_calculation.dart';
 import '../domain/fertilizer_recipe.dart';
+import 'fertilizer_mixing_timer_page.dart';
+import 'fertilizer_ui_components.dart';
 
 /// Session-only preparation checks with no application or inventory action.
 class FertilizerMixChecklistPage extends StatefulWidget {
@@ -26,23 +30,39 @@ class FertilizerMixChecklistPage extends StatefulWidget {
 class _FertilizerMixChecklistPageState
     extends State<FertilizerMixChecklistPage> {
   final Set<int> _completedSteps = {};
-  static const _green = Color(0xFF2E7D32);
-  static const _dark = Color(0xFF1B5E20);
+  final _timerFormKey = GlobalKey<FormState>();
+  final _timerDurationController = TextEditingController();
+  static const _green = FertilizerUiTheme.primary;
+  static const _dark = FertilizerUiTheme.darkGreen;
 
   String _number(num value) => NumberFormat('#,##0.##').format(value);
 
-  Widget _card(List<Widget> children) => Material(
-        color: Colors.white,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(18),
-          side: const BorderSide(color: Color(0xFFDDEBDD)),
+  @override
+  void dispose() {
+    _timerDurationController.dispose();
+    super.dispose();
+  }
+
+  Future<void> _openGuidedTimer() async {
+    if (!(_timerFormKey.currentState?.validate() ?? false)) return;
+    final seconds = int.parse(_timerDurationController.text.trim());
+    await Navigator.of(context).push<void>(
+      MaterialPageRoute<void>(
+        builder: (_) => FertilizerMixingTimerPage(
+          product: widget.product,
+          calculation: widget.calculation,
+          secondsPerBatch: seconds,
         ),
-        child: Padding(
-          padding: const EdgeInsets.all(20),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: children,
-          ),
+      ),
+    );
+    if (!mounted) return;
+  }
+
+  Widget _card(List<Widget> children) => FertilizerSurfaceCard(
+        padding: const EdgeInsets.all(20),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: children,
         ),
       );
   Widget _heading(String text) => Padding(
@@ -92,6 +112,7 @@ class _FertilizerMixChecklistPageState
   @override
   Widget build(BuildContext context) {
     final calculation = widget.calculation;
+    final l10n = AppLocalizations.of(context);
     final steps = [
       'Read the ${widget.product.displayName} product label and confirm the '
           'entered concentration of '
@@ -152,8 +173,48 @@ class _FertilizerMixChecklistPageState
                 const SizedBox(height: 20),
                 _card([
                   _heading('Preparation checklist'),
-                  const Text('Check each step yourself when ready. Follow the '
-                      'product label for guidance. This checklist does not run a timer.'),
+                  Text(l10n.text('fertilizerChecklistTimerDescription')),
+                  const SizedBox(height: 16),
+                  Form(
+                    key: _timerFormKey,
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        TextFormField(
+                          key: const Key('mixing-timer-duration-input'),
+                          controller: _timerDurationController,
+                          keyboardType: TextInputType.number,
+                          inputFormatters: [
+                            FilteringTextInputFormatter.digitsOnly,
+                          ],
+                          decoration: InputDecoration(
+                            labelText:
+                                l10n.text('fertilizerTimerDurationLabel'),
+                            helperText:
+                                l10n.text('fertilizerTimerDurationHelp'),
+                            border: const OutlineInputBorder(),
+                          ),
+                          validator: (value) {
+                            final seconds = int.tryParse(value?.trim() ?? '');
+                            if (seconds == null ||
+                                seconds < 1 ||
+                                seconds > 86400) {
+                              return l10n
+                                  .text('fertilizerTimerInvalidDuration');
+                            }
+                            return null;
+                          },
+                        ),
+                        const SizedBox(height: 12),
+                        OutlinedButton.icon(
+                          key: const Key('open-guided-mixing-timer'),
+                          onPressed: _openGuidedTimer,
+                          icon: const Icon(Icons.timer_outlined),
+                          label: Text(l10n.text('fertilizerMixingTimer')),
+                        ),
+                      ],
+                    ),
+                  ),
                   const SizedBox(height: 16),
                   Semantics(
                     liveRegion: true,

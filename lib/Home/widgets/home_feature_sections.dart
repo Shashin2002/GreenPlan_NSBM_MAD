@@ -123,7 +123,6 @@ const homeFeatureEntries = <HomeFeatureEntry>[
     label: 'My Greenhouses',
     icon: Icons.roofing_outlined,
     color: Color(0xFF558B2F),
-    disabledReason: 'Greenhouse portfolios are not available yet.',
   ),
   HomeFeatureEntry(
     destination: HomeFeatureDestination.cropAdvisor,
@@ -142,7 +141,6 @@ const homeFeatureEntries = <HomeFeatureEntry>[
     label: 'Fertilizer Schedule',
     icon: Icons.event_note,
     color: Color(0xFF689F38),
-    disabledReason: 'A fertilizer schedule is not available yet.',
   ),
   HomeFeatureEntry(
     destination: HomeFeatureDestination.mixCalculator,
@@ -155,7 +153,6 @@ const homeFeatureEntries = <HomeFeatureEntry>[
     label: 'Inventory',
     icon: Icons.inventory_2_outlined,
     color: Color(0xFF5D4037),
-    disabledReason: 'Supplies inventory is not available yet.',
   ),
   HomeFeatureEntry(
     destination: HomeFeatureDestination.plantingLog,

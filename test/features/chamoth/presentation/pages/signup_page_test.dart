@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:smart_gebere/auth/signup/registration_service.dart';
 import 'package:smart_gebere/auth/signup/sign_up.dart';
+import 'package:smart_gebere/l10n/app_localizations.dart';
 
 class FakeRegistrationService implements RegistrationService {
   FakeRegistrationService({this.completer, this.failOnce = false});
@@ -29,6 +30,8 @@ class FakeRegistrationService implements RegistrationService {
 
 void main() {
   Widget buildSubject(FakeRegistrationService service) => MaterialApp(
+        supportedLocales: AppLocalizations.supportedLocales,
+        localizationsDelegates: const [AppLocalizations.delegate],
         home: SignupPage(registrationService: service),
       );
 
@@ -65,7 +68,7 @@ void main() {
   }
 
   Future<void> submit(WidgetTester tester) async {
-    final button = find.text('Continue');
+    final button = find.text('Sign Up');
     await tester.ensureVisible(button);
     await tester.tap(button);
     await tester.pump();
@@ -77,15 +80,15 @@ void main() {
 
     await submit(tester);
 
-    expect(find.text('Full name is required'), findsOneWidget);
+    expect(find.text('Full name is required.'), findsOneWidget);
     expect(
       find.text('Select the country for your phone number'),
       findsOneWidget,
     );
     expect(find.text('Select a country first'), findsWidgets);
-    expect(find.text('Email is required'), findsOneWidget);
-    expect(find.text('Password is required'), findsOneWidget);
-    expect(find.text('Please confirm your password'), findsOneWidget);
+    expect(find.text('Email address is required.'), findsOneWidget);
+    expect(find.text('Password is required.'), findsOneWidget);
+    expect(find.text('Please confirm your password.'), findsOneWidget);
     expect(service.registrations, isEmpty);
   });
 
@@ -137,7 +140,7 @@ void main() {
 
     expect(
       find.text(
-        'An account already exists with this email. Please login instead.',
+        'An account already exists with this email. Please log in instead.',
       ),
       findsOneWidget,
     );

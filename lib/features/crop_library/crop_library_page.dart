@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:smart_gebere/features/harvest/data/harvest_models.dart';
+import 'package:smart_gebere/features/harvest/data/harvest_repository.dart';
 import 'package:smart_gebere/features/crop_recommendation/crop_recommendation_page.dart';
 
 class CropLibraryPage extends StatefulWidget {
@@ -17,10 +19,11 @@ class _CropLibraryPageState extends State<CropLibraryPage> {
   static const _green = Color(0xFF2E7D32);
   static const _pale = Color(0xFFF0F7E9);
   final _searchController = TextEditingController();
+  late Stream<List<CropLibraryCrop>> _cropStream;
   String _category = 'All';
   String _query = '';
 
-  static const _crops = <_CropItem>[
+  static const _guideDetails = <_CropItem>[
     _CropItem(
       'Tomato',
       '🍅',
@@ -155,7 +158,20 @@ class _CropLibraryPageState extends State<CropLibraryPage> {
     ),
   ];
 
-  static const _categories = ['All', 'Fruits', 'Leafy', 'Herbs', 'Spices'];
+  static const _categories = [
+    'All',
+    'Fruits',
+    'Leafy',
+    'Herbs',
+    'Spices',
+    'Other'
+  ];
+
+  @override
+  void initState() {
+    super.initState();
+    _cropStream = HarvestRepository.instance.watchCropLibrary();
+  }
 
   @override
   void dispose() {
@@ -163,100 +179,168 @@ class _CropLibraryPageState extends State<CropLibraryPage> {
     super.dispose();
   }
 
-  List<_CropItem> get _filtered => _crops.where((crop) {
-        final matchesCategory =
-            _category == 'All' || crop.category == _category;
-        final matchesSearch =
-            crop.name.toLowerCase().contains(_query.toLowerCase());
-        return matchesCategory && matchesSearch;
-      }).toList();
+  List<_CropItem> _filtered(List<CropLibraryCrop> library) {
+    final crops = library.map((crop) {
+      final details = _guideDetails.where(
+        (item) => item.name.toLowerCase() == crop.name.toLowerCase(),
+      );
+      if (details.isNotEmpty) {
+        final item = details.first;
+        return _CropItem(
+          crop.name,
+          crop.emoji,
+          item.category,
+          item.days,
+          item.match,
+          item.note,
+          item.difficulty,
+          item.variety,
+          item.guide,
+        );
+      }
+      return _CropItem(
+        crop.name,
+        crop.emoji,
+        'Other',
+        0,
+        0,
+        'Custom crop',
+        '—',
+        crop.name,
+        'This crop was added to your personal Crop Library.',
+      );
+    }).toList();
+    return crops.where((crop) {
+      final matchesCategory = _category == 'All' || crop.category == _category;
+      final matchesSearch =
+          crop.name.toLowerCase().contains(_query.toLowerCase());
+      return matchesCategory && matchesSearch;
+    }).toList();
+  }
 
   @override
   Widget build(BuildContext context) {
-    final crops = _filtered;
-    final recommendations = crops.take(4).toList();
-    final more = crops.skip(4).toList();
-    final topPick = crops.isEmpty
-        ? null
-        : crops.reduce((a, b) => a.match >= b.match ? a : b);
-
-    return Scaffold(
-      backgroundColor: _pale,
-      body: SafeArea(
-        child: Align(
-          alignment: Alignment.topCenter,
-          child: ConstrainedBox(
-            constraints: BoxConstraints(
-              maxWidth: MediaQuery.sizeOf(context).width >= 1000
-                  ? 1600
-                  : double.infinity,
+    return StreamBuilder<List<CropLibraryCrop>>(
+      stream: _cropStream,
+      builder: (context, snapshot) {
+        if (snapshot.hasError) {
+          return Scaffold(
+            backgroundColor: _pale,
+            body: SafeArea(
+              child: Center(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text('Could not load Crop Library: ${snapshot.error}'),
+                    const SizedBox(height: 8),
+                    FilledButton(
+                      onPressed: () => setState(() {
+                        _cropStream =
+                            HarvestRepository.instance.watchCropLibrary();
+                      }),
+                      child: const Text('Retry'),
+                    ),
+                  ],
+                ),
+              ),
             ),
-            child: CustomScrollView(
-              slivers: [
-                SliverPadding(
-                  padding: const EdgeInsets.fromLTRB(20, 18, 20, 24),
-                  sliver: SliverList(
-                    delegate: SliverChildListDelegate([
-                      _header(),
-                      const SizedBox(height: 22),
-                      _searchField(),
-                      const SizedBox(height: 16),
-                      _categoryPicker(),
-                      if (topPick != null) ...[
-                        const SizedBox(height: 18),
-                        _topPick(topPick),
-                      ],
-                      if (recommendations.isNotEmpty) ...[
-                        const SizedBox(height: 26),
-                        _sectionTitle('Recommended for you'),
-                        const SizedBox(height: 12),
-                        GridView.builder(
-                          shrinkWrap: true,
-                          physics: const NeverScrollableScrollPhysics(),
-                          itemCount: recommendations.length,
-                          gridDelegate:
-                              SliverGridDelegateWithFixedCrossAxisCount(
-                            crossAxisCount:
-                                MediaQuery.sizeOf(context).width >= 1200
+          );
+        }
+        if (!snapshot.hasData) {
+          return const Scaffold(
+            backgroundColor: _pale,
+            body: Center(child: CircularProgressIndicator()),
+          );
+        }
+        final libraryCrops = snapshot.data!;
+        final crops = _filtered(libraryCrops);
+        final recommendations = crops.take(4).toList();
+        final more = crops.skip(4).toList();
+        final topPick = crops.isEmpty
+            ? null
+            : crops.reduce((a, b) => a.match >= b.match ? a : b);
+
+        return Scaffold(
+          backgroundColor: _pale,
+          body: SafeArea(
+            child: Align(
+              alignment: Alignment.topCenter,
+              child: ConstrainedBox(
+                constraints: BoxConstraints(
+                  maxWidth: MediaQuery.sizeOf(context).width >= 1000
+                      ? 1600
+                      : double.infinity,
+                ),
+                child: CustomScrollView(
+                  slivers: [
+                    SliverPadding(
+                      padding: const EdgeInsets.fromLTRB(20, 18, 20, 24),
+                      sliver: SliverList(
+                        delegate: SliverChildListDelegate([
+                          _header(libraryCrops.length),
+                          const SizedBox(height: 22),
+                          _searchField(),
+                          const SizedBox(height: 16),
+                          _categoryPicker(),
+                          if (topPick != null) ...[
+                            const SizedBox(height: 18),
+                            _topPick(topPick),
+                          ],
+                          if (recommendations.isNotEmpty) ...[
+                            const SizedBox(height: 26),
+                            _sectionTitle('Recommended for you'),
+                            const SizedBox(height: 12),
+                            GridView.builder(
+                              shrinkWrap: true,
+                              physics: const NeverScrollableScrollPhysics(),
+                              itemCount: recommendations.length,
+                              gridDelegate:
+                                  SliverGridDelegateWithFixedCrossAxisCount(
+                                crossAxisCount: MediaQuery.sizeOf(context)
+                                            .width >=
+                                        1200
                                     ? 4
                                     : MediaQuery.sizeOf(context).width >= 800
                                         ? 3
                                         : 2,
-                            crossAxisSpacing: 14,
-                            mainAxisSpacing: 14,
-                            mainAxisExtent: 206,
-                          ),
-                          itemBuilder: (context, index) =>
-                              _cropCard(recommendations[index]),
-                        ),
-                      ],
-                      if (more.isNotEmpty) ...[
-                        const SizedBox(height: 26),
-                        _sectionTitle('More crops'),
-                        const SizedBox(height: 12),
-                        _moreCrops(more),
-                      ],
-                      if (crops.isEmpty)
-                        const Padding(
-                          padding: EdgeInsets.symmetric(vertical: 60),
-                          child: Center(
-                            child: Text('No crops found. Try another search.'),
-                          ),
-                        ),
-                      const SizedBox(height: 16),
-                      _infoNote(),
-                    ]),
-                  ),
+                                crossAxisSpacing: 14,
+                                mainAxisSpacing: 14,
+                                mainAxisExtent: 206,
+                              ),
+                              itemBuilder: (context, index) =>
+                                  _cropCard(recommendations[index]),
+                            ),
+                          ],
+                          if (more.isNotEmpty) ...[
+                            const SizedBox(height: 26),
+                            _sectionTitle('More crops'),
+                            const SizedBox(height: 12),
+                            _moreCrops(more),
+                          ],
+                          if (crops.isEmpty)
+                            const Padding(
+                              padding: EdgeInsets.symmetric(vertical: 60),
+                              child: Center(
+                                child:
+                                    Text('No crops found. Try another search.'),
+                              ),
+                            ),
+                          const SizedBox(height: 16),
+                          _infoNote(),
+                        ]),
+                      ),
+                    ),
+                  ],
                 ),
-              ],
+              ),
             ),
           ),
-        ),
-      ),
+        );
+      },
     );
   }
 
-  Widget _header() => Row(
+  Widget _header(int count) => Row(
         children: [
           Material(
             color: Colors.white,
@@ -281,7 +365,7 @@ class _CropLibraryPageState extends State<CropLibraryPage> {
                   ),
                 ),
                 Text(
-                  '${_crops.length} crops to explore',
+                  '$count crops to explore',
                   style:
                       const TextStyle(fontSize: 15, color: Color(0xFF70AC7D)),
                 ),
@@ -376,6 +460,8 @@ class _CropLibraryPageState extends State<CropLibraryPage> {
         return '🌿 Herbs';
       case 'Spices':
         return '🌶️ Spices';
+      case 'Other':
+        return 'Other';
       default:
         return 'All';
     }
@@ -585,8 +671,10 @@ class _CropLibraryPageState extends State<CropLibraryPage> {
                             ],
                           ),
                         ),
-                        const Icon(Icons.chevron_right,
-                            color: Color(0xFFCAD0D8)),
+                        const Icon(
+                          Icons.chevron_right,
+                          color: Color(0xFFCAD0D8),
+                        ),
                       ],
                     ),
                   ),
@@ -636,7 +724,7 @@ class _CropLibraryPageState extends State<CropLibraryPage> {
         ),
         decoration: const BoxDecoration(
           color: Colors.white,
-          borderRadius: BorderRadius.vertical(top: Radius.circular(30)),
+          borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
         ),
         child: SafeArea(
           child: Column(

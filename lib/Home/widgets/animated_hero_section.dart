@@ -6,7 +6,6 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:smart_gebere/core/services/connectivity_service.dart';
 import 'package:smart_gebere/features/weather_advisor/weather_advisor_page.dart';
 import 'package:smart_gebere/settings/settings_page.dart';
-import 'package:smart_gebere/l10n/app_localizations.dart';
 
 /// A stunning animated hero section for the Smart Gebere dashboard
 class AnimatedHeroSection extends StatefulWidget {
@@ -34,6 +33,8 @@ class AnimatedHeroSection extends StatefulWidget {
 
 class _AnimatedHeroSectionState extends State<AnimatedHeroSection>
     with TickerProviderStateMixin {
+  final FocusNode _profileFocusNode = FocusNode();
+
   // Animation controllers
   late AnimationController _floatingController;
   late AnimationController _pulseController;
@@ -75,6 +76,7 @@ class _AnimatedHeroSectionState extends State<AnimatedHeroSection>
     _pulseController.dispose();
     _sunController.dispose();
     _particleController.dispose();
+    _profileFocusNode.dispose();
     super.dispose();
   }
 
@@ -192,8 +194,10 @@ class _AnimatedHeroSectionState extends State<AnimatedHeroSection>
             children: [
               const Icon(Icons.cloud_off, color: Colors.orange, size: 16),
               const SizedBox(width: 4),
-              Text(AppLocalizations.of(context).offline,
-                  style: const TextStyle(color: Colors.orange, fontSize: 12)),
+              Text(
+                AppLocalizations.of(context).text('offline'),
+                style: const TextStyle(color: Colors.orange, fontSize: 12),
+              ),
             ],
           ),
         ),
@@ -365,6 +369,8 @@ class _AnimatedHeroSectionState extends State<AnimatedHeroSection>
   }
 
   Widget _buildUserContent() {
+    final profileLabel = AppLocalizations.of(context).text('openProfile');
+
     return SafeArea(
       child: Padding(
         padding: const EdgeInsets.all(20),
@@ -375,49 +381,67 @@ class _AnimatedHeroSectionState extends State<AnimatedHeroSection>
             Row(
               children: [
                 // Pulsing avatar
-                Semantics(
-                  button: true,
-                  label: 'Open profile',
-                  child: InkWell(
-                    customBorder: const CircleBorder(),
+                Tooltip(
+                  message: profileLabel,
+                  child: Semantics(
+                    key: const Key('home-profile-avatar'),
+                    container: true,
+                    button: true,
+                    label: profileLabel,
+                    excludeSemantics: true,
                     onTap: widget.onProfileTap,
-                    child: AnimatedBuilder(
-                      animation: _pulseController,
-                      builder: (context, child) {
-                        final scale = 1.0 + (_pulseController.value * 0.05);
+                    child: Material(
+                      type: MaterialType.transparency,
+                      shape: const CircleBorder(),
+                      clipBehavior: Clip.antiAlias,
+                      child: InkWell(
+                        customBorder: const CircleBorder(),
+                        focusNode: _profileFocusNode,
+                        focusColor: Colors.white.withAlpha(70),
+                        mouseCursor: SystemMouseCursors.click,
+                        onTap: widget.onProfileTap,
+                        child: AnimatedBuilder(
+                          animation: _pulseController,
+                          builder: (context, child) {
+                            final scale = 1.0 + (_pulseController.value * 0.05);
 
-                        return Transform.scale(
-                          scale: scale,
-                          child: Container(
-                            padding: const EdgeInsets.all(3),
-                            decoration: BoxDecoration(
-                              shape: BoxShape.circle,
-                              border: Border.all(color: Colors.white, width: 2),
-                              boxShadow: [
-                                BoxShadow(
-                                  color: Colors.white.withAlpha(40),
-                                  blurRadius: 12 * scale,
-                                  spreadRadius: 2,
+                            return Transform.scale(
+                              scale: scale,
+                              child: Container(
+                                padding: const EdgeInsets.all(3),
+                                decoration: BoxDecoration(
+                                  shape: BoxShape.circle,
+                                  border: Border.all(
+                                    color: Colors.white,
+                                    width: 2,
+                                  ),
+                                  boxShadow: [
+                                    BoxShadow(
+                                      color: Colors.white.withAlpha(40),
+                                      blurRadius: 12 * scale,
+                                      spreadRadius: 2,
+                                    ),
+                                  ],
                                 ),
-                              ],
-                            ),
-                            child: CircleAvatar(
-                              radius: 28,
-                              backgroundColor: Colors.white.withAlpha(50),
-                              child: Text(
-                                (widget.displayName?.isNotEmpty ?? false)
-                                    ? widget.displayName![0].toUpperCase()
-                                    : '🌾',
-                                style: GoogleFonts.poppins(
-                                  fontSize: 24,
-                                  fontWeight: FontWeight.bold,
-                                  color: Colors.white,
+                                child: CircleAvatar(
+                                  radius: 28,
+                                  backgroundColor: Colors.white.withAlpha(50),
+                                  child: Text(
+                                    (widget.displayName?.isNotEmpty ?? false)
+                                        ? widget.displayName![0].toUpperCase()
+                                        : '🌾',
+                                    style: GoogleFonts.poppins(
+                                      fontSize: 24,
+                                      fontWeight: FontWeight.bold,
+                                      color: Colors.white,
+                                    ),
+                                  ),
                                 ),
                               ),
-                            ),
-                          ),
-                        );
-                      },
+                            );
+                          },
+                        ),
+                      ),
                     ),
                   ),
                 ),

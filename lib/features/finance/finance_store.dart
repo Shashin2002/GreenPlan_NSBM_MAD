@@ -7,7 +7,12 @@ typedef FinanceRow = Map<String, dynamic>;
 
 /// Device-local, account-scoped ledger. No cloud synchronization is implied.
 class FinanceStore extends ChangeNotifier {
-  FinanceStore(this.owner);
+  FinanceStore(this.owner) {
+    _instances.putIfAbsent(owner, () => <FinanceStore>{}).add(this);
+  }
+
+  static final Map<String, Set<FinanceStore>> _instances = {};
+
   final String owner;
   List<FinanceRow> buyers = [], sales = [], harvests = [], expenses = [];
   FinanceRow plan = {
@@ -59,18 +64,139 @@ class FinanceStore extends ChangeNotifier {
     final ok = await (await SharedPreferences.getInstance())
         .setString(key, jsonEncode(data));
     if (!ok) throw StateError('Could not save the ledger on this device.');
+    _apply(data);
+    for (final store in _instances[owner]?.toList() ?? const <FinanceStore>[]) {
+      if (store == this) continue;
+      store._apply(data);
+      store.notifyListeners();
+    }
+    notifyListeners();
+  }
+
+  void _apply(Map<String, dynamic> data) {
     buyers = _rows(data['buyers']);
     sales = _rows(data['sales']);
     harvests = _rows(data['harvests']);
     expenses = _rows(data['expenses']);
     plan = Map<String, dynamic>.from(data['plan']! as Map);
     demo = data['demo'] == true;
-    notifyListeners();
+  }
+
+  @override
+  void dispose() {
+    final instances = _instances[owner];
+    instances?.remove(this);
+    if (instances?.isEmpty ?? false) _instances.remove(owner);
+    super.dispose();
   }
 
   Future<void> saveBuyer(FinanceRow buyer) => commit(
         newBuyers: [...buyers.where((b) => b['id'] != buyer['id']), buyer],
       );
+
+  static Future<void> syncHarvest({
+    required String owner,
+    required String id,
+    required String crop,
+    required double weight,
+    required DateTime date,
+    String? cropId,
+    String? cropEmoji,
+  }) async {
+    final store = FinanceStore(owner);
+    try {
+      await store.load();
+      await store.commit(
+        newHarvests: [
+          ...store.harvests.where((row) => row['id'] != id),
+          {
+            'id': id,
+            'crop': crop,
+            'cropName': crop,
+            if (cropId != null) 'cropId': cropId,
+            if (cropEmoji != null) 'cropEmoji': cropEmoji,
+            'weight': weight,
+            'date': date.toIso8601String(),
+          },
+        ],
+      );
+    } finally {
+      store.dispose();
+    }
+  }
+
+  static Future<void> syncBuyer({
+    required String owner,
+    required String id,
+    required String name,
+    required String phone,
+    required String location,
+    required String notes,
+    String contact = '',
+    List<String> crops = const [],
+    String terms = '',
+  }) async {
+    final store = FinanceStore(owner);
+    try {
+      await store.load();
+      await store.saveBuyer({
+        'id': id,
+        'name': name,
+        'phone': phone,
+        'contact': contact,
+        'location': location,
+        'crops': crops,
+        'terms': terms,
+        'notes': notes,
+      });
+    } finally {
+      store.dispose();
+    }
+  }
+
+  static Future<void> syncSale({
+    required String owner,
+    required String id,
+    required String harvestId,
+    required String crop,
+    required String buyerId,
+    required double weight,
+    required double rate,
+    required DateTime date,
+    required String status,
+    required String method,
+    String? cropId,
+    String? cropEmoji,
+  }) async {
+    final store = FinanceStore(owner);
+    try {
+      await store.load();
+      await store.commit(
+        newSales: [
+          ...store.sales.where((row) => row['id'] != id),
+          {
+            'id': id,
+            'harvestId': harvestId,
+            'crop': crop,
+            'cropName': crop,
+            if (cropId != null) 'cropId': cropId,
+            if (cropEmoji != null) 'cropEmoji': cropEmoji,
+            'buyerId': buyerId,
+            'weight': weight,
+            'rate': rate,
+            'date': date.toIso8601String(),
+            'status': status,
+            'method': method,
+            'notes': '',
+            'draft': false,
+          },
+        ],
+      );
+    } finally {
+      store.dispose();
+    }
+  }
+
   Future<void> saveSale(FinanceRow sale) async {
     final weight = number(sale['weight']), rate = number(sale['rate']);
     if (!weight.isFinite || weight <= 0 || !rate.isFinite || rate <= 0) {

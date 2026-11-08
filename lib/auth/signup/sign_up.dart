@@ -7,8 +7,9 @@ import 'package:smart_gebere/auth/login/login.dart';
 import 'package:smart_gebere/auth/signup/registration_service.dart';
 import 'package:smart_gebere/auth/verification/signup_verification_page.dart';
 import 'package:smart_gebere/features/chamoth/presentation/widgets/green_plan_auth_scaffold.dart';
-import 'package:smart_gebere/features/chamoth/presentation/widgets/green_plan_logo.dart';
+import 'package:smart_gebere/features/chamoth/presentation/widgets/green_plan_auth_ui.dart';
 import 'package:smart_gebere/features/phone/country_phone.dart';
+import 'package:smart_gebere/l10n/app_localizations.dart';
 
 class SignupPage extends StatefulWidget {
   const SignupPage({super.key, this.registrationService});
@@ -20,7 +21,6 @@ class SignupPage extends StatefulWidget {
 }
 
 class _SignupPageState extends State<SignupPage> {
-  bool get _isTamil => Localizations.localeOf(context).languageCode == 'ta';
   late final RegistrationService _registrationService =
       widget.registrationService ?? FirebaseRegistrationService();
   final _formKey = GlobalKey<FormState>();
@@ -75,16 +75,20 @@ class _SignupPageState extends State<SignupPage> {
     setState(() {
       _passwordStrength = strength;
       if (strength <= 0.25) {
-        _passwordStrengthText = (_isTamil ? 'பலவீனமானது' : 'Weak');
+        _passwordStrengthText =
+            AppLocalizations.of(context).text('passwordStrengthWeak');
         _passwordStrengthColor = Colors.red;
       } else if (strength <= 0.5) {
-        _passwordStrengthText = (_isTamil ? 'சராசரி' : 'Fair');
+        _passwordStrengthText =
+            AppLocalizations.of(context).text('passwordStrengthFair');
         _passwordStrengthColor = Colors.orange;
       } else if (strength <= 0.75) {
-        _passwordStrengthText = (_isTamil ? 'நன்று' : 'Good');
+        _passwordStrengthText =
+            AppLocalizations.of(context).text('passwordStrengthGood');
         _passwordStrengthColor = Colors.yellow[700] ?? Colors.yellow;
       } else {
-        _passwordStrengthText = (_isTamil ? 'வலுவானது' : 'Strong');
+        _passwordStrengthText =
+            AppLocalizations.of(context).text('passwordStrengthStrong');
         _passwordStrengthColor = Colors.green;
       }
     });
@@ -92,6 +96,7 @@ class _SignupPageState extends State<SignupPage> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     return GreenPlanAuthScaffold(
       child: Center(
         child: ConstrainedBox(
@@ -107,7 +112,7 @@ class _SignupPageState extends State<SignupPage> {
                     color: Colors.white,
                     shape: const CircleBorder(),
                     child: IconButton(
-                      tooltip: (_isTamil ? 'பின்னால்' : 'Back'),
+                      tooltip: l10n.text('back'),
                       onPressed: () async {
                         await Navigator.maybePop(context);
                       },
@@ -119,12 +124,10 @@ class _SignupPageState extends State<SignupPage> {
                   ),
                 ),
                 const SizedBox(height: 12),
-                const Center(child: GreenPlanLogo(size: 56)),
+                const Center(child: GreenPlanBrandRow()),
                 const SizedBox(height: 20),
                 Text(
-                  (_isTamil
-                      ? 'உங்கள் கணக்கை உருவாக்குங்கள் 🌱'
-                      : 'Create your account 🌱'),
+                  l10n.text('createYourAccount'),
                   textAlign: TextAlign.center,
                   style: GoogleFonts.poppins(
                     color: const Color(0xFF17452D),
@@ -135,9 +138,7 @@ class _SignupPageState extends State<SignupPage> {
                 ),
                 const SizedBox(height: 8),
                 Text(
-                  (_isTamil
-                      ? 'GreenPlan-இல் இணைந்து உங்கள் பயிர் பருவத்தை எளிதாகத் திட்டமிடுங்கள்.'
-                      : 'Join GreenPlan and make planning your growing season easier.'),
+                  AppLocalizations.of(context).text('joinGreenPlan'),
                   textAlign: TextAlign.center,
                   style: GoogleFonts.poppins(
                     color: const Color(0xFF66776B),
@@ -148,17 +149,13 @@ class _SignupPageState extends State<SignupPage> {
                 const SizedBox(height: 28),
                 _buildTextField(
                   controller: _fullNameController,
-                  label: (_isTamil ? 'முழுப் பெயர்' : 'Full Name'),
-                  hint: (_isTamil
-                      ? 'உங்கள் முழுப் பெயரை உள்ளிடவும்'
-                      : 'Enter your full name'),
+                  label: l10n.text('fullName'),
+                  hint: l10n.text('fullNameHint'),
                   icon: Icons.person_outline,
                   textCapitalization: TextCapitalization.words,
                   validator: (value) {
                     if (value?.trim().isEmpty ?? true) {
-                      return (_isTamil
-                          ? 'முழுப் பெயர் தேவை'
-                          : 'Full name is required');
+                      return l10n.text('fullNameRequired');
                     }
                     return null;
                   },
@@ -166,14 +163,13 @@ class _SignupPageState extends State<SignupPage> {
                 const SizedBox(height: 18),
                 FormField<Country>(
                   key: _countryFieldKey,
-                  validator: (value) => value == null
-                      ? 'Select the country for your phone number'
-                      : null,
+                  validator: (value) =>
+                      value == null ? l10n.text('selectCountryForPhone') : null,
                   builder: (field) => Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        'Country',
+                        l10n.text('country'),
                         style: GoogleFonts.poppins(
                           color: const Color(0xFF35473B),
                           fontSize: 13,
@@ -184,8 +180,11 @@ class _SignupPageState extends State<SignupPage> {
                       Semantics(
                         button: true,
                         label: _country == null
-                            ? 'Select country'
-                            : 'Country ${_country!.name}, plus ${_country!.phoneCode}',
+                            ? l10n.text('selectCountry')
+                            : l10n
+                                .text('countrySemantics')
+                                .replaceFirst('{country}', _country!.name)
+                                .replaceFirst('{code}', _country!.phoneCode),
                         child: InkWell(
                           key: const Key('country-selector'),
                           borderRadius: BorderRadius.circular(14),
@@ -202,7 +201,7 @@ class _SignupPageState extends State<SignupPage> {
                             ),
                             child: Text(
                               _country == null
-                                  ? 'Select country'
+                                  ? l10n.text('selectCountry')
                                   : '${_country!.flagEmoji} ${_country!.name} (+${_country!.phoneCode})',
                               style: GoogleFonts.poppins(fontSize: 14),
                             ),
@@ -215,46 +214,47 @@ class _SignupPageState extends State<SignupPage> {
                 const SizedBox(height: 18),
                 _buildTextField(
                   controller: _phoneController,
-                  label: 'Phone Number',
-                  hint: _country == null
-                      ? 'Select a country first'
-                      : _country!.example,
+                  label: AppLocalizations.of(context).phoneNumber,
+                  hint: '+94 7X XXX XXXX',
                   icon: Icons.phone_outlined,
                   keyboardType: TextInputType.phone,
                   prefixText:
                       _country == null ? null : '+${_country!.phoneCode} ',
                   validator: (value) {
-                    final country = _country;
-                    if (country == null) return 'Select a country first';
+                    if (_country == null) {
+                      return l10n.text('selectCountryFirst');
+                    }
+                    if (value?.trim().isEmpty ?? true) {
+                      return l10n.text('phoneNumberRequired');
+                    }
                     try {
                       CountryPhone.normalize(
-                        country: country,
-                        input: value ?? '',
+                        country: _country!,
+                        input: value!,
                       );
-                      return null;
-                    } on CountryPhoneValidationException catch (error) {
-                      return error.message;
+                    } on CountryPhoneValidationException {
+                      // The shared parser keeps the selected country's dial
+                      // code and the number validation in sync.
+                      return l10n.text('validPhoneRequired');
                     }
+                    return null;
                   },
                 ),
                 const SizedBox(height: 18),
                 _buildTextField(
                   controller: _emailController,
-                  label: (_isTamil ? 'மின்னஞ்சல் முகவரி' : 'Email Address'),
+                  label: l10n.text('emailAddress'),
                   hint: 'farmer@example.com',
                   icon: Icons.email_outlined,
                   keyboardType: TextInputType.emailAddress,
                   validator: (value) {
                     final email = value?.trim() ?? '';
-                    if (email.isEmpty)
-                      return (_isTamil
-                          ? 'மின்னஞ்சல் தேவை'
-                          : 'Email is required');
+                    if (email.isEmpty) {
+                      return l10n.text('emailRequired');
+                    }
                     if (!RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$')
                         .hasMatch(email)) {
-                      return (_isTamil
-                          ? 'சரியான மின்னஞ்சலை உள்ளிடவும்'
-                          : 'Enter a valid email');
+                      return l10n.text('enterValidEmail');
                     }
                     return null;
                   },
@@ -262,10 +262,8 @@ class _SignupPageState extends State<SignupPage> {
                 const SizedBox(height: 18),
                 _buildTextField(
                   controller: _passwordController,
-                  label: (_isTamil ? 'கடவுச்சொல்' : 'Password'),
-                  hint: (_isTamil
-                      ? 'கடவுச்சொல்லை உருவாக்கவும்'
-                      : 'Create a password'),
+                  label: l10n.text('password'),
+                  hint: l10n.text('passwordHint'),
                   icon: Icons.lock_outline,
                   obscureText: !_isPasswordVisible,
                   keyboardType: TextInputType.visiblePassword,
@@ -273,14 +271,11 @@ class _SignupPageState extends State<SignupPage> {
                     () => _isPasswordVisible = !_isPasswordVisible,
                   ),
                   validator: (value) {
-                    if (value?.isEmpty ?? true)
-                      return (_isTamil
-                          ? 'கடவுச்சொல் தேவை'
-                          : 'Password is required');
+                    if (value?.isEmpty ?? true) {
+                      return l10n.text('passwordRequired');
+                    }
                     if (value!.length < 8) {
-                      return (_isTamil
-                          ? 'கடவுச்சொல்லில் குறைந்தது 8 எழுத்துகள் இருக்க வேண்டும்'
-                          : 'Password must be at least 8 characters');
+                      return l10n.text('passwordMinimumLength');
                     }
                     return null;
                   },
@@ -318,19 +313,19 @@ class _SignupPageState extends State<SignupPage> {
                     runSpacing: 4,
                     children: [
                       _buildPasswordRequirement(
-                        (_isTamil ? '8+ எழுத்துகள்' : '8+ characters'),
+                        l10n.text('passwordRequirementLength'),
                         _passwordController.text.length >= 8,
                       ),
                       _buildPasswordRequirement(
-                        (_isTamil ? 'பெரிய எழுத்து' : 'Uppercase'),
+                        l10n.text('passwordRequirementUppercase'),
                         _passwordController.text.contains(RegExp('[A-Z]')),
                       ),
                       _buildPasswordRequirement(
-                        (_isTamil ? 'எண்' : 'Number'),
+                        l10n.text('passwordRequirementNumber'),
                         _passwordController.text.contains(RegExp('[0-9]')),
                       ),
                       _buildPasswordRequirement(
-                        (_isTamil ? 'சிறப்பு குறி' : 'Special'),
+                        l10n.text('passwordRequirementSpecial'),
                         _passwordController.text
                             .contains(RegExp(r'[!@#$%^&*(),.?":{}|<>]')),
                       ),
@@ -340,12 +335,8 @@ class _SignupPageState extends State<SignupPage> {
                 const SizedBox(height: 18),
                 _buildTextField(
                   controller: _confirmPasswordController,
-                  label: (_isTamil
-                      ? 'கடவுச்சொல்லை உறுதிப்படுத்தவும்'
-                      : 'Confirm Password'),
-                  hint: (_isTamil
-                      ? 'கடவுச்சொல்லை மீண்டும் உள்ளிடவும்'
-                      : 'Re-enter your password'),
+                  label: l10n.text('confirmPasswordLabel'),
+                  hint: l10n.text('confirmPasswordHint'),
                   icon: Icons.lock_outline,
                   obscureText: !_isConfirmPasswordVisible,
                   keyboardType: TextInputType.visiblePassword,
@@ -355,14 +346,10 @@ class _SignupPageState extends State<SignupPage> {
                   ),
                   validator: (value) {
                     if (value?.isEmpty ?? true) {
-                      return (_isTamil
-                          ? 'உங்கள் கடவுச்சொல்லை உறுதிப்படுத்தவும்'
-                          : 'Please confirm your password');
+                      return l10n.text('confirmPasswordRequired');
                     }
                     if (value != _passwordController.text) {
-                      return (_isTamil
-                          ? 'கடவுச்சொற்கள் பொருந்தவில்லை'
-                          : 'Passwords do not match');
+                      return l10n.text('passwordsDoNotMatch');
                     }
                     return null;
                   },
@@ -386,27 +373,23 @@ class _SignupPageState extends State<SignupPage> {
                         fontSize: 13,
                       ),
                       children: [
-                        TextSpan(text: 'I agree to the '),
+                        TextSpan(text: l10n.text('agreeToTermsPrefix')),
                         TextSpan(
-                          text: (_isTamil
-                              ? 'சேவை விதிமுறைகள்'
-                              : 'Terms of Service'),
+                          text: l10n.termsOfService,
                           style: TextStyle(
-                            color: Color(0xFF1F5D3B),
+                            color: const Color(0xFF1F5D3B),
                             fontWeight: FontWeight.w600,
                           ),
                         ),
-                        TextSpan(text: ' and '),
+                        TextSpan(text: l10n.text('and')),
                         TextSpan(
-                          text: (_isTamil
-                              ? 'தனியுரிமைக் கொள்கை'
-                              : 'Privacy Policy'),
+                          text: l10n.privacyPolicy,
                           style: TextStyle(
-                            color: Color(0xFF1F5D3B),
+                            color: const Color(0xFF1F5D3B),
                             fontWeight: FontWeight.w600,
                           ),
                         ),
-                        TextSpan(text: '.'),
+                        TextSpan(text: l10n.text('period')),
                       ],
                     ),
                   ),
@@ -415,9 +398,7 @@ class _SignupPageState extends State<SignupPage> {
                   Padding(
                     padding: const EdgeInsets.only(left: 12, bottom: 8),
                     child: Text(
-                      (_isTamil
-                          ? 'சேவை விதிமுறைகள் மற்றும் தனியுரிமைக் கொள்கையை ஏற்கவும்.'
-                          : 'Please agree to the Terms of Service and Privacy Policy.'),
+                      l10n.text('pleaseAgreeToTerms'),
                       style: GoogleFonts.poppins(
                         color: Colors.red.shade700,
                         fontSize: 12,
@@ -435,9 +416,7 @@ class _SignupPageState extends State<SignupPage> {
                   activeColor: const Color(0xFF1F5D3B),
                   controlAffinity: ListTileControlAffinity.leading,
                   title: Text(
-                    (_isTamil
-                        ? 'விவசாயப் புதுப்பிப்புகளை எனக்கு அனுப்பவும்'
-                        : 'Send me optional farming updates'),
+                    l10n.text('optionalFarmingUpdates'),
                     style: GoogleFonts.poppins(
                       color: const Color(0xFF53645A),
                       fontSize: 13,
@@ -450,35 +429,49 @@ class _SignupPageState extends State<SignupPage> {
                 ],
                 const SizedBox(height: 16),
                 SizedBox(
-                  height: 54,
-                  child: ElevatedButton(
-                    onPressed: _isLoading ? null : _handleSignup,
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: const Color(0xFF1F5D3B),
-                      foregroundColor: Colors.white,
-                      disabledBackgroundColor: const Color(0xFF9AB8A6),
-                      elevation: 0,
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(16),
+                  height: 56,
+                  child: DecoratedBox(
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(32),
+                      gradient: const LinearGradient(
+                        begin: Alignment.topCenter,
+                        end: Alignment.bottomCenter,
+                        colors: [Color(0xFF13D900), Color(0xFF006D17)],
                       ),
                     ),
-                    child: _isLoading
-                        ? const SizedBox(
-                            height: 22,
-                            width: 22,
-                            child: CircularProgressIndicator(
-                              strokeWidth: 2.5,
-                              valueColor:
-                                  AlwaysStoppedAnimation<Color>(Colors.white),
+                    child: ElevatedButton(
+                      onPressed: _isLoading ? null : _handleSignup,
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: Colors.transparent,
+                        disabledBackgroundColor: Colors.transparent,
+                        foregroundColor: Colors.white,
+                        disabledForegroundColor: Colors.white70,
+                        shadowColor: Colors.transparent,
+                        elevation: 0,
+                        shape: const StadiumBorder(),
+                      ),
+                      child: _isLoading
+                          ? Semantics(
+                              label: l10n.text('creatingAccount'),
+                              child: const SizedBox(
+                                height: 22,
+                                width: 22,
+                                child: CircularProgressIndicator(
+                                  strokeWidth: 2.5,
+                                  valueColor: AlwaysStoppedAnimation<Color>(
+                                    Colors.white,
+                                  ),
+                                ),
+                              ),
+                            )
+                          : Text(
+                              l10n.signUp,
+                              style: GoogleFonts.poppins(
+                                fontSize: 16,
+                                fontWeight: FontWeight.w700,
+                              ),
                             ),
-                          )
-                        : Text(
-                            (_isTamil ? 'தொடரவும்' : 'Continue'),
-                            style: GoogleFonts.poppins(
-                              fontSize: 16,
-                              fontWeight: FontWeight.w600,
-                            ),
-                          ),
+                    ),
                   ),
                 ),
                 const SizedBox(height: 20),
@@ -486,9 +479,7 @@ class _SignupPageState extends State<SignupPage> {
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
                     Text(
-                      (_isTamil
-                          ? 'ஏற்கனவே கணக்கு உள்ளதா? '
-                          : 'Already have an account? '),
+                      '${l10n.alreadyHaveAccount} ',
                       style: GoogleFonts.poppins(
                         color: const Color(0xFF66776B),
                         fontSize: 13,
@@ -510,7 +501,7 @@ class _SignupPageState extends State<SignupPage> {
                         foregroundColor: const Color(0xFF1F5D3B),
                       ),
                       child: Text(
-                        (_isTamil ? 'உள்நுழைக' : 'Log In'),
+                        l10n.text('logIn'),
                         style: GoogleFonts.poppins(
                           fontWeight: FontWeight.w600,
                           fontSize: 13,
@@ -542,84 +533,75 @@ class _SignupPageState extends State<SignupPage> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(
-          label,
-          style: GoogleFonts.poppins(
-            color: const Color(0xFF35473B),
-            fontSize: 13,
-            fontWeight: FontWeight.w600,
-          ),
-        ),
-        const SizedBox(height: 7),
-        TextFormField(
-          controller: controller,
-          obscureText: obscureText,
-          keyboardType: keyboardType,
-          textCapitalization: textCapitalization,
-          autocorrect: false,
-          enableSuggestions: !obscureText,
-          style: GoogleFonts.poppins(
-            color: const Color(0xFF26382D),
-            fontSize: 14,
-          ),
-          decoration: InputDecoration(
-            hintText: hint,
-            hintStyle: GoogleFonts.poppins(
-              color: const Color(0xFF9AA79E),
-              fontSize: 13,
+        Semantics(
+          label: label,
+          hint: hint,
+          child: TextFormField(
+            controller: controller,
+            obscureText: obscureText,
+            keyboardType: keyboardType,
+            textCapitalization: textCapitalization,
+            autocorrect: false,
+            enableSuggestions: !obscureText,
+            style: GoogleFonts.poppins(
+              color: const Color(0xFF26382D),
+              fontSize: 14,
             ),
-            prefixIcon: Icon(
-              icon,
-              color: const Color(0xFF527762),
-              size: 21,
-            ),
-            prefixText: prefixText,
-            suffixIcon: onToggleVisibility == null
-                ? null
-                : IconButton(
-                    tooltip: obscureText
-                        ? (_isTamil
-                            ? 'கடவுச்சொல்லைக் காட்டவும்'
-                            : 'Show password')
-                        : (_isTamil
-                            ? 'கடவுச்சொல்லை மறைக்கவும்'
-                            : 'Hide password'),
-                    onPressed: onToggleVisibility,
-                    icon: Icon(
-                      obscureText ? Icons.visibility : Icons.visibility_off,
-                      color: const Color(0xFF718278),
-                      size: 20,
-                    ),
-                  ),
-            filled: true,
-            fillColor: Colors.white,
-            border: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(14),
-              borderSide: BorderSide.none,
-            ),
-            enabledBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(14),
-              borderSide: const BorderSide(color: Color(0xFFE2EBE4)),
-            ),
-            focusedBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(14),
-              borderSide: const BorderSide(
-                color: Color(0xFF4E8762),
-                width: 1.5,
+            decoration: InputDecoration(
+              hintText: label,
+              hintStyle: GoogleFonts.poppins(
+                color: const Color(0xFF65756B),
+                fontSize: 14,
               ),
+              prefixIcon: Icon(
+                icon,
+                color: const Color(0xFF171D19),
+                size: 21,
+              ),
+              prefixText: prefixText,
+              suffixIcon: onToggleVisibility == null
+                  ? null
+                  : IconButton(
+                      tooltip: obscureText
+                          ? AppLocalizations.of(context).text('showPassword')
+                          : AppLocalizations.of(context).text('hidePassword'),
+                      onPressed: onToggleVisibility,
+                      icon: Icon(
+                        obscureText ? Icons.visibility : Icons.visibility_off,
+                        color: const Color(0xFF171D19),
+                        size: 20,
+                      ),
+                    ),
+              filled: true,
+              fillColor: Colors.white,
+              border: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(18),
+                borderSide: BorderSide.none,
+              ),
+              enabledBorder: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(18),
+                borderSide: const BorderSide(color: Color(0xFFE2EBE4)),
+              ),
+              focusedBorder: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(18),
+                borderSide: const BorderSide(
+                  color: Color(0xFF4E8762),
+                  width: 1.5,
+                ),
+              ),
+              errorBorder: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(18),
+                borderSide: BorderSide(color: Colors.red.shade300),
+              ),
+              focusedErrorBorder: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(18),
+                borderSide: BorderSide(color: Colors.red.shade500, width: 1.5),
+              ),
+              contentPadding:
+                  const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
             ),
-            errorBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(14),
-              borderSide: BorderSide(color: Colors.red.shade300),
-            ),
-            focusedErrorBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(14),
-              borderSide: BorderSide(color: Colors.red.shade500, width: 1.5),
-            ),
-            contentPadding:
-                const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
+            validator: validator,
           ),
-          validator: validator,
         ),
       ],
     );
@@ -731,9 +713,8 @@ class _SignupPageState extends State<SignupPage> {
     } on Object catch (_) {
       if (mounted) {
         setState(
-          () => _errorMessage = (_isTamil
-              ? 'எதிர்பாராத பிழை ஏற்பட்டது. மீண்டும் முயற்சிக்கவும்.'
-              : 'An unexpected error occurred. Please try again.'),
+          () => _errorMessage =
+              AppLocalizations.of(context).text('unexpectedSignupError'),
         );
       }
     } finally {
@@ -758,8 +739,9 @@ class _SignupPageState extends State<SignupPage> {
               existingPhone.isNotEmpty &&
               !existingPhone.startsWith('+')) {
             _phoneController.clear();
-            _errorMessage =
-                'Phone number cleared after changing country. Enter a number for ${country.name}.';
+            _errorMessage = AppLocalizations.of(context)
+                .text('phoneNumberClearedAfterCountryChange')
+                .replaceFirst('{country}', country.name);
           }
         });
         _countryFieldKey.currentState?.didChange(country);
@@ -770,25 +752,15 @@ class _SignupPageState extends State<SignupPage> {
   String _getErrorMessage(String code) {
     switch (code) {
       case 'email-already-in-use':
-        return (_isTamil
-            ? 'இந்த மின்னஞ்சலுக்கு ஏற்கனவே கணக்கு உள்ளது. உள்நுழையவும்.'
-            : 'An account already exists with this email. Please login instead.');
+        return AppLocalizations.of(context).text('accountAlreadyExists');
       case 'invalid-email':
-        return (_isTamil
-            ? 'சரியான மின்னஞ்சல் முகவரியை உள்ளிடவும்.'
-            : 'Please enter a valid email address.');
+        return AppLocalizations.of(context).text('invalidSignupEmail');
       case 'weak-password':
-        return (_isTamil
-            ? 'கடவுச்சொல் பலவீனமாக உள்ளது. வலுவான கடவுச்சொல்லைப் பயன்படுத்தவும்.'
-            : 'Password is too weak. Please use a stronger password.');
+        return AppLocalizations.of(context).text('weakSignupPassword');
       case 'operation-not-allowed':
-        return (_isTamil
-            ? 'தற்போது கணக்கு உருவாக்கம் முடக்கப்பட்டுள்ளது.'
-            : 'Account creation is currently disabled.');
+        return AppLocalizations.of(context).text('accountCreationDisabled');
       default:
-        return (_isTamil
-            ? 'பதிவு தோல்வியடைந்தது. மீண்டும் முயற்சிக்கவும்.'
-            : 'Signup failed. Please try again.');
+        return AppLocalizations.of(context).text('signupFailed');
     }
   }
 }

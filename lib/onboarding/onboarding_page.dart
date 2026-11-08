@@ -1,198 +1,144 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:smart_gebere/auth/login/login.dart';
 import 'package:smart_gebere/core/services/offline_storage.dart';
+import 'package:smart_gebere/features/chamoth/presentation/widgets/green_plan_auth_ui.dart';
+import 'package:smart_gebere/l10n/app_localizations.dart';
+import 'package:smart_gebere/splash/language_selection_page.dart';
 
+/// Three illustrated, informational pages shown only before onboarding is saved.
 class OnboardingPage extends StatefulWidget {
-  const OnboardingPage({super.key});
+  const OnboardingPage({super.key, this.onCompleted});
+
+  final Future<void> Function()? onCompleted;
 
   @override
   State<OnboardingPage> createState() => _OnboardingPageState();
 }
 
 class _OnboardingPageState extends State<OnboardingPage> {
-  final PageController _pageController = PageController();
-  int _currentPage = 0;
+  final _controller = PageController();
+  var _page = 0;
+  var _completing = false;
 
-  final List<_OnboardingItem> _items = [
+  static const _items = <_OnboardingItem>[
     _OnboardingItem(
-      title: 'Smart Crop Planning',
-      description:
-          'Get AI-powered crop recommendations based on your location, soil type, and weather conditions in Ethiopia.',
-      icon: Icons.grass,
-      color: const Color(0xFF4CAF50),
-      image: 'crops',
+      titleKey: 'onboardingCropPlanning',
+      descriptionKey: 'onboardingCropPlanningDesc',
+      artwork: 'assets/auth/onboarding_greenhouse.png',
+      accent: Color(0xFF00A52B),
     ),
     _OnboardingItem(
-      title: 'Disease Detection',
-      description:
-          'Take a photo of your crops and instantly identify diseases with treatment recommendations.',
-      icon: Icons.document_scanner,
-      color: const Color(0xFFE91E63),
-      image: 'disease',
+      titleKey: 'onboardingDiseaseDetection',
+      descriptionKey: 'onboardingDiseaseDetectionDesc',
+      artwork: 'assets/auth/onboarding_disease_scan.png',
+      accent: Color(0xFF087A8C),
     ),
     _OnboardingItem(
-      title: 'Weather Alerts',
-      description:
-          'Get weather forecasts and farming advice. Protect your crops from extreme weather.',
-      icon: Icons.cloud,
-      color: const Color(0xFF0277BD),
-      image: 'weather',
-    ),
-    _OnboardingItem(
-      title: 'Works Offline',
-      description:
-          'Access your farm data even without internet. Sync automatically when connected.',
-      icon: Icons.offline_bolt,
-      color: const Color(0xFFFF9800),
-      image: 'offline',
+      titleKey: 'planGrowHarvest',
+      descriptionKey: 'onboardingWorksOfflineDesc',
+      artwork: 'assets/auth/onboarding_harvest.png',
+      accent: Color(0xFF198A42),
     ),
   ];
 
-  void _nextPage() {
-    if (_currentPage < _items.length - 1) {
-      _pageController.nextPage(
-        duration: const Duration(milliseconds: 400),
+  Future<void> _next() async {
+    if (_page < _items.length - 1) {
+      await _controller.nextPage(
+        duration: const Duration(milliseconds: 320),
         curve: Curves.easeOutCubic,
       );
-    } else {
-      _completeOnboarding();
+      return;
     }
+    await _complete();
   }
 
-  void _skip() {
-    _completeOnboarding();
-  }
-
-  Future<void> _completeOnboarding() async {
-    await OfflineStorage.setUserPref('onboarding_completed', true);
-    if (mounted) {
-      Navigator.of(context).pushReplacement(
-        MaterialPageRoute(builder: (_) => const LoginPage()),
+  Future<void> _complete() async {
+    if (_completing) return;
+    setState(() => _completing = true);
+    try {
+      await (widget.onCompleted?.call() ??
+          OfflineStorage.setUserPref('onboarding_completed', true));
+      if (!mounted) return;
+      await Navigator.of(context).pushReplacement(
+        MaterialPageRoute<void>(builder: (_) => const LanguageSelectionPage()),
       );
+    } finally {
+      if (mounted) setState(() => _completing = false);
     }
   }
 
   @override
   void dispose() {
-    _pageController.dispose();
+    _controller.dispose();
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
-    final size = MediaQuery.of(context).size;
-
+    final l10n = AppLocalizations.of(context);
     return Scaffold(
       body: DecoratedBox(
-        decoration: BoxDecoration(
-          gradient: LinearGradient(
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
-            colors: [
-              _items[_currentPage].color.withValues(alpha: 0.1),
-              Colors.white,
-              _items[_currentPage].color.withValues(alpha: 0.05),
-            ],
-          ),
-        ),
+        decoration: const BoxDecoration(color: Color(0xFFF0FFF5)),
         child: SafeArea(
           child: Column(
             children: [
-              // Skip button
               Align(
-                alignment: Alignment.topRight,
+                alignment: Alignment.centerRight,
                 child: Padding(
-                  padding: const EdgeInsets.all(16),
+                  padding: const EdgeInsets.only(right: 12),
                   child: TextButton(
-                    onPressed: _skip,
-                    child: Text(
-                      'Skip',
-                      style: GoogleFonts.poppins(
-                        color: Colors.grey[600],
-                        fontWeight: FontWeight.w500,
+                    onPressed: _completing ? null : _complete,
+                    style: TextButton.styleFrom(
+                      foregroundColor: const Color(0xFF006D17),
+                      textStyle: GoogleFonts.poppins(
+                        fontSize: 17,
+                        fontWeight: FontWeight.w700,
                       ),
                     ),
+                    child: Text(l10n.text('skip')),
                   ),
                 ),
               ),
-
-              // Page content
               Expanded(
                 child: PageView.builder(
-                  controller: _pageController,
-                  onPageChanged: (index) =>
-                      setState(() => _currentPage = index),
+                  controller: _controller,
                   itemCount: _items.length,
-                  itemBuilder: (context, index) {
-                    return _buildPage(_items[index], size);
-                  },
+                  onPageChanged: (value) => setState(() => _page = value),
+                  itemBuilder: (context, index) => _OnboardingContent(
+                    item: _items[index],
+                    title: l10n.text(_items[index].titleKey),
+                    description: l10n.text(_items[index].descriptionKey),
+                  ),
                 ),
               ),
-
-              // Dots indicator
-              Padding(
-                padding: const EdgeInsets.symmetric(vertical: 20),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: List.generate(
-                    _items.length,
-                    (index) => AnimatedContainer(
-                      duration: const Duration(milliseconds: 300),
-                      margin: const EdgeInsets.symmetric(horizontal: 4),
-                      width: _currentPage == index ? 28 : 10,
-                      height: 10,
-                      decoration: BoxDecoration(
-                        color: _currentPage == index
-                            ? _items[_currentPage].color
-                            : Colors.grey[300],
-                        borderRadius: BorderRadius.circular(5),
-                      ),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: List.generate(
+                  _items.length,
+                  (index) => AnimatedContainer(
+                    duration: const Duration(milliseconds: 180),
+                    width: index == _page ? 26 : 9,
+                    height: 9,
+                    margin: const EdgeInsets.symmetric(horizontal: 4),
+                    decoration: BoxDecoration(
+                      color: index == _page
+                          ? const Color(0xFF00A52B)
+                          : const Color(0xFFC6DDCC),
+                      borderRadius: BorderRadius.circular(20),
                     ),
                   ),
                 ),
               ),
-
-              // Next/Get Started button
               Padding(
-                padding: const EdgeInsets.all(24),
-                child: SizedBox(
-                  width: double.infinity,
-                  height: 56,
-                  child: ElevatedButton(
-                    onPressed: _nextPage,
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: _items[_currentPage].color,
-                      foregroundColor: Colors.white,
-                      elevation: 8,
-                      shadowColor:
-                          _items[_currentPage].color.withValues(alpha: 0.4),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(16),
-                      ),
-                    ),
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        Text(
-                          _currentPage == _items.length - 1
-                              ? 'Get Started'
-                              : 'Next',
-                          style: GoogleFonts.poppins(
-                            fontSize: 17,
-                            fontWeight: FontWeight.w600,
-                          ),
-                        ),
-                        const SizedBox(width: 8),
-                        Icon(
-                          _currentPage == _items.length - 1
-                              ? Icons.check_circle_outline
-                              : Icons.arrow_forward_rounded,
-                          size: 20,
-                        ),
-                      ],
-                    ),
-                  ),
+                padding: const EdgeInsets.fromLTRB(24, 22, 24, 28),
+                child: AuthGradientButton(
+                  label: _page == _items.length - 1
+                      ? l10n.text('getStarted')
+                      : l10n.text('next'),
+                  icon: _page == _items.length - 1
+                      ? Icons.arrow_forward_rounded
+                      : Icons.navigate_next_rounded,
+                  onPressed: _completing ? null : _next,
                 ),
               ),
             ],
@@ -201,102 +147,178 @@ class _OnboardingPageState extends State<OnboardingPage> {
       ),
     );
   }
+}
 
-  Widget _buildPage(_OnboardingItem item, Size size) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 32),
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          // Icon container with animated background
-          TweenAnimationBuilder<double>(
-            tween: Tween(begin: 0.8, end: 1),
-            duration: const Duration(milliseconds: 600),
-            curve: Curves.elasticOut,
-            builder: (context, value, child) {
-              return Transform.scale(
-                scale: value,
-                child: child,
-              );
-            },
-            child: Container(
-              width: 160,
-              height: 160,
-              decoration: BoxDecoration(
-                color: item.color.withValues(alpha: 0.1),
-                shape: BoxShape.circle,
-              ),
-              child: Center(
-                child: Container(
-                  width: 120,
-                  height: 120,
-                  decoration: BoxDecoration(
-                    color: item.color.withValues(alpha: 0.2),
-                    shape: BoxShape.circle,
-                  ),
-                  child: Center(
-                    child: Container(
-                      width: 80,
-                      height: 80,
-                      decoration: BoxDecoration(
-                        color: item.color,
-                        shape: BoxShape.circle,
-                        boxShadow: [
-                          BoxShadow(
-                            color: item.color.withValues(alpha: 0.4),
-                            blurRadius: 20,
-                            offset: const Offset(0, 10),
-                          ),
-                        ],
-                      ),
-                      child: Icon(item.icon, color: Colors.white, size: 40),
-                    ),
+class _OnboardingContent extends StatelessWidget {
+  const _OnboardingContent({
+    required this.item,
+    required this.title,
+    required this.description,
+  });
+
+  final _OnboardingItem item;
+  final String title;
+  final String description;
+
+  @override
+  Widget build(BuildContext context) => LayoutBuilder(
+        builder: (context, constraints) {
+          final planningPage = item.titleKey == 'onboardingCropPlanning';
+          final copy = Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 28),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  title,
+                  style: GoogleFonts.poppins(
+                    color: const Color(0xFF111A14),
+                    fontSize: 29,
+                    height: 1.16,
+                    fontWeight: FontWeight.w800,
                   ),
                 ),
+                const SizedBox(height: 14),
+                Text(
+                  description,
+                  style: GoogleFonts.poppins(
+                    color: const Color(0xFF43574B),
+                    fontSize: 15,
+                    height: 1.5,
+                  ),
+                ),
+              ],
+            ),
+          );
+          final illustration = _FarmIllustration(
+            artwork: item.artwork,
+            accent: item.accent,
+            page: item.titleKey,
+            height: constraints.maxHeight * .52,
+          );
+          final items = planningPage
+              ? [copy, const SizedBox(height: 24), illustration]
+              : [illustration, const SizedBox(height: 30), copy];
+
+          return SingleChildScrollView(
+            child: ConstrainedBox(
+              constraints: BoxConstraints(minHeight: constraints.maxHeight),
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: items,
               ),
             ),
-          ),
-          const SizedBox(height: 48),
+          );
+        },
+      );
+}
 
-          // Title
-          Text(
-            item.title,
-            style: GoogleFonts.poppins(
-              fontSize: 28,
-              fontWeight: FontWeight.bold,
-              color: Colors.grey[800],
-            ),
-            textAlign: TextAlign.center,
-          ),
-          const SizedBox(height: 16),
+class _FarmIllustration extends StatelessWidget {
+  const _FarmIllustration({
+    required this.artwork,
+    required this.accent,
+    required this.page,
+    required this.height,
+  });
+  final String artwork;
+  final Color accent;
+  final String page;
+  final double height;
 
-          // Description
-          Text(
-            item.description,
-            style: GoogleFonts.poppins(
-              fontSize: 16,
-              color: Colors.grey[600],
-              height: 1.6,
-            ),
-            textAlign: TextAlign.center,
-          ),
+  @override
+  Widget build(BuildContext context) => SizedBox(
+        height: height,
+        width: double.infinity,
+        child: Stack(
+          fit: StackFit.expand,
+          children: [
+            Image.asset(artwork, fit: BoxFit.cover),
+            if (page == 'onboardingDiseaseDetection')
+              const Positioned(
+                right: 12,
+                top: 85,
+                child: _ScanStatusCard(),
+              ),
+            if (page == 'planGrowHarvest')
+              const Positioned(right: 14, top: 16, child: _YieldCard()),
+          ],
+        ),
+      );
+}
+
+class _ScanStatusCard extends StatelessWidget {
+  const _ScanStatusCard();
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
+      decoration: BoxDecoration(
+        color: Colors.white.withValues(alpha: .94),
+        borderRadius: BorderRadius.circular(16),
+        boxShadow: const [BoxShadow(color: Color(0x22000000), blurRadius: 10)],
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(mainAxisSize: MainAxisSize.min, children: [
+            const Icon(Icons.error_rounded, color: Color(0xFFD92D20), size: 17),
+            const SizedBox(width: 5),
+            Text(l10n.text('diseaseDetected'),
+                style:
+                    const TextStyle(fontSize: 11, fontWeight: FontWeight.w700)),
+          ]),
+          SizedBox(height: 6),
+          Row(mainAxisSize: MainAxisSize.min, children: [
+            const Icon(Icons.check_circle_rounded,
+                color: Color(0xFF00A52B), size: 17),
+            const SizedBox(width: 5),
+            Text(l10n.text('suggestedCare'),
+                style:
+                    const TextStyle(fontSize: 11, fontWeight: FontWeight.w700)),
+          ]),
         ],
       ),
     );
   }
 }
 
+class _YieldCard extends StatelessWidget {
+  const _YieldCard();
+
+  @override
+  Widget build(BuildContext context) => Container(
+        padding: const EdgeInsets.fromLTRB(12, 10, 12, 8),
+        decoration: BoxDecoration(
+          color: Colors.white.withValues(alpha: .94),
+          borderRadius: BorderRadius.circular(18),
+        ),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Text(AppLocalizations.of(context).text('higherYield'),
+              style:
+                  const TextStyle(fontSize: 12, fontWeight: FontWeight.w700)),
+          const Text('+24%',
+              style: TextStyle(
+                  color: Color(0xFF008A18),
+                  fontSize: 24,
+                  fontWeight: FontWeight.w800)),
+          const Icon(Icons.trending_up_rounded,
+              color: Color(0xFF00A52B), size: 25),
+        ]),
+      );
+}
+
 class _OnboardingItem {
-  _OnboardingItem({
-    required this.title,
-    required this.description,
-    required this.icon,
-    required this.color,
-    required this.image,
+  const _OnboardingItem({
+    required this.titleKey,
+    required this.descriptionKey,
+    required this.artwork,
+    required this.accent,
   });
-  final String title;
-  final String description;
-  final IconData icon;
-  final Color color;
-  final String image;
+  final String titleKey;
+  final String descriptionKey;
+  final String artwork;
+  final Color accent;
 }

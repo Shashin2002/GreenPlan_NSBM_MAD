@@ -14,6 +14,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:smart_gebere/core/models/detection_history.dart';
 import 'package:smart_gebere/l10n/app_localizations.dart';
 import 'package:smart_gebere/settings/ai_language.dart';
+import 'package:smart_gebere/utils/theme/popup_theme.dart';
 
 class ImageAnalyzer extends StatefulWidget {
   const ImageAnalyzer({
@@ -339,21 +340,21 @@ class ImageAnalyzerState extends State<ImageAnalyzer>
     _debugLog('Detect clicked. isLoading=$_isLoading');
 
     if (_imageBytes == null) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(l10n.selectImageFirst),
-          backgroundColor: Colors.orange,
-        ),
+      GreenPlanPopupTheme.showSnackBar(
+        context,
+        message: l10n.selectImageFirst,
+        tone: GreenPlanFeedbackTone.warning,
+        icon: Icons.warning_amber_rounded,
       );
       return;
     }
 
     if (_model == null) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(l10n.modelNotInitialized),
-          backgroundColor: Colors.red,
-        ),
+      GreenPlanPopupTheme.showSnackBar(
+        context,
+        message: l10n.modelNotInitialized,
+        tone: GreenPlanFeedbackTone.error,
+        icon: Icons.error_outline,
       );
       return;
     }
@@ -518,11 +519,13 @@ class ImageAnalyzerState extends State<ImageAnalyzer>
     if (generatedText.isNotEmpty) {
       Clipboard.setData(ClipboardData(text: generatedText));
       final l10n = AppLocalizations.of(context);
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text('${l10n.shareResults} - Copied to clipboard'),
-          backgroundColor: Colors.green,
-        ),
+      GreenPlanPopupTheme.showSnackBar(
+        context,
+        message: l10n
+            .text('copiedToClipboard')
+            .replaceAll('{label}', l10n.shareResults),
+        tone: GreenPlanFeedbackTone.success,
+        icon: Icons.check_circle_outline,
       );
     }
   }

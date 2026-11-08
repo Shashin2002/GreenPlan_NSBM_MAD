@@ -24,6 +24,24 @@ generated, stored, or accepted.
   an email address has an account. Firebase's hosted action handler owns reset
   code validation and new-password entry.
 
+## Custom password-reset page prerequisite
+
+The app does not currently have an approved custom reset-action domain or an
+in-app handler for Firebase's one-time reset code. Until that is configured,
+reset links must continue to open Firebase's hosted password-reset page; the
+app must not direct users to an invented URL or claim that a custom reset page
+is active.
+
+To enable a custom reset page, an authorized Firebase project administrator
+must configure and verify an HTTPS Firebase Hosting domain in Firebase
+Authentication's authorized domains and set the password-reset email template
+to use the approved action handler. The app can then pass an approved
+`ActionCodeSettings` URL from `FirebaseLoginAuthGateway.sendPasswordResetEmail`.
+The hosted handler must validate the `oobCode` with Firebase
+`verifyPasswordResetCode`, collect and confirm a new password, and submit it
+with `confirmPasswordReset`. No production Firebase Console settings were
+changed for this implementation.
+
 ## Explicit security boundaries
 
 No six-digit email OTP is implemented because Firebase email verification and

@@ -8,7 +8,11 @@ import 'package:smart_gebere/features/greenhouse_designer/presentation/greenhous
 import 'package:smart_gebere/features/greenhouse_designer/presentation/greenhouse_design_page.dart';
 import 'package:smart_gebere/features/greenhouse_designer/presentation/greenhouse_location_page.dart';
 import 'package:smart_gebere/features/greenhouse_designer/presentation/greenhouse_materials_page.dart';
+import 'package:smart_gebere/features/greenhouse_designer/presentation/greenhouse_plan_success_page.dart';
 import 'package:smart_gebere/features/greenhouse_designer/presentation/greenhouse_setup_page.dart';
+import 'package:smart_gebere/features/greenhouse_designer/presentation/designer_entry_pages.dart';
+import 'package:smart_gebere/features/greenhouse_designer/presentation/my_greenhouses_page.dart';
+import 'package:smart_gebere/features/greenhouse_designer/presentation/unified_designer_dashboard.dart';
 import 'package:uuid/uuid.dart';
 
 enum _GreenhouseDesignerView {
@@ -18,6 +22,7 @@ enum _GreenhouseDesignerView {
   design,
   materials,
   dashboard,
+  success,
 }
 
 class GreenhouseDesignerModule extends StatefulWidget {
@@ -26,14 +31,18 @@ class GreenhouseDesignerModule extends StatefulWidget {
     this.repository,
     this.initialPlanId,
     this.openCreateFlow = false,
+    this.openEditFlow = false,
     this.onPlanSaved,
     super.key,
-  }) : assert(initialPlanId == null || !openCreateFlow);
+  })  : assert(initialPlanId == null || !openCreateFlow),
+        assert(!openCreateFlow || !openEditFlow),
+        assert(!openEditFlow || initialPlanId != null);
 
   final String? ownerUid;
   final GreenhousePlanRepository? repository;
   final String? initialPlanId;
   final bool openCreateFlow;
+  final bool openEditFlow;
 
   /// Optional completion hook, called only after an acknowledged cloud save.
   final ValueChanged<GreenhousePlan>? onPlanSaved;
@@ -54,6 +63,8 @@ class _GreenhouseDesignerModuleState extends State<GreenhouseDesignerModule> {
   String? _syncStatus;
   Set<String> _pendingSyncPlanIds = const {};
   bool _editingLocation = false;
+  bool _editingPlan = false;
+  bool _isSaving = false;
   int _loadRequest = 0;
 
   @override
@@ -113,7 +124,23 @@ class _GreenhouseDesignerModuleState extends State<GreenhouseDesignerModule> {
             _loadError = 'This greenhouse is no longer available.';
           } else {
             _selectedPlan = selected;
-            _view = _GreenhouseDesignerView.dashboard;
+            if (widget.openEditFlow) {
+              _editingPlan = true;
+              _setupDraft = GreenhouseSetupDraft(
+                name: selected.name,
+                lengthMeters: selected.lengthMeters,
+                widthMeters: selected.widthMeters,
+                heightMeters: selected.heightMeters,
+                budgetLkr: selected.budgetLkr,
+                orientation: selected.orientation,
+                aisleWidthMeters: selected.aisleWidthMeters,
+                tiers: selected.layout.tiers,
+                cropName: selected.activeCrop?.name ?? selected.templateId,
+              );
+              _view = _GreenhouseDesignerView.setup;
+            } else {
+              _view = _GreenhouseDesignerView.dashboard;
+            }
           }
         } else if (widget.openCreateFlow) {
           _view = _GreenhouseDesignerView.setup;
@@ -191,15 +218,16 @@ class _GreenhouseDesignerModuleState extends State<GreenhouseDesignerModule> {
 
     switch (_view) {
       case _GreenhouseDesignerView.overview:
-        return _buildOverview();
+        return _buildUnifiedOverview();
       case _GreenhouseDesignerView.setup:
         return GreenhouseSetupPage(
+          initialDraft: _setupDraft,
           onBack: () =>
               setState(() => _view = _GreenhouseDesignerView.overview),
           onContinue: (draft) {
             setState(() {
               _setupDraft = draft;
-              _selectedPlan = null;
+              if (!_editingPlan) _selectedPlan = null;
               _editingLocation = false;
               _view = _GreenhouseDesignerView.location;
             });
@@ -234,13 +262,20 @@ class _GreenhouseDesignerModuleState extends State<GreenhouseDesignerModule> {
         if (plan == null) return _buildOverview();
         return GreenhouseMaterialsPage(
           plan: plan,
-          onBack: () =>
-              setState(() => _view = _GreenhouseDesignerView.dashboard),
+          onBack: () => setState(() => _view = _GreenhouseDesignerView.design),
           onSave: (updated) async {
-            await _savePlan(updated);
-            if (mounted) {
-              setState(() => _view = _GreenhouseDesignerView.dashboard);
-            }
+            if (_isSaving) return;
+            setState(() => _isSaving = true);
+            final savedToCloud = await _savePlan(
+              updated.copyWith(lifecycle: GreenhousePlanLifecycle.completed),
+            );
+            if (!mounted) return;
+            setState(() {
+              _isSaving = false;
+              if (savedToCloud) {
+                _view = _GreenhouseDesignerView.success;
+              }
+            });
           },
         );
       case _GreenhouseDesignerView.dashboard:
@@ -267,7 +302,64 @@ class _GreenhouseDesignerModuleState extends State<GreenhouseDesignerModule> {
           onAddActivity: _addActivity,
           onRetrySync: _retrySync,
         );
+      case _GreenhouseDesignerView.success:
+        final plan = _selectedPlan;
+        if (plan == null) return _buildUnifiedOverview();
+        return GreenhousePlanSuccessPage(
+          plan: plan,
+          onDetails: () =>
+              setState(() => _view = _GreenhouseDesignerView.dashboard),
+          onAnother: () => setState(() {
+            _setupDraft = null;
+            _selectedPlan = null;
+            _editingPlan = false;
+            _view = _GreenhouseDesignerView.setup;
+          }),
+        );
     }
+  }
+
+  Widget _buildUnifiedOverview() => UnifiedDesignerDashboard(
+        onNewPlan: () => setState(() {
+          _setupDraft = null;
+          _selectedPlan = null;
+          _editingPlan = false;
+          _view = _GreenhouseDesignerView.setup;
+        }),
+        onMyPlans: () => Navigator.of(context).push<void>(
+          MaterialPageRoute<void>(
+            builder: (_) => MyGreenhousesPage(
+              ownerUid: widget.ownerUid,
+              repository: _repository,
+            ),
+          ),
+        ),
+        onTemplates: _openTemplates,
+        onMeasurement: _openMeasurement,
+      );
+
+  Future<void> _openTemplates() async {
+    final draft = await Navigator.of(context).push<GreenhouseSetupDraft>(
+      MaterialPageRoute<GreenhouseSetupDraft>(
+          builder: (_) => const DesignerTemplatesPage()),
+    );
+    if (draft != null && mounted)
+      setState(() {
+        _setupDraft = draft;
+        _view = _GreenhouseDesignerView.setup;
+      });
+  }
+
+  Future<void> _openMeasurement() async {
+    final draft = await Navigator.of(context).push<GreenhouseSetupDraft>(
+      MaterialPageRoute<GreenhouseSetupDraft>(
+          builder: (_) => const MeasurementPlanPage()),
+    );
+    if (draft != null && mounted)
+      setState(() {
+        _setupDraft = draft;
+        _view = _GreenhouseDesignerView.setup;
+      });
   }
 
   Widget _buildOverview() => Scaffold(
@@ -368,6 +460,32 @@ class _GreenhouseDesignerModuleState extends State<GreenhouseDesignerModule> {
     final setup = _setupDraft;
     final ownerUid = widget.ownerUid;
     if (setup == null || ownerUid == null) return;
+    if (_editingPlan && _selectedPlan != null) {
+      final updated = _selectedPlan!.copyWith(
+        name: setup.name,
+        lengthMeters: setup.lengthMeters,
+        widthMeters: setup.widthMeters,
+        heightMeters: setup.heightMeters,
+        budgetLkr: setup.budgetLkr,
+        orientation: setup.orientation,
+        aisleWidthMeters: setup.aisleWidthMeters,
+        layout: GreenhouseLayout(
+          rows: _selectedPlan!.layout.rows,
+          columns: _selectedPlan!.layout.columns,
+          tiers: setup.tiers,
+          plantSpacingMeters: _selectedPlan!.layout.plantSpacingMeters,
+          rowSpacingMeters: _selectedPlan!.layout.rowSpacingMeters,
+        ),
+        location: draft.location,
+        landPhotoPreviewBase64: draft.photoPreviewBase64,
+        updatedAt: DateTime.now(),
+      );
+      setState(() {
+        _selectedPlan = updated;
+        _view = _GreenhouseDesignerView.design;
+      });
+      return;
+    }
     final now = DateTime.now();
     final id = const Uuid().v4();
     final plan = GreenhousePlan(
@@ -380,10 +498,10 @@ class _GreenhouseDesignerModuleState extends State<GreenhouseDesignerModule> {
       budgetLkr: setup.budgetLkr,
       orientation: setup.orientation,
       irrigationMethod: GreenhouseIrrigationMethod.drip,
-      layout: const GreenhouseLayout(
+      layout: GreenhouseLayout(
         rows: 1,
         columns: 1,
-        tiers: 1,
+        tiers: setup.tiers,
         plantSpacingMeters: 0.5,
         rowSpacingMeters: 0.75,
       ),
@@ -391,6 +509,8 @@ class _GreenhouseDesignerModuleState extends State<GreenhouseDesignerModule> {
       createdAt: now,
       updatedAt: now,
       landPhotoPreviewBase64: draft.photoPreviewBase64,
+      aisleWidthMeters: setup.aisleWidthMeters,
+      templateId: setup.cropName,
     );
     setState(() {
       _selectedPlan = plan;
@@ -399,8 +519,10 @@ class _GreenhouseDesignerModuleState extends State<GreenhouseDesignerModule> {
   }
 
   void _onDesignContinue(GreenhousePlan plan) {
-    _setupDraft = null;
-    _savePlanAndReturn(plan);
+    setState(() {
+      _selectedPlan = plan;
+      _view = _GreenhouseDesignerView.materials;
+    });
   }
 
   Future<void> _savePlanAndReturn(GreenhousePlan plan) async {
@@ -452,6 +574,7 @@ class _GreenhouseDesignerModuleState extends State<GreenhouseDesignerModule> {
         _pendingSyncPlanIds = {..._pendingSyncPlanIds, plan.id};
       });
       _showMessage('Could not save this plan (${error.code}).');
+      return false;
     } on Object catch (error) {
       debugPrint('[GreenhouseDesigner] save failed: ${error.runtimeType}');
       if (!mounted) return false;
@@ -460,6 +583,7 @@ class _GreenhouseDesignerModuleState extends State<GreenhouseDesignerModule> {
         _pendingSyncPlanIds = {..._pendingSyncPlanIds, plan.id};
       });
       _showMessage('Could not save this plan on this device.');
+      return false;
     }
     return false;
   }

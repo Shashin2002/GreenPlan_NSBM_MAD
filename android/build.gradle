@@ -19,10 +19,26 @@ allprojects {
 }
 
 rootProject.buildDir = "../build"
+def kotlinCacheBaseRoot = rootProject.projectDir.toPath().root
 
-subprojects {
+subprojects { subproject ->
     project.buildDir = "${rootProject.buildDir}/${project.name}"
     evaluationDependsOn(":app")
+
+    // Kotlin cannot relativize incremental-cache paths across Windows drives.
+    // Pub plugins may live on C: while this project/build output lives on D:.
+    // Keep incremental compilation for the app and all same-drive modules.
+    if (subproject.projectDir.toPath().root != kotlinCacheBaseRoot) {
+        // Apply after plugin defaults have been configured.
+        gradle.projectsEvaluated {
+            subproject.tasks.configureEach { task ->
+                // Pub plugins may load a different KGP classloader.
+                if (task.name.endsWith("Kotlin") && task.hasProperty("incremental")) {
+                    task.incremental = false
+                }
+            }
+        }
+    }
 
     // rive_common 0.4.15 pins minSdkVersion 19, below the minimum supported
     // by the project's NDK. Raise only that plugin module after its DSL loads.

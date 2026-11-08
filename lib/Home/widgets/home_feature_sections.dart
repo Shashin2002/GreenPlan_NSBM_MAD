@@ -153,7 +153,6 @@ const homeFeatureEntries = <HomeFeatureEntry>[
     label: 'Inventory',
     icon: Icons.inventory_2_outlined,
     color: Color(0xFF5D4037),
-    disabledReason: 'Supplies inventory is not available yet.',
   ),
   HomeFeatureEntry(
     destination: HomeFeatureDestination.plantingLog,

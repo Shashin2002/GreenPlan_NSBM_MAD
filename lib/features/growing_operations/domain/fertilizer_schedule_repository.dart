@@ -1,10 +1,21 @@
 import 'fertilizer_feeding_entry.dart';
 
 class FeedingCrop {
-  const FeedingCrop(this.id, this.name, {this.source = 'crops'});
+  const FeedingCrop(
+    this.id,
+    this.name, {
+    this.source = 'crops',
+    this.plantedAt,
+    this.durationDays,
+  });
   final String id;
   final String name;
   final String source;
+  final DateTime? plantedAt;
+  final int? durationDays;
+
+  bool get hasGrowthCycle =>
+      plantedAt != null && durationDays != null && durationDays! > 0;
 }
 
 class FeedingListing {

@@ -14,6 +14,7 @@ import '../domain/fertilizer_mix_calculation.dart';
 import '../domain/fertilizer_recipe.dart';
 import '../domain/fertilizer_recipe_repository.dart';
 import '../domain/fertilizer_schedule_repository.dart';
+import 'fertilizer_growth_stage_panel.dart';
 import 'fertilizer_mix_calculator_page.dart';
 import 'fertilizer_schedule_widgets.dart';
 
@@ -388,6 +389,9 @@ class _FertilizerSchedulePageState extends State<FertilizerSchedulePage> {
                         final crops = snapshot.data!;
                         final selected =
                             crops.any((c) => c.id == _cropId) ? _cropId : null;
+                        final selectedCrop = selected == null
+                            ? null
+                            : crops.where((c) => c.id == selected).firstOrNull;
                         return StreamBuilder<FeedingListing>(
                           stream: _entries,
                           builder: (context, data) {
@@ -539,6 +543,14 @@ class _FertilizerSchedulePageState extends State<FertilizerSchedulePage> {
                                     ],
                                   ),
                                 ),
+                                if (selectedCrop != null &&
+                                    selectedCrop.hasGrowthCycle) ...[
+                                  const SizedBox(height: 8),
+                                  FertilizerGrowthStagePanel(
+                                    crop: selectedCrop,
+                                    now: now,
+                                  ),
+                                ],
                                 Wrap(
                                   spacing: 8,
                                   runSpacing: 8,

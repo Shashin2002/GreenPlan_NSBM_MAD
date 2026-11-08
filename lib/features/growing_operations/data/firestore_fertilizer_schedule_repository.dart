@@ -65,6 +65,10 @@ class FirestoreFertilizerScheduleRepository
             FeedingCrop(
               item['id'] as String,
               item['name']?.toString() ?? 'Crop',
+              plantedAt: DateTime.tryParse('${item['plantedAt'] ?? ''}'),
+              durationDays: item['durationDays'] is int
+                  ? item['durationDays'] as int
+                  : null,
             ),
           );
         } else {
@@ -81,6 +85,8 @@ class FirestoreFertilizerScheduleRepository
               '${plan.id}:${active['plantedAt']}',
               '${plan.name} — ${crop.name}',
               source: 'greenhousePlans',
+              plantedAt: crop.plantedAt,
+              durationDays: crop.durationDays,
             ),
           );
         }

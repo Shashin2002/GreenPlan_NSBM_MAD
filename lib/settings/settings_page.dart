@@ -8,10 +8,18 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:package_info_plus/package_info_plus.dart';
 import 'package:provider/provider.dart';
 import 'package:smart_gebere/core/services/offline_storage.dart';
 import 'package:smart_gebere/features/personal_profile/edit_personal_profile_page.dart';
 import 'package:smart_gebere/utils/theme/popup_theme.dart';
+
+const supportedMeasurementUnits = <String>['hectares', 'acres'];
+
+String normalizeMeasurementUnit(String? unit) =>
+    unit == 'acres' ? 'acres' : 'hectares';
+
+String formatGreenPlanVersion(String version) => 'GreenPlan v$version';
 
 class SettingsPage extends StatefulWidget {
   const SettingsPage({this.authGateway, super.key});
@@ -37,6 +45,7 @@ class _SettingsPageState extends State<SettingsPage>
   bool _analyticsEnabled = true;
   String _measurementUnit = 'hectares';
   String _temperatureUnit = 'celsius';
+  String _appVersionSubtitle = 'GreenPlan';
   double _cacheSize = 0;
 
   @override
@@ -70,6 +79,21 @@ class _SettingsPageState extends State<SettingsPage>
     final analytics = OfflineStorage.getUserPref<bool>('analytics_enabled');
     final measureUnit = OfflineStorage.getUserPref<String>('measurement_unit');
     final tempUnit = OfflineStorage.getUserPref<String>('temperature_unit');
+    final normalizedMeasureUnit = normalizeMeasurementUnit(measureUnit);
+
+    if (measureUnit == 'timad' ||
+        (measureUnit != null && measureUnit != normalizedMeasureUnit)) {
+      await OfflineStorage.setUserPref(
+        'measurement_unit',
+        normalizedMeasureUnit,
+      );
+    }
+    String? appVersion;
+    try {
+      appVersion = (await PackageInfo.fromPlatform()).version;
+    } catch (_) {
+      // Settings should remain available on platforms without package metadata.
+    }
 
     if (mounted) {
       setState(() {
@@ -79,8 +103,11 @@ class _SettingsPageState extends State<SettingsPage>
         _autoSync = autoSync ?? true;
         _locationEnabled = location ?? true;
         _analyticsEnabled = analytics ?? true;
-        _measurementUnit = measureUnit ?? 'hectares';
+        _measurementUnit = normalizedMeasureUnit;
         _temperatureUnit = tempUnit ?? 'celsius';
+        if (appVersion != null) {
+          _appVersionSubtitle = formatGreenPlanVersion(appVersion);
+        }
       });
     }
 
@@ -266,20 +293,14 @@ class _SettingsPageState extends State<SettingsPage>
                         title: l10n.text('measurementUnit'),
                         subtitle: l10n.text('forFieldSizes'),
                         value: _measurementUnit,
-                        items: [
-                          DropdownMenuItem(
-                            value: 'hectares',
-                            child: Text(l10n.text('hectares')),
-                          ),
-                          DropdownMenuItem(
-                            value: 'acres',
-                            child: Text(l10n.text('acres')),
-                          ),
-                          DropdownMenuItem(
-                            value: 'timad',
-                            child: Text(l10n.text('timad')),
-                          ),
-                        ],
+                        items: supportedMeasurementUnits
+                            .map(
+                              (unit) => DropdownMenuItem(
+                                value: unit,
+                                child: Text(l10n.text(unit)),
+                              ),
+                            )
+                            .toList(),
                         onChanged: (value) async {
                           if (value == null) return;
                           setState(() => _measurementUnit = value);
@@ -529,7 +550,7 @@ class _SettingsPageState extends State<SettingsPage>
                       _buildNavigationTile(
                         icon: Icons.info_outline,
                         title: l10n.text('appVersion'),
-                        subtitle: l10n.text('appVersionSubtitle'),
+                        subtitle: _appVersionSubtitle,
                         onTap: () {},
                       ),
                       _buildDivider(),

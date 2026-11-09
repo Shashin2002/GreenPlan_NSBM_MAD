@@ -21,9 +21,6 @@ class FieldEntity {
   /// Area in acres (1 hectare = 2.471 acres)
   double get areaAcres => areaHectares * 2.471;
 
-  /// Area in timad (Ethiopian unit, ~0.25 hectares)
-  double get areaTimad => areaHectares * 4;
-
   /// Number of points/corners in the field boundary
   int get cornerCount => points.length;
 

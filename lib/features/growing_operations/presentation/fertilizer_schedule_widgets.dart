@@ -1,0 +1,193 @@
+import 'package:flutter/material.dart';
+import 'package:intl/intl.dart';
+
+import '../domain/fertilizer_feeding_entry.dart';
+import '../domain/fertilizer_mix_calculation.dart';
+import 'fertilizer_ui_components.dart';
+
+enum FeedingFilter {
+  all('All'),
+  upcoming('Upcoming'),
+  overdue('Overdue'),
+  completed('Completed'),
+  cancelled('Cancelled');
+
+  const FeedingFilter(this.label);
+  final String label;
+
+  bool matches(FertilizerFeedingEntry entry, DateTime now) => switch (this) {
+        FeedingFilter.all => true,
+        FeedingFilter.upcoming =>
+          entry.status == FeedingStatus.scheduled && !entry.isOverdue(now),
+        FeedingFilter.overdue => entry.isOverdue(now),
+        FeedingFilter.completed => entry.status == FeedingStatus.completed,
+        FeedingFilter.cancelled => entry.status == FeedingStatus.cancelled,
+      };
+}
+
+String feedingNumber(num value) => value != 0 && value.abs() < 0.000000001
+    ? value.toStringAsPrecision(8)
+    : NumberFormat('#,##0.#########').format(value);
+
+class SchedulePanel extends StatelessWidget {
+  const SchedulePanel({required this.child, super.key});
+  final Widget child;
+  @override
+  Widget build(BuildContext context) => FertilizerSurfaceCard(
+        margin: const EdgeInsets.symmetric(vertical: 8),
+        padding: const EdgeInsets.all(20),
+        borderRadius: 20,
+        borderColor: const Color(0xFFE1E9DE),
+        child: child,
+      );
+}
+
+/// Presentation of the existing calculated batches; never recalculates a dose.
+class FeedingBatchSummary extends StatelessWidget {
+  const FeedingBatchSummary({required this.calculation, super.key});
+  final FertilizerMixCalculation calculation;
+  @override
+  Widget build(BuildContext context) {
+    final c = calculation;
+    final capacity = c.parameters.tankCapacityLitres;
+    final full = c.batches.where((b) => b.waterLitres == capacity).length;
+    final partial =
+        c.batches.last.waterLitres < capacity ? c.batches.last : null;
+    String amounts(FertilizerMixBatch b) =>
+        '${feedingNumber(b.waterLitres)} L water · ${feedingNumber(b.fertilizerGrams)} g fertilizer';
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Wrap(
+          spacing: 24,
+          runSpacing: 12,
+          children: [
+            _metric(
+              context,
+              Icons.water_drop_outlined,
+              'Total water',
+              '${feedingNumber(c.waterLitres)} L',
+            ),
+            _metric(
+              context,
+              Icons.science_outlined,
+              'Total fertilizer',
+              '${feedingNumber(c.fertilizerGrams)} g',
+            ),
+          ],
+        ),
+        const SizedBox(height: 12),
+        Text(
+          '${c.totalBatches} ${c.totalBatches == 1 ? 'batch' : 'batches'} · ${c.additionalRefills} additional refills',
+          style: Theme.of(context).textTheme.titleSmall,
+        ),
+        if (c.totalBatches == 1)
+          const Text('One tank fill. No additional refills needed.')
+        else ...[
+          if (full > 0)
+            Text('$full full batches: ${amounts(c.batches.first)} each.'),
+          if (partial != null)
+            Text('Final partial batch: ${amounts(partial)}.'),
+        ],
+        ExpansionTile(
+          tilePadding: EdgeInsets.zero,
+          childrenPadding: const EdgeInsets.only(bottom: 8),
+          title: const Text('View batch details'),
+          expandedCrossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            SizedBox(
+              height: c.totalBatches == 1 ? 110 : 240,
+              child: ListView.builder(
+                primary: false,
+                itemCount: c.batches.length,
+                itemBuilder: (_, i) => Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 8),
+                  child: Text('Batch ${i + 1}: ${amounts(c.batches[i])}'),
+                ),
+              ),
+            ),
+          ],
+        ),
+      ],
+    );
+  }
+
+  Widget _metric(
+    BuildContext context,
+    IconData icon,
+    String label,
+    String value,
+  ) =>
+      Semantics(
+        label: '$label: $value',
+        excludeSemantics: true,
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(icon, color: const Color(0xFF2E7D32)),
+            const SizedBox(width: 10),
+            Flexible(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(label, style: Theme.of(context).textTheme.bodySmall),
+                  Text(
+                    value,
+                    style: Theme.of(context)
+                        .textTheme
+                        .titleLarge
+                        ?.copyWith(fontWeight: FontWeight.w700),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      );
+}
+
+class FeedingTimeDetails extends StatelessWidget {
+  const FeedingTimeDetails({
+    required this.date,
+    required this.offset,
+    super.key,
+  });
+  final DateTime date;
+  final int offset;
+  @override
+  Widget build(BuildContext context) => ExpansionTile(
+        tilePadding: EdgeInsets.zero,
+        title: const Text('Time details'),
+        expandedCrossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text('Captured UTC offset: $offset minutes'),
+          Text('UTC instant: ${date.toUtc().toIso8601String()}'),
+          const SizedBox(height: 8),
+        ],
+      );
+}
+
+class FeedingStatusLabel extends StatelessWidget {
+  const FeedingStatusLabel({required this.label, super.key});
+  final String label;
+  @override
+  Widget build(BuildContext context) {
+    final color = switch (label) {
+      'Overdue' => const Color(0xFF9B4515),
+      'Cancelled' => const Color(0xFF59636A),
+      'Completed' => const Color(0xFF236735),
+      _ => const Color(0xFF286277),
+    };
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+      decoration: BoxDecoration(
+        color: color.withValues(alpha: 0.09),
+        borderRadius: BorderRadius.circular(24),
+      ),
+      child: Text(
+        label,
+        style: TextStyle(color: color, fontWeight: FontWeight.w700),
+      ),
+    );
+  }
+}

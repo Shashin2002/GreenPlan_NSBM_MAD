@@ -117,6 +117,12 @@ abstract class GeneratedAppLocalizations {
   /// **'Logout'**
   String get logout;
 
+  /// No description provided for @openProfile.
+  ///
+  /// In en, this message translates to:
+  /// **'Open profile'**
+  String get openProfile;
+
   /// No description provided for @settings.
   ///
   /// In en, this message translates to:

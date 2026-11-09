@@ -91,7 +91,7 @@ class _SettingsPageState extends State<SettingsPage>
     String? appVersion;
     try {
       appVersion = (await PackageInfo.fromPlatform()).version;
-    } catch (_) {
+    } on Exception catch (_) {
       // Settings should remain available on platforms without package metadata.
     }
 

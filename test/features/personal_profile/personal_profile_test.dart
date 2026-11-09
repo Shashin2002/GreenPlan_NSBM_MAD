@@ -75,4 +75,22 @@ void main() {
     expect(profile.phone, isNull);
     expect(profile.country, isNull);
   });
+
+  test('reads optional Sri Lankan location fields without touching legacy data',
+      () {
+    final profile = PersonalProfile.fromMap('user-1', {
+      'firstName': 'Nimal',
+      'lastName': 'Perera',
+      'email': 'nimal@example.com',
+      'province': 'Western Province',
+      'district': 'Colombo',
+      'city': 'Maharagama',
+      'address': 'Main Road',
+    });
+
+    expect(profile.province, 'Western Province');
+    expect(profile.district, 'Colombo');
+    expect(profile.city, 'Maharagama');
+    expect(profile.address, 'Main Road');
+  });
 }

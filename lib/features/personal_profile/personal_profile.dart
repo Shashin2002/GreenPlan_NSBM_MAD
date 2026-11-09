@@ -59,6 +59,10 @@ class PersonalProfile {
     required this.email,
     this.phone,
     this.country,
+    this.province,
+    this.district,
+    this.city,
+    this.address,
     this.photoPath,
     this.profileImage,
     this.createdAt,
@@ -74,6 +78,10 @@ class PersonalProfile {
       email: text('email'),
       phone: text('phone').isEmpty ? null : text('phone'),
       country: text('country').isEmpty ? null : text('country'),
+      province: text('province').isEmpty ? null : text('province'),
+      district: text('district').isEmpty ? null : text('district'),
+      city: text('city').isEmpty ? null : text('city'),
+      address: text('address').isEmpty ? null : text('address'),
       photoPath: text('photoPath').isEmpty ? null : text('photoPath'),
       profileImage: CloudinaryProfileImage.parse(data['profileImage']),
       createdAt: data['createdAt'] is Timestamp
@@ -88,6 +96,10 @@ class PersonalProfile {
   final String email;
   final String? phone;
   final String? country;
+  final String? province;
+  final String? district;
+  final String? city;
+  final String? address;
 
   /// Authenticated Firebase Storage object path; never a user supplied URL.
   final String? photoPath;
@@ -156,5 +168,24 @@ class PersonalProfileRepository implements PersonalProfileGateway {
         // Firestore is the canonical source; its successful update remains valid.
       }
     }
+  }
+
+  /// Adds optional Sri Lankan location data to the canonical profile document.
+  /// These are new keys; legacy `farmers/{uid}` location fields are never read
+  /// or reinterpreted here.
+  Future<void> updateLocation({
+    required String province,
+    required String district,
+    required String city,
+    required String address,
+  }) async {
+    final user = _auth.currentUser;
+    if (user == null) throw StateError('You are no longer signed in.');
+    await _firestore.collection('user_data').doc(user.uid).update({
+      'province': province.trim(),
+      'district': district.trim(),
+      'city': city.trim(),
+      'address': address.trim(),
+    }).timeout(const Duration(seconds: 20));
   }
 }

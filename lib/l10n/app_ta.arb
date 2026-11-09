@@ -2,6 +2,7 @@
   "@@locale": "ta",
   "appName": "கிரீன்பிளான்",
   "logout": "வெளியேறு",
+  "openProfile": "சுயவிவரத்தைத் திற",
   "settings": "அமைப்புகள்",
   "confirmLogoutTitle": "வெளியேறுவதை உறுதிசெய்",
   "confirmLogoutBody": "நீங்கள் நிச்சயமாக வெளியேற விரும்புகிறீர்களா?",

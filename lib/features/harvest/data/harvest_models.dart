@@ -16,35 +16,6 @@ String harvestCropEmoji(dynamic value) =>
     value is String && value.isNotEmpty ? value : '🌱';
 
 class Harvest {
-  factory Harvest.fromMap(String id, Map<String, dynamic> map) => Harvest(
-        id: id,
-        userId: map['userId'] as String? ?? '',
-        cropType:
-            map['cropName'] as String? ?? map['cropType'] as String? ?? '',
-        cropId: map['cropId'] as String?,
-        cropEmoji: harvestCropEmoji(map['cropEmoji'] ?? map['emoji']),
-        plotName: map['plotName'] as String? ?? '',
-        dateTime: harvestDate(map['dateTime'] ?? map['date']),
-        weightKg: harvestNumber(map['weightKg'] ?? map['harvestQuantity']),
-        crates: harvestInt(map['crates']),
-        quality: map['quality'] as String? ?? '',
-        grade: map['grade'] as String? ?? '',
-        notes: map['notes'] as String? ?? '',
-        photoUrls:
-            (map['photoUrls'] as List? ?? map['imageUrls'] as List? ?? [])
-                .map((value) => value.toString())
-                .toList(),
-        status: map['status'] as String? ?? 'Collected',
-        buyerId: map['buyerId'] as String?,
-        pricePerKg: harvestNumber(map['pricePerKg']),
-        totalValue: harvestNumber(map['totalValue']),
-        paymentStatus: map['paymentStatus'] as String? ?? 'Pending',
-        paymentMethod: map['paymentMethod'] as String? ?? '',
-        cycleNumber: harvestInt(map['cycleNumber']),
-        avgPerPlantGrams: harvestNumber(map['avgPerPlantGrams']),
-        createdAt: harvestDate(map['createdAt']),
-        updatedAt: harvestDate(map['updatedAt']),
-      );
   const Harvest({
     required this.id,
     required this.userId,
@@ -57,6 +28,7 @@ class Harvest {
     required this.grade,
     required this.notes,
     required this.photoUrls,
+    this.photoPublicIds = const [],
     required this.status,
     required this.buyerId,
     required this.pricePerKg,
@@ -87,6 +59,7 @@ class Harvest {
   final String grade;
   final String notes;
   final List<String> photoUrls;
+  final List<String> photoPublicIds;
   final String status;
   final String? buyerId;
   final double pricePerKg;
@@ -97,6 +70,37 @@ class Harvest {
   final double avgPerPlantGrams;
   final DateTime createdAt;
   final DateTime updatedAt;
+
+  factory Harvest.fromMap(String id, Map<String, dynamic> map) => Harvest(
+        id: id,
+        userId: map['userId'] as String? ?? '',
+        cropType: map['cropName'] as String? ?? map['cropType'] as String? ?? '',
+        cropId: map['cropId'] as String?,
+        cropEmoji: harvestCropEmoji(map['cropEmoji'] ?? map['emoji']),
+        plotName: map['plotName'] as String? ?? '',
+        dateTime: harvestDate(map['dateTime'] ?? map['date']),
+        weightKg: harvestNumber(map['weightKg'] ?? map['harvestQuantity']),
+        crates: harvestInt(map['crates']),
+        quality: map['quality'] as String? ?? '',
+        grade: map['grade'] as String? ?? '',
+        notes: map['notes'] as String? ?? '',
+        photoUrls: (map['photoUrls'] as List? ?? map['imageUrls'] as List? ?? [])
+            .map((value) => value.toString())
+            .toList(),
+        photoPublicIds: (map['photoPublicIds'] as List? ?? [])
+            .map((value) => value.toString())
+            .toList(),
+        status: map['status'] as String? ?? 'Collected',
+        buyerId: map['buyerId'] as String?,
+        pricePerKg: harvestNumber(map['pricePerKg']),
+        totalValue: harvestNumber(map['totalValue']),
+        paymentStatus: map['paymentStatus'] as String? ?? 'Pending',
+        paymentMethod: map['paymentMethod'] as String? ?? '',
+        cycleNumber: harvestInt(map['cycleNumber']),
+        avgPerPlantGrams: harvestNumber(map['avgPerPlantGrams']),
+        createdAt: harvestDate(map['createdAt']),
+        updatedAt: harvestDate(map['updatedAt']),
+      );
 
   Map<String, dynamic> toMap() => {
         'userId': userId,
@@ -112,6 +116,7 @@ class Harvest {
         'grade': grade,
         'notes': notes,
         'photoUrls': photoUrls,
+        'photoPublicIds': photoPublicIds,
         'status': status,
         'buyerId': buyerId,
         'pricePerKg': pricePerKg,
@@ -138,6 +143,7 @@ class Harvest {
     String? grade,
     String? notes,
     List<String>? photoUrls,
+    List<String>? photoPublicIds,
     String? status,
     String? buyerId,
     double? pricePerKg,
@@ -163,6 +169,7 @@ class Harvest {
         grade: grade ?? this.grade,
         notes: notes ?? this.notes,
         photoUrls: photoUrls ?? this.photoUrls,
+        photoPublicIds: photoPublicIds ?? this.photoPublicIds,
         status: status ?? this.status,
         buyerId: buyerId ?? this.buyerId,
         pricePerKg: pricePerKg ?? this.pricePerKg,

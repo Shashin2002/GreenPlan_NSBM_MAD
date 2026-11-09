@@ -77,7 +77,7 @@ class _HarvestCalendarPageState extends State<HarvestCalendarPage> {
                           const SizedBox(height: 20),
                           _selectedDateCard(harvests, forecasts),
                           const SizedBox(height: 20),
-                          _upcomingSection(forecasts),
+                          _upcomingSection(forecasts, harvests),
                           const SizedBox(height: 20),
                           _forecastSection(harvests, forecasts),
                           const SizedBox(height: 20),
@@ -332,7 +332,10 @@ class _HarvestCalendarPageState extends State<HarvestCalendarPage> {
     );
   }
 
-  Widget _upcomingSection(List<HarvestForecast> forecasts) {
+  Widget _upcomingSection(
+    List<HarvestForecast> forecasts,
+    List<Harvest> harvests,
+  ) {
     final now = DateTime.now();
     final upcoming = forecasts
         .where(
@@ -366,47 +369,61 @@ class _HarvestCalendarPageState extends State<HarvestCalendarPage> {
             ),
           )
         else
-          for (final forecast in upcoming)
-            Padding(
-              padding: const EdgeInsets.only(bottom: 10),
-              child: HarvestCard(
-                padding: const EdgeInsets.all(12),
-                child: Row(
+          for (final forecast in upcoming) _upcomingCard(forecast, harvests),
+      ],
+    );
+  }
+
+  Widget _upcomingCard(
+    HarvestForecast forecast,
+    List<Harvest> harvests,
+  ) {
+    final previousHarvest = _harvestForForecast(forecast, harvests);
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 10),
+      child: InkWell(
+        borderRadius: BorderRadius.circular(22),
+        onTap:
+            previousHarvest == null ? null : () => _openDetail(previousHarvest),
+        child: HarvestCard(
+          padding: const EdgeInsets.all(12),
+          child: Row(
+            children: [
+              previousHarvest == null
+                  ? _emojiTile(forecast.cropEmoji ?? '🌱', size: 44)
+                  : _harvestThumbnail(previousHarvest, size: 44),
+              const SizedBox(width: 10),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    _emojiTile(forecast.cropEmoji ?? '🌱', size: 44),
-                    const SizedBox(width: 10),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            '${forecast.plotName} • ${forecast.cropType}',
-                            style: const TextStyle(
-                              color: HarvestUi.greenDark,
-                              fontWeight: FontWeight.w800,
-                              fontSize: 12,
-                            ),
-                          ),
-                          const SizedBox(height: 4),
-                          Text(
-                            '${forecast.averageYieldKg.toStringAsFixed(1)} kg • '
-                            '${forecast.confidence}% confidence',
-                            style: const TextStyle(
-                              color: HarvestUi.muted,
-                              fontSize: 10,
-                            ),
-                          ),
-                        ],
+                    Text(
+                      '${forecast.plotName} • ${forecast.cropType}',
+                      style: const TextStyle(
+                        color: HarvestUi.greenDark,
+                        fontWeight: FontWeight.w800,
+                        fontSize: 12,
                       ),
                     ),
-                    HarvestBadge(
-                      label: DateFormat.MMMd().format(forecast.nextDate),
+                    const SizedBox(height: 4),
+                    Text(
+                      '${forecast.averageYieldKg.toStringAsFixed(1)} kg • '
+                      '${forecast.confidence}% confidence',
+                      style: const TextStyle(
+                        color: HarvestUi.muted,
+                        fontSize: 10,
+                      ),
                     ),
                   ],
                 ),
               ),
-            ),
-      ],
+              HarvestBadge(
+                label: DateFormat.MMMd().format(forecast.nextDate),
+              ),
+            ],
+          ),
+        ),
+      ),
     );
   }
 
@@ -633,10 +650,7 @@ class _HarvestCalendarPageState extends State<HarvestCalendarPage> {
                           padding: const EdgeInsets.symmetric(vertical: 11),
                           child: Row(
                             children: [
-                              _emojiTile(
-                                recent[index].displayCropEmoji,
-                                size: 38,
-                              ),
+                              _harvestThumbnail(recent[index], size: 38),
                               const SizedBox(width: 10),
                               Expanded(
                                 child: Column(
@@ -832,6 +846,22 @@ class _HarvestCalendarPageState extends State<HarvestCalendarPage> {
     );
   }
 
+  Harvest? _harvestForForecast(
+    HarvestForecast forecast,
+    List<Harvest> harvests,
+  ) {
+    final matching = harvests
+        .where(
+          (harvest) =>
+              harvest.cropKey ==
+                  'name:${forecast.cropType.trim().toLowerCase()}' &&
+              harvest.plotName.toLowerCase() == forecast.plotName.toLowerCase(),
+        )
+        .toList()
+      ..sort((first, second) => second.dateTime.compareTo(first.dateTime));
+    return matching.isEmpty ? null : matching.first;
+  }
+
   void _changeMonth(int offset) {
     setState(() {
       _month = DateTime(_month.year, _month.month + offset);
@@ -868,6 +898,32 @@ class _HarvestCalendarPageState extends State<HarvestCalendarPage> {
         ),
         child: Text(emoji, style: TextStyle(fontSize: size * 0.48)),
       );
+
+  Widget _harvestThumbnail(Harvest harvest, {required double size}) {
+    final photoUrl = harvest.photoUrls.firstOrNull;
+    final uri = photoUrl == null ? null : Uri.tryParse(photoUrl);
+    if (uri == null ||
+        (uri.scheme != 'http' && uri.scheme != 'https') ||
+        uri.host.isEmpty) {
+      return _emojiTile(harvest.displayCropEmoji, size: size);
+    }
+
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(14),
+      child: Image.network(
+        photoUrl ?? '',
+        width: size,
+        height: size,
+        fit: BoxFit.cover,
+        loadingBuilder: (context, child, loadingProgress) =>
+            loadingProgress == null
+                ? child
+                : _emojiTile(harvest.displayCropEmoji, size: size),
+        errorBuilder: (_, __, ___) =>
+            _emojiTile(harvest.displayCropEmoji, size: size),
+      ),
+    );
+  }
 
   String _dateKey(DateTime date) => '${date.year.toString().padLeft(4, '0')}-'
       '${date.month.toString().padLeft(2, '0')}-'

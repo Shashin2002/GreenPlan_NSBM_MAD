@@ -2,9 +2,11 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:smart_gebere/Home/Home.dart';
 import 'package:smart_gebere/Home/weeklydetailpage.dart';
+import 'package:smart_gebere/features/growing_operations/data/firestore_fertilizer_schedule_repository.dart';
+import 'package:smart_gebere/features/growing_operations/presentation/fertilizer_schedule_page.dart';
 import 'package:smart_gebere/l10n/app_localizations.dart';
+import 'package:smart_gebere/utils/theme/popup_theme.dart';
 
 class CropDetailPage extends StatefulWidget {
   const CropDetailPage({required this.event, super.key});
@@ -133,6 +135,20 @@ class _CropDetailPageState extends State<CropDetailPage>
                 onPressed: () => Navigator.pop(context),
               ),
               actions: [
+                IconButton(
+                  tooltip: 'Fertilizer Schedule',
+                  icon: const Icon(Icons.event_note, color: Colors.white),
+                  onPressed: () {
+                    final uid = FirebaseAuth.instance.currentUser?.uid;
+                    if (uid == null) return;
+                    Navigator.of(context).push<void>(MaterialPageRoute(
+                        builder: (_) => FertilizerSchedulePage(
+                              repository: FirestoreFertilizerScheduleRepository(
+                                  ownerUid: uid),
+                              initialCropId: widget.event['id']?.toString(),
+                            )));
+                  },
+                ),
                 IconButton(
                   icon: Container(
                     padding: const EdgeInsets.all(8),
@@ -818,8 +834,7 @@ class _CropDetailPageState extends State<CropDetailPage>
       final userDocRef = firestore.collection('Farmers').doc(uid);
 
       final userDoc = await userDocRef.get();
-      if (!userDoc.exists ||
-          !userDoc.data()!.containsKey('crops')) {
+      if (!userDoc.exists || !userDoc.data()!.containsKey('crops')) {
         _showSnackbar(
           context,
           AppLocalizations.of(context).text('noCropsToDelete'),
@@ -837,10 +852,7 @@ class _CropDetailPageState extends State<CropDetailPage>
       _showSnackbar(context, AppLocalizations.of(context).text('cropDeleted'));
 
       if (mounted) {
-        Navigator.of(context).pushAndRemoveUntil(
-          MaterialPageRoute(builder: (context) => const Home_Screen()),
-          (route) => false,
-        );
+        Navigator.of(context).pop(true);
       }
     } catch (e) {
       _showSnackbar(
@@ -899,7 +911,8 @@ class _CropDetailPageState extends State<CropDetailPage>
                 _deleteCrop(context, widget.event['id']?.toString() ?? '');
               },
               style: ElevatedButton.styleFrom(
-                backgroundColor: Colors.red,
+                backgroundColor: GreenPlanPopupTheme.destructiveSurface,
+                foregroundColor: GreenPlanPopupTheme.error,
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(10),
                 ),
@@ -920,13 +933,11 @@ class _CropDetailPageState extends State<CropDetailPage>
     String message, {
     bool isError = false,
   }) {
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(message),
-        backgroundColor: isError ? Colors.red : const Color(0xFF4CAF50),
-        behavior: SnackBarBehavior.floating,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
-      ),
+    GreenPlanPopupTheme.showSnackBar(
+      context,
+      message: message,
+      tone:
+          isError ? GreenPlanFeedbackTone.error : GreenPlanFeedbackTone.success,
     );
   }
 }

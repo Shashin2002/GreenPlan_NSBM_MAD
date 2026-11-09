@@ -22,11 +22,168 @@ service cloud.firestore {
     // Recommended normalized collections (for future refactors)
     match /users/{uid} {
       allow read, write: if isOwner(uid);
+
+      // Preparation recipes only. No inventory or application records.
+      match /fertilizer_recipes/{recipeId} {
+        function validRecipe() {
+          let data = request.resource.data;
+          return data.keys().hasAll(['product', 'plantCount', 'waterPerPlantMl',
+              'concentrationGramsPerLitre', 'tankCapacityLitres', 'savedAt'])
+            && data.keys().hasOnly(['product', 'plantCount', 'waterPerPlantMl',
+              'concentrationGramsPerLitre', 'tankCapacityLitres', 'savedAt'])
+            && data.product in ['npk202020', 'calciumNitrate', 'potassiumSulfate']
+            && data.plantCount is int && data.plantCount > 0
+            && data.waterPerPlantMl is number && data.waterPerPlantMl > 0
+            && data.waterPerPlantMl - data.waterPerPlantMl == 0
+            && data.concentrationGramsPerLitre is number
+            && data.concentrationGramsPerLitre >= 0.5
+            && data.concentrationGramsPerLitre <= 4
+            && data.tankCapacityLitres is number && data.tankCapacityLitres > 0
+            && data.tankCapacityLitres - data.tankCapacityLitres == 0
+            && data.savedAt is timestamp && data.savedAt == request.time;
+        }
+        allow read: if isOwner(uid);
+        allow create: if isOwner(uid) && validRecipe();
+        allow delete: if isOwner(uid);
+        allow update: if false;
+      }
     }
 
     // Farmer/crop data (some screens read from here today)
     match /Farmers/{uid} {
       allow read, write: if isOwner(uid);
+      match /fertilizer_inventory/{itemId} {
+        function validInventoryItem(d) {
+          return d.keys().hasAll(['name', 'description', 'category', 'quantity',
+              'maximumQuantity', 'lowStockThreshold', 'unit', 'createdAt',
+              'updatedAt'])
+            && d.keys().hasOnly(['name', 'description', 'category', 'quantity',
+              'maximumQuantity', 'lowStockThreshold', 'unit', 'createdAt',
+              'updatedAt'])
+            && d.name is string && d.name.size() > 0 && d.name.size() <= 120
+            && d.description is string && d.description.size() <= 500
+            && d.category in ['fertilizer', 'growBags', 'seeds', 'dripEmitters', 'custom']
+            && d.quantity is number && d.quantity >= 0
+            && d.quantity - d.quantity == 0
+            && d.maximumQuantity is number && d.maximumQuantity > 0
+            && d.maximumQuantity - d.maximumQuantity == 0
+            && d.lowStockThreshold is number && d.lowStockThreshold >= 0
+            && d.lowStockThreshold - d.lowStockThreshold == 0
+            && d.lowStockThreshold <= d.maximumQuantity
+            && d.unit in ['g', 'kg', 'ml', 'L', 'pcs']
+            && d.createdAt is timestamp
+            && d.updatedAt is timestamp && d.updatedAt == request.time;
+        }
+        allow read: if isOwner(uid);
+        allow create: if isOwner(uid) && validInventoryItem(request.resource.data)
+          && request.resource.data.createdAt == request.time;
+        allow update: if isOwner(uid) && validInventoryItem(request.resource.data)
+          && request.resource.data.createdAt == resource.data.createdAt;
+        allow delete: if isOwner(uid);
+      }
+      match /fertilizer_purchase_history/{purchaseId} {
+        function validPurchase(d) {
+          return d.keys().hasAll(['itemId', 'itemName', 'quantity', 'unit',
+              'purchasedAt', 'supplier', 'totalPriceLkr', 'notes', 'createdAt'])
+            && d.keys().hasOnly(['itemId', 'itemName', 'quantity', 'unit',
+              'purchasedAt', 'supplier', 'totalPriceLkr', 'notes', 'createdAt'])
+            && d.itemId is string && d.itemId.size() > 0
+            && d.itemName is string && d.itemName.size() > 0 && d.itemName.size() <= 120
+            && d.quantity is number && d.quantity > 0
+            && d.quantity - d.quantity == 0
+            && d.unit in ['g', 'kg', 'ml', 'L', 'pcs']
+            && d.purchasedAt is timestamp && d.purchasedAt <= request.time
+            && d.supplier is string && d.supplier.size() <= 120
+            && d.totalPriceLkr is number && d.totalPriceLkr >= 0
+            && d.totalPriceLkr - d.totalPriceLkr == 0
+            && d.notes is string && d.notes.size() <= 500
+            && d.createdAt is timestamp && d.createdAt == request.time;
+        }
+        allow read: if isOwner(uid);
+        allow create: if isOwner(uid) && validPurchase(request.resource.data);
+        allow update, delete: if false;
+      }
+      match /fertilizer_inventory_operations/{operationId} {
+        function validInventoryOperation(d) {
+          return d.keys().hasAll(['itemId', 'type', 'quantity', 'unit', 'createdAt'])
+            && d.keys().hasOnly(['itemId', 'type', 'quantity', 'unit', 'createdAt'])
+            && d.itemId is string && d.itemId.size() > 0
+            && d.type in ['create', 'restock', 'deduct']
+            && d.quantity is number
+            && d.quantity - d.quantity == 0
+            && ((d.type == 'create' && d.quantity >= 0)
+              || (d.type != 'create' && d.quantity > 0))
+            && d.unit in ['g', 'kg', 'ml', 'L', 'pcs']
+            && d.createdAt is timestamp && d.createdAt == request.time;
+        }
+        allow read: if isOwner(uid);
+        allow create: if isOwner(uid) && validInventoryOperation(request.resource.data);
+        allow update, delete: if false;
+      }
+      match /fertilizer_entries/{entryId} {
+        function validCropReference(d, parent) {
+          let source = d.get('cropSource', 'crops');
+          return (source == 'crops' && parent.crops is list
+              && d.cropIndex < parent.crops.size()
+              && parent.crops[d.cropIndex].id == d.cropId)
+            || (source == 'greenhousePlans' && parent.greenhousePlans is list
+              && d.cropIndex < parent.greenhousePlans.size()
+              && parent.greenhousePlans[d.cropIndex].ownerUid == uid
+              && parent.greenhousePlans[d.cropIndex].id is string
+              && parent.greenhousePlans[d.cropIndex].activeCrop is map
+              && parent.greenhousePlans[d.cropIndex].activeCrop.name is string
+              && parent.greenhousePlans[d.cropIndex].activeCrop.name.size() > 0
+              && parent.greenhousePlans[d.cropIndex].activeCrop.plantedAt is string
+              && parent.greenhousePlans[d.cropIndex].activeCrop.durationDays is int
+              && parent.greenhousePlans[d.cropIndex].activeCrop.durationDays > 0
+              && parent.greenhousePlans[d.cropIndex].activeCrop.get('endedAt', null) == null
+              && d.cropId == parent.greenhousePlans[d.cropIndex].id + ':'
+                + parent.greenhousePlans[d.cropIndex].activeCrop.plantedAt);
+        }
+        function validEntry() {
+          let d = request.resource.data;
+          let parent = get(/databases/$(database)/documents/Farmers/$(uid)).data;
+          return d.keys().hasAll(['cropId', 'cropIndex', 'product', 'scheduledAt',
+              'utcOffsetMinutes', 'plantCount', 'waterPerPlantMl',
+              'concentrationGramsPerLitre', 'tankCapacityLitres', 'status',
+              'notes', 'createdAt', 'updatedAt', 'completedAt'])
+            && d.keys().hasOnly(['cropId', 'cropIndex', 'product', 'scheduledAt',
+              'utcOffsetMinutes', 'plantCount', 'waterPerPlantMl',
+              'concentrationGramsPerLitre', 'tankCapacityLitres', 'status',
+              'notes', 'createdAt', 'updatedAt', 'completedAt', 'cropSource'])
+            && d.cropId is string && d.cropId.size() > 0
+            && d.cropIndex is int && d.cropIndex >= 0
+            && validCropReference(d, parent)
+            && d.product in ['npk202020', 'calciumNitrate', 'potassiumSulfate']
+            && d.scheduledAt is timestamp
+            && d.utcOffsetMinutes is int && d.utcOffsetMinutes >= -840 && d.utcOffsetMinutes <= 840
+            && d.plantCount is int && d.plantCount > 0
+            && d.waterPerPlantMl is number && d.waterPerPlantMl > 0
+            && d.waterPerPlantMl - d.waterPerPlantMl == 0
+            && d.concentrationGramsPerLitre is number
+            && d.concentrationGramsPerLitre >= 0.5 && d.concentrationGramsPerLitre <= 4
+            && d.tankCapacityLitres is number && d.tankCapacityLitres > 0
+            && d.tankCapacityLitres - d.tankCapacityLitres == 0
+            && d.notes is string && d.notes.size() <= 2000
+            && d.createdAt is timestamp && d.updatedAt == request.time
+            && d.status in ['scheduled', 'completed', 'cancelled']
+            && ((d.status == 'completed' && d.completedAt == request.time)
+              || (d.status != 'completed' && d.completedAt == null));
+        }
+        allow read: if isOwner(uid);
+        allow create: if isOwner(uid) && validEntry()
+          && request.resource.data.status == 'scheduled'
+          && request.resource.data.createdAt == request.time;
+        allow update: if isOwner(uid) && validEntry()
+          && resource.data.status == 'scheduled'
+          && request.resource.data.cropId == resource.data.cropId
+          && request.resource.data.get('cropSource', 'crops') == resource.data.get('cropSource', 'crops')
+          && request.resource.data.createdAt == resource.data.createdAt
+          && (request.resource.data.status == 'scheduled'
+            || request.resource.data.diff(resource.data).affectedKeys()
+              .hasOnly(['status', 'updatedAt', 'completedAt', 'cropIndex']));
+        allow delete: if isOwner(uid);
+      }
     }
     match /farmers/{uid} {
       allow read, write: if isOwner(uid);
@@ -38,5 +195,3 @@ service cloud.firestore {
     }
   }
 }
-
-

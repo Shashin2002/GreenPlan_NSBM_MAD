@@ -22,6 +22,7 @@
   "lastName": "Last Name",
   "login": "Login",
   "logout": "Logout",
+  "openProfile": "පැතිකඩ විවෘත කරන්න",
   "lookSchedule": "Look Schedule",
   "noCropData": "No crop data available.",
   "password": "Password",

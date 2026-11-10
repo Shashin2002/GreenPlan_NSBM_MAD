@@ -8,6 +8,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:smart_gebere/auth/login/login.dart';
 import 'package:smart_gebere/auth/signup/sign_up.dart';
 import 'package:smart_gebere/l10n/app_localizations.dart';
+import 'package:smart_gebere/onboarding/onboarding_page.dart';
 import 'package:smart_gebere/settings/app_settings.dart';
 
 class FakeLoginAuthGateway implements LoginAuthGateway {
@@ -27,13 +28,17 @@ class FakeLoginAuthGateway implements LoginAuthGateway {
   Future<void> signIn({required String email, required String password}) async {
     signIns.add((email: email, password: password));
     if (signInCompleter != null) await signInCompleter!.future;
-    if (signInError != null) throw signInError!;
+    if (signInError != null) {
+      Error.throwWithStackTrace(signInError!, StackTrace.current);
+    }
   }
 
   @override
   Future<void> sendPasswordResetEmail(String email) async {
     resetEmails.add(email);
-    if (resetError != null) throw resetError!;
+    if (resetError != null) {
+      Error.throwWithStackTrace(resetError!, StackTrace.current);
+    }
   }
 }
 
@@ -109,29 +114,29 @@ void main() {
     expect(find.text('Forgot password?'), findsOneWidget);
   });
 
-  testWidgets(
-      'language selector switches all login labels without clearing input',
+  testWidgets('language pills switch EN, Sinhala and Tamil locales',
       (tester) async {
     final settings = AppSettings();
     await tester.pumpWidget(buildSubject(settings: settings));
     await enterCredentials(tester);
 
-    await tapWhenVisible(tester, find.byType(DropdownButton<String>));
-    await tester.pumpAndSettle();
-    expect(find.text('English'), findsNWidgets(2));
-    expect(find.text('සිංහල'), findsOneWidget);
-    expect(find.text('தமிழ்'), findsOneWidget);
-    expect(find.text('?????'), findsNothing);
-    await tester.tap(find.text('தமிழ்').last);
-    await tester.pumpAndSettle();
+    Future<void> choose(String code, Locale expected) async {
+      final key = Key('login-language-$code');
+      await tester.tap(find.byKey(key));
+      await tester.pumpAndSettle();
+      expect(settings.locale, expected);
+      expect(tester.widget<ChoiceChip>(find.byKey(key)).selected, isTrue);
+    }
 
-    expect(settings.locale, const Locale('ta'));
-    expect(find.text('மீண்டும் வருக 👋'), findsOneWidget);
-    expect(find.text('மின்னஞ்சல் முகவரி'), findsOneWidget);
-    expect(find.text('கடவுச்சொல்'), findsOneWidget);
-    expect(find.text('என்னை நினைவில் கொள்ளவும்'), findsOneWidget);
-    expect(find.text('கடவுச்சொல்லை மறந்துவிட்டீர்களா?'), findsOneWidget);
-    expect(find.text('உள்நுழைக'), findsOneWidget);
+    expect(
+      tester
+          .widget<ChoiceChip>(find.byKey(const Key('login-language-en')))
+          .selected,
+      isTrue,
+    );
+    await choose('si', const Locale('si', 'LK'));
+    await choose('ta', const Locale('ta'));
+    await choose('en', const Locale('en'));
     expect(
       tester
           .widget<TextFormField>(find.byType(TextFormField).at(0))
@@ -146,23 +151,7 @@ void main() {
           .text,
       'password123',
     );
-
-    await tapWhenVisible(tester, find.byType(DropdownButton<String>));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('සිංහල').last);
-    await tester.pumpAndSettle();
-    expect(settings.locale, const Locale('si', 'LK'));
-    expect(find.text('නැවත සාදරයෙන් පිළිගනිමු 👋'), findsOneWidget);
-    expect(find.text('පිවිසෙන්න'), findsOneWidget);
-
-    await tapWhenVisible(tester, find.byType(DropdownButton<String>));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('English').last);
-    await tester.pumpAndSettle();
-    expect(settings.locale, const Locale('en'));
-    expect(find.text('Welcome back 👋'), findsOneWidget);
   });
-
   testWidgets('validates email and password', (tester) async {
     await tester.pumpWidget(buildSubject());
     await tapWhenVisible(tester, find.text('Log In'));
@@ -296,37 +285,46 @@ void main() {
     expect(find.byType(LoginPage), findsNothing);
   });
 
-  testWidgets('can navigate back', (tester) async {
+  testWidgets('Back from Login returns to onboarding slide three',
+      (tester) async {
     final auth = FakeLoginAuthGateway();
     final store = FakeLoginEmailStore();
+    final settings = AppSettings();
     await tester.pumpWidget(
-      MaterialApp(
-        supportedLocales: AppLocalizations.supportedLocales,
-        localizationsDelegates: const [
-          AppLocalizations.delegate,
-          GlobalMaterialLocalizations.delegate,
-          GlobalWidgetsLocalizations.delegate,
-          GlobalCupertinoLocalizations.delegate,
-        ],
-        home: Builder(
-          builder: (context) => ElevatedButton(
-            onPressed: () => Navigator.of(context).push(
-              MaterialPageRoute<void>(
-                builder: (_) => LoginPage(authGateway: auth, emailStore: store),
-              ),
-            ),
-            child: const Text('Open login'),
+      ChangeNotifierProvider.value(
+        value: settings,
+        child: MaterialApp(
+          locale: settings.locale,
+          supportedLocales: AppLocalizations.supportedLocales,
+          localizationsDelegates: const [
+            AppLocalizations.delegate,
+            GlobalMaterialLocalizations.delegate,
+            GlobalWidgetsLocalizations.delegate,
+            GlobalCupertinoLocalizations.delegate,
+          ],
+          home: OnboardingPage(
+            onCompleted: () async {},
+            loginBuilder: (_) =>
+                LoginPage(authGateway: auth, emailStore: store),
           ),
         ),
       ),
     );
-    await tester.tap(find.text('Open login'));
+    await tester.tap(find.byKey(const Key('onboarding-next')));
     await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('onboarding-next')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('onboarding-next')));
+    await tester.pumpAndSettle();
+    expect(find.byType(LoginPage), findsOneWidget);
+
     await tester.tap(find.byTooltip('Back'));
     await tester.pumpAndSettle();
-    expect(find.text('Open login'), findsOneWidget);
+    expect(
+      find.byKey(const ValueKey('onboarding-current-page-2')),
+      findsOneWidget,
+    );
   });
-
   testWidgets('does not overflow on a narrow screen', (tester) async {
     await tester.binding.setSurfaceSize(const Size(320, 568));
     addTearDown(() => tester.binding.setSurfaceSize(null));

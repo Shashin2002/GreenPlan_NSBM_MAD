@@ -18,7 +18,7 @@ void main() {
           },
           {
             'weeks': [
-              {'tasks': []},
+              {'tasks': <dynamic>[]},
             ],
           },
         ],

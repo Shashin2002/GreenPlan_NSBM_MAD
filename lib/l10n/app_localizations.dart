@@ -883,7 +883,6 @@ class AppLocalizations {
       'forWeatherDisplay': 'For weather display',
       'hectares': 'Hectares',
       'acres': 'Acres',
-      'timad': 'Timad (Ethiopian)',
       'celsius': 'Celsius (°C)',
       'fahrenheit': 'Fahrenheit (°F)',
       'pushNotifications': 'Push Notifications',
@@ -1285,7 +1284,7 @@ class AppLocalizations {
       'onboardingWorksOffline': 'Works Offline',
       'onboardingWorksOfflineDesc':
           'Access your farm data even without internet. Sync automatically when connected.',
-      'appVersionSubtitle': 'Smart Gebere v2.0.0',
+      'appVersionSubtitle': 'GreenPlan',
       'registrationProfileIncomplete':
           'Your account was created, but profile setup could not finish.',
       'retryProfileSetupMessage':
@@ -1591,7 +1590,6 @@ class AppLocalizations {
       'forWeatherDisplay': 'කාලගුණය පෙන්වීම සඳහා',
       'hectares': 'හෙක්ටයාර',
       'acres': 'අක්කර',
-      'timad': 'ටිමාඩ් (ඉතියෝපියානු)',
       'celsius': 'සෙල්සියස් (°C)',
       'fahrenheit': 'ෆැරන්හයිට් (°F)',
       'pushNotifications': 'තල්ලු දැනුම්දීම්',
@@ -1978,7 +1976,7 @@ class AppLocalizations {
       'onboardingWorksOffline': 'අන්තර්ජාලය නොමැතිව ක්‍රියා කරයි',
       'onboardingWorksOfflineDesc':
           'අන්තර්ජාලය නොමැතිවත් ගොවිපළ දත්ත භාවිත කර සම්බන්ධ වූ විට ස්වයංක්‍රීයව සමමුහුර්ත කරන්න.',
-      'appVersionSubtitle': 'Smart Gebere v2.0.0',
+      'appVersionSubtitle': 'GreenPlan',
       'registrationProfileIncomplete':
           'ඔබේ ගිණුම සාදන ලදී, නමුත් පැතිකඩ සැකසීම අවසන් කළ නොහැකි විය.',
       'retryProfileSetupMessage':
@@ -2153,7 +2151,7 @@ class AppLocalizations {
       'manualWatering': 'Manual watering',
     },
     'am': {
-      'appName': 'ስማርት ገበሬ',
+      'appName': 'GreenPlan',
       'logout': 'ውጣ',
       'settings': 'ቅንብሮች',
       'confirmLogoutTitle': 'መውጣት አረጋግጥ',
@@ -2162,7 +2160,7 @@ class AppLocalizations {
       'createTask': 'ተግባር ፍጠር',
       'createdTasks': 'የተፈጠሩ ተግባሮች',
       'expectedEvents': 'የሚጠበቁ ክስተቶች',
-      'welcomeToApp': 'እንኳን ወደ ስማርት ገበሬ በደህና መጣህ',
+      'welcomeToApp': 'GreenPlan-ን በደህና ተቀበሉ',
       'tagline': 'ገበሬዎችን በስማርት መፍትሄዎች ማበረታታት',
       'createAccount': 'መለያ ፍጠር',
       'firstName': 'ስም',
@@ -2461,7 +2459,7 @@ class AppLocalizations {
       'helpImproveApp': 'መተግበሪያውን ለማሻሻል ይርዱ',
       'readPrivacyPolicy': 'የግላዊነት ፖሊሲያችንን ያንብቡ',
       'readTerms': 'ውሎቻችንን ያንብቡ',
-      'appVersionSubtitle': 'Smart Gebere v2.0.0',
+      'appVersionSubtitle': 'GreenPlan',
       'registrationProfileIncomplete':
           'መለያዎ ተፈጥሯል፣ ግን የመገለጫ ማዋቀር ማጠናቀቅ አልተቻለም።',
       'retryProfileSetupMessage':
@@ -2695,7 +2693,6 @@ class AppLocalizations {
       'signInToViewCropPlans': '???? ?????? ???? ????',
       'sixDigitCode': '???? ??? ?????? ??',
       'temperatureUnit': '???? ???? ???',
-      'timad': '??? (??????)',
       'tipsForDiagnosis': '???? ???? ????',
       'tooManyAttempts': '?? ?? ?????? ???? ????? ?????',
       'tryAgain': '????? ???',
@@ -2716,7 +2713,7 @@ class AppLocalizations {
       'yourGreenhouseCompanion': '??????? ????',
     },
     'om': {
-      'appName': 'Smart Gebere',
+      'appName': 'GreenPlan',
       'logout': "Ba'i",
       'settings': "Qindaa'ina",
       'confirmLogoutTitle': "Ba'uu Mirkaneessi",
@@ -2725,7 +2722,7 @@ class AppLocalizations {
       'createTask': 'Hojii Uumi',
       'createdTasks': 'Hojii Uumaman',
       'expectedEvents': 'Taateewwan Eegaman',
-      'welcomeToApp': 'Baga nagaan gara Smart Gebere dhuftan',
+      'welcomeToApp': 'Baga nagaan gara GreenPlan dhuftan',
       'tagline': "Qonnaan bultoota furmaata smart ta'een jabeessuu",
       'createAccount': 'Herrega Uumi',
       'firstName': 'Maqaa',
@@ -3036,7 +3033,7 @@ class AppLocalizations {
       'helpImproveApp': 'Appicha fooyyessuuf gargaari',
       'readPrivacyPolicy': 'Imaammata iccitii keenya dubbisi',
       'readTerms': 'Ulaagaalee keenya dubbisi',
-      'appVersionSubtitle': 'Smart Gebere v2.0.0',
+      'appVersionSubtitle': 'GreenPlan',
       'registrationProfileIncomplete':
           'Herregni kee uumameera, garuu qophii piroofaayilii xumuruun hin danda’amne.',
       'retryProfileSetupMessage':
@@ -3289,7 +3286,6 @@ class AppLocalizations {
       'signInToViewCropPlans': 'Karoora midhaanii kee ilaaluuf seeni.',
       'sixDigitCode': 'Koodii mirkaneessaa lakkoofsa jaha qabu',
       'temperatureUnit': 'Safartuu Ho?aa',
-      'timad': 'Timad (Itoophiyaa)',
       'tipsForDiagnosis': 'Gorsa Qorannoo Fooyya?aaf',
       'tooManyAttempts': 'Yeroo baay?ee yaalte. Booda irra deebi?i.',
       'tryAgain': 'Irra Deebi?i',
@@ -3621,7 +3617,6 @@ class AppLocalizations {
       'forWeatherDisplay': 'வானிலை காட்சிக்காக',
       'hectares': 'ஹெக்டேர்',
       'acres': 'ஏக்கர்',
-      'timad': 'டிமாட் (எத்தியோப்பிய அளவீடு)',
       'celsius': 'செல்சியஸ் (°C)',
       'fahrenheit': 'ஃபாரன்ஹீட் (°F)',
       'pushNotifications': 'புஷ் அறிவிப்புகள்',
@@ -3932,7 +3927,7 @@ class AppLocalizations {
       'onboardingWorksOffline': 'Works Offline',
       'onboardingWorksOfflineDesc':
           'Access your farm data even without internet. Sync automatically when connected.',
-      'appVersionSubtitle': 'Smart Gebere v2.0.0',
+      'appVersionSubtitle': 'GreenPlan',
       'registrationProfileIncomplete':
           'Your account was created, but profile setup could not finish.',
       'retryProfileSetupMessage':

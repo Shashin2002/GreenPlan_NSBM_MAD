@@ -7,7 +7,7 @@ import 'package:smart_gebere/core/services/connectivity_service.dart';
 import 'package:smart_gebere/features/weather_advisor/weather_advisor_page.dart';
 import 'package:smart_gebere/settings/settings_page.dart';
 
-/// A stunning animated hero section for the Smart Gebere dashboard
+/// A stunning animated hero section for the GreenPlan dashboard
 class AnimatedHeroSection extends StatefulWidget {
   const AnimatedHeroSection({
     required this.weatherData,

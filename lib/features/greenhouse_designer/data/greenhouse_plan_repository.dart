@@ -177,6 +177,26 @@ class GreenhousePlanRepository {
     }
   }
 
+  Future<void> deletePlan(String ownerUid, String planId) async {
+    if (ownerUid.isEmpty || planId.isEmpty) {
+      throw ArgumentError('A signed-in owner and plan ID are required.');
+    }
+    final localPlans = await _localStore.load(ownerUid);
+    final remaining = localPlans.where((plan) => plan.id != planId).toList();
+    if (remaining.length == localPlans.length) return;
+    await _localStore.save(ownerUid, remaining);
+    try {
+      await _firestore.collection(_collection).doc(ownerUid).set(
+        {
+          _field: remaining.map((plan) => plan.toJson()).toList(),
+        },
+        SetOptions(merge: true),
+      );
+    } on FirebaseException {
+      rethrow;
+    }
+  }
+
   static List<GreenhousePlan> _decodePlans(Object? raw, String ownerUid) {
     if (raw is! List) {
       throw const FormatException('Cloud greenhouse plans are invalid.');

@@ -11,7 +11,7 @@
 | Disease detection | Capture/pick image, classify, treatment, history | Disease page, detection history, image picker | Decide cloud versus required TFLite/on-device classifier. |
 | AI advisor | Contextual crop-care chat | AI doctor and reliability service | Server-side proxy, structured prompts, history and error policy. |
 | Growth calendar | Planting/watering/fertilizer/harvest tasks and reminders | Scheduling/task/crop lifecycle files | Add local notifications, greenhouse-specific rules and photo journal. |
-| Harvest and finance | Yield estimate, costs, revenue, break-even and charts | Yield prediction, records, market prices, `fl_chart` | Implement cost model and plan-level financial entities. |
+| Harvest and finance | Yield estimate, costs, revenue, break-even and charts | Yield prediction, records, `fl_chart` | Implement cost model and plan-level financial entities. |
 | Offline and sync | Local plans, cache, retry queue and reconciliation | Hive offline storage and connectivity service | Define conflict policy and normalized GreenPlan repositories. |
 | Export and settings | PDF plan export, language/theme/units/preferences | Settings/localization | Add `pdf`/`printing` only when export is implemented. |
 

@@ -5,8 +5,13 @@ import 'package:image_picker/image_picker.dart';
 import 'package:smart_gebere/features/harvest/harvest_ui.dart';
 
 import 'data/harvest_models.dart';
+import 'data/harvest_photo_thumbnail_web.dart'
+    if (dart.library.io) 'data/harvest_photo_thumbnail_io.dart'
+    as photo_thumbnail;
+import 'data/harvest_photo_upload_service.dart';
 import 'data/harvest_prediction_engine.dart';
 import 'data/harvest_repository.dart';
+import 'harvest_detail_page.dart';
 
 class LogHarvestPage extends StatefulWidget {
   const LogHarvestPage({super.key, this.initialDate, this.harvest});
@@ -38,8 +43,11 @@ class _LogHarvestPageState extends State<LogHarvestPage> {
   String _quality = 'Excellent';
   bool _isSubmitting = false;
   bool _allowPop = false;
-  String? _photoLabel;
-  XFile? _pickedPhoto;
+  bool _isSaved = false;
+  final List<XFile> _pickedPhotos = [];
+  final List<String> _retainedPhotoUrls = [];
+  final List<String> _retainedPhotoPublicIds = [];
+  late final List<String> _initialPhotoUrls;
   late final StreamSubscription<List<CropLibraryCrop>> _cropsSubscription;
   late final StreamSubscription<List<GreenhousePlot>> _plotsSubscription;
   late final StreamSubscription<List<Harvest>> _harvestsSubscription;
@@ -72,6 +80,14 @@ class _LogHarvestPageState extends State<LogHarvestPage> {
       text: existing?.crates.toString() ?? '',
     );
     _notesController.text = existing?.notes ?? '';
+    _retainedPhotoUrls.addAll(existing?.photoUrls ?? const <String>[]);
+    _retainedPhotoPublicIds.addAll(
+      existing?.photoPublicIds ?? const <String>[],
+    );
+    while (_retainedPhotoPublicIds.length < _retainedPhotoUrls.length) {
+      _retainedPhotoPublicIds.add('');
+    }
+    _initialPhotoUrls = List.of(_retainedPhotoUrls);
     _initialCropName = existing?.cropType;
     _initialCropId = existing?.cropId;
     _initialPlot = _selectedGreenhouse;
@@ -81,9 +97,6 @@ class _LogHarvestPageState extends State<LogHarvestPage> {
     _initialCrates = _crateController.text;
     _initialQuality = _quality;
     _initialNotes = _notesController.text;
-    _photoLabel = existing?.photoUrls.isNotEmpty ?? false
-        ? '${existing!.photoUrls.length} photo(s) attached'
-        : null;
     _cropsSubscription = _repository.watchCropLibrary().listen(
       (crops) {
         if (!mounted) return;
@@ -211,6 +224,7 @@ class _LogHarvestPageState extends State<LogHarvestPage> {
       .toList();
 
   bool get _hasUnsavedChanges {
+    if (_isSaved) return false;
     final cropChanged = _initialCropName == null
         ? _selectedCrop.isNotEmpty
         : _selectedCrop.toLowerCase() != _initialCropName!.toLowerCase() ||
@@ -223,7 +237,14 @@ class _LogHarvestPageState extends State<LogHarvestPage> {
         _crateController.text != _initialCrates ||
         _quality != _initialQuality ||
         _notesController.text != _initialNotes ||
-        _pickedPhoto != null;
+        _pickedPhotos.isNotEmpty ||
+        _retainedPhotoUrls.length != _initialPhotoUrls.length ||
+        List.generate(
+          _retainedPhotoUrls.length,
+          (index) =>
+              index < _initialPhotoUrls.length &&
+              _retainedPhotoUrls[index] == _initialPhotoUrls[index],
+        ).any((matches) => !matches);
   }
 
   Future<void> _requestClose() async {
@@ -319,17 +340,42 @@ class _LogHarvestPageState extends State<LogHarvestPage> {
   }
 
   Future<void> _pickPhoto() async {
+    final remaining = 3 - _retainedPhotoUrls.length - _pickedPhotos.length;
+    if (remaining <= 0) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('You can add up to 3 photos.')),
+      );
+      return;
+    }
     try {
-      final picked = await ImagePicker().pickImage(
-        source: ImageSource.gallery,
+      final picked = await ImagePicker().pickMultiImage(
         maxWidth: 1600,
         imageQuality: 80,
       );
-      if (picked != null && mounted) {
-        setState(() {
-          _pickedPhoto = picked;
-          _photoLabel = picked.name;
-        });
+      if (!mounted) return;
+      final accepted = <XFile>[];
+      final rejected = <String>[];
+      for (final file in picked) {
+        final size = await file.length();
+        if (!mounted) return;
+        if (size > HarvestPhotoUploadService.maxFileSizeBytes) {
+          rejected.add(file.name);
+        } else {
+          accepted.add(file);
+        }
+      }
+      setState(() {
+        _pickedPhotos.addAll(accepted.take(remaining));
+      });
+      if (rejected.isNotEmpty || accepted.length > remaining) {
+        final messages = <String>[
+          if (rejected.isNotEmpty)
+            'Photos must be 5 MB or smaller: ${rejected.join(', ')}',
+          if (accepted.length > remaining) 'You can add up to 3 photos.',
+        ];
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(messages.join(' '))),
+        );
       }
     } on Exception catch (error) {
       if (mounted) {
@@ -371,10 +417,8 @@ class _LogHarvestPageState extends State<LogHarvestPage> {
         _harvestTime.minute,
       );
       final old = widget.harvest;
-      final photos = [
-        ...?old?.photoUrls,
-        if (_pickedPhoto != null) await _repository.uploadPhoto(_pickedPhoto!),
-      ];
+      final uploadResult = await _repository.uploadPhotos(_pickedPhotos);
+      if (!mounted) return;
       final record = await _repository.saveHarvest(
         Harvest(
           id: old?.id ?? '',
@@ -393,7 +437,14 @@ class _LogHarvestPageState extends State<LogHarvestPage> {
             _ => 'C',
           },
           notes: notes,
-          photoUrls: photos,
+          photoUrls: [
+            ..._retainedPhotoUrls,
+            ...uploadResult.assets.map((asset) => asset.secureUrl),
+          ],
+          photoPublicIds: [
+            ..._retainedPhotoPublicIds,
+            ...uploadResult.assets.map((asset) => asset.publicId),
+          ],
           status: old?.status ?? 'Collected',
           buyerId: old?.buyerId,
           pricePerKg: old?.pricePerKg ?? 0,
@@ -408,16 +459,24 @@ class _LogHarvestPageState extends State<LogHarvestPage> {
       );
 
       if (!mounted) return;
+      setState(() {
+        _isSaved = true;
+        _allowPop = true;
+      });
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text(
-            old == null ? 'Harvest saved successfully.' : 'Harvest updated.',
-          ),
+          content: Text(uploadResult.failures.isNotEmpty
+              ? 'Harvest saved, but the photo could not be uploaded'
+              : old == null
+                  ? 'Harvest saved successfully.'
+                  : 'Harvest updated.'),
         ),
       );
-      setState(() => _allowPop = true);
-      await WidgetsBinding.instance.endOfFrame;
-      if (mounted) Navigator.of(context).pop(record);
+      Navigator.of(context).pushReplacement<void, void>(
+        MaterialPageRoute<void>(
+          builder: (_) => HarvestDetailPage(harvestId: record.id),
+        ),
+      );
     } on Object catch (error) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
@@ -961,67 +1020,162 @@ class _LogHarvestPageState extends State<LogHarvestPage> {
   }
 
   Widget _photoSection() {
+    final photoCount = _retainedPhotoUrls.length + _pickedPhotos.length;
+    final photoTiles = <Widget>[
+      for (var index = 0; index < _retainedPhotoUrls.length; index++) ...[
+        _savedPhotoTile(index),
+        const SizedBox(width: 10),
+      ],
+      for (var index = 0; index < _pickedPhotos.length; index++) ...[
+        _pickedPhotoTile(index),
+        if (index != _pickedPhotos.length - 1) const SizedBox(width: 10),
+      ],
+    ];
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         const HarvestSectionHeading(title: 'Add photos'),
-        Row(
-          children: [
-            const Expanded(
-              child: _PhotoPlaceholder(
-                gradient: [Color(0xFFBDE9C4), Color(0xFF4CAF50)],
-                emoji: '🍅',
-              ),
-            ),
-            const SizedBox(width: 10),
-            const Expanded(
-              child: _PhotoPlaceholder(
-                gradient: [Color(0xFFE7F189), Color(0xFF55A64D)],
-                emoji: '🧺',
-              ),
-            ),
-            const SizedBox(width: 10),
-            Expanded(
-              child: GestureDetector(
-                onTap: _pickPhoto,
-                child: CustomPaint(
-                  painter: _DashedRoundedBorderPainter(),
-                  child: Container(
-                    height: 104,
-                    decoration: BoxDecoration(
-                      color: Colors.white.withValues(alpha: 0.6),
-                      borderRadius: BorderRadius.circular(16),
+        SizedBox(
+          height: 104,
+          child: photoCount == 0
+              ? Row(
+                  children: [
+                    const Expanded(
+                      child: _PhotoPlaceholder(
+                        gradient: [Color(0xFFBDE9C4), Color(0xFF4CAF50)],
+                        emoji: '🍅',
+                      ),
                     ),
-                    child: Column(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        const Icon(
-                          Icons.add_rounded,
-                          color: HarvestUi.green,
-                          size: 25,
-                        ),
-                        const SizedBox(height: 3),
-                        Text(
-                          _photoLabel == null ? 'Add' : 'Added',
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(
-                            color: HarvestUi.green,
-                            fontSize: 11,
-                            fontWeight: FontWeight.w700,
-                          ),
-                        ),
-                      ],
+                    const SizedBox(width: 10),
+                    const Expanded(
+                      child: _PhotoPlaceholder(
+                        gradient: [Color(0xFFE7F189), Color(0xFF55A64D)],
+                        emoji: '🧺',
+                      ),
                     ),
-                  ),
+                    const SizedBox(width: 10),
+                    Expanded(child: _addPhotoTile()),
+                  ],
+                )
+              : Row(
+                  children: [
+                    Expanded(
+                      child: ListView(
+                        scrollDirection: Axis.horizontal,
+                        children: photoTiles,
+                      ),
+                    ),
+                    if (photoCount < 3) const SizedBox(width: 10),
+                    if (photoCount < 3)
+                      SizedBox(width: 104, child: _addPhotoTile()),
+                  ],
                 ),
-              ),
-            ),
-          ],
         ),
       ],
     );
   }
+
+  Widget _savedPhotoTile(int index) => SizedBox(
+        width: 104,
+        child: Stack(
+          fit: StackFit.expand,
+          children: [
+            ClipRRect(
+              borderRadius: BorderRadius.circular(16),
+              child: Image.network(
+                _retainedPhotoUrls[index],
+                fit: BoxFit.cover,
+                errorBuilder: (_, __, ___) => _photoFallback(),
+              ),
+            ),
+            Positioned(
+              top: 5,
+              right: 5,
+              child: _photoRemoveButton(
+                () => setState(() {
+                  _retainedPhotoUrls.removeAt(index);
+                  _retainedPhotoPublicIds.removeAt(index);
+                }),
+              ),
+            ),
+          ],
+        ),
+      );
+
+  Widget _pickedPhotoTile(int index) => SizedBox(
+        width: 104,
+        child: Stack(
+          fit: StackFit.expand,
+          children: [
+            ClipRRect(
+              borderRadius: BorderRadius.circular(16),
+              child: photo_thumbnail.harvestPhotoThumbnail(
+                _pickedPhotos[index],
+              ),
+            ),
+            Positioned(
+              top: 5,
+              right: 5,
+              child: _photoRemoveButton(
+                () => setState(() => _pickedPhotos.removeAt(index)),
+              ),
+            ),
+          ],
+        ),
+      );
+
+  Widget _photoRemoveButton(VoidCallback onRemove) => Material(
+        color: Colors.black54,
+        shape: const CircleBorder(),
+        child: InkWell(
+          customBorder: const CircleBorder(),
+          onTap: onRemove,
+          child: const Padding(
+            padding: EdgeInsets.all(4),
+            child: Icon(Icons.close, color: Colors.white, size: 16),
+          ),
+        ),
+      );
+
+  Widget _photoFallback() => const ColoredBox(
+        color: Color(0xFFEAF1E7),
+        child: Center(child: Text('📷', style: TextStyle(fontSize: 24))),
+      );
+
+  Widget _addPhotoTile() => GestureDetector(
+        onTap: _pickPhoto,
+        child: CustomPaint(
+          painter: _DashedRoundedBorderPainter(),
+          child: Container(
+            height: 104,
+            decoration: BoxDecoration(
+              color: Colors.white.withValues(alpha: 0.6),
+              borderRadius: BorderRadius.circular(16),
+            ),
+            child: const Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Icon(
+                  Icons.add_rounded,
+                  color: HarvestUi.green,
+                  size: 25,
+                ),
+                SizedBox(height: 3),
+                Text(
+                  'Add',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    color: HarvestUi.green,
+                    fontSize: 11,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      );
 
   Widget _yieldCard() {
     final forecast = _pendingForecast;

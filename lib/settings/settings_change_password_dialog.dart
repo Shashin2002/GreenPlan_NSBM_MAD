@@ -2,6 +2,7 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:smart_gebere/auth/login/login.dart';
 import 'package:smart_gebere/l10n/app_localizations.dart';
+import 'package:smart_gebere/utils/theme/popup_theme.dart';
 
 class SettingsChangePasswordDialog extends StatefulWidget {
   const SettingsChangePasswordDialog({
@@ -62,12 +63,10 @@ class _SettingsChangePasswordDialogState
           AppLocalizations.of(context).text('resetEmailRequested');
       Navigator.of(context).pop();
       messenger.showSnackBar(
-        SnackBar(
+        GreenPlanPopupTheme.snackBar(
           content: Text(successMessage),
-          backgroundColor: const Color(0xFF2E7D32),
-          behavior: SnackBarBehavior.floating,
-          shape:
-              RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+          tone: GreenPlanFeedbackTone.success,
+          icon: Icons.check_circle_outline,
         ),
       );
     } on FirebaseAuthException catch (error) {
@@ -101,7 +100,7 @@ class _SettingsChangePasswordDialogState
     final l10n = AppLocalizations.of(context);
     final email = widget.user?.email?.trim();
     return AlertDialog(
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
       title: Text(l10n.text('changePassword')),
       content: Column(
         mainAxisSize: MainAxisSize.min,

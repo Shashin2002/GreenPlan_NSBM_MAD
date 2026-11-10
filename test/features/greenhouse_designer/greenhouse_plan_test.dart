@@ -33,6 +33,20 @@ void main() {
       );
     });
 
+    test('loads legacy plans with safe designer defaults', () {
+      final legacy = _plan().toJson()
+        ..remove('aisleWidthMeters')
+        ..remove('growingSystem')
+        ..remove('templateId')
+        ..remove('lifecycle');
+      final decoded = GreenhousePlan.fromJson(legacy);
+
+      expect(decoded, isNotNull);
+      expect(decoded!.aisleWidthMeters, 0);
+      expect(decoded.growingSystem, 'Pots / Grow Bags');
+      expect(decoded.lifecycle, GreenhousePlanLifecycle.draft);
+    });
+
     test('rejects invalid coordinates, dimensions, and layout counts', () {
       expect(
         GreenhousePlanValidator.validateCoordinates(91, 0),

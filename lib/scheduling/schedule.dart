@@ -459,7 +459,7 @@ Respond in $language.
       builder: (BuildContext context) {
         return AlertDialog(
           shape:
-              RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+              RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
           title: Text(title),
           content: Text(message),
           actions: <Widget>[
@@ -484,7 +484,7 @@ Respond in $language.
     showDialog(
       context: context,
       builder: (context) => AlertDialog(
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
         title: Text(l10n.plantItQuestionTitle),
         content: Text(l10n.plantItQuestionBody),
         actions: [

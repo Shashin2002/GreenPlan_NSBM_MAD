@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:smart_gebere/l10n/app_localizations.dart';
 
 enum HomeFeatureDestination {
   newPlan,
@@ -28,6 +29,67 @@ class HomeQuickAction {
   final IconData icon;
   final Color color;
   final VoidCallback onTap;
+}
+
+enum HomePrimaryDestination {
+  createTask,
+  scanDisease,
+  weather,
+  knowledge,
+  aiDoctor,
+  yieldPrediction,
+  fieldMap,
+}
+
+/// The primary actions used by Home, shared with navigation regression tests.
+List<HomeQuickAction> homePrimaryActions({
+  required AppLocalizations l10n,
+  required ValueChanged<HomePrimaryDestination> onOpen,
+}) {
+  return [
+    HomeQuickAction(
+      label: l10n.createTask,
+      icon: Icons.add_circle_outline,
+      color: const Color(0xFF4CAF50),
+      onTap: () => onOpen(HomePrimaryDestination.createTask),
+    ),
+    HomeQuickAction(
+      label: l10n.scanDisease,
+      icon: Icons.document_scanner,
+      color: const Color(0xFFE91E63),
+      onTap: () => onOpen(HomePrimaryDestination.scanDisease),
+    ),
+    HomeQuickAction(
+      label: l10n.weather,
+      icon: Icons.cloud,
+      color: const Color(0xFF0277BD),
+      onTap: () => onOpen(HomePrimaryDestination.weather),
+    ),
+    HomeQuickAction(
+      label: l10n.knowledge,
+      icon: Icons.menu_book,
+      color: const Color(0xFF00695C),
+      onTap: () => onOpen(HomePrimaryDestination.knowledge),
+    ),
+    HomeQuickAction(
+      label: l10n.aiDoctor,
+      icon: Icons.medical_services,
+      color: const Color(0xFF9C27B0),
+      onTap: () => onOpen(HomePrimaryDestination.aiDoctor),
+    ),
+    HomeQuickAction(
+      label: l10n.yieldPrediction,
+      icon: Icons.auto_graph,
+      color: const Color(0xFF3F51B5),
+      onTap: () => onOpen(HomePrimaryDestination.yieldPrediction),
+    ),
+    HomeQuickAction(
+      label: l10n.fieldMap,
+      icon: Icons.map,
+      color: const Color(0xFF795548),
+      onTap: () => onOpen(HomePrimaryDestination.fieldMap),
+    ),
+  ];
 }
 
 class HomeFeatureEntry {
@@ -79,7 +141,6 @@ const homeFeatureEntries = <HomeFeatureEntry>[
     label: 'Fertilizer Schedule',
     icon: Icons.event_note,
     color: Color(0xFF689F38),
-    disabledReason: 'A fertilizer schedule is not available yet.',
   ),
   HomeFeatureEntry(
     destination: HomeFeatureDestination.mixCalculator,
@@ -92,7 +153,6 @@ const homeFeatureEntries = <HomeFeatureEntry>[
     label: 'Inventory',
     icon: Icons.inventory_2_outlined,
     color: Color(0xFF5D4037),
-    disabledReason: 'Supplies inventory is not available yet.',
   ),
   HomeFeatureEntry(
     destination: HomeFeatureDestination.plantingLog,

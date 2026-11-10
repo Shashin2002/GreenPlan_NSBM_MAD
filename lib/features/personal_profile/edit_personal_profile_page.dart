@@ -11,6 +11,7 @@ import 'package:smart_gebere/features/personal_profile/cloudinary_profile_photo_
 import 'package:smart_gebere/features/personal_profile/personal_profile.dart';
 import 'package:smart_gebere/features/personal_profile/profile_photo.dart';
 import 'package:smart_gebere/features/phone/country_phone.dart';
+import 'package:smart_gebere/l10n/localized_text.dart';
 
 Stream<T> _withInitialTimeout<T>(
   Stream<T> source,
@@ -85,6 +86,10 @@ class _EditPersonalProfilePageState extends State<EditPersonalProfilePage> {
   final _first = TextEditingController();
   final _last = TextEditingController();
   final _phone = TextEditingController();
+  final _province = TextEditingController();
+  final _district = TextEditingController();
+  final _city = TextEditingController();
+  final _address = TextEditingController();
   late final PersonalProfileGateway _repository =
       widget.repository ?? PersonalProfileRepository();
   late final ProfilePhotoGateway _photoGateway =
@@ -125,6 +130,10 @@ class _EditPersonalProfilePageState extends State<EditPersonalProfilePage> {
     _first.dispose();
     _last.dispose();
     _phone.dispose();
+    _province.dispose();
+    _district.dispose();
+    _city.dispose();
+    _address.dispose();
     super.dispose();
   }
 
@@ -143,6 +152,10 @@ class _EditPersonalProfilePageState extends State<EditPersonalProfilePage> {
             storedPhone: profile.phone,
           );
     _phone.text = _initialEditablePhone;
+    _province.text = profile.province ?? '';
+    _district.text = profile.district ?? '';
+    _city.text = profile.city ?? '';
+    _address.text = profile.address ?? '';
   }
 
   bool get _phoneChanged => _phone.text.trim() != _initialEditablePhone.trim();
@@ -249,6 +262,14 @@ class _EditPersonalProfilePageState extends State<EditPersonalProfilePage> {
         phone: phone,
         country: country.name,
       );
+      if (_repository is PersonalProfileRepository) {
+        await (_repository as PersonalProfileRepository).updateLocation(
+          province: _province.text,
+          district: _district.text,
+          city: _city.text,
+          address: _address.text,
+        );
+      }
       final photo = _selectedPhotoBytes == null || _selectedPhotoType == null
           ? null
           : ProfilePhotoSelection(
@@ -406,7 +427,8 @@ class _EditPersonalProfilePageState extends State<EditPersonalProfilePage> {
                             const SizedBox(height: 18),
                             _buildTextField(
                               initialValue: profile.email,
-                              label: 'Email address',
+                              label: localizedText(
+                                  context, 'Email address', 'மின்னஞ்சல்'),
                               hint: 'Email address',
                               icon: Icons.email_outlined,
                               readOnly: true,
@@ -428,6 +450,58 @@ class _EditPersonalProfilePageState extends State<EditPersonalProfilePage> {
                                   ? 'Country changed. Your saved phone number will remain unchanged until you edit it.'
                                   : 'Enter a national number; it is saved in E.164 format.',
                               validator: _validatePhone,
+                            ),
+                            const SizedBox(height: 18),
+                            _buildTextField(
+                              controller: _province,
+                              label: _localized(
+                                  context, 'profileProvince', 'Province'),
+                              hint: 'e.g. Western Province',
+                              icon: Icons.map_outlined,
+                              textCapitalization: TextCapitalization.words,
+                              validator: (value) => value != null &&
+                                      value.trim().length > 80
+                                  ? 'Province must be 80 characters or fewer'
+                                  : null,
+                            ),
+                            const SizedBox(height: 18),
+                            _buildTextField(
+                              controller: _district,
+                              label: _localized(
+                                  context, 'profileDistrict', 'District'),
+                              hint: 'e.g. Colombo',
+                              icon: Icons.location_city_outlined,
+                              textCapitalization: TextCapitalization.words,
+                              validator: (value) => value != null &&
+                                      value.trim().length > 80
+                                  ? 'District must be 80 characters or fewer'
+                                  : null,
+                            ),
+                            const SizedBox(height: 18),
+                            _buildTextField(
+                              controller: _city,
+                              label: _localized(
+                                  context, 'profileCity', 'City or town'),
+                              hint: 'Optional',
+                              icon: Icons.location_on_outlined,
+                              textCapitalization: TextCapitalization.words,
+                              validator: (value) =>
+                                  value != null && value.trim().length > 80
+                                      ? 'City must be 80 characters or fewer'
+                                      : null,
+                            ),
+                            const SizedBox(height: 18),
+                            _buildTextField(
+                              controller: _address,
+                              label: _localized(
+                                  context, 'profileAddress', 'Address'),
+                              hint: 'Optional',
+                              icon: Icons.home_outlined,
+                              textCapitalization: TextCapitalization.words,
+                              validator: (value) => value != null &&
+                                      value.trim().length > 180
+                                  ? 'Address must be 180 characters or fewer'
+                                  : null,
                             ),
                           ],
                         ),

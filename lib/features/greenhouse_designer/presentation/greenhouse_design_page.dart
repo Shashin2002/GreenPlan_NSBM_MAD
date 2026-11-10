@@ -28,6 +28,7 @@ class _GreenhouseDesignPageState extends State<GreenhouseDesignPage> {
   late final TextEditingController _plantSpacingController;
   late final TextEditingController _rowSpacingController;
   late GreenhouseIrrigationMethod _irrigationMethod;
+  late String _growingSystem;
   late GreenhousePlan _plan;
 
   @override
@@ -46,6 +47,7 @@ class _GreenhouseDesignPageState extends State<GreenhouseDesignPage> {
       text: _plan.layout.rowSpacingMeters.toString(),
     );
     _irrigationMethod = _plan.irrigationMethod;
+    _growingSystem = _plan.growingSystem;
   }
 
   @override
@@ -189,6 +191,7 @@ class _GreenhouseDesignPageState extends State<GreenhouseDesignPage> {
       _plan = _plan.copyWith(
         layout: layout,
         irrigationMethod: _irrigationMethod,
+        growingSystem: _growingSystem,
         materials: [
           for (final item in calculated)
             if (currentById[item.id] == null)
@@ -218,7 +221,7 @@ class _GreenhouseDesignPageState extends State<GreenhouseDesignPage> {
     return Scaffold(
       backgroundColor: const Color(0xFFF4F8F1),
       appBar: AppBar(
-        title: const Text('Greenhouse design · 3 of 3'),
+        title: const Text('Layout & configuration · 2 of 4'),
         leading: IconButton(
           onPressed: widget.onBack,
           icon: const Icon(Icons.arrow_back),
@@ -283,6 +286,25 @@ class _GreenhouseDesignPageState extends State<GreenhouseDesignPage> {
                     },
                   ),
                   const SizedBox(height: 14),
+                  DropdownButtonFormField<String>(
+                    initialValue: _growingSystem,
+                    decoration: const InputDecoration(
+                      labelText: 'Growing system',
+                      border: OutlineInputBorder(),
+                    ),
+                    items: const [
+                      'Pots / Grow Bags',
+                      'Raised beds',
+                      'Hydroponic channels'
+                    ]
+                        .map((system) => DropdownMenuItem(
+                            value: system, child: Text(system)))
+                        .toList(),
+                    onChanged: (value) {
+                      if (value != null) setState(() => _growingSystem = value);
+                    },
+                  ),
+                  const SizedBox(height: 14),
                   _CropCycleCard(
                     crop: _plan.activeCrop,
                     onSelect: _selectCrop,
@@ -295,7 +317,7 @@ class _GreenhouseDesignPageState extends State<GreenhouseDesignPage> {
                   FilledButton.icon(
                     onPressed: _continue,
                     icon: const Icon(Icons.dashboard_outlined),
-                    label: const Text('Save plan and open dashboard'),
+                    label: const Text('Next: Review & Cost'),
                     style: FilledButton.styleFrom(
                       backgroundColor: const Color(0xFF2E7D32),
                       padding: const EdgeInsets.symmetric(vertical: 16),

@@ -30,6 +30,7 @@ class FertilizerRecipe {
     required this.parameters,
     required this.calculation,
     required this.savedAt,
+    this.hasPendingWrites = false,
   });
 
   final String id;
@@ -37,4 +38,5 @@ class FertilizerRecipe {
   final FertilizerMixParameters parameters;
   final FertilizerMixCalculation calculation;
   final DateTime savedAt;
+  final bool hasPendingWrites;
 }

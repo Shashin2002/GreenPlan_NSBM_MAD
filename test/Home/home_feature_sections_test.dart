@@ -1,4 +1,3 @@
-
 import 'dart:ui' show Tristate;
 
 import 'package:fake_cloud_firestore/fake_cloud_firestore.dart';
@@ -29,20 +28,10 @@ Widget _quickActions({
         child: Padding(
           padding: const EdgeInsets.all(16),
           child: HomeQuickActions(
-            existingActions: [
-              HomeQuickAction(
-                label: 'Create Task',
-                icon: Icons.add,
-                color: Colors.green,
-                onTap: () => existingOpened.add('Create Task'),
-              ),
-              HomeQuickAction(
-                label: 'Weather',
-                icon: Icons.cloud,
-                color: Colors.blue,
-                onTap: () => existingOpened.add('Weather'),
-              ),
-            ],
+            existingActions: homePrimaryActions(
+              l10n: AppLocalizations(const Locale('en')),
+              onOpen: (destination) => existingOpened.add(destination.name),
+            ),
             onOpenFeature: opened.add,
           ),
         ),
@@ -52,6 +41,37 @@ Widget _quickActions({
 }
 
 void main() {
+  testWidgets(
+      'production primary actions omit Prices and keep every destination',
+      (tester) async {
+    final opened = <HomeFeatureDestination>[];
+    final primaryOpened = <String>[];
+    await tester.pumpWidget(
+      _quickActions(opened: opened, existingOpened: primaryOpened),
+    );
+    final labels = [
+      'Create Task',
+      'Scan Disease',
+      'Weather',
+      'Knowledge',
+      'AI Doctor',
+      'Yield Prediction',
+      'Field Map',
+    ];
+    for (final label in labels) {
+      final action = find.text(label);
+      expect(action, findsOneWidget);
+      await tester.ensureVisible(action);
+      await tester.tap(action);
+    }
+    expect(
+      primaryOpened,
+      HomePrimaryDestination.values.map((value) => value.name),
+    );
+    expect(find.textContaining('Prices'), findsNothing);
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('existing and available actions dispatch without duplicates',
       (tester) async {
     final opened = <HomeFeatureDestination>[];
@@ -63,7 +83,10 @@ void main() {
 
     expect(find.text('Create Task'), findsOneWidget);
     expect(find.text('Weather'), findsOneWidget);
+    expect(find.text('Prices'), findsNothing);
+    expect(find.text('Market Prices'), findsNothing);
     expect(find.text('Mix Calculator'), findsOneWidget);
+    expect(find.text('Inventory'), findsOneWidget);
     expect(find.text('Income Tracker'), findsOneWidget);
     expect(find.text('Cost Analysis'), findsOneWidget);
     expect(find.text('My Greenhouses'), findsOneWidget);
@@ -71,18 +94,18 @@ void main() {
     expect(find.text('Show all'), findsOneWidget);
 
     await tester.tap(find.text('Create Task'));
+    await tester.tap(find.text('Weather'));
     await tester.tap(find.text('Mix Calculator'));
-    await tester.tap(find.text('My Greenhouses'));
-
-    expect(existingOpened, ['Create Task']);
-    expect(
-      opened,
-      [
-        HomeFeatureDestination.mixCalculator,
-        HomeFeatureDestination.myGreenhouses,
-      ],
-    );
-    expect(find.text('Coming soon'), findsNothing);
+    await tester.tap(find.text('Inventory'));
+    await tester.tap(find.text('Income Tracker'));
+    await tester.tap(find.text('Cost Analysis'));
+    expect(existingOpened, ['createTask', 'weather']);
+    expect(opened, [
+      HomeFeatureDestination.mixCalculator,
+      HomeFeatureDestination.inventory,
+      HomeFeatureDestination.incomeTracker,
+      HomeFeatureDestination.costAnalysis,
+    ]);
   });
 
   testWidgets('greenhouse quick action opens the production list and backs out',
@@ -162,9 +185,9 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text('Show less'), findsOneWidget);
+      expect(find.textContaining('Prices'), findsNothing);
       expect(find.text('New Plan'), findsOneWidget);
       expect(find.text('Coming soon'), findsNWidgets(5));
-
       final newPlanSemantics = tester
           .getSemantics(find.byKey(const Key('quick-action-newPlan')))
           .getSemanticsData();
@@ -188,6 +211,25 @@ void main() {
       await tester.tap(newPlan);
 
       expect(opened, isEmpty);
+
+      final schedule = find.byKey(const Key('quick-action-fertilizerSchedule'));
+      final scheduleSemantics =
+          tester.getSemantics(schedule).getSemanticsData();
+      expect(scheduleSemantics.flagsCollection.isEnabled, Tristate.isTrue);
+      await tester.ensureVisible(schedule);
+      await tester.pumpAndSettle();
+      await tester.tap(schedule);
+      expect(opened, [HomeFeatureDestination.fertilizerSchedule]);
+
+      final inventory = find.byKey(const Key('quick-action-inventory'));
+      expect(
+        tester
+            .getSemantics(inventory)
+            .getSemanticsData()
+            .flagsCollection
+            .isEnabled,
+        Tristate.isTrue,
+      );
 
       final greenhousesSemantics = tester
           .getSemantics(find.byKey(const Key('quick-action-myGreenhouses')))
@@ -237,8 +279,7 @@ void main() {
     expect(find.text('Cost Analysis'), findsOneWidget);
 
     final taskCard = tester.getRect(find.text('Create Task'));
-    final weatherCard = tester.getRect(find.text('Weather'));
-
+    final weatherCard = tester.getRect(find.text('Scan Disease'));
     expect(taskCard.left, lessThan(weatherCard.left));
   });
 }

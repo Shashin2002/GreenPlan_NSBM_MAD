@@ -317,7 +317,8 @@ class FinanceFormShell extends StatelessWidget {
               child: ConstrainedBox(
                 constraints: BoxConstraints(maxWidth: maxWidth),
                 child: SingleChildScrollView(
-                  keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+                  keyboardDismissBehavior:
+                      ScrollViewKeyboardDismissBehavior.onDrag,
                   padding: EdgeInsets.fromLTRB(
                     MediaQuery.sizeOf(context).width < 380 ? 12 : 22,
                     MediaQuery.sizeOf(context).height < 750 ? 20 : topPadding,
@@ -337,7 +338,9 @@ class FinanceFormShell extends StatelessWidget {
                             ),
                             onPressed: () => Navigator.pop(context),
                             tooltip: closeButton ? 'Close' : 'Back',
-                            icon: Icon(closeButton ? Icons.close : Icons.arrow_back),
+                            icon: Icon(
+                              closeButton ? Icons.close : Icons.arrow_back,
+                            ),
                           ),
                           Text(
                             trailing,

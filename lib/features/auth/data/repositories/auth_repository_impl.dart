@@ -13,9 +13,7 @@ class AuthRepositoryImpl implements AuthRepository {
     required FirebaseAuth firebaseAuth,
     required FirebaseFirestore firestore,
     required LoggerService logger,
-  })  : _firebaseAuth = firebaseAuth,
-        _firestore = firestore,
-        _logger = logger;
+  }) : _firestore = firestore, _firebaseAuth = firebaseAuth, _logger = logger;
   final FirebaseAuth _firebaseAuth;
   final FirebaseFirestore _firestore;
   final LoggerService _logger;
@@ -296,8 +294,8 @@ class AuthRepositoryImpl implements AuthRepository {
       'email': user.email,
       'name': displayName,
       'createdAt': now,
-      'crops': [],
-      'fields': [],
+      'crops': <dynamic>[],
+      'fields': <dynamic>[],
     });
   }
 

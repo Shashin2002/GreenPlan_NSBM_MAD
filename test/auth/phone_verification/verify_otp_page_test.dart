@@ -20,8 +20,9 @@ class FakePhoneGateway implements PhoneVerificationGateway {
     required void Function(PhoneVerificationException error) onFailure,
   }) async {
     starts++;
-    if (startError != null) {
-      onFailure(startError!);
+    final failure = startError;
+    if (failure != null) {
+      onFailure(failure);
       return;
     }
     onCodeSent();

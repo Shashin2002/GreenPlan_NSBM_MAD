@@ -1,4 +1,3 @@
-import 'package:smart_gebere/features/personal_profile/profile_photo.dart';
 import 'dart:async';
 import 'dart:typed_data';
 
@@ -6,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:smart_gebere/features/personal_profile/edit_personal_profile_page.dart';
 import 'package:smart_gebere/features/personal_profile/personal_profile.dart';
+import 'package:smart_gebere/features/personal_profile/profile_photo.dart';
 import 'package:smart_gebere/l10n/app_localizations.dart';
 
 class FakeProfileGateway implements PersonalProfileGateway {

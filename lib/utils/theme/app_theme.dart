@@ -6,6 +6,11 @@ class TAppTheme {
     ThemeData(
       brightness: Brightness.light,
       primarySwatch: Colors.green,
+      fontFamilyFallback: const [
+        'NotoSansSinhala',
+        'NotoSansEthiopic',
+        'NotoSansTamil',
+      ],
       colorScheme: ColorScheme.fromSeed(
         seedColor: GreenPlanPopupTheme.greenBright,
       ),
@@ -16,6 +21,11 @@ class TAppTheme {
     ThemeData(
       brightness: Brightness.dark,
       primarySwatch: Colors.green,
+      fontFamilyFallback: const [
+        'NotoSansSinhala',
+        'NotoSansEthiopic',
+        'NotoSansTamil',
+      ],
       colorScheme: ColorScheme.fromSeed(
         seedColor: GreenPlanPopupTheme.greenBright,
         brightness: Brightness.dark,

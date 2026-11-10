@@ -108,7 +108,7 @@ abstract class GeneratedAppLocalizations {
   /// No description provided for @appName.
   ///
   /// In en, this message translates to:
-  /// **'Smart Gebere'**
+  /// **'GreenPlan'**
   String get appName;
 
   /// No description provided for @logout.
@@ -168,7 +168,7 @@ abstract class GeneratedAppLocalizations {
   /// No description provided for @welcomeToApp.
   ///
   /// In en, this message translates to:
-  /// **'Welcome to Smart Gebere'**
+  /// **'Welcome to GreenPlan'**
   String get welcomeToApp;
 
   /// No description provided for @tagline.

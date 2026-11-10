@@ -1,6 +1,6 @@
 {
   "@@locale": "om",
-  "appName": "Smart Gebere",
+  "appName": "GreenPlan",
   "logout": "Ba'i",
   "openProfile": "Piroofaayilii bani",
   "settings": "Qindaa'ina",
@@ -11,7 +11,7 @@
   "createdTasks": "Hojii Uumaman",
   "expectedEvents": "Taateewwan Eegaman",
 
-  "welcomeToApp": "Baga nagaan gara Smart Gebere dhuftan",
+  "welcomeToApp": "Baga nagaan gara GreenPlan dhuftan",
   "tagline": "Qonnaan bultoota furmaata smart ta'een jabeessuu",
   "createAccount": "Herrega Uumi",
   "firstName": "Maqaa",

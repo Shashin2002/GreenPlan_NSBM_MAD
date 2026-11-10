@@ -1,4 +1,4 @@
-/// Knowledge base article model for Ethiopian agricultural guides
+/// Knowledge base article model.
 class KnowledgeArticle {
   KnowledgeArticle({
     required this.id,
@@ -8,6 +8,7 @@ class KnowledgeArticle {
     required this.tags,
     required this.createdAt,
     required this.updatedAt,
+    this.summaryEn = '',
     this.titleAm = '',
     this.titleOm = '',
     this.titleTa = '',
@@ -28,6 +29,7 @@ class KnowledgeArticle {
       titleOm: _asString(json['titleOm'], ''),
       titleTa: _asString(json['titleTa'], ''),
       contentEn: _asString(json['contentEn'] ?? json['content'], ''),
+      summaryEn: _asString(json['summaryEn'], ''),
       contentAm: _asString(json['contentAm'], ''),
       contentOm: _asString(json['contentOm'], ''),
       contentTa: _asString(json['contentTa'], ''),
@@ -48,6 +50,7 @@ class KnowledgeArticle {
   final String titleOm;
   final String titleTa;
   final String contentEn;
+  final String summaryEn;
   final String contentAm;
   final String contentOm;
   final String contentTa;
@@ -96,6 +99,7 @@ class KnowledgeArticle {
       'titleOm': titleOm,
       'titleTa': titleTa,
       'contentEn': contentEn,
+      'summaryEn': summaryEn,
       'contentAm': contentAm,
       'contentOm': contentOm,
       'contentTa': contentTa,
@@ -109,6 +113,27 @@ class KnowledgeArticle {
       'updatedAt': updatedAt.toIso8601String(),
     };
   }
+
+  KnowledgeArticle copyWith({int? viewCount}) => KnowledgeArticle(
+        id: id,
+        titleEn: titleEn,
+        titleAm: titleAm,
+        titleOm: titleOm,
+        titleTa: titleTa,
+        contentEn: contentEn,
+        contentAm: contentAm,
+        contentOm: contentOm,
+        contentTa: contentTa,
+        summaryEn: summaryEn,
+        category: category,
+        tags: tags,
+        imageUrl: imageUrl,
+        videoUrl: videoUrl,
+        viewCount: viewCount ?? this.viewCount,
+        isFeatured: isFeatured,
+        createdAt: createdAt,
+        updatedAt: updatedAt,
+      );
 
   // Helper converters
   static String _asString(dynamic value, String fallback) {
@@ -168,309 +193,5 @@ enum ArticleCategory {
       (e) => e.name.toLowerCase() == value.toLowerCase(),
       orElse: () => ArticleCategory.general,
     );
-  }
-}
-
-/// Pre-defined Ethiopian crop guides
-class EthiopianCropGuides {
-  static List<KnowledgeArticle> getDefaultArticles() {
-    return [
-      KnowledgeArticle(
-        id: 'teff-guide',
-        titleEn: 'Complete Guide to Growing Teff',
-        titleAm: 'ጤፍ ማብቀል ሙሉ መመሪያ',
-        titleOm: 'Xaafii Biqilchuu Qajeelfama Guutuu',
-        titleTa: 'டெஃப் பயிரிடுவதற்கான முழு வழிகாட்டி',
-        contentEn: '''
-# Teff Growing Guide
-
-## Introduction
-Teff (Eragrostis tef) is Ethiopia's most important crop, used to make injera. It's highly nutritious, drought-tolerant, and gluten-free.
-
-## Planting Season
-- Main season: June to August (Meher)
-- Short rains: March to May (Belg) in some areas
-
-## Soil Requirements
-- Prefers vertisol (black cotton soil) but adapts to many soil types
-- pH 5.5-7.5
-- Good drainage essential
-
-## Land Preparation
-1. Plow 3-4 times before planting
-2. Break clods and level the field
-3. Create proper drainage channels
-
-## Seed Rate
-- Broadcast: 25-30 kg/ha
-- Row planting: 15-20 kg/ha
-
-## Fertilizer Application
-- DAP: 100 kg/ha at planting
-- Urea: 50-75 kg/ha at tillering (30-35 days after planting)
-
-## Weed Management
-- First weeding: 20-25 days after emergence
-- Second weeding: 40-45 days after emergence
-
-## Harvesting
-- Harvest when 90% of grains turn yellow-brown
-- Cut, bundle, and stack for 5-7 days before threshing
-- Expected yield: 1.5-2.5 tons/ha with good management
-
-## Common Problems
-- Lodging: Avoid excess nitrogen
-- Rust: Use resistant varieties
-- Birds: Guard during grain filling
-''',
-        contentTa: '''
-# டெஃப் பயிரிடும் வழிகாட்டி
-
-## அறிமுகம்
-டெஃப் (Eragrostis tef) எத்தியோப்பியாவின் மிக முக்கியமான பயிர்; இதிலிருந்து இஞ்செரா தயாரிக்கப்படுகிறது. இது மிகவும் சத்தானது, வறட்சியைத் தாங்கும், குளூட்டன் இல்லாதது.
-
-## நடவு காலம்
-- முதன்மை பருவம்: ஜூன் முதல் ஆகஸ்ட் வரை (Meher)
-- சில பகுதிகளில் குறுகிய மழை: மார்ச் முதல் மே வரை (Belg)
-
-## மண் தேவைகள்
-- கருப்பு பருத்தி மண்ணை விரும்பும்; பல மண் வகைகளிலும் வளரும்
-- pH 5.5-7.5
-- நல்ல வடிகால் அவசியம்
-
-## நில தயாரிப்பு
-1. நடவுக்கு முன் 3-4 முறை உழவும்
-2. கட்டிகளை உடைத்து நிலத்தைச் சமப்படுத்தவும்
-3. முறையான வடிகால் கால்வாய்களை அமைக்கவும்
-
-## விதை அளவு
-- தூவல் முறை: ஹெக்டேருக்கு 25-30 கிலோ
-- வரிசை நடவு: ஹெக்டேருக்கு 15-20 கிலோ
-
-## உரமிடுதல்
-- DAP: நடவின்போது ஹெக்டேருக்கு 100 கிலோ
-- யூரியா: தூர் கட்டும் நிலையில் (நடவுக்கு 30-35 நாட்கள் பின்) ஹெக்டேருக்கு 50-75 கிலோ
-
-## களை மேலாண்மை
-- முதல் களையெடுப்பு: முளைத்து 20-25 நாட்களுக்குப் பின்
-- இரண்டாம் களையெடுப்பு: முளைத்து 40-45 நாட்களுக்குப் பின்
-
-## அறுவடை
-- 90% தானியங்கள் மஞ்சள்-பழுப்பு நிறமாக மாறும்போது அறுவடை செய்யவும்
-- அறுத்து, கட்டி, கதிரடிப்பதற்கு முன் 5-7 நாட்கள் அடுக்கி வைக்கவும்
-- நல்ல மேலாண்மையில் எதிர்பார்க்கப்படும் மகசூல்: ஹெக்டேருக்கு 1.5-2.5 டன்
-
-## பொதுவான பிரச்சனைகள்
-- சாய்தல்: அதிக நைட்ரஜனைத் தவிர்க்கவும்
-- துரு நோய்: எதிர்ப்புத் திறன் கொண்ட ரகங்களைப் பயன்படுத்தவும்
-- பறவைகள்: தானியம் நிரம்பும் காலத்தில் காவல் காக்கவும்
-''',
-        category: ArticleCategory.cropGuide,
-        tags: ['teff', 'cereal', 'injera', 'ethiopia'],
-        isFeatured: true,
-        createdAt: DateTime.now(),
-        updatedAt: DateTime.now(),
-      ),
-      KnowledgeArticle(
-        id: 'fall-armyworm',
-        titleEn: 'Managing Fall Armyworm in Maize',
-        titleAm: 'በበቆሎ ውስጥ የመኸር ጦር ትል መቆጣጠር',
-        titleOm: "Boqqolloo Keessatti Raamoo Waraanaa Badhaasaa To'achuu",
-        titleTa: 'மக்காச்சோளத்தில் படைப்புழு கட்டுப்பாடு',
-        contentEn: '''
-# Fall Armyworm Management
-
-## Identification
-- Inverted Y-shape on head
-- 4 black spots in square pattern on last body segment
-- Moths are grayish-brown with white hindwings
-
-## Damage Symptoms
-- Ragged holes in leaves
-- Sawdust-like frass near whorl
-- Damaged tassels and ears
-- Tunneling in stems
-
-## Prevention
-1. Early planting when rains start
-2. Intercrop with beans or cowpeas
-3. Plant push-pull companion crops
-4. Remove and destroy crop residues
-
-## Control Methods
-
-### Cultural Control
-- Handpicking in small fields
-- Crush egg masses
-- Apply ash or soil in whorls
-
-### Biological Control
-- Encourage natural predators (birds, ants, wasps)
-- Neem-based products
-- Bacillus thuringiensis (Bt)
-
-### Chemical Control (last resort)
-- Apply early morning or evening
-- Target small larvae (1st-3rd instar)
-- Rotate chemical classes
-
-## Scouting
-- Check 20-30 plants per field weekly
-- Act when 5-10% of plants show damage
-''',
-        contentTa: '''
-# படைப்புழு (Fall Armyworm) மேலாண்மை
-
-## அடையாளம் காணுதல்
-- தலையில் தலைகீழ் Y வடிவம்
-- கடைசி உடல் பகுதியில் சதுர வடிவில் 4 கரும்புள்ளிகள்
-- அந்துப்பூச்சிகள் சாம்பல்-பழுப்பு நிறம்; பின்னிறகுகள் வெள்ளை
-
-## சேத அறிகுறிகள்
-- இலைகளில் கிழிந்த துளைகள்
-- குருத்தின் அருகே மரத்தூள் போன்ற கழிவு
-- சேதமடைந்த கதிர்கள் மற்றும் பூங்கொத்துகள்
-- தண்டுகளில் துளைகள்
-
-## தடுப்பு
-1. மழை தொடங்கும்போதே முன்கூட்டியே நடவு செய்யவும்
-2. அவரை அல்லது தட்டைப்பயறுடன் ஊடுபயிர் செய்யவும்
-3. புஷ்-புல் துணைப் பயிர்களை நடவும்
-4. பயிர் எச்சங்களை அகற்றி அழிக்கவும்
-
-## கட்டுப்பாட்டு முறைகள்
-
-### பண்பாட்டு முறை
-- சிறிய வயல்களில் கையால் பிடித்து அழிக்கவும்
-- முட்டைக் குவியல்களை நசுக்கவும்
-- குருத்தில் சாம்பல் அல்லது மண் இடவும்
-
-### உயிரியல் முறை
-- இயற்கை எதிரிகளை (பறவைகள், எறும்புகள், குளவிகள்) ஊக்குவிக்கவும்
-- வேம்பு சார்ந்த பொருட்கள்
-- பேசில்லஸ் துரிஞ்சியென்சிஸ் (Bt)
-
-### இரசாயன முறை (கடைசி வழி)
-- அதிகாலை அல்லது மாலையில் தெளிக்கவும்
-- சிறிய புழுக்களை (1-3 நிலை) இலக்காகக் கொள்ளவும்
-- இரசாயன வகைகளை மாற்றி மாற்றிப் பயன்படுத்தவும்
-
-## கண்காணிப்பு
-- வாரந்தோறும் வயலில் 20-30 செடிகளைச் சோதிக்கவும்
-- 5-10% செடிகளில் சேதம் தெரிந்தால் நடவடிக்கை எடுக்கவும்
-''',
-        category: ArticleCategory.pestControl,
-        tags: ['fall armyworm', 'maize', 'pest', 'corn'],
-        isFeatured: true,
-        createdAt: DateTime.now(),
-        updatedAt: DateTime.now(),
-      ),
-      KnowledgeArticle(
-        id: 'soil-fertility',
-        titleEn: 'Improving Soil Fertility Naturally',
-        titleAm: 'የአፈር ለምነትን በተፈጥሮ ማሻሻል',
-        titleOm: 'Uumamaan Jiraatummaa Biyyee Fooyyessuu',
-        titleTa: 'மண் வளத்தை இயற்கையாக மேம்படுத்துதல்',
-        contentEn: '''
-# Natural Soil Fertility Improvement
-
-## Importance of Soil Health
-Healthy soil is the foundation of productive farming. Poor soil leads to poor yields, even with expensive inputs.
-
-## Organic Matter
-### Benefits
-- Improves water retention
-- Provides nutrients slowly
-- Supports beneficial organisms
-- Improves soil structure
-
-### Sources
-1. **Compost**: Decomposed plant materials and manure
-2. **Green manure**: Legumes plowed under
-3. **Crop residues**: Stalks, leaves left on field
-4. **Animal manure**: Well-rotted (2-3 months old)
-
-## Crop Rotation
-- Rotate cereals with legumes
-- Helps break pest cycles
-- Legumes fix nitrogen naturally
-
-### Example Rotation
-Year 1: Maize or Sorghum
-Year 2: Beans or Chickpeas
-Year 3: Teff or Wheat
-Year 4: Fallow with legume cover
-
-## Cover Crops
-- Plant during off-season
-- Prevents erosion
-- Adds organic matter
-- Examples: Vetch, Clover, Cowpea
-
-## Avoiding Soil Degradation
-- Minimize tillage
-- Maintain ground cover
-- Build terraces on slopes
-- Plant trees as windbreaks
-
-## Testing Your Soil
-- Observe plant health
-- Check for earthworms (sign of healthy soil)
-- Professional testing available at regional offices
-''',
-        contentTa: '''
-# இயற்கை முறையில் மண் வள மேம்பாடு
-
-## மண் ஆரோக்கியத்தின் முக்கியத்துவம்
-ஆரோக்கியமான மண்ணே உற்பத்தித்திறன் மிக்க விவசாயத்தின் அடித்தளம். விலையுயர்ந்த இடுபொருட்கள் இட்டாலும் மோசமான மண்ணில் மகசூல் குறையும்.
-
-## கரிமப் பொருள்
-### நன்மைகள்
-- நீர் தேக்கும் திறனை மேம்படுத்தும்
-- ஊட்டச்சத்துகளை மெதுவாக வழங்கும்
-- நன்மை செய்யும் உயிரினங்களை ஆதரிக்கும்
-- மண் கட்டமைப்பை மேம்படுத்தும்
-
-### மூலங்கள்
-1. **உரக்கலவை (Compost)**: சிதைந்த தாவரப் பொருட்களும் எருவும்
-2. **பசுந்தாள் உரம்**: பருப்பு வகைகளை மண்ணில் மடக்கி உழுதல்
-3. **பயிர் எச்சங்கள்**: வயலில் விடப்படும் தண்டுகள், இலைகள்
-4. **கால்நடை எரு**: நன்கு மக்கியது (2-3 மாதம் பழையது)
-
-## பயிர் சுழற்சி
-- தானியங்களை பருப்பு வகைகளுடன் மாற்றி பயிரிடவும்
-- பூச்சி சுழற்சியை உடைக்க உதவும்
-- பருப்பு வகைகள் இயற்கையாக நைட்ரஜனைப் பதிக்கும்
-
-### எடுத்துக்காட்டு சுழற்சி
-முதல் ஆண்டு: மக்காச்சோளம் அல்லது சோளம்
-இரண்டாம் ஆண்டு: அவரை அல்லது கொண்டைக்கடலை
-மூன்றாம் ஆண்டு: டெஃப் அல்லது கோதுமை
-நான்காம் ஆண்டு: பருப்பு வகை மூடுபயிருடன் தரிசு
-
-## மூடுபயிர்கள்
-- பருவமற்ற காலத்தில் நடவும்
-- மண் அரிப்பைத் தடுக்கும்
-- கரிமப் பொருளைச் சேர்க்கும்
-- எடுத்துக்காட்டு: வெட்ச், க்ளோவர், தட்டைப்பயறு
-
-## மண் சீரழிவைத் தவிர்த்தல்
-- உழவைக் குறைக்கவும்
-- நிலப்போர்வையைப் பராமரிக்கவும்
-- சரிவுகளில் படிக்கட்டு வரப்புகள் அமைக்கவும்
-- காற்றுத் தடுப்புக்காக மரங்களை நடவும்
-
-## மண் பரிசோதனை
-- செடிகளின் ஆரோக்கியத்தைக் கவனிக்கவும்
-- மண்புழுக்கள் உள்ளனவா எனப் பார்க்கவும் (ஆரோக்கிய மண்ணின் அடையாளம்)
-- பிராந்திய அலுவலகங்களில் தொழில்முறை பரிசோதனை கிடைக்கும்
-''',
-        category: ArticleCategory.soilHealth,
-        tags: ['soil', 'fertility', 'organic', 'compost'],
-        isFeatured: true,
-        createdAt: DateTime.now(),
-        updatedAt: DateTime.now(),
-      ),
-    ];
   }
 }

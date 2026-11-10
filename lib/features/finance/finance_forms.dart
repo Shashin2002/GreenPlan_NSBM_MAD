@@ -1,12 +1,14 @@
 import 'dart:async';
 import 'dart:convert';
+
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
-import 'finance_store.dart';
-import 'finance_widgets.dart';
+
 import '../harvest/data/harvest_models.dart';
 import '../harvest/data/harvest_repository.dart';
+import 'finance_store.dart';
+import 'finance_widgets.dart';
 
 class BuyerForm extends StatefulWidget {
   const BuyerForm({required this.store, super.key, this.buyer});
@@ -152,13 +154,12 @@ class _BuyerFormState extends State<BuyerForm> {
           terms: buyer['terms']! as String,
         ),
       );
-      // The harvest repository mirrors buyers into the finance store for the
-      // authenticated user. Keep the store injected into this form in sync as
-      // well: it can represent a different locally scoped ledger (for example
-      // while a user session is still being established).
+      // Keep the injected finance ledger up to date as well as the harvest
+      // repository, since it may be scoped to a different local session.
       await widget.store.saveBuyer(buyer);
+      await widget.store.load();
       if (mounted) Navigator.pop(context, buyer['id']);
-    } catch (_) {
+    } on Object {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
@@ -211,10 +212,10 @@ class _BuyerFormState extends State<BuyerForm> {
         ),
       );
       if (choice != null && mounted) {
-        fields[0].text = choice['name']!;
-        fields[2].text = choice['phone']!;
+        fields[0].text = choice['name'] ?? '';
+        fields[2].text = choice['phone'] ?? '';
       }
-    } catch (_) {
+    } on Object {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
@@ -424,7 +425,7 @@ class _SaleFormState extends State<SaleForm> {
     super.dispose();
   }
 
-  Future<void> save(bool draft) async {
+  Future<void> save({required bool draft}) async {
     if (!form.currentState!.validate()) return;
     setState(() => saving = true);
     try {
@@ -462,7 +463,7 @@ class _SaleFormState extends State<SaleForm> {
         await widget.store.load();
       }
       if (mounted) Navigator.pop(context, true);
-    } catch (e) {
+    } on Object catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
@@ -568,7 +569,8 @@ class _SaleFormState extends State<SaleForm> {
                   financeLabel('Harvest entry'),
                   DropdownButtonFormField<String>(
                     key: ValueKey(
-                        'harvest-$harvestId-${widget.store.harvests.length}'),
+                      'harvest-$harvestId-${widget.store.harvests.length}',
+                    ),
                     initialValue: harvestId,
                     isExpanded: true,
                     icon: const Icon(
@@ -600,7 +602,8 @@ class _SaleFormState extends State<SaleForm> {
                     const Padding(
                       padding: EdgeInsets.only(top: 8),
                       child: Text(
-                          'Add a harvest entry to record your first sale.'),
+                        'Add a harvest entry to record your first sale.',
+                      ),
                     ),
                   if (widget.store.harvests.isEmpty)
                     TextButton.icon(
@@ -909,7 +912,7 @@ class _SaleFormState extends State<SaleForm> {
                 Expanded(
                   child: financeButton(
                     'Save as draft',
-                    saving ? null : () => save(true),
+                    saving ? null : () => save(draft: true),
                     outlined: true,
                   ),
                 ),
@@ -917,7 +920,7 @@ class _SaleFormState extends State<SaleForm> {
                 Expanded(
                   child: financeButton(
                     saving ? 'Saving...' : 'Save sale',
-                    saving ? null : () => save(false),
+                    saving ? null : () => save(draft: false),
                   ),
                 ),
               ],
@@ -1086,7 +1089,7 @@ Future<bool> financeEditor(
                         );
                       }
                       if (ctx.mounted) Navigator.pop(ctx, true);
-                    } catch (_) {
+                    } on Object {
                       if (ctx.mounted) {
                         setDialog(() => busy = false);
                         ScaffoldMessenger.of(ctx).showSnackBar(

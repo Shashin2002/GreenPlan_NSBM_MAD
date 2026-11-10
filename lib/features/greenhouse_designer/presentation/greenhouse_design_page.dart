@@ -295,10 +295,14 @@ class _GreenhouseDesignPageState extends State<GreenhouseDesignPage> {
                     items: const [
                       'Pots / Grow Bags',
                       'Raised beds',
-                      'Hydroponic channels'
+                      'Hydroponic channels',
                     ]
-                        .map((system) => DropdownMenuItem(
-                            value: system, child: Text(system)))
+                        .map(
+                          (system) => DropdownMenuItem(
+                            value: system,
+                            child: Text(system),
+                          ),
+                        )
                         .toList(),
                     onChanged: (value) {
                       if (value != null) setState(() => _growingSystem = value);

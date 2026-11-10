@@ -4,19 +4,48 @@ import 'dart:convert';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_core/firebase_core.dart';
-import 'package:firebase_storage/firebase_storage.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:uuid/uuid.dart';
 
 import '../../finance/finance_store.dart';
 import 'harvest_models.dart';
+import 'harvest_photo_upload_service.dart';
+
+class HarvestPhotoUploadFailure {
+  const HarvestPhotoUploadFailure(this.file, this.error);
+
+  final XFile file;
+  final Object error;
+}
+
+class HarvestPhotoAsset {
+  const HarvestPhotoAsset({
+    required this.secureUrl,
+    required this.publicId,
+  });
+
+  final String secureUrl;
+  final String publicId;
+}
+
+class HarvestPhotoUploadResult {
+  const HarvestPhotoUploadResult({
+    required this.assets,
+    required this.failures,
+  });
+
+  final List<HarvestPhotoAsset> assets;
+  final List<HarvestPhotoUploadFailure> failures;
+}
 
 class HarvestRepository {
   HarvestRepository._();
 
   static final HarvestRepository instance = HarvestRepository._();
   static const Uuid _uuid = Uuid();
+  final HarvestPhotoUploadService _photoUploadService =
+      HarvestPhotoUploadService();
   final StreamController<void> _localChanges =
       StreamController<void>.broadcast();
 
@@ -435,7 +464,9 @@ class HarvestRepository {
           _ => 3,
         },
         'notes': harvest.notes,
+        'photoUrls': harvest.photoUrls,
         'imageUrls': harvest.photoUrls,
+        'photoPublicIds': harvest.photoPublicIds,
         'createdAt': harvest.createdAt.toIso8601String(),
         'updatedAt': harvest.updatedAt.toIso8601String(),
       };
@@ -660,18 +691,22 @@ class HarvestRepository {
 
   Future<void> deleteReminder(String id) => _delete('reminders', id);
 
-  Future<String> uploadPhoto(XFile file) async {
-    if (!_useCloud) {
-      return 'data:${file.mimeType ?? 'image/jpeg'};base64,'
-          '${base64Encode(await file.readAsBytes())}';
+  Future<HarvestPhotoUploadResult> uploadPhotos(Iterable<XFile> files) async {
+    final assets = <HarvestPhotoAsset>[];
+    final failures = <HarvestPhotoUploadFailure>[];
+    for (final file in files) {
+      try {
+        final uploaded = await _photoUploadService.upload(file);
+        assets.add(
+          HarvestPhotoAsset(
+            secureUrl: uploaded.secureUrl,
+            publicId: uploaded.publicId,
+          ),
+        );
+      } on Exception catch (error) {
+        failures.add(HarvestPhotoUploadFailure(file, error));
+      }
     }
-    final ref = FirebaseStorage.instance.ref(
-      'farmers/$userId/harvests/${_uuid.v4()}_${file.name}',
-    );
-    final result = await ref.putData(
-      await file.readAsBytes(),
-      SettableMetadata(contentType: file.mimeType),
-    );
-    return result.ref.getDownloadURL();
+    return HarvestPhotoUploadResult(assets: assets, failures: failures);
   }
 }

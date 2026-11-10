@@ -15,6 +15,9 @@ class GeneratedAppLocalizationsSi extends GeneratedAppLocalizations {
   String get logout => 'Logout';
 
   @override
+  String get openProfile => 'පැතිකඩ විවෘත කරන්න';
+
+  @override
   String get settings => 'Settings';
 
   @override

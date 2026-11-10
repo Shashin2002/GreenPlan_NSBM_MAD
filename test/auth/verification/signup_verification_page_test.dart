@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:smart_gebere/auth/signup/account_created_page.dart';
 import 'package:smart_gebere/auth/verification/signup_verification_page.dart';
+import 'package:smart_gebere/l10n/app_localizations.dart';
 
 class FakeVerificationGateway implements SignupVerificationGateway {
   FakeVerificationGateway({this.verified = false, this.failSend = false});
@@ -24,6 +26,8 @@ class FakeVerificationGateway implements SignupVerificationGateway {
 
 void main() {
   Widget subject(FakeVerificationGateway gateway) => MaterialApp(
+        supportedLocales: AppLocalizations.supportedLocales,
+        localizationsDelegates: const [AppLocalizations.delegate],
         home: SignupVerificationPage(
           email: 'farmer@example.com',
           phoneNumber: '+94771234567',
@@ -59,5 +63,19 @@ void main() {
 
     expect(gateway.signedOut, 0);
     expect(find.textContaining('not complete yet'), findsOneWidget);
+  });
+
+  testWidgets('shows success only after genuine verification completes',
+      (tester) async {
+    final gateway = FakeVerificationGateway(verified: true);
+    await tester.pumpWidget(subject(gateway));
+
+    await tester.tap(find.byKey(const Key('email-verification-card')));
+    await tester.pump();
+    await tester.tap(find.text('I verified my email'));
+    await tester.pumpAndSettle();
+
+    expect(find.byType(AccountCreatedPage), findsOneWidget);
+    expect(gateway.signedOut, 0);
   });
 }

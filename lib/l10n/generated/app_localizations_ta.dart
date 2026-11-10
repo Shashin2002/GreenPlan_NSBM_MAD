@@ -15,6 +15,9 @@ class GeneratedAppLocalizationsTa extends GeneratedAppLocalizations {
   String get logout => 'வெளியேறு';
 
   @override
+  String get openProfile => 'சுயவிவரத்தைத் திற';
+
+  @override
   String get settings => 'அமைப்புகள்';
 
   @override

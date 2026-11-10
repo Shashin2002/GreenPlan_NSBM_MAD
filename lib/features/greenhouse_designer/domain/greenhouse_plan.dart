@@ -76,6 +76,21 @@ enum GreenhouseIrrigationMethod {
   }
 }
 
+/// Lifecycle describes the planning record, independently of an active crop.
+/// Older records have no lifecycle field are treated as [draft] because their
+/// historical finalization state is unknown.
+enum GreenhousePlanLifecycle {
+  draft,
+  completed;
+
+  static GreenhousePlanLifecycle parse(Object? value) {
+    for (final lifecycle in values) {
+      if (lifecycle.name == value) return lifecycle;
+    }
+    return GreenhousePlanLifecycle.draft;
+  }
+}
+
 class GreenhouseFarmLocation {
   const GreenhouseFarmLocation({
     required this.latitude,
@@ -368,6 +383,10 @@ class GreenhousePlan {
     this.activities = const [],
     this.landPhotoReference,
     this.landPhotoPreviewBase64,
+    this.aisleWidthMeters = 0,
+    this.growingSystem = 'Pots / Grow Bags',
+    this.templateId,
+    this.lifecycle = GreenhousePlanLifecycle.draft,
   });
 
   final String id;
@@ -389,6 +408,10 @@ class GreenhousePlan {
   final List<GreenhouseActivity> activities;
   final String? landPhotoReference;
   final String? landPhotoPreviewBase64;
+  final double aisleWidthMeters;
+  final String growingSystem;
+  final String? templateId;
+  final GreenhousePlanLifecycle lifecycle;
 
   double get areaSquareMeters => lengthMeters * widthMeters;
 
@@ -410,6 +433,10 @@ class GreenhousePlan {
         'cropHistory': cropHistory.map((crop) => crop.toJson()).toList(),
         'materials': materials.map((material) => material.toJson()).toList(),
         'activities': activities.map((activity) => activity.toJson()).toList(),
+        'aisleWidthMeters': aisleWidthMeters,
+        'growingSystem': growingSystem,
+        'lifecycle': lifecycle.name,
+        if (templateId != null) 'templateId': templateId,
         if (landPhotoReference != null)
           'landPhotoReference': landPhotoReference,
         if (includeLocalPhotoPreview && landPhotoPreviewBase64 != null)
@@ -453,6 +480,12 @@ class GreenhousePlan {
         _parseList(value['activities'], GreenhouseActivity.fromJson);
     final landPhotoReference = value['landPhotoReference'];
     final preview = value['landPhotoPreviewBase64'];
+    final aisleWidthMeters = value['aisleWidthMeters'] == null
+        ? 0.0
+        : _asDouble(value['aisleWidthMeters']);
+    final growingSystem = value['growingSystem'] ?? 'Pots / Grow Bags';
+    final templateId = value['templateId'];
+    final lifecycle = GreenhousePlanLifecycle.parse(value['lifecycle']);
     if (id is! String ||
         ownerUid is! String ||
         ownerUid.isEmpty ||
@@ -473,7 +506,12 @@ class GreenhousePlan {
         materials == null ||
         activities == null ||
         (landPhotoReference != null && landPhotoReference is! String) ||
-        (preview != null && preview is! String)) {
+        (preview != null && preview is! String) ||
+        aisleWidthMeters == null ||
+        aisleWidthMeters < 0 ||
+        growingSystem is! String ||
+        growingSystem.trim().isEmpty ||
+        (templateId != null && templateId is! String)) {
       return null;
     }
     final plan = GreenhousePlan(
@@ -496,6 +534,10 @@ class GreenhousePlan {
       activities: activities,
       landPhotoReference: landPhotoReference as String?,
       landPhotoPreviewBase64: preview as String?,
+      aisleWidthMeters: aisleWidthMeters,
+      growingSystem: growingSystem,
+      templateId: templateId as String?,
+      lifecycle: lifecycle,
     );
     return GreenhousePlanValidator.validatePlan(plan) == null ? plan : null;
   }
@@ -518,6 +560,10 @@ class GreenhousePlan {
     List<GreenhouseActivity>? activities,
     String? landPhotoReference,
     String? landPhotoPreviewBase64,
+    double? aisleWidthMeters,
+    String? growingSystem,
+    String? templateId,
+    GreenhousePlanLifecycle? lifecycle,
   }) =>
       GreenhousePlan(
         id: id,
@@ -540,6 +586,10 @@ class GreenhousePlan {
         landPhotoReference: landPhotoReference ?? this.landPhotoReference,
         landPhotoPreviewBase64:
             landPhotoPreviewBase64 ?? this.landPhotoPreviewBase64,
+        aisleWidthMeters: aisleWidthMeters ?? this.aisleWidthMeters,
+        growingSystem: growingSystem ?? this.growingSystem,
+        templateId: templateId ?? this.templateId,
+        lifecycle: lifecycle ?? this.lifecycle,
       );
 }
 
@@ -596,6 +646,11 @@ class GreenhousePlanValidator {
       budgetThousandsLkr: plan.budgetLkr / 1000,
     );
     if (dimensions != null) return dimensions;
+    if (!plan.aisleWidthMeters.isFinite ||
+        plan.aisleWidthMeters < 0 ||
+        plan.aisleWidthMeters >= plan.widthMeters) {
+      return 'Enter an aisle width smaller than the greenhouse width.';
+    }
     final coordinates = validateCoordinates(
       plan.location.latitude,
       plan.location.longitude,

@@ -1,4 +1,3 @@
-import 'package:smart_gebere/stream/stream_provider.dart';
 import 'dart:async';
 
 import 'package:flutter/material.dart';
@@ -6,6 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:smart_gebere/auth/signup/registration_readiness.dart';
 import 'package:smart_gebere/l10n/app_localizations.dart';
 import 'package:smart_gebere/l10n/fallback_localizations.dart';
+import 'package:smart_gebere/stream/stream_provider.dart';
 
 void main() {
   Widget buildGate(
@@ -78,8 +78,8 @@ void main() {
   testWidgets('holds a newly created user until profile setup completes',
       (tester) async {
     final readiness = RegistrationReadinessController()
-      ..begin(email: 'farmer@example.com');
-    readiness.attachUser('farmer-1');
+      ..begin(email: 'farmer@example.com')
+      ..attachUser('farmer-1');
     await tester.pumpWidget(
       buildGate(
         Stream<UserModel?>.value(
@@ -102,14 +102,16 @@ void main() {
       (tester) async {
     var retries = 0;
     final readiness = RegistrationReadinessController()
-      ..begin(email: 'farmer@example.com');
-    readiness.attachUser('farmer-1');
+      ..begin(email: 'farmer@example.com')
+      ..attachUser('farmer-1');
+    Future<void> retryProfileSetup() async {
+      retries++;
+      readiness.complete();
+    }
+
     readiness.fail(
       message: 'Profile setup failed.',
-      retry: () async {
-        retries++;
-        readiness.complete();
-      },
+      retry: retryProfileSetup,
     );
     await tester.pumpWidget(
       buildGate(
@@ -141,9 +143,9 @@ void main() {
   testWidgets('holds a new account while verification is pending',
       (tester) async {
     final readiness = RegistrationReadinessController()
-      ..begin(email: 'farmer@example.com');
-    readiness.attachUser('farmer-1');
-    readiness.requireVerification();
+      ..begin(email: 'farmer@example.com')
+      ..attachUser('farmer-1')
+      ..requireVerification();
     await tester.pumpWidget(
       buildGate(
         Stream<UserModel?>.value(

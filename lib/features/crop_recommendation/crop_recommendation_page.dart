@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:smart_gebere/core/services/offline_storage.dart';
+import 'package:smart_gebere/core/services/private_cache_session.dart';
 import 'package:smart_gebere/core/services/weather_service.dart';
 
 class CropRecommendationPage extends StatefulWidget {
@@ -15,11 +16,23 @@ class _CropRecommendationPageState extends State<CropRecommendationPage> {
   Map<String, dynamic>? _weather;
   List<Map<String, dynamic>> _forecast = [];
   bool _loading = true;
+  final _cacheSession = PrivateCacheSession.firebase;
 
   @override
   void initState() {
     super.initState();
+    _cacheSession.addListener(_cacheOwnerChanged);
     _loadWeather();
+  }
+
+  void _cacheOwnerChanged() {
+    if (mounted) setState(() {});
+  }
+
+  @override
+  void dispose() {
+    _cacheSession.removeListener(_cacheOwnerChanged);
+    super.dispose();
   }
 
   Future<void> _loadWeather() async {
@@ -41,7 +54,7 @@ class _CropRecommendationPageState extends State<CropRecommendationPage> {
           _loading = false;
         });
       }
-    } catch (_) {
+    } on Object catch (_) {
       if (mounted) setState(() => _loading = false);
     }
   }
@@ -68,12 +81,11 @@ class _CropRecommendationPageState extends State<CropRecommendationPage> {
         'ideal 24-28 C',
       ),
       const _Recommendation('Lettuce', '\u{1F96C}', 15, 22, 'ideal 15-22 C'),
-    ];
-    crops.sort(
-      (a, b) => b
-          .scoreFor(_temperature, _humidity)
-          .compareTo(a.scoreFor(_temperature, _humidity)),
-    );
+    ]..sort(
+        (a, b) => b
+            .scoreFor(_temperature, _humidity)
+            .compareTo(a.scoreFor(_temperature, _humidity)),
+      );
     return crops.take(3).toList();
   }
 

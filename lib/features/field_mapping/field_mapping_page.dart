@@ -1,10 +1,10 @@
-import 'package:google_fonts/google_fonts.dart';
-import 'package:geolocator/geolocator.dart';
-import 'package:flutter/material.dart';
 import 'dart:math' as math;
 
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:flutter/material.dart';
+import 'package:geolocator/geolocator.dart';
+import 'package:google_fonts/google_fonts.dart';
 import 'package:smart_gebere/l10n/app_localizations.dart';
 
 class FieldMappingPage extends StatefulWidget {
@@ -78,13 +78,14 @@ class _FieldMappingPageState extends State<FieldMappingPage>
       }
 
       final position = await Geolocator.getCurrentPosition(
-        desiredAccuracy: LocationAccuracy.high,
+        locationSettings:
+            const LocationSettings(accuracy: LocationAccuracy.high),
       );
 
       if (mounted) {
         setState(() => _currentPosition = position);
       }
-    } catch (e) {
+    } on Object catch (e) {
       debugPrint('[FieldMapping] Location error: $e');
     }
   }
@@ -107,14 +108,17 @@ class _FieldMappingPageState extends State<FieldMappingPage>
         final fields = data?['fields'];
         setState(() {
           _savedFields = fields is List
-              ? fields.whereType<Map>().map(Map<String, dynamic>.from).toList()
+              ? fields
+                  .whereType<Map<String, dynamic>>()
+                  .map(Map<String, dynamic>.from)
+                  .toList()
               : <Map<String, dynamic>>[];
           _isLoading = false;
         });
       } else {
         setState(() => _isLoading = false);
       }
-    } catch (e) {
+    } on Object catch (e) {
       debugPrint('[FieldMapping] Error loading fields: $e');
       setState(() => _isLoading = false);
     }
@@ -129,9 +133,11 @@ class _FieldMappingPageState extends State<FieldMappingPage>
     // Get fresh position
     try {
       final position = await Geolocator.getCurrentPosition(
-        desiredAccuracy: LocationAccuracy.high,
+        locationSettings:
+            const LocationSettings(accuracy: LocationAccuracy.high),
       );
 
+      if (!mounted) return;
       setState(() {
         _fieldPoints.add(LatLng(position.latitude, position.longitude));
         _currentPosition = position;
@@ -150,7 +156,8 @@ class _FieldMappingPageState extends State<FieldMappingPage>
           duration: const Duration(seconds: 1),
         ),
       );
-    } catch (e) {
+    } on Object catch (e) {
+      if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(
@@ -230,6 +237,7 @@ class _FieldMappingPageState extends State<FieldMappingPage>
         SetOptions(merge: true),
       );
 
+      if (!mounted) return;
       setState(() {
         _savedFields.add(field);
         _fieldPoints.clear();
@@ -245,7 +253,8 @@ class _FieldMappingPageState extends State<FieldMappingPage>
           ),
         );
       }
-    } catch (e) {
+    } on Object catch (e) {
+      if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(

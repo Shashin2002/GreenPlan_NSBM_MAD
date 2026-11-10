@@ -19,7 +19,7 @@ class AppSettings extends ChangeNotifier {
     notifyListeners();
     try {
       await AiLanguage.save(_aiLanguageCode);
-    } catch (_) {
+    } on Object catch (_) {
       // The selection remains available for this session.
     }
   }
@@ -35,7 +35,7 @@ class AppSettings extends ChangeNotifier {
         initialLocale: code == 'si' ? const Locale('si', 'LK') : Locale(code),
         initialAiLanguage: await AiLanguage.load(),
       );
-    } catch (_) {
+    } on Object catch (_) {
       // If storage fails for any reason, default to English.
       return AppSettings(initialLocale: const Locale('en'));
     }
@@ -47,7 +47,7 @@ class AppSettings extends ChangeNotifier {
     try {
       final store = getLocaleStore();
       await store.writeLocaleCode(normalizeLocaleCode(locale.languageCode));
-    } catch (_) {
+    } on Object catch (_) {
       // Ignore storage errors; locale will still work for the current session.
     }
   }

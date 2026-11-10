@@ -35,7 +35,7 @@ class HarvestReportService {
               'Plot',
               'Weight',
               'Quality',
-              'Notes'
+              'Notes',
             ],
             data: harvests
                 .map(

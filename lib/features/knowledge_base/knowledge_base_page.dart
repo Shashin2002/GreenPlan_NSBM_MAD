@@ -68,7 +68,7 @@ class _KnowledgeBasePageState extends State<KnowledgeBasePage> {
             );
           }
         }
-      } catch (e) {
+      } on Object catch (e) {
         debugPrint('[KnowledgeBase] Error loading from Firestore: $e');
       }
     }
@@ -399,7 +399,7 @@ class _KnowledgeBasePageState extends State<KnowledgeBasePage> {
   void _openArticle(KnowledgeArticle article) {
     Navigator.push(
       context,
-      MaterialPageRoute(
+      MaterialPageRoute<void>(
         builder: (context) => ArticleDetailPage(article: article),
       ),
     );

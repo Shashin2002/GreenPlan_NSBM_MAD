@@ -44,7 +44,7 @@ class HarvestNotificationService {
     }
     await _plugin.zonedSchedule(
       id: _notificationId(reminder.id),
-      title: 'Harvest reminder',
+      title: reminder.activityTitle ?? 'Harvest reminder',
       body: '${reminder.cropType} • ${reminder.plotName}',
       scheduledDate:
           timezone.TZDateTime.from(reminder.remindAt, timezone.local),

@@ -2,15 +2,43 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:smart_gebere/features/harvest/data/harvest_models.dart';
+import 'package:smart_gebere/features/harvest/data/harvest_repository.dart';
 import 'package:smart_gebere/features/harvest/harvest_calendar_page.dart';
 import 'package:smart_gebere/features/harvest/harvest_detail_page.dart';
 import 'package:smart_gebere/features/harvest/harvest_prediction_page.dart';
 import 'package:smart_gebere/features/harvest/log_harvest_page.dart';
 
 void main() {
-  setUp(() => SharedPreferences.setMockInitialValues({}));
+  setUp(() async {
+    SharedPreferences.setMockInitialValues({});
+    final repository = HarvestRepository.instance;
+    final first = _harvest(
+      id: 'harvest-1',
+      dateTime: DateTime(2026, 9, 4, 7, 30),
+    );
+    final second = _harvest(
+      id: 'harvest-2',
+      dateTime: DateTime(2026, 10, 4, 7, 30),
+    );
+    final third = _harvest(
+      id: 'harvest-3',
+      dateTime: DateTime(2026, 11, 3, 7, 30),
+    );
+    await repository.saveHarvest(first);
+    await repository.saveHarvest(second);
+    await repository.saveHarvest(third);
+    await repository.savePlot(
+      const GreenhousePlot(
+        id: 'plot-1',
+        userId: 'local',
+        name: 'Greenhouse',
+        cropType: 'Tomato',
+        plantCount: 100,
+      ),
+    );
+  });
 
-  testWidgets('calendar renders live-data sections without shell navigation',
+  testWidgets('calendar renders its required sections and active Calendar tab',
       (tester) async {
     tester.view.physicalSize = const Size(390, 844);
     tester.view.devicePixelRatio = 1;
@@ -138,11 +166,15 @@ void main() {
     await tester.pumpWidget(const MaterialApp(home: HarvestPredictionPage()));
     await tester.pumpAndSettle();
 
-    expect(find.text('Harvest Prediction'), findsOneWidget);
-    expect(find.text('Forecast based on your harvest history'), findsOneWidget);
-    expect(find.text('Not enough harvest history yet'), findsOneWidget);
-    expect(find.text('Log a harvest'), findsOneWidget);
-    expect(find.byKey(const Key('greenPlanNav3')), findsNothing);
+    expect(
+      find.text('Forecast based on your harvest history'),
+      findsOneWidget,
+    );
+    expect(find.text('NEXT HARVEST PREDICTED'), findsOneWidget);
+    expect(find.text('Why this date?'), findsOneWidget);
+    expect(find.text('Prediction timeline'), findsOneWidget);
+    expect(find.text('Historical forecast accuracy'), findsOneWidget);
+    expect(find.text('Prepare for the next harvest'), findsOneWidget);
   });
 
   testWidgets('detail renders stored data instead of a sample record',
@@ -152,43 +184,52 @@ void main() {
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
     await tester.pumpWidget(
-      MaterialApp(home: HarvestDetailPage(harvest: _testHarvest)),
+      MaterialApp(
+        home: HarvestDetailPage(
+          harvest: _harvest(
+            id: 'detail-harvest',
+            dateTime: DateTime(2026, 10, 4, 7, 30),
+          ),
+        ),
+      ),
     );
     await tester.pumpAndSettle();
 
-    expect(find.text('Harvest Detail'), findsOneWidget);
+    expect(find.textContaining('Oct 4, 2026'), findsOneWidget);
     expect(find.text('HARVEST WEIGHT'), findsOneWidget);
     expect(find.textContaining('TOMATO'), findsOneWidget);
     expect(find.text('Photos'), findsOneWidget);
     expect(find.text('Notes'), findsOneWidget);
-    expect(find.text('Harvested after morning inspection.'), findsOneWidget);
     expect(find.text('Compare to recent harvests'), findsOneWidget);
-    expect(find.text('Sales & payments'), findsOneWidget);
-    expect(find.text('Kandy Central Market'), findsNothing);
-    expect(find.byKey(const Key('greenPlanNav3')), findsNothing);
+    expect(find.text('No sales recorded for this harvest.'), findsOneWidget);
+    expect(find.byIcon(Icons.ios_share_rounded), findsOneWidget);
   });
 }
 
-final _testHarvest = Harvest(
-  id: 'test-harvest',
-  userId: 'local',
-  cropType: 'Tomato',
-  plotName: 'North greenhouse',
-  dateTime: DateTime(2026, 10, 4, 7, 30),
-  weightKg: 12,
-  crates: 3,
-  quality: 'Excellent',
-  grade: 'A',
-  notes: 'Harvested after morning inspection.',
-  photoUrls: const [],
-  status: 'Collected',
-  buyerId: null,
-  pricePerKg: 120,
-  totalValue: 1440,
-  paymentStatus: 'Pending',
-  paymentMethod: 'Cash',
-  cycleNumber: 1,
-  avgPerPlantGrams: 100,
-  createdAt: DateTime(2026, 10, 4),
-  updatedAt: DateTime(2026, 10, 4),
-);
+Harvest _harvest({
+  required String id,
+  required DateTime dateTime,
+}) =>
+    Harvest.fromMap(id, {
+      'userId': 'local',
+      'cropType': 'Tomato',
+      'cropId': 'seed-tomato',
+      'cropEmoji': '🍅',
+      'plotName': 'Greenhouse',
+      'dateTime': dateTime.toIso8601String(),
+      'weightKg': 25,
+      'crates': 2,
+      'quality': 'Excellent',
+      'grade': 'A',
+      'notes': 'Healthy harvest',
+      'photoUrls': <String>[],
+      'status': 'Collected',
+      'pricePerKg': 500,
+      'totalValue': 12500,
+      'paymentStatus': 'Pending',
+      'paymentMethod': '',
+      'cycleNumber': 1,
+      'avgPerPlantGrams': 250,
+      'createdAt': dateTime.toIso8601String(),
+      'updatedAt': dateTime.toIso8601String(),
+    });

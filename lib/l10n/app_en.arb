@@ -12,6 +12,8 @@
   "expectedEvents": "Expected Events",
   "welcomeToApp": "Welcome to Smart Gebere",
   "tagline": "Empowering Farmers with Smart Solutions",
+  "dashboardSubtitle": "Smart Greenhouse Farming",
+  "dashboardDaysRemaining": "Days remaining",
   "createAccount": "Create Account",
   "firstName": "First Name",
   "lastName": "Last Name",

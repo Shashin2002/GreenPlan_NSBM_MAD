@@ -45,6 +45,12 @@ class GeneratedAppLocalizationsSi extends GeneratedAppLocalizations {
   String get tagline => 'Empowering Farmers with Smart Solutions';
 
   @override
+  String get dashboardSubtitle => 'ස්මාර්ට් හරිතාගාර ගොවිතැන';
+
+  @override
+  String get dashboardDaysRemaining => 'ඉතිරි දින';
+
+  @override
   String get createAccount => 'Create Account';
 
   @override

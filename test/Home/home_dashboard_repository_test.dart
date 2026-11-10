@@ -29,7 +29,8 @@ void main() {
       expect(crops, hasLength(2));
       expect(crops.first['cropName'], 'Unscheduled');
       expect(crops.last['cropName'], 'Tomato');
-      expect(crops.last['progressPercentage'], 85);
+      expect(crops.last.containsKey('progressPercentage'), isFalse);
+      expect(crops.last['daysSinceFirstPlanting'], 6);
       expect(crops.last['weeks'].single['tasks'], ['Water']);
     });
 

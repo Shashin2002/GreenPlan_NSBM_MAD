@@ -1,12 +1,13 @@
-import 'package:flutter/material.dart';
-import 'package:firebase_auth/firebase_auth.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
-import 'package:provider/provider.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:fl_chart/fl_chart.dart';
+import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 import 'package:uuid/uuid.dart';
+
 import '../../core/models/farm_record.dart';
-import '../../core/services/offline_storage.dart';
 import '../../core/services/connectivity_service.dart';
+import '../../core/services/offline_storage.dart';
 import '../../l10n/app_localizations.dart';
 
 class FarmRecordsPage extends StatefulWidget {
@@ -75,7 +76,7 @@ class _FarmRecordsPageState extends State<FarmRecordsPage>
         }
 
         _analytics = FarmAnalytics.fromRecords(_records);
-      } catch (e) {
+      } on Object catch (e) {
         debugPrint('[FarmRecords] Error loading from Firestore: $e');
       }
     }
@@ -114,7 +115,7 @@ class _FarmRecordsPageState extends State<FarmRecordsPage>
             .collection('records')
             .doc(record.id)
             .set(record.toJson());
-      } catch (e) {
+      } on Object catch (e) {
         debugPrint('[FarmRecords] Error saving to Firestore: $e');
         await OfflineStorage.addToSyncQueue('farm_record', record.toJson());
       }
@@ -236,40 +237,44 @@ class _FarmRecordsPageState extends State<FarmRecordsPage>
     return Card(
       margin: const EdgeInsets.only(bottom: 12),
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-      child: ListTile(
-        leading: CircleAvatar(
-          backgroundColor: _getRecordColor(record.type).withValues(alpha: 0.1),
-          child: Icon(
-            _getRecordIcon(record.type),
-            color: _getRecordColor(record.type),
-          ),
-        ),
-        title: Text(
-          record.description,
-          style: const TextStyle(fontWeight: FontWeight.bold),
-        ),
-        subtitle: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text('${record.cropName} • ${record.type.displayName}'),
-            Text(
-              '${record.date.day}/${record.date.month}/${record.date.year}',
-              style: TextStyle(color: Colors.grey[600], fontSize: 12),
+      child: Material(
+        type: MaterialType.transparency,
+        child: ListTile(
+          leading: CircleAvatar(
+            backgroundColor:
+                _getRecordColor(record.type).withValues(alpha: 0.1),
+            child: Icon(
+              _getRecordIcon(record.type),
+              color: _getRecordColor(record.type),
             ),
-          ],
+          ),
+          title: Text(
+            record.description,
+            style: const TextStyle(fontWeight: FontWeight.bold),
+          ),
+          subtitle: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text('${record.cropName} • ${record.type.displayName}'),
+              Text(
+                '${record.date.day}/${record.date.month}/${record.date.year}',
+                style: TextStyle(color: Colors.grey[600], fontSize: 12),
+              ),
+            ],
+          ),
+          trailing: record.amount != null
+              ? Text(
+                  '${record.amount!.toStringAsFixed(0)} ${record.currency}',
+                  style: TextStyle(
+                    fontWeight: FontWeight.bold,
+                    color: record.type == RecordType.income
+                        ? Colors.green
+                        : Colors.red,
+                  ),
+                )
+              : null,
+          onTap: () => _showRecordDetails(record),
         ),
-        trailing: record.amount != null
-            ? Text(
-                '${record.amount!.toStringAsFixed(0)} ${record.currency}',
-                style: TextStyle(
-                  fontWeight: FontWeight.bold,
-                  color: record.type == RecordType.income
-                      ? Colors.green
-                      : Colors.red,
-                ),
-              )
-            : null,
-        onTap: () => _showRecordDetails(record),
       ),
     );
   }

@@ -43,7 +43,7 @@ void main() {
         updatedAt: DateTime(2026, 10, 4),
       ),
     );
-    final buyer = HarvestBuyer(
+    const buyer = HarvestBuyer(
       id: '',
       userId: '',
       name: 'Local Buyer',

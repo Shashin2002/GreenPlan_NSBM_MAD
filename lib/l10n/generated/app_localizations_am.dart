@@ -9,7 +9,7 @@ class GeneratedAppLocalizationsAm extends GeneratedAppLocalizations {
   GeneratedAppLocalizationsAm([String locale = 'am']) : super(locale);
 
   @override
-  String get appName => 'ስማርት ገበሬ';
+  String get appName => 'GreenPlan';
 
   @override
   String get logout => 'ውጣ';
@@ -39,10 +39,16 @@ class GeneratedAppLocalizationsAm extends GeneratedAppLocalizations {
   String get expectedEvents => 'የሚጠበቁ ክስተቶች';
 
   @override
-  String get welcomeToApp => 'እንኳን ወደ ስማርት ገበሬ በደህና መጣህ';
+  String get welcomeToApp => 'GreenPlan-ን በደህና ተቀበሉ';
 
   @override
   String get tagline => 'ገበሬዎችን በስማርት መፍትሄዎች ማበረታታት';
+
+  @override
+  String get dashboardSubtitle => 'Smart Greenhouse Farming';
+
+  @override
+  String get dashboardDaysRemaining => 'Days remaining';
 
   @override
   String get createAccount => 'መለያ ፍጠር';
@@ -87,7 +93,7 @@ class GeneratedAppLocalizationsAm extends GeneratedAppLocalizations {
   String get languageEnglish => 'English';
 
   @override
-  String get languageTamil => 'Tamil';
+  String get languageTamil => 'ታሚል';
 
   @override
   String get save => 'አስቀምጥ';

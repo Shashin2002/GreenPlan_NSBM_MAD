@@ -38,7 +38,7 @@ class LocationService {
     }
 
     final position = await Geolocator.getCurrentPosition(
-      desiredAccuracy: LocationAccuracy.high,
+      locationSettings: const LocationSettings(accuracy: LocationAccuracy.high),
     );
 
     final latitude = position.latitude;
@@ -214,7 +214,7 @@ ${'Respond in $language.'}
       GenerateContentResponse response;
       try {
         response = await _model!.generateContent(content);
-      } catch (e) {
+      } on Object catch (e) {
         final msg = e.toString();
         if (msg.contains('is not found') || msg.contains('not supported')) {
           debugPrint(
@@ -246,8 +246,11 @@ ${'Respond in $language.'}
       if (decoded is! List) {
         throw const FormatException('AI response must contain a list.');
       }
-      return decoded.whereType<Map>().map(Map<String, dynamic>.from).toList();
-    } catch (e) {
+      return decoded
+          .whereType<Map<String, dynamic>>()
+          .map(Map<String, dynamic>.from)
+          .toList();
+    } on Object catch (e) {
       throw Exception('Failed to generate response: $e');
     }
   }

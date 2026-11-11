@@ -13,14 +13,14 @@ class AIReliability {
     // Try direct parse first
     try {
       return jsonDecode(response) as Map<String, dynamic>;
-    } catch (_) {}
+    } on Object catch (_) {}
 
     // Try to find JSON object in response
     final jsonMatch = RegExp(r'\{[\s\S]*\}').firstMatch(response);
     if (jsonMatch != null) {
       try {
         return jsonDecode(jsonMatch.group(0)!) as Map<String, dynamic>;
-      } catch (_) {}
+      } on Object catch (_) {}
     }
 
     // Try to repair common issues
@@ -43,7 +43,7 @@ class AIReliability {
     // Try parsing repaired JSON
     try {
       return jsonDecode(cleaned) as Map<String, dynamic>;
-    } catch (_) {}
+    } on Object catch (_) {}
 
     debugPrint('[AIReliability] Failed to extract JSON from response');
     return null;
@@ -54,14 +54,14 @@ class AIReliability {
     // Try direct parse first
     try {
       return jsonDecode(response) as List<dynamic>;
-    } catch (_) {}
+    } on Object catch (_) {}
 
     // Try to find JSON array in response
     final arrayMatch = RegExp(r'\[[\s\S]*\]').firstMatch(response);
     if (arrayMatch != null) {
       try {
         return jsonDecode(arrayMatch.group(0)!) as List<dynamic>;
-      } catch (_) {}
+      } on Object catch (_) {}
     }
 
     // Try to repair common issues
@@ -73,7 +73,7 @@ class AIReliability {
 
     try {
       return jsonDecode(cleaned) as List<dynamic>;
-    } catch (_) {}
+    } on Object catch (_) {}
 
     debugPrint('[AIReliability] Failed to extract JSON array from response');
     return null;
@@ -233,8 +233,8 @@ class AIReliability {
         'water_requirement': 'Moderate',
         'soil_type': 'Deep, fertile, acidic',
         'confidence': 0.8,
-        'tips': ['Plant under shade trees', 'Prune regularly'],
-        'warnings': ['Coffee berry disease risk'],
+        'tips': <String>['Plant under shade trees', 'Prune regularly'],
+        'warnings': <String>['Coffee berry disease risk'],
       },
     ];
   }
@@ -246,7 +246,7 @@ class AIReliability {
       'confidence': 0.0,
       'description':
           'Unable to analyze the image. Please ensure good lighting and a clear view of the affected area.',
-      'symptoms': [],
+      'symptoms': <String>[],
       'treatment': 'Consult your local agricultural extension officer.',
       'prevention': ['Regular field monitoring', 'Maintain crop hygiene'],
       'severity': 'Unknown',

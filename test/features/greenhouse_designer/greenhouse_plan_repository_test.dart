@@ -155,7 +155,7 @@ void main() {
     test('keeps the locally saved plan when a cloud write fails', () async {
       final firestore = _FailingFirebaseFirestore();
       when(
-        () => firestore.runTransaction<Null>(
+        () => firestore.runTransaction<void>(
           any(),
           timeout: any(named: 'timeout'),
           maxAttempts: any(named: 'maxAttempts'),
@@ -188,7 +188,9 @@ void main() {
       await repository.deletePlan('owner-1', 'plan-1');
 
       expect(
-          (await localStore.load('owner-1')).map((plan) => plan.id), ['keep']);
+        (await localStore.load('owner-1')).map((plan) => plan.id),
+        ['keep'],
+      );
       final stored = await firestore.collection('Farmers').doc('owner-1').get();
       expect((stored.data()!['greenhousePlans'] as List).single['id'], 'keep');
     });
@@ -202,15 +204,19 @@ void main() {
       );
       await repository.savePlan('owner-1', _plan());
       await repository.savePlan(
-          'owner-2', _plan(id: 'owner-2-plan', ownerUid: 'owner-2'));
+        'owner-2',
+        _plan(id: 'owner-2-plan', ownerUid: 'owner-2'),
+      );
 
       await repository.deletePlan('owner-1', 'owner-2-plan');
 
       final ownerTwo =
           await firestore.collection('Farmers').doc('owner-2').get();
-      expect((ownerTwo.data()!['greenhousePlans'] as List), hasLength(1));
-      expect((ownerTwo.data()!['greenhousePlans'] as List).single['id'],
-          'owner-2-plan');
+      expect(ownerTwo.data()!['greenhousePlans'] as List, hasLength(1));
+      expect(
+        (ownerTwo.data()!['greenhousePlans'] as List).single['id'],
+        'owner-2-plan',
+      );
     });
   });
 }

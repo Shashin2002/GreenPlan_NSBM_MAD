@@ -6,7 +6,7 @@ class AgriculturePage extends StatefulWidget {
   const AgriculturePage({super.key});
 
   @override
-  _AgriculturePageState createState() => _AgriculturePageState();
+  State<AgriculturePage> createState() => _AgriculturePageState();
 }
 
 class _AgriculturePageState extends State<AgriculturePage> {
@@ -129,7 +129,7 @@ class _AgriculturePageState extends State<AgriculturePage> {
               onPressed: () {
                 Navigator.push(
                   context,
-                  MaterialPageRoute(
+                  MaterialPageRoute<void>(
                     builder: (context) => const CropListPage(),
                   ), // CropListPage
                 );
@@ -151,7 +151,7 @@ class _AgriculturePageState extends State<AgriculturePage> {
                     const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
               ),
               onPressed: () {
-                showDialog(
+                showDialog<void>(
                   context: context,
                   builder: (BuildContext context) {
                     return AlertDialog(

@@ -45,4 +45,3 @@ abstract class AuthRepository {
   /// Get current user ID (null if not authenticated)
   String? get currentUserId;
 }
-

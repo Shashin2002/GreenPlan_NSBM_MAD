@@ -46,6 +46,12 @@ class GeneratedAppLocalizationsTa extends GeneratedAppLocalizations {
   String get tagline => 'இலங்கை விவசாயிகளுக்கான பசுமைக்குடில் திட்டமிடல்';
 
   @override
+  String get dashboardSubtitle => 'ஸ்மார்ட் பசுமைக்குடில் விவசாயம்';
+
+  @override
+  String get dashboardDaysRemaining => 'மீதமுள்ள நாட்கள்';
+
+  @override
   String get createAccount => 'கணக்கை உருவாக்கு';
 
   @override

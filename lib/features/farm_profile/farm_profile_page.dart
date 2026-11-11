@@ -1,30 +1,65 @@
 import 'dart:async';
 
-import 'package:cloud_firestore/cloud_firestore.dart';
-import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:uuid/uuid.dart';
 
 import '../../core/models/farm_profile.dart';
 import '../../core/services/connectivity_service.dart';
-import '../../core/services/offline_storage.dart';
+import '../../core/services/private_cache_session.dart';
+import '../../core/widgets/private_cache_boundary.dart';
 import '../../l10n/app_localizations.dart';
 import '../harvest/data/harvest_models.dart';
 import '../harvest/data/harvest_repository.dart';
+import 'farm_profile_repository.dart';
 
-class FarmProfilePage extends StatefulWidget {
-  const FarmProfilePage({super.key});
+class FarmProfilePage extends StatelessWidget {
+  const FarmProfilePage({
+    super.key,
+    this.cacheSession,
+    this.repository,
+    this.cropLibrary,
+  });
+
+  final PrivateCacheSession? cacheSession;
+  final FarmProfileRepository? repository;
+  final Stream<List<CropLibraryCrop>>? cropLibrary;
 
   @override
-  State<FarmProfilePage> createState() => _FarmProfilePageState();
+  Widget build(BuildContext context) => PrivateCacheBoundary(
+        session: cacheSession ?? PrivateCacheSession.firebase,
+        builder: (context, lease) => _FarmProfileForm(
+          lease: lease,
+          repository: repository ?? FarmProfileRepository(),
+          cropLibrary: cropLibrary,
+        ),
+      );
 }
 
-class _FarmProfilePageState extends State<FarmProfilePage> {
+class _FarmProfileForm extends StatefulWidget {
+  const _FarmProfileForm({
+    required this.lease,
+    required this.repository,
+    this.cropLibrary,
+  });
+
+  final PrivateCacheLease lease;
+  final FarmProfileRepository repository;
+  final Stream<List<CropLibraryCrop>>? cropLibrary;
+
+  @override
+  State<_FarmProfileForm> createState() => _FarmProfilePageState();
+}
+
+class _FarmProfilePageState extends State<_FarmProfileForm> {
+  bool get _isCurrentOwner => mounted && widget.lease.isCurrent;
   final _formKey = GlobalKey<FormState>();
   final _nameController = TextEditingController();
   final _phoneController = TextEditingController();
   final _farmSizeController = TextEditingController();
+  final _zoneController = TextEditingController();
+  final _woredaController = TextEditingController();
+  final _kebeleController = TextEditingController();
   final _marketController = TextEditingController();
   final _marketDistanceController = TextEditingController();
 
@@ -34,9 +69,6 @@ class _FarmProfilePageState extends State<FarmProfilePage> {
 
   // Dropdown values
   String _selectedRegion = 'Oromia';
-  String _selectedZone = '';
-  String _selectedWoreda = '';
-  String _selectedKebele = '';
   String _selectedSoilType = 'Unknown';
   String _selectedIrrigationType = 'Rain-fed';
   String _selectedFarmingType = 'subsistence';
@@ -100,9 +132,11 @@ class _FarmProfilePageState extends State<FarmProfilePage> {
   @override
   void initState() {
     super.initState();
-    _cropSubscription = HarvestRepository.instance.watchCropLibrary().listen(
+    _cropSubscription =
+        (widget.cropLibrary ?? HarvestRepository.instance.watchCropLibrary())
+            .listen(
       (crops) {
-        if (mounted) {
+        if (mounted && widget.lease.isCurrent) {
           setState(() {
             _libraryCropNames = crops.map((crop) => crop.name).toList();
           });
@@ -120,6 +154,9 @@ class _FarmProfilePageState extends State<FarmProfilePage> {
     _nameController.dispose();
     _phoneController.dispose();
     _farmSizeController.dispose();
+    _zoneController.dispose();
+    _woredaController.dispose();
+    _kebeleController.dispose();
     _marketController.dispose();
     _marketDistanceController.dispose();
     _cropSubscription.cancel();
@@ -137,38 +174,21 @@ class _FarmProfilePageState extends State<FarmProfilePage> {
   }
 
   Future<void> _loadProfile() async {
-    final userId = FirebaseAuth.instance.currentUser?.uid;
-    if (userId == null) {
-      setState(() => _isLoading = false);
-      return;
-    }
-
-    // Try local first
-    final localData = OfflineStorage.getFarmProfile();
-    if (localData != null) {
-      _populateForm(FarmProfile.fromJson(localData));
-    }
-
-    // Then try Firestore
     try {
-      final doc = await FirebaseFirestore.instance
-          .collection('farmers')
-          .doc(userId)
-          .get();
-
-      if (doc.exists && doc.data() != null) {
-        final profile = FarmProfile.fromJson(doc.data()!);
-        _populateForm(profile);
-        // Update local cache
-        await OfflineStorage.saveFarmProfile(profile.toJson());
-      }
-    } catch (e) {
-      debugPrint('[FarmProfile] Error loading from Firestore: $e');
+      final cached = widget.repository.cached(widget.lease);
+      if (cached != null && _isCurrentOwner) _populateForm(cached);
+      final profile = await widget.repository.load(
+        widget.lease,
+        online: context.read<ConnectivityService>().isOnline,
+      );
+      if (!mounted || !widget.lease.isCurrent) return;
+      if (profile != null) _populateForm(profile);
+    } on PrivateCacheSessionChanged {
+      return;
+    } on Object catch (error) {
+      debugPrint('[FarmProfile] Profile load failed: $error');
     }
-
-    if (mounted) {
-      setState(() => _isLoading = false);
-    }
+    if (mounted && widget.lease.isCurrent) setState(() => _isLoading = false);
   }
 
   void _populateForm(FarmProfile profile) {
@@ -179,9 +199,9 @@ class _FarmProfilePageState extends State<FarmProfilePage> {
     _marketController.text = profile.nearestMarket;
     _marketDistanceController.text = profile.distanceToMarketKm.toString();
     _selectedRegion = profile.region;
-    _selectedZone = profile.zone;
-    _selectedWoreda = profile.woreda;
-    _selectedKebele = profile.kebele;
+    _zoneController.text = profile.zone;
+    _woredaController.text = profile.woreda;
+    _kebeleController.text = profile.kebele;
     _selectedSoilType = profile.soilType;
     _selectedIrrigationType = profile.irrigationType;
     _selectedFarmingType = profile.farmingType;
@@ -196,20 +216,11 @@ class _FarmProfilePageState extends State<FarmProfilePage> {
   }
 
   Future<void> _saveProfile() async {
-    if (!_formKey.currentState!.validate()) return;
-
-    setState(() => _isSaving = true);
-
-    final userId = FirebaseAuth.instance.currentUser?.uid;
-    if (userId == null) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-            content:
-                Text(AppLocalizations.of(context).text('pleaseLoginFirst'))),
-      );
-      setState(() => _isSaving = false);
+    if (!_isCurrentOwner || !(_formKey.currentState?.validate() ?? false)) {
       return;
     }
+    setState(() => _isSaving = true);
+    final userId = widget.lease.uid;
 
     final now = DateTime.now();
     final profile = FarmProfile(
@@ -218,9 +229,9 @@ class _FarmProfilePageState extends State<FarmProfilePage> {
       farmerName: _nameController.text.trim(),
       phoneNumber: _phoneController.text.trim(),
       region: _selectedRegion,
-      zone: _selectedZone,
-      woreda: _selectedWoreda,
-      kebele: _selectedKebele,
+      zone: _zoneController.text.trim(),
+      woreda: _woredaController.text.trim(),
+      kebele: _kebeleController.text.trim(),
       latitude: _existingProfile?.latitude,
       longitude: _existingProfile?.longitude,
       elevation: _existingProfile?.elevation,
@@ -243,34 +254,27 @@ class _FarmProfilePageState extends State<FarmProfilePage> {
       updatedAt: now,
     );
 
-    // Save locally first
-    await OfflineStorage.saveFarmProfile(profile.toJson());
-
-    // Try to save to Firestore
-    final connectivity =
-        Provider.of<ConnectivityService>(context, listen: false);
-    if (connectivity.isOnline) {
-      try {
-        await FirebaseFirestore.instance
-            .collection('farmers')
-            .doc(userId)
-            .set(profile.toJson(), SetOptions(merge: true));
-      } catch (e) {
-        debugPrint('[FarmProfile] Error saving to Firestore: $e');
-        // Add to sync queue for later
-        await OfflineStorage.addToSyncQueue('farm_profile', profile.toJson());
-      }
-    } else {
-      // Offline - add to sync queue
-      await OfflineStorage.addToSyncQueue('farm_profile', profile.toJson());
-    }
-
-    if (mounted) {
-      setState(() => _isSaving = false);
+    try {
+      await widget.repository.save(
+        widget.lease,
+        profile,
+        online: context.read<ConnectivityService>().isOnline,
+      );
+      if (!mounted || !widget.lease.isCurrent) return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text(AppLocalizations.of(context).profileSaved)),
       );
       Navigator.pop(context);
+    } on PrivateCacheSessionChanged {
+      return;
+    } on Object {
+      if (mounted && widget.lease.isCurrent) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Could not save the farm profile.')),
+        );
+      }
+    } finally {
+      if (mounted && widget.lease.isCurrent) setState(() => _isSaving = false);
     }
   }
 
@@ -326,27 +330,21 @@ class _FarmProfilePageState extends State<FarmProfilePage> {
             ),
             const SizedBox(height: 12),
             _buildTextField(
-              TextEditingController(text: _selectedZone)
-                ..addListener(() => _selectedZone = _selectedZone),
+              _zoneController,
               loc.zone,
               Icons.map_outlined,
-              onChanged: (v) => _selectedZone = v,
             ),
             const SizedBox(height: 12),
             _buildTextField(
-              TextEditingController(text: _selectedWoreda)
-                ..addListener(() => _selectedWoreda = _selectedWoreda),
+              _woredaController,
               loc.woreda,
               Icons.map,
-              onChanged: (v) => _selectedWoreda = v,
             ),
             const SizedBox(height: 12),
             _buildTextField(
-              TextEditingController(text: _selectedKebele)
-                ..addListener(() => _selectedKebele = _selectedKebele),
+              _kebeleController,
               loc.kebele,
               Icons.home,
-              onChanged: (v) => _selectedKebele = v,
             ),
 
             const SizedBox(height: 24),
@@ -541,12 +539,10 @@ class _FarmProfilePageState extends State<FarmProfilePage> {
     String label,
     IconData icon, {
     TextInputType keyboard = TextInputType.text,
-    void Function(String)? onChanged,
   }) {
     return TextFormField(
       controller: controller,
       keyboardType: keyboard,
-      onChanged: onChanged,
       decoration: InputDecoration(
         labelText: label,
         prefixIcon: Icon(icon),
@@ -591,7 +587,7 @@ class _FarmProfilePageState extends State<FarmProfilePage> {
     );
   }
 
-  Widget _buildSwitch(String label, bool value, void Function(bool) onChanged) {
+  Widget _buildSwitch(String label, bool value, ValueChanged<bool> onChanged) {
     return SwitchListTile(
       title: Text(label),
       value: value,

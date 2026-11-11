@@ -86,7 +86,7 @@ class _FinancePageState extends State<FinancePage> {
       await store.load();
       if (widget.dashboardOnly && store.demo) period = 'This month';
       if (mounted) setState(() => error = null);
-    } catch (_) {
+    } on Object catch (_) {
       if (mounted) {
         setState(
           () => error =
@@ -115,7 +115,7 @@ class _FinancePageState extends State<FinancePage> {
   Future<void> guarded(Future<void> Function() action) async {
     try {
       await action();
-    } catch (_) {
+    } on Object catch (_) {
       toast('Could not complete the action. Please retry.');
     }
   }
@@ -599,7 +599,7 @@ class _FinancePageState extends State<FinancePage> {
     );
     if (d == null || !mounted) return;
     final sales = store.between(d, d.add(const Duration(days: 1)));
-    showDialog<void>(
+    await showDialog<void>(
       context: context,
       builder: (ctx) => AlertDialog(
         title: Text(DateFormat.yMMMd().format(d)),
@@ -660,8 +660,9 @@ class _FinancePageState extends State<FinancePage> {
       final c = h['crop'] as String;
       crops[c] = (crops[c] ?? 0) + FinanceStore.number(h['weight']);
       final emoji = h['cropEmoji'] as String?;
-      if (emoji != null && emoji.isNotEmpty)
+      if (emoji != null && emoji.isNotEmpty) {
         cropEmojis.putIfAbsent(c, () => emoji);
+      }
     }
     final ranked = crops.entries.toList()
       ..sort((a, b) => b.value.compareTo(a.value));
@@ -1643,7 +1644,7 @@ class _FinancePageState extends State<FinancePage> {
                 try {
                   await store.saveSale({...sale, 'status': 'Paid now'});
                   if (ctx.mounted) Navigator.pop(ctx);
-                } catch (_) {
+                } on Object catch (_) {
                   toast('Could not update payment.');
                 }
               },

@@ -14,10 +14,19 @@ import 'data/harvest_repository.dart';
 import 'harvest_detail_page.dart';
 
 class LogHarvestPage extends StatefulWidget {
-  const LogHarvestPage({super.key, this.initialDate, this.harvest});
+  const LogHarvestPage({
+    super.key,
+    this.initialDate,
+    this.harvest,
+    this.returnSavedHarvest = false,
+  });
 
   final DateTime? initialDate;
   final Harvest? harvest;
+
+  /// Return the saved record to the caller instead of opening its detail page.
+  /// Callers using this option should push a route typed to accept [Harvest].
+  final bool returnSavedHarvest;
 
   @override
   State<LogHarvestPage> createState() => _LogHarvestPageState();
@@ -134,15 +143,20 @@ class _LogHarvestPageState extends State<LogHarvestPage> {
           _plots
             ..clear()
             ..addAll(plots);
-          if (_selectedGreenhouse.isEmpty &&
-              _selectedCrop.isEmpty &&
-              plots.isNotEmpty &&
-              plots.first.cropType.isNotEmpty) {
-            final crop = _crops.where(
-              (item) =>
-                  item.name.toLowerCase() == plots.first.cropType.toLowerCase(),
-            );
-            if (crop.isNotEmpty) _selectCrop(crop.first);
+          if (_selectedGreenhouse.isEmpty && plots.isNotEmpty) {
+            if (_selectedCrop.isEmpty && plots.first.cropType.isNotEmpty) {
+              final crop = _crops.where(
+                (item) =>
+                    item.name.toLowerCase() ==
+                    plots.first.cropType.toLowerCase(),
+              );
+              if (crop.isNotEmpty) _selectCrop(crop.first);
+            }
+            // Only choose a plot compatible with the selected crop.
+            final available = _availablePlots;
+            if (available.isNotEmpty) {
+              _selectedGreenhouse = available.first.name;
+            }
           }
         });
       },
@@ -417,8 +431,12 @@ class _LogHarvestPageState extends State<LogHarvestPage> {
         _harvestTime.minute,
       );
       final old = widget.harvest;
+      final ownerId = _repository.userId;
       final uploadResult = await _repository.uploadPhotos(_pickedPhotos);
       if (!mounted) return;
+      if (_repository.userId != ownerId) {
+        throw StateError('The signed-in account changed. Reopen Log Harvest.');
+      }
       final record = await _repository.saveHarvest(
         Harvest(
           id: old?.id ?? '',
@@ -465,18 +483,24 @@ class _LogHarvestPageState extends State<LogHarvestPage> {
       });
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text(uploadResult.failures.isNotEmpty
-              ? 'Harvest saved, but the photo could not be uploaded'
-              : old == null
-                  ? 'Harvest saved successfully.'
-                  : 'Harvest updated.'),
+          content: Text(
+            uploadResult.failures.isNotEmpty
+                ? 'Harvest saved, but the photo could not be uploaded'
+                : old == null
+                    ? 'Harvest saved successfully.'
+                    : 'Harvest updated.',
+          ),
         ),
       );
-      Navigator.of(context).pushReplacement<void, void>(
-        MaterialPageRoute<void>(
-          builder: (_) => HarvestDetailPage(harvestId: record.id),
-        ),
-      );
+      if (widget.returnSavedHarvest) {
+        Navigator.of(context).pop(record);
+      } else {
+        Navigator.of(context).pushReplacement<void, void>(
+          MaterialPageRoute<void>(
+            builder: (_) => HarvestDetailPage(harvestId: record.id),
+          ),
+        );
+      }
     } on Object catch (error) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
@@ -1200,8 +1224,8 @@ class _LogHarvestPageState extends State<LogHarvestPage> {
               children: [
                 const Text(
                   'Yield prediction update',
-                  style: const TextStyle(
-                    color: const Color(0xFF8A4B08),
+                  style: TextStyle(
+                    color: Color(0xFF8A4B08),
                     fontSize: 13,
                     fontWeight: FontWeight.w800,
                   ),
@@ -1210,7 +1234,7 @@ class _LogHarvestPageState extends State<LogHarvestPage> {
                 Text.rich(
                   TextSpan(
                     style: const TextStyle(
-                      color: const Color(0xFF9B6B2B),
+                      color: Color(0xFF9B6B2B),
                       fontSize: 11,
                       height: 1.4,
                     ),

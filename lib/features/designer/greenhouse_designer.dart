@@ -25,7 +25,7 @@ class _GreenhouseDesignerState extends State<GreenhouseDesigner> {
       );
       if (!mounted || result == null || result.files.isEmpty) return;
       setState(() => _landReferenceName = result.files.single.name);
-    } catch (_) {
+    } on Object catch (_) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text('Could not open the image picker.')),

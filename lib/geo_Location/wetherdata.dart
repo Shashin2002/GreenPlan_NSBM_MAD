@@ -22,7 +22,7 @@ class WeatherDataFetcher {
     }
 
     final position = await Geolocator.getCurrentPosition(
-      desiredAccuracy: LocationAccuracy.high,
+      locationSettings: const LocationSettings(accuracy: LocationAccuracy.high),
     );
     final latitude = position.latitude;
     final longitude = position.longitude;
@@ -37,7 +37,6 @@ class WeatherDataFetcher {
         if (decoded is! Map || decoded['daily'] is! Map) {
           throw const FormatException('Weather response is invalid.');
         }
-        final data = Map<String, dynamic>.from(decoded);
         final daily = Map<String, dynamic>.from(decoded['daily'] as Map);
         final dates = daily['time'];
         if (dates is! List) {
@@ -59,7 +58,7 @@ class WeatherDataFetcher {
       } else {
         throw Exception('Failed to load weather data: ${response.statusCode}');
       }
-    } catch (e) {
+    } on Object catch (e) {
       throw Exception('Error fetching weather data: $e');
     }
   }

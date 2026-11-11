@@ -105,12 +105,13 @@ void main() {
     );
     await tester.pumpAndSettle();
     expect(
-      find.textContaining('Created tasks could not be loaded'),
+      find.text(AppLocalizations(const Locale('en')).dashboardLoadError),
       findsOneWidget,
     );
-    await tester.tap(find.text('Retry'));
+    await tester.tap(find.text('Try Again'));
     await tester.pumpAndSettle();
     expect(find.text('Test Tomato'), findsOneWidget);
+    expect(find.text('5%'), findsNothing);
     expect(source.createdRequests, ['user-a', 'user-a']);
   });
 
@@ -131,10 +132,10 @@ void main() {
     );
     await tester.pumpAndSettle();
     expect(
-      find.textContaining('Expected events could not be loaded'),
+      find.text(AppLocalizations(const Locale('en')).dashboardLoadError),
       findsOneWidget,
     );
-    await tester.tap(find.text('Retry'));
+    await tester.tap(find.text('Try Again'));
     await tester.pumpAndSettle();
     expect(find.byIcon(Icons.event_available), findsOneWidget);
     expect(source.eventRequests, ['user-a', 'user-a']);

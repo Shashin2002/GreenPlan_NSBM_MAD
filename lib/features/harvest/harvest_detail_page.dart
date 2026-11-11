@@ -28,10 +28,11 @@ class HarvestDetailPage extends StatelessWidget {
                 if (snapshot.hasError) {
                   return _state('Could not load harvest: ${snapshot.error}');
                 }
-                if (!snapshot.hasData) {
+                final records = snapshot.data;
+                if (records == null) {
                   return const Center(child: CircularProgressIndicator());
                 }
-                final records = snapshot.data!;
+
                 final id = harvest?.id ?? harvestId;
                 final current = id == null
                     ? harvest

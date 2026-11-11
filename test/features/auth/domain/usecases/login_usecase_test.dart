@@ -36,7 +36,7 @@ void main() {
       final result = await useCase(params);
 
       // Assert
-      expect(result, isA<Left>());
+      expect(result, isA<Left<Failure, UserEntity>>());
       result.fold(
         (failure) => expect(failure, isA<ValidationFailure>()),
         (_) => fail('Should return Left'),
@@ -57,7 +57,7 @@ void main() {
       final result = await useCase(params);
 
       // Assert
-      expect(result, isA<Left>());
+      expect(result, isA<Left<Failure, UserEntity>>());
       result.fold(
         (failure) => expect(failure, isA<ValidationFailure>()),
         (_) => fail('Should return Left'),
@@ -106,7 +106,7 @@ void main() {
       final result = await useCase(params);
 
       // Assert
-      expect(result, const Right(tUser));
+      expect(result, const Right<Failure, UserEntity>(tUser));
       verify(
         () => mockRepository.signInWithEmail(
           email: tEmail,
@@ -133,7 +133,7 @@ void main() {
       final result = await useCase(params);
 
       // Assert
-      expect(result, const Left(failure));
+      expect(result, const Left<Failure, UserEntity>(failure));
     });
 
     test('should return AuthFailure when user not found', () async {

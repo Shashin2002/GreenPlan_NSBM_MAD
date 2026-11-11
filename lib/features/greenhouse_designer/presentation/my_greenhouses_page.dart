@@ -16,9 +16,10 @@ class MyGreenhousesPage extends StatefulWidget {
     super.key,
   });
 
-  MyGreenhousesPage.forOwner(String? ownerUid,
-      {GreenhousePlanRepository? repository})
-      : this(
+  MyGreenhousesPage.forOwner(
+    String? ownerUid, {
+    GreenhousePlanRepository? repository,
+  }) : this(
           key: ValueKey<String?>(ownerUid),
           ownerUid: ownerUid,
           repository: repository,
@@ -31,12 +32,17 @@ class MyGreenhousesPage extends StatefulWidget {
   State<MyGreenhousesPage> createState() => _MyGreenhousesPageState();
 }
 
+// Lifecycle (Draft/Completed) and crop activity (Growing/Planned) are
+// independent dimensions. Keep both available without relying on a particular
+// GreenhouseCollection filter enum version during the merge.
+enum _MyGreenhousesViewFilter { all, drafts, completed, growing, planned }
+
 class _MyGreenhousesPageState extends State<MyGreenhousesPage> {
   late GreenhousePlanRepository _repository;
   final _searchController = TextEditingController();
   List<GreenhousePlan> _plans = const [];
   Set<String> _pendingSyncPlanIds = const {};
-  GreenhouseListFilter _filter = GreenhouseListFilter.all;
+  _MyGreenhousesViewFilter _filter = _MyGreenhousesViewFilter.all;
   bool _isLoading = true;
   bool _isSyncing = false;
   String? _loadError;
@@ -59,6 +65,9 @@ class _MyGreenhousesPageState extends State<MyGreenhousesPage> {
       _repository = widget.repository ?? GreenhousePlanRepository();
       _plans = const [];
       _pendingSyncPlanIds = const {};
+      _syncWarning = null;
+      _isSyncing = false;
+      _filter = _MyGreenhousesViewFilter.all;
       _loadPlans();
     }
   }
@@ -152,14 +161,21 @@ class _MyGreenhousesPageState extends State<MyGreenhousesPage> {
 
   Future<void> _retryPendingSync() async {
     final ownerUid = widget.ownerUid;
-    if (ownerUid == null || _pendingSyncPlanIds.isEmpty) return;
+    if (ownerUid == null ||
+        ownerUid.isEmpty ||
+        _pendingSyncPlanIds.isEmpty ||
+        _isSyncing) {
+      return;
+    }
+    final repository = _repository;
+    final pendingPlans =
+        _plans.where((plan) => _pendingSyncPlanIds.contains(plan.id)).toList();
     setState(() => _isSyncing = true);
     String? failureCode;
     try {
-      for (final plan in _plans.where(
-        (item) => _pendingSyncPlanIds.contains(item.id),
-      )) {
-        final result = await _repository.savePlan(ownerUid, plan);
+      for (final plan in pendingPlans) {
+        if (!mounted || widget.ownerUid != ownerUid) return;
+        final result = await repository.savePlan(ownerUid, plan);
         if (!result.cloudSynced) {
           failureCode = result.errorCode ?? 'unknown';
           break;
@@ -171,16 +187,19 @@ class _MyGreenhousesPageState extends State<MyGreenhousesPage> {
       debugPrint('[MyGreenhouses] sync failed: ${error.runtimeType}');
       failureCode = 'unknown';
     }
-    if (!mounted) return;
+    if (!mounted || widget.ownerUid != ownerUid) return;
     setState(() => _isSyncing = false);
     await _loadPlans();
-    if (!mounted || failureCode == null) return;
+    if (!mounted || widget.ownerUid != ownerUid || failureCode == null) return;
     setState(() {
       _syncWarning = 'Some changes still need cloud sync ($failureCode).';
     });
   }
 
   Future<void> _confirmDelete(GreenhousePlan plan) async {
+    final ownerUid = widget.ownerUid;
+    if (ownerUid == null || ownerUid.isEmpty) return;
+    final repository = _repository;
     final approved = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
@@ -199,12 +218,10 @@ class _MyGreenhousesPageState extends State<MyGreenhousesPage> {
         ],
       ),
     );
-    if (approved != true || !mounted) return;
-    final ownerUid = widget.ownerUid;
-    if (ownerUid == null || ownerUid.isEmpty) return;
+    if (approved != true || !mounted || widget.ownerUid != ownerUid) return;
     try {
-      await _repository.deletePlan(ownerUid, plan.id);
-      if (!mounted) return;
+      await repository.deletePlan(ownerUid, plan.id);
+      if (!mounted || widget.ownerUid != ownerUid) return;
       setState(() {
         _plans = _plans.where((item) => item.id != plan.id).toList();
         _pendingSyncPlanIds = _pendingSyncPlanIds.difference({plan.id});
@@ -213,13 +230,14 @@ class _MyGreenhousesPageState extends State<MyGreenhousesPage> {
         SnackBar(content: Text('Deleted ${plan.name}.')),
       );
     } on FirebaseException catch (error) {
-      if (!mounted) return;
+      if (!mounted || widget.ownerUid != ownerUid) return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-            content: Text('Could not delete ${plan.name} (${error.code}).')),
+          content: Text('Could not delete ${plan.name} (${error.code}).'),
+        ),
       );
     } on Object {
-      if (!mounted) return;
+      if (!mounted || widget.ownerUid != ownerUid) return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text('Could not delete ${plan.name}.')),
       );
@@ -229,12 +247,34 @@ class _MyGreenhousesPageState extends State<MyGreenhousesPage> {
   List<GreenhousePlan> get _searchedPlans =>
       GreenhouseCollection.search(_plans, _searchController.text);
 
+  bool _matchesFilter(
+    GreenhousePlan plan,
+    _MyGreenhousesViewFilter filter,
+  ) {
+    final isCompleted = GreenhouseCollection.lifecycleOf(plan) ==
+        GreenhousePlanLifecycle.completed;
+    final crop = plan.activeCrop;
+    final isGrowing = crop != null && crop.endedAt == null;
+    return switch (filter) {
+      _MyGreenhousesViewFilter.all => true,
+      _MyGreenhousesViewFilter.drafts => !isCompleted,
+      _MyGreenhousesViewFilter.completed => isCompleted,
+      _MyGreenhousesViewFilter.growing => isGrowing,
+      _MyGreenhousesViewFilter.planned => !isGrowing,
+    };
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final searchedPlans = _searchedPlans;
-    final counts = GreenhouseCollection.counts(searchedPlans);
-    final visiblePlans = GreenhouseCollection.filter(searchedPlans, _filter);
+    final counts = {
+      for (final filter in _MyGreenhousesViewFilter.values)
+        filter:
+            searchedPlans.where((plan) => _matchesFilter(plan, filter)).length,
+    };
+    final visiblePlans =
+        searchedPlans.where((plan) => _matchesFilter(plan, _filter)).toList();
 
     return Scaffold(
       backgroundColor: const Color(0xFFF2F7F1),
@@ -295,7 +335,7 @@ class _MyGreenhousesPageState extends State<MyGreenhousesPage> {
   Widget _buildBody(
     BuildContext context,
     AppLocalizations l10n,
-    Map<GreenhouseListFilter, int> counts,
+    Map<_MyGreenhousesViewFilter, int> counts,
     List<GreenhousePlan> searchedPlans,
     List<GreenhousePlan> visiblePlans,
   ) {
@@ -401,12 +441,14 @@ class _MyGreenhousesPageState extends State<MyGreenhousesPage> {
 
   Widget _buildFilters(
     AppLocalizations l10n,
-    Map<GreenhouseListFilter, int> counts,
+    Map<_MyGreenhousesViewFilter, int> counts,
   ) {
     final filters = [
-      (GreenhouseListFilter.all, l10n.all),
-      (GreenhouseListFilter.drafts, 'Drafts'),
-      (GreenhouseListFilter.completed, 'Completed'),
+      (_MyGreenhousesViewFilter.all, l10n.all),
+      (_MyGreenhousesViewFilter.drafts, 'Drafts'),
+      (_MyGreenhousesViewFilter.completed, 'Completed'),
+      (_MyGreenhousesViewFilter.growing, l10n.growing),
+      (_MyGreenhousesViewFilter.planned, l10n.planned),
     ];
     return SingleChildScrollView(
       scrollDirection: Axis.horizontal,
@@ -514,9 +556,10 @@ class _GreenhousePlanCard extends StatelessWidget {
     final isCompleted = GreenhouseCollection.lifecycleOf(plan) ==
         GreenhousePlanLifecycle.completed;
     final crop = plan.activeCrop;
-    final progress = crop == null || crop.endedAt != null
-        ? 0
-        : GreenhouseEstimates.cropProgressPercent(crop) ?? 0;
+    final isGrowing = crop != null && crop.endedAt == null;
+    final progress = isGrowing
+        ? (GreenhouseEstimates.cropProgressPercent(crop) ?? 0).clamp(0, 100)
+        : 0;
     final structure = GreenhouseEstimates.structureFor(
       plan.location.climateZone,
     );
@@ -539,7 +582,8 @@ class _GreenhousePlanCard extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   _GreenhouseThumbnail(
-                      previewBase64: plan.landPhotoPreviewBase64),
+                    previewBase64: plan.landPhotoPreviewBase64,
+                  ),
                   const SizedBox(width: 12),
                   Expanded(
                     child: Column(
@@ -598,6 +642,11 @@ class _GreenhousePlanCard extends StatelessWidget {
                         label: isCompleted ? 'Completed' : 'Draft',
                         growing: isCompleted,
                       ),
+                      const SizedBox(height: 6),
+                      _StatusBadge(
+                        label: isGrowing ? l10n.growing : l10n.planned,
+                        growing: isGrowing,
+                      ),
                       if (pendingSync) ...[
                         const SizedBox(height: 6),
                         _PendingSyncBadge(label: l10n.pendingSync),
@@ -616,14 +665,18 @@ class _GreenhousePlanCard extends StatelessWidget {
                             child: Text('View Plan Details'),
                           ),
                           PopupMenuItem(
-                              value: 'edit', child: Text('Edit Plan')),
+                            value: 'edit',
+                            child: Text('Edit Plan'),
+                          ),
                           PopupMenuItem(
                             value: 'delete',
                             child: Text('Delete Plan'),
                           ),
                         ],
-                        icon: const Icon(Icons.more_vert,
-                            color: Color(0xFF47744D)),
+                        icon: const Icon(
+                          Icons.more_vert,
+                          color: Color(0xFF47744D),
+                        ),
                       ),
                     ],
                   ),
@@ -632,7 +685,7 @@ class _GreenhousePlanCard extends StatelessWidget {
               const SizedBox(height: 14),
               const Divider(height: 1, color: Color(0xFFE7EEE7)),
               const SizedBox(height: 12),
-              if (crop == null || crop.endedAt != null)
+              if (!isGrowing)
                 Row(
                   children: [
                     const Icon(
@@ -696,14 +749,11 @@ class _GreenhousePlanCard extends StatelessWidget {
                   spacing: 14,
                   runSpacing: 4,
                   children: [
-                    _DetailLabel(
-                      icon: Icons.grid_view_outlined,
-                      text: '${plan.layout.plantCount} ${l10n.plantPositions}',
-                    ),
-                    _DetailLabel(
-                      icon: Icons.event_note_outlined,
-                      text: '$pendingTasks ${l10n.upcomingTasks}',
-                    ),
+                    if (pendingTasks > 0)
+                      _DetailLabel(
+                        icon: Icons.event_note_outlined,
+                        text: '$pendingTasks ${l10n.upcomingTasks}',
+                      ),
                   ],
                 ),
               ],
@@ -721,12 +771,12 @@ class _GreenhousePlanCard extends StatelessWidget {
                 children: [
                   _DetailLabel(
                     icon: Icons.grid_view_outlined,
-                    text: '${plan.layout.plantCount} plant positions',
+                    text: '${plan.layout.plantCount} ${l10n.plantPositions}',
                   ),
                   _DetailLabel(
                     icon: Icons.square_foot_outlined,
-                    text:
-                        '${plan.areaSquareMeters.toStringAsFixed(1)} m² usable area',
+                    text: '${plan.areaSquareMeters.toStringAsFixed(1)} '
+                        '${l10n.squareMeters}',
                   ),
                   const _DetailLabel(
                     icon: Icons.receipt_long_outlined,

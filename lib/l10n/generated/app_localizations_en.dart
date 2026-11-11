@@ -45,6 +45,12 @@ class GeneratedAppLocalizationsEn extends GeneratedAppLocalizations {
   String get tagline => 'Empowering Farmers with Smart Solutions';
 
   @override
+  String get dashboardSubtitle => 'Smart Greenhouse Farming';
+
+  @override
+  String get dashboardDaysRemaining => 'Days remaining';
+
+  @override
   String get createAccount => 'Create Account';
 
   @override

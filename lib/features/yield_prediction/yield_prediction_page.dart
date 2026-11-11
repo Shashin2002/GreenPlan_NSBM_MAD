@@ -1,13 +1,13 @@
-import 'package:smart_gebere/settings/app_settings.dart';
-import 'package:provider/provider.dart';
-import 'package:google_generative_ai/google_generative_ai.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
+import 'package:google_fonts/google_fonts.dart';
+import 'package:google_generative_ai/google_generative_ai.dart';
+import 'package:provider/provider.dart';
 import 'package:smart_gebere/l10n/app_localizations.dart';
+import 'package:smart_gebere/settings/app_settings.dart';
 
 class YieldPredictionPage extends StatefulWidget {
   const YieldPredictionPage({super.key});
@@ -65,7 +65,10 @@ class _YieldPredictionPageState extends State<YieldPredictionPage>
         final crops = data?['crops'];
         setState(() {
           _crops = crops is List
-              ? crops.whereType<Map>().map(Map<String, dynamic>.from).toList()
+              ? crops
+                  .whereType<Map<String, dynamic>>()
+                  .map(Map<String, dynamic>.from)
+                  .toList()
               : <Map<String, dynamic>>[];
           if (_crops.isNotEmpty) _selectedCrop = _crops.first;
           _isLoading = false;
@@ -73,7 +76,7 @@ class _YieldPredictionPageState extends State<YieldPredictionPage>
       } else {
         setState(() => _isLoading = false);
       }
-    } catch (e) {
+    } on Object catch (e) {
       debugPrint('[YieldPrediction] Error loading crops: $e');
       setState(() => _isLoading = false);
     }
@@ -198,7 +201,7 @@ Keep JSON keys, enum values, units and numeric fields in the specified format.
           _prediction = parsed;
           _isPredicting = false;
         });
-      } catch (parseError) {
+      } on Object {
         // Fallback prediction
         setState(() {
           _prediction = {
@@ -224,7 +227,7 @@ Keep JSON keys, enum values, units and numeric fields in the specified format.
           _isPredicting = false;
         });
       }
-    } catch (e) {
+    } on Object catch (e) {
       debugPrint('[YieldPrediction] Error: $e');
       setState(() => _isPredicting = false);
       if (mounted) {

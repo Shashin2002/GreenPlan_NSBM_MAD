@@ -177,6 +177,18 @@ abstract class GeneratedAppLocalizations {
   /// **'Empowering Farmers with Smart Solutions'**
   String get tagline;
 
+  /// No description provided for @dashboardSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Smart Greenhouse Farming'**
+  String get dashboardSubtitle;
+
+  /// No description provided for @dashboardDaysRemaining.
+  ///
+  /// In en, this message translates to:
+  /// **'Days remaining'**
+  String get dashboardDaysRemaining;
+
   /// No description provided for @createAccount.
   ///
   /// In en, this message translates to:

@@ -282,7 +282,7 @@ Respond in $language.
         if (!mounted) return;
         setState(() {
           weekTasks = data
-              .whereType<Map>()
+              .whereType<Map<String, dynamic>>()
               .map((task) => WeekTask.fromJson(Map<String, dynamic>.from(task)))
               .toList();
           isLoading = false;
@@ -382,7 +382,7 @@ Respond in $language.
     String cropName,
   ) async {
     final l10n = AppLocalizations.of(context);
-    showDialog(
+    showDialog<void>(
       context: context,
       builder: (context) {
         return AlertDialog(
@@ -453,7 +453,7 @@ Respond in $language.
 
   void _showSuccessPopup(String message, String title) {
     final l10n = AppLocalizations.of(context);
-    showDialog(
+    showDialog<void>(
       context: context,
       barrierDismissible: false,
       builder: (BuildContext context) {
@@ -469,7 +469,9 @@ Respond in $language.
                 Navigator.pop(context);
                 Navigator.push(
                   context,
-                  MaterialPageRoute(builder: (context) => const Home_Screen()),
+                  MaterialPageRoute<void>(
+                    builder: (context) => const Home_Screen(),
+                  ),
                 );
               },
             ),
@@ -481,7 +483,7 @@ Respond in $language.
 
   void _showConfirmationDialog() {
     final l10n = AppLocalizations.of(context);
-    showDialog(
+    showDialog<void>(
       context: context,
       builder: (context) => AlertDialog(
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
@@ -997,72 +999,75 @@ Respond in $language.
                   ),
                 ],
               ),
-              child: ListTile(
-                contentPadding: const EdgeInsets.all(16),
-                leading: Container(
-                  width: 48,
-                  height: 48,
-                  decoration: BoxDecoration(
-                    color: stageColor.withValues(alpha: 0.1),
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                  child: Center(
-                    child: Text(
-                      'W${week.week}',
-                      style: GoogleFonts.poppins(
-                        fontWeight: FontWeight.bold,
-                        color: stageColor,
+              child: Material(
+                type: MaterialType.transparency,
+                child: ListTile(
+                  contentPadding: const EdgeInsets.all(16),
+                  leading: Container(
+                    width: 48,
+                    height: 48,
+                    decoration: BoxDecoration(
+                      color: stageColor.withValues(alpha: 0.1),
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    child: Center(
+                      child: Text(
+                        'W${week.week}',
+                        style: GoogleFonts.poppins(
+                          fontWeight: FontWeight.bold,
+                          color: stageColor,
+                        ),
                       ),
                     ),
                   ),
-                ),
-                title: Text(
-                  week.stage,
-                  style: GoogleFonts.poppins(
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
-                subtitle: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    const SizedBox(height: 4),
-                    Text(
-                      week.dateRange.join(' → '),
-                      style: GoogleFonts.poppins(
-                        fontSize: 12,
-                        color: Colors.grey[600],
-                      ),
+                  title: Text(
+                    week.stage,
+                    style: GoogleFonts.poppins(
+                      fontWeight: FontWeight.w600,
                     ),
-                    const SizedBox(height: 8),
-                    Row(
-                      children: [
-                        Expanded(
-                          child: ClipRRect(
-                            borderRadius: BorderRadius.circular(4),
-                            child: LinearProgressIndicator(
-                              value: week.completionPercentage,
-                              backgroundColor: Colors.grey[200],
-                              valueColor:
-                                  AlwaysStoppedAnimation<Color>(stageColor),
-                              minHeight: 4,
+                  ),
+                  subtitle: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      const SizedBox(height: 4),
+                      Text(
+                        week.dateRange.join(' → '),
+                        style: GoogleFonts.poppins(
+                          fontSize: 12,
+                          color: Colors.grey[600],
+                        ),
+                      ),
+                      const SizedBox(height: 8),
+                      Row(
+                        children: [
+                          Expanded(
+                            child: ClipRRect(
+                              borderRadius: BorderRadius.circular(4),
+                              child: LinearProgressIndicator(
+                                value: week.completionPercentage,
+                                backgroundColor: Colors.grey[200],
+                                valueColor:
+                                    AlwaysStoppedAnimation<Color>(stageColor),
+                                minHeight: 4,
+                              ),
                             ),
                           ),
-                        ),
-                        const SizedBox(width: 8),
-                        Text(
-                          '${week.taskCompletion.where((c) => c).length}/${week.tasks.length}',
-                          style: GoogleFonts.poppins(
-                            fontSize: 12,
-                            color: Colors.grey[600],
+                          const SizedBox(width: 8),
+                          Text(
+                            '${week.taskCompletion.where((c) => c).length}/${week.tasks.length}',
+                            style: GoogleFonts.poppins(
+                              fontSize: 12,
+                              color: Colors.grey[600],
+                            ),
                           ),
-                        ),
-                      ],
-                    ),
-                  ],
+                        ],
+                      ),
+                    ],
+                  ),
+                  trailing: week.isCompleted
+                      ? const Icon(Icons.check_circle, color: Colors.green)
+                      : Icon(Icons.circle_outlined, color: Colors.grey[400]),
                 ),
-                trailing: week.isCompleted
-                    ? const Icon(Icons.check_circle, color: Colors.green)
-                    : Icon(Icons.circle_outlined, color: Colors.grey[400]),
               ),
             );
           }),

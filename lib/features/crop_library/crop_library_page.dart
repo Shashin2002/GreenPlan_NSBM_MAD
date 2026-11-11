@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:smart_gebere/features/crop_recommendation/crop_recommendation_page.dart';
 import 'package:smart_gebere/features/harvest/data/harvest_models.dart';
 import 'package:smart_gebere/features/harvest/data/harvest_repository.dart';
-import 'package:smart_gebere/features/crop_recommendation/crop_recommendation_page.dart';
 
 class CropLibraryPage extends StatefulWidget {
   const CropLibraryPage({
@@ -164,7 +164,7 @@ class _CropLibraryPageState extends State<CropLibraryPage> {
     'Leafy',
     'Herbs',
     'Spices',
-    'Other'
+    'Other',
   ];
 
   @override
@@ -246,13 +246,13 @@ class _CropLibraryPageState extends State<CropLibraryPage> {
             ),
           );
         }
-        if (!snapshot.hasData) {
+        final libraryCrops = snapshot.data;
+        if (libraryCrops == null) {
           return const Scaffold(
             backgroundColor: _pale,
             body: Center(child: CircularProgressIndicator()),
           );
         }
-        final libraryCrops = snapshot.data!;
         final crops = _filtered(libraryCrops);
         final recommendations = crops.take(4).toList();
         final more = crops.skip(4).toList();
@@ -724,7 +724,7 @@ class _CropLibraryPageState extends State<CropLibraryPage> {
         ),
         decoration: const BoxDecoration(
           color: Colors.white,
-          borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+          borderRadius: BorderRadius.vertical(top: Radius.circular(30)),
         ),
         child: SafeArea(
           child: Column(

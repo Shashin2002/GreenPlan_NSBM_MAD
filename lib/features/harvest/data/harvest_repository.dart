@@ -4,6 +4,7 @@ import 'dart:convert';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_core/firebase_core.dart';
+import 'package:firebase_storage/firebase_storage.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:uuid/uuid.dart';
@@ -325,19 +326,18 @@ class HarvestRepository {
   }
 
   List<CropLibraryCrop> _sortCropLibrary(List<CropLibraryCrop> crops) {
-    final ordered = [...crops];
-    ordered.sort((first, second) {
-      final firstDefault =
-          _defaultCrops.indexWhere((crop) => crop.id == first.id);
-      final secondDefault =
-          _defaultCrops.indexWhere((crop) => crop.id == second.id);
-      if (firstDefault >= 0 || secondDefault >= 0) {
-        if (firstDefault < 0) return 1;
-        if (secondDefault < 0) return -1;
-        return firstDefault.compareTo(secondDefault);
-      }
-      return first.name.toLowerCase().compareTo(second.name.toLowerCase());
-    });
+    final ordered = [...crops]..sort((first, second) {
+        final firstDefault =
+            _defaultCrops.indexWhere((crop) => crop.id == first.id);
+        final secondDefault =
+            _defaultCrops.indexWhere((crop) => crop.id == second.id);
+        if (firstDefault >= 0 || secondDefault >= 0) {
+          if (firstDefault < 0) return 1;
+          if (secondDefault < 0) return -1;
+          return firstDefault.compareTo(secondDefault);
+        }
+        return first.name.toLowerCase().compareTo(second.name.toLowerCase());
+      });
     return ordered;
   }
 
@@ -364,7 +364,8 @@ class HarvestRepository {
   Future<List<CropLibraryCrop>> loadCropLibrary() async {
     await _ensureCropLibrary();
     return _sortCropLibrary(
-        await _load('cropLibrary', CropLibraryCrop.fromMap));
+      await _load('cropLibrary', CropLibraryCrop.fromMap),
+    );
   }
 
   Future<CropLibraryCrop> saveCustomCrop({
@@ -507,9 +508,9 @@ class HarvestRepository {
     final record = saved.copyWith(id: id);
     if (_useCloud) {
       final firestore = FirebaseFirestore.instance;
-      final batch = firestore.batch();
-      batch.set(_cloudCollection('harvests').doc(id), record.toMap());
-      batch.set(_cloudCollection('records').doc(id), _legacyRecord(record));
+      final batch = firestore.batch()
+        ..set(_cloudCollection('harvests').doc(id), record.toMap())
+        ..set(_cloudCollection('records').doc(id), _legacyRecord(record));
       await batch.commit();
     } else {
       await _write('harvests', id, record.toMap());
@@ -529,9 +530,9 @@ class HarvestRepository {
   Future<void> deleteHarvest(Harvest harvest) async {
     if (_useCloud) {
       final firestore = FirebaseFirestore.instance;
-      final batch = firestore.batch();
-      batch.delete(_cloudCollection('harvests').doc(harvest.id));
-      batch.delete(_cloudCollection('records').doc(harvest.id));
+      final batch = firestore.batch()
+        ..delete(_cloudCollection('harvests').doc(harvest.id))
+        ..delete(_cloudCollection('records').doc(harvest.id));
       final linkedSales = (await _cloudCollection('sales').get()).docs.where(
             (doc) => doc.data()['harvestId'] == harvest.id,
           );
@@ -670,7 +671,16 @@ class HarvestRepository {
     );
   }
 
-  Future<void> saveReminder(HarvestReminder reminder) async {
+  Future<void> saveReminder(
+    HarvestReminder reminder, {
+    String? expectedUserId,
+  }) async {
+    if (expectedUserId != null &&
+        (userId != expectedUserId ||
+            reminder.userId != expectedUserId ||
+            expectedUserId == 'local')) {
+      throw StateError('The signed-in account changed. Reopen the calendar.');
+    }
     final id = reminder.id.isEmpty ? _uuid.v4() : reminder.id;
     await _write(
       'reminders',
@@ -685,6 +695,11 @@ class HarvestRepository {
         enabled: reminder.enabled,
         cropType: reminder.cropType,
         plotName: reminder.plotName,
+        activityTitle: reminder.activityTitle,
+        activityCategory: reminder.activityCategory,
+        activityStatus: reminder.activityStatus,
+        subjectId: reminder.subjectId,
+        notes: reminder.notes,
       ).toMap(),
     );
   }
@@ -708,5 +723,41 @@ class HarvestRepository {
       }
     }
     return HarvestPhotoUploadResult(assets: assets, failures: failures);
+  }
+
+  /// Uploads one harvest image using Firebase Storage for signed-in users.
+  ///
+  /// The existing [uploadPhotos] method remains available for the separate
+  /// batch-upload service, preserving callers that need asset public IDs.
+  /// For local/demo use, returns a data URI without uploading to the cloud.
+  Future<String> uploadPhoto(XFile file) async {
+    final ownerUid = userId;
+    final bytes = await file.readAsBytes();
+    if (userId != ownerUid) {
+      throw StateError(
+        'The signed-in account changed. Retry the photo upload.',
+      );
+    }
+
+    if (ownerUid == 'local' || Firebase.apps.isEmpty) {
+      return 'data:${file.mimeType ?? 'image/jpeg'};base64,'
+          '${base64Encode(bytes)}';
+    }
+
+    // Keep the user-provided filename within a single Storage object path.
+    final safeName = file.name.replaceAll(RegExp('[^A-Za-z0-9._-]'), '_');
+    final ref = FirebaseStorage.instance.ref(
+      'farmers/$ownerUid/harvests/${_uuid.v4()}_$safeName',
+    );
+    final result = await ref.putData(
+      bytes,
+      SettableMetadata(contentType: file.mimeType),
+    );
+    if (userId != ownerUid) {
+      throw StateError(
+        'The signed-in account changed. Retry the photo upload.',
+      );
+    }
+    return result.ref.getDownloadURL();
   }
 }

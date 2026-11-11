@@ -27,12 +27,12 @@ class CloudinaryProfilePhotoRepository implements ProfilePhotoGateway {
     this.tokenTimeout = const Duration(seconds: 15),
   })  : _auth = auth ?? FirebaseAuth.instance,
         _firestore = firestore,
+        _getIdToken = getIdToken,
+        _readCurrentProfileImage = readCurrentProfileImage,
         _client = client ?? http.Client(),
         _ownsClient = client == null,
         _apiBaseUrl = apiBaseUrl ??
             const String.fromEnvironment('PROFILE_IMAGE_API_BASE_URL'),
-        _getIdToken = getIdToken,
-        _readCurrentProfileImage = readCurrentProfileImage,
         _legacyGateway = legacyGateway ?? FirebaseProfilePhotoRepository();
 
   final FirebaseAuth _auth;

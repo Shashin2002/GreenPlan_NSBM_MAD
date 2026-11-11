@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:smart_gebere/Disease_page/DiseaseDetection.dart';
+import 'package:smart_gebere/Disease_page/disease_detection.dart';
 import 'package:smart_gebere/l10n/app_localizations.dart';
 import 'package:smart_gebere/task_management/descrition.dart';
 
@@ -27,7 +27,7 @@ class TaskCreationSection extends StatelessWidget {
               ],
               onTap: () => Navigator.push(
                 context,
-                MaterialPageRoute(
+                MaterialPageRoute<void>(
                   builder: (context) => const AgriculturePage(),
                 ),
               ),
@@ -46,7 +46,9 @@ class TaskCreationSection extends StatelessWidget {
               ],
               onTap: () => Navigator.push(
                 context,
-                MaterialPageRoute(builder: (context) => const ImageAnalyzer()),
+                MaterialPageRoute<void>(
+                  builder: (context) => const ImageAnalyzer(),
+                ),
               ),
             ),
           ),

@@ -1,11 +1,8 @@
-import 'package:smart_gebere/l10n/app_localizations.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
 import 'package:firebase_auth/firebase_auth.dart';
-
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
@@ -16,11 +13,32 @@ import 'package:smart_gebere/core/services/ai_client.dart';
 import 'package:smart_gebere/core/services/ai_user_data.dart';
 import 'package:smart_gebere/core/services/greenhouse_advisor.dart';
 import 'package:smart_gebere/core/widgets/ai_response.dart';
+import 'package:smart_gebere/core/widgets/green_plan_bottom_navigation_bar.dart';
+import 'package:smart_gebere/features/ai_doctor/advisor_feature_routes.dart';
+import 'package:smart_gebere/features/ai_doctor/widgets/advisor_welcome.dart';
+import 'package:smart_gebere/l10n/app_localizations.dart';
 import 'package:smart_gebere/settings/app_settings.dart';
 import 'package:smart_gebere/utils/theme/popup_theme.dart';
+import 'package:speech_to_text/speech_to_text.dart';
 
 class AICropDoctorPage extends StatefulWidget {
-  const AICropDoctorPage({super.key});
+  const AICropDoctorPage({
+    super.key,
+    this.onDestinationSelected,
+    this.onNotifications,
+    this.respond,
+    this.loadAccountData,
+    this.currentUserId,
+  });
+  final ValueChanged<int>? onDestinationSelected;
+  final VoidCallback? onNotifications;
+  final Future<String> Function(
+    String question,
+    Map<String, dynamic> accountData,
+    String language,
+  )? respond;
+  final Future<Map<String, dynamic>> Function(String uid)? loadAccountData;
+  final String? Function()? currentUserId;
 
   @override
   State<AICropDoctorPage> createState() => _AICropDoctorPageState();
@@ -34,72 +52,78 @@ class _AICropDoctorPageState extends State<AICropDoctorPage>
   bool _isLoading = false;
   int? _streamedReplyIndex;
   String? _conversationOwner;
+  final AIClient _aiClient = AIClient(lowLatency: true);
   GenerativeModel? _model;
   ChatSession? _chatSession;
   final ImagePicker _picker = ImagePicker();
 
-  final List<Map<String, dynamic>> _quickPrompts = [
-    {'icon': '\u{1F331}', 'text': 'How do I plan a greenhouse in Sri Lanka?'},
-    {
-      'icon': '\u{1F331}',
-      'text': 'How do I estimate materials and grow-bag capacity?',
-    },
-    {'icon': '\u{1F331}', 'text': 'Compare drip fertigation and hydroponics.'},
-    {
-      'icon': '\u{1F331}',
-      'text': 'My greenhouse tomato leaves are yellow. What should I check?',
-    },
-    {'icon': '🌱', 'text': 'හරිතාගාරයක තක්කාලි වගාව පටන් ගන්නේ කොහොමද?'},
-    {
-      'icon': '\u{1F331}',
-      'text': 'பசுமைக்குடிலில் தக்காளி வளர்ப்பை எப்படித் தொடங்குவது?',
-    },
-  ];
+  String _language = 'en';
+  final SpeechToText _speech = SpeechToText();
+  bool _listening = false;
+  int _requestGeneration = 0;
+  StreamSubscription<User?>? _authSubscription;
+  String? get _userId => widget.currentUserId != null
+      ? widget.currentUserId!()
+      : FirebaseAuth.instance.currentUser?.uid;
 
   static const String _systemPrompt = greenhouseAdvisorSystemPrompt;
 
   @override
   void initState() {
     super.initState();
-    _conversationOwner = FirebaseAuth.instance.currentUser?.uid;
-    _initializeAI();
+    _conversationOwner = _userId;
+    if (widget.currentUserId == null) {
+      _authSubscription = FirebaseAuth.instance.userChanges().listen((user) {
+        if (!mounted || _conversationOwner == user?.uid) return;
+        _requestGeneration++;
+        setState(() {
+          _conversationOwner = user?.uid;
+          _messages.clear();
+          _isLoading = false;
+          _streamedReplyIndex = null;
+          _listening = false;
+          _chatSession = _model?.startChat();
+        });
+        // Do not keep transcribing speech after an account switch.
+        if (_speech.isListening) unawaited(_speech.cancel());
+      });
+    }
+    if (widget.respond == null) _initializeAI();
     _addWelcomeMessage();
   }
 
   @override
   void dispose() {
+    _requestGeneration++;
+    unawaited(_authSubscription?.cancel());
+    if (_speech.isListening) unawaited(_speech.cancel());
+    _aiClient.close();
     _messageController.dispose();
     _scrollController.dispose();
     super.dispose();
   }
 
   void _addWelcomeMessage() {
-    // Welcome message is in English to be universally understood on first load
-    _messages.add(
-      ChatMessage(
-        text: '''
-Hello! I'm your **GreenPlan Greenhouse Advisor**.
+    // The interactive welcome panel replaces a duplicated chat greeting.
+  }
 
-Ask in English, සිංහල or தமிழ் — I will reply in your language.
-
-I can help with greenhouse planning, grow bags, irrigation, crop care and harvest. Tell me your crop, location and growing setup, or attach a clear photo.
-
-I can help you explore likely causes and choose practical next steps. A photo can suggest a problem; it cannot confirm every diagnosis.
-
-**How can I help today?**''',
-        isUser: false,
-        timestamp: DateTime.now(),
-      ),
-    );
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _language = context.read<AppSettings>().aiLanguageCode;
   }
 
   Future<void> _initializeAI() async {
     try {
       // Try multiple API key environment variable names
-      final apiKey = dotenv.env['GEMINI_API_KEY'] ??
-          dotenv.env['API_KEY'] ??
-          dotenv.env['GOOGLE_API_KEY'] ??
-          '';
+      final apiKey = [
+        dotenv.env['GEMINI_API_KEY'],
+        dotenv.env['API_KEY'],
+        dotenv.env['GOOGLE_API_KEY'],
+      ].whereType<String>().map((key) => key.trim()).firstWhere(
+            (key) => key.isNotEmpty,
+            orElse: () => '',
+          );
 
       if (apiKey.isEmpty) {
         debugPrint('[AICropDoctor] No API key found in environment');
@@ -111,7 +135,7 @@ I can help you explore likely causes and choose practical next steps. A photo ca
       final modelName = dotenv.env['GEMINI_MODEL'] ?? 'gemini-3.1-flash-lite';
 
       _model = GenerativeModel(
-        httpClient: AIClient(lowLatency: true),
+        httpClient: _aiClient,
         model: modelName,
         apiKey: apiKey,
         generationConfig: GenerationConfig(
@@ -159,7 +183,13 @@ I can help you explore likely causes and choose practical next steps. A photo ca
   Future<void> _sendMessage(String text, {XFile? image}) async {
     if (text.trim().isEmpty && image == null) return;
     if (_isLoading) return;
-    final requestOwner = FirebaseAuth.instance.currentUser?.uid;
+    if (_speech.isListening) {
+      await _speech.stop();
+      if (!mounted) return;
+      setState(() => _listening = false);
+    }
+    final requestOwner = _userId;
+    final requestGeneration = ++_requestGeneration;
     if (_conversationOwner != requestOwner) {
       _conversationOwner = requestOwner;
       _messages.clear();
@@ -173,29 +203,30 @@ I can help you explore likely causes and choose practical next steps. A photo ca
             : null;
     if (greeting != null) {
       setState(() {
-        _messages.add(
-          ChatMessage(text: text, isUser: true, timestamp: DateTime.now()),
-        );
-        _messages.add(
-          ChatMessage(
-            text: greeting,
-            isUser: false,
-            timestamp: DateTime.now(),
-          ),
-        );
+        _messages
+          ..add(
+            ChatMessage(text: text, isUser: true, timestamp: DateTime.now()),
+          )
+          ..add(
+            ChatMessage(
+              text: greeting,
+              isUser: false,
+              timestamp: DateTime.now(),
+            ),
+          );
       });
       _messageController.clear();
       _scrollToBottom();
       return;
     }
-    if (_model == null) {
+    if (_model == null && widget.respond == null) {
       await _initializeAI();
       if (_model == null || !mounted) return;
     }
 
     final settings = Provider.of<AppSettings>(context, listen: false);
     final languageInstruction =
-        greenhouseReplyInstruction(text, settings.aiLanguageName());
+        '${greenhouseReplyInstruction(text, settings.aiLanguageName())}\nThe user selected reply language: ${settings.aiLanguageName()}. Use it unless this message explicitly requests another language.';
 
     _streamedReplyIndex = null;
 
@@ -218,9 +249,10 @@ I can help you explore likely causes and choose practical next steps. A photo ca
     try {
       final snapshot = requestOwner == null
           ? <String, dynamic>{'status': 'signed_out'}
-          : await AiUserData.load(requestOwner);
+          : await (widget.loadAccountData ?? AiUserData.load)(requestOwner);
       if (!mounted) return;
-      if (FirebaseAuth.instance.currentUser?.uid != requestOwner) {
+      if (requestGeneration != _requestGeneration) return;
+      if (_userId != requestOwner) {
         setState(() {
           _messages.clear();
           _isLoading = false;
@@ -238,7 +270,10 @@ I can help you explore likely causes and choose practical next steps. A photo ca
           'This snapshot supersedes previous snapshots; never use a previous account snapshot.';
       String response;
 
-      if (mounted && image != null) {
+      if (widget.respond != null) {
+        response =
+            await widget.respond!(text, snapshot, settings.aiLanguageName());
+      } else if (mounted && image != null) {
         // Enhanced image-based diagnosis with strong prompt
         final bytes = await image.readAsBytes();
         final prompt = '''
@@ -316,7 +351,8 @@ $languageInstruction
       }
 
       if (!mounted) return;
-      if (FirebaseAuth.instance.currentUser?.uid != requestOwner) {
+      if (requestGeneration != _requestGeneration) return;
+      if (_userId != requestOwner) {
         setState(() {
           _messages.clear();
           _isLoading = false;
@@ -343,6 +379,11 @@ $languageInstruction
         _scrollToBottom();
       }
     } on Object catch (e) {
+      if (!mounted ||
+          _userId != requestOwner ||
+          requestGeneration != _requestGeneration) {
+        return;
+      }
       debugPrint('[AICropDoctor] Error: $e');
 
       var errorMessage = 'Sorry, I encountered an error.';
@@ -413,18 +454,43 @@ $languageInstruction
 
   Future<void> _tryFallbackModel() async {
     try {
-      final apiKey =
-          dotenv.env['GEMINI_API_KEY'] ?? dotenv.env['API_KEY'] ?? '';
+      final apiKey = [
+        dotenv.env['GEMINI_API_KEY'],
+        dotenv.env['API_KEY'],
+        dotenv.env['GOOGLE_API_KEY'],
+      ].whereType<String>().map((key) => key.trim()).firstWhere(
+            (key) => key.isNotEmpty,
+            orElse: () => '',
+          );
+      if (apiKey.isEmpty) {
+        throw StateError('AI API key is not configured');
+      }
 
+      // Do not retry a missing model using the same model identifier.
+      final configuredFallbackModel =
+          dotenv.env['GEMINI_FALLBACK_MODEL']?.trim();
+      final fallbackModel =
+          configuredFallbackModel != null && configuredFallbackModel.isNotEmpty
+              ? configuredFallbackModel
+              : 'gemini-2.5-flash';
       _model = GenerativeModel(
-        httpClient: AIClient(lowLatency: true),
-        model: 'gemini-3.1-flash-lite',
+        httpClient: _aiClient,
+        model: fallbackModel,
         apiKey: apiKey,
         generationConfig: GenerationConfig(
           temperature: 0.2,
           maxOutputTokens: 1024,
         ),
         systemInstruction: Content.text(_systemPrompt),
+        safetySettings: [
+          SafetySetting(HarmCategory.harassment, HarmBlockThreshold.high),
+          SafetySetting(HarmCategory.hateSpeech, HarmBlockThreshold.high),
+          SafetySetting(HarmCategory.sexuallyExplicit, HarmBlockThreshold.high),
+          SafetySetting(
+            HarmCategory.dangerousContent,
+            HarmBlockThreshold.medium,
+          ),
+        ],
       );
 
       _chatSession = _model!.startChat();
@@ -462,7 +528,7 @@ $languageInstruction
 
   void _scrollToBottom() {
     Future.delayed(const Duration(milliseconds: 100), () {
-      if (_scrollController.hasClients) {
+      if (mounted && _scrollController.hasClients) {
         _scrollController.animateTo(
           _scrollController.position.maxScrollExtent,
           duration: const Duration(milliseconds: 300),
@@ -514,7 +580,7 @@ $languageInstruction
             const SizedBox(height: 20),
             Text(
               AppLocalizations.of(context).text('addPhotoDiagnosis'),
-              style: GoogleFonts.poppins(
+              style: const TextStyle(
                 fontSize: 18,
                 fontWeight: FontWeight.bold,
               ),
@@ -522,7 +588,7 @@ $languageInstruction
             const SizedBox(height: 8),
             Text(
               AppLocalizations.of(context).text('closeupPhotoGuidance'),
-              style: GoogleFonts.poppins(
+              style: TextStyle(
                 fontSize: 13,
                 color: Colors.grey[600],
               ),
@@ -592,260 +658,458 @@ $languageInstruction
 
   @override
   Widget build(BuildContext context) {
+    final hasConversation = _messages.isNotEmpty;
     return Scaffold(
-      backgroundColor: const Color(0xFFF5F7FA),
-      appBar: AppBar(
-        backgroundColor: const Color(0xFF2E7D32),
-        foregroundColor: Colors.white,
-        elevation: 0,
-        title: Row(
-          children: [
-            Container(
-              padding: const EdgeInsets.all(8),
-              decoration: BoxDecoration(
-                color: Colors.white.withValues(alpha: 0.2),
-                borderRadius: BorderRadius.circular(12),
+      backgroundColor: const Color(0xFFE8F8F0),
+      body: Column(
+        children: [
+          _buildAdvisorHeader(),
+          Expanded(
+            child: DecoratedBox(
+              decoration: const BoxDecoration(
+                gradient: LinearGradient(
+                  begin: Alignment.topLeft,
+                  end: Alignment.bottomRight,
+                  colors: [
+                    Color(0xFFEAF9F3),
+                    Color(0xFFF5FAFF),
+                    Color(0xFFD8F4DE),
+                  ],
+                ),
               ),
-              child: const Text('🩺', style: TextStyle(fontSize: 20)),
-            ),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
+              child: ListView(
+                controller: _scrollController,
+                padding: const EdgeInsets.fromLTRB(10, 0, 10, 12),
                 children: [
-                  Text(
-                    AppLocalizations.of(context).text('aiCropDoctorTitle'),
-                    style: GoogleFonts.poppins(
-                      fontSize: 16,
-                      fontWeight: FontWeight.bold,
-                    ),
-                  ),
-                  Row(
-                    children: [
-                      Container(
-                        width: 8,
-                        height: 8,
-                        decoration: BoxDecoration(
-                          color: _model != null
-                              ? Colors.greenAccent
-                              : Colors.orange,
-                          shape: BoxShape.circle,
+                  if (!hasConversation) ...[
+                    ClipRRect(
+                      borderRadius: BorderRadius.circular(22),
+                      child: Image.asset(
+                        'assets/dashboard_greenhouse.png',
+                        height: 100,
+                        width: double.infinity,
+                        fit: BoxFit.cover,
+                        alignment: const Alignment(0, .1),
+                        errorBuilder: (context, error, stackTrace) =>
+                            const SizedBox(
+                          height: 100,
+                          child: ColoredBox(
+                            color: Color(0xFFE4F5E9),
+                            child: Center(
+                              child: Icon(
+                                Icons.eco_outlined,
+                                color: Color(0xFF0D783F),
+                                size: 52,
+                              ),
+                            ),
+                          ),
                         ),
                       ),
-                      const SizedBox(width: 6),
+                    ),
+                    AdvisorWelcome(
+                      language: _language,
+                      onLanguage: _setLanguage,
+                      onPrompt: _sendMessage,
+                      onTool: _openTool,
+                    ),
+                  ] else ...[
+                    const SizedBox(height: 15),
+                    for (final message in _messages)
+                      _buildMessageBubble(message),
+                    if (_isLoading) _buildTypingIndicator(context),
+                  ],
+                ],
+              ),
+            ),
+          ),
+          _buildComposer(),
+        ],
+      ),
+      bottomNavigationBar: widget.onDestinationSelected == null
+          ? GreenPlanBottomNavigationBar(
+              currentIndex: 2,
+              onDestinationSelected: _navigateStandalone,
+            )
+          : null,
+    );
+  }
+
+  Widget _buildAdvisorHeader() => DecoratedBox(
+        decoration: const BoxDecoration(
+          gradient: LinearGradient(
+            colors: [
+              Color(0xFF00552D),
+              Color(0xFF077A38),
+              Color(0xFF00502B),
+            ],
+          ),
+        ),
+        child: SafeArea(
+          bottom: false,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+            child: Row(
+              children: [
+                if (Navigator.of(context).canPop())
+                  IconButton(
+                    tooltip: 'Back',
+                    onPressed: () => Navigator.pop(context),
+                    icon: const Icon(Icons.arrow_back, color: Colors.white),
+                  ),
+                const Icon(Icons.eco, color: Color(0xFFAAEF1E), size: 32),
+                const SizedBox(width: 6),
+                const Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text.rich(
+                        TextSpan(
+                          children: [
+                            TextSpan(
+                              text: 'Green',
+                              style: TextStyle(color: Colors.white),
+                            ),
+                            TextSpan(
+                              text: 'Plan',
+                              style: TextStyle(color: Color(0xFFAAED1F)),
+                            ),
+                          ],
+                        ),
+                        style: TextStyle(
+                          fontSize: 24,
+                          fontWeight: FontWeight.w800,
+                        ),
+                      ),
                       Text(
-                        _model != null ? 'Ready' : 'Not configured',
-                        style: const TextStyle(
-                          fontSize: 11,
-                          color: Colors.white70,
+                        'Smart Greenhouse Farming',
+                        style: TextStyle(color: Colors.white, fontSize: 8),
+                      ),
+                    ],
+                  ),
+                ),
+                if (MediaQuery.sizeOf(context).width >= 600) ...[
+                  Container(width: 1, height: 40, color: Colors.white54),
+                  const SizedBox(width: 16),
+                  const Icon(
+                    Icons.medical_services_outlined,
+                    color: Color(0xFFA5F657),
+                  ),
+                  const SizedBox(width: 10),
+                ],
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        'AI Crop Doctor',
+                        style: TextStyle(
+                          color: Colors.white,
+                          fontSize:
+                              MediaQuery.sizeOf(context).width < 400 ? 14 : 19,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                      const Text(
+                        'Your greenhouse & crop health assistant',
+                        style: TextStyle(color: Colors.white, fontSize: 10),
+                      ),
+                    ],
+                  ),
+                ),
+                if (widget.onNotifications != null)
+                  IconButton(
+                    tooltip: 'Notifications',
+                    onPressed: widget.onNotifications,
+                    icon: const Icon(
+                      Icons.notifications_none,
+                      color: Colors.white,
+                    ),
+                  ),
+                PopupMenuButton<String>(
+                  icon: const Icon(Icons.more_vert, color: Colors.white),
+                  onSelected: (value) {
+                    if (value == 'new' && !_isLoading) {
+                      setState(() {
+                        _messages.clear();
+                        _chatSession = _model?.startChat();
+                      });
+                    }
+                    if (value == 'tools') _showFarmTools();
+                    if (value == 'tips') _showTipsDialog();
+                    if (value.startsWith('language:')) {
+                      _setLanguage(value.split(':').last);
+                    }
+                  },
+                  itemBuilder: (context) => [
+                    PopupMenuItem(
+                      value: 'new',
+                      enabled: !_isLoading,
+                      child: const Text('New conversation'),
+                    ),
+                    const PopupMenuItem(
+                      value: 'tools',
+                      child: Text('Farm tools'),
+                    ),
+                    const PopupMenuItem(
+                      value: 'tips',
+                      child: Text('Photo diagnosis tips'),
+                    ),
+                    const PopupMenuItem(
+                      value: 'language:en',
+                      child: Text('Reply in English'),
+                    ),
+                    const PopupMenuItem(
+                      value: 'language:si',
+                      child: Text('Reply in Sinhala'),
+                    ),
+                    const PopupMenuItem(
+                      value: 'language:ta',
+                      child: Text('Reply in Tamil'),
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          ),
+        ),
+      );
+
+  Widget _buildComposer() => SafeArea(
+        top: false,
+        child: Container(
+          margin: const EdgeInsets.all(9),
+          padding: const EdgeInsets.all(10),
+          decoration: BoxDecoration(
+            color: Colors.white,
+            borderRadius: BorderRadius.circular(28),
+            border: Border.all(color: const Color(0xFFE1F4EA), width: 2),
+          ),
+          child: Row(
+            children: [
+              Material(
+                color: const Color(0xFFE4FAD5),
+                borderRadius: BorderRadius.circular(20),
+                child: InkWell(
+                  key: const Key('advisor-upload'),
+                  borderRadius: BorderRadius.circular(20),
+                  onTap: _isLoading ? null : _showImageSourceDialog,
+                  child: Padding(
+                    padding: const EdgeInsets.all(12),
+                    child: Row(
+                      children: [
+                        const Icon(
+                          Icons.camera_alt_outlined,
+                          color: Color(0xFF168D0E),
+                        ),
+                        if (MediaQuery.sizeOf(context).width > 440) ...[
+                          const SizedBox(width: 8),
+                          const Text(
+                            'Photo /\nUpload',
+                            style: TextStyle(
+                              fontWeight: FontWeight.w700,
+                              color: advisorInk,
+                            ),
+                          ),
+                        ],
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+              const SizedBox(width: 9),
+              Expanded(
+                child: Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 12),
+                  decoration: BoxDecoration(
+                    color: const Color(0xFFF4F5F8),
+                    borderRadius: BorderRadius.circular(24),
+                  ),
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: TextField(
+                          key: const Key('advisor-message-input'),
+                          controller: _messageController,
+                          enabled: !_isLoading,
+                          minLines: 1,
+                          maxLines: 4,
+                          textInputAction: TextInputAction.send,
+                          textCapitalization: TextCapitalization.sentences,
+                          decoration: InputDecoration(
+                            hintText: _listening
+                                ? 'Listening?'
+                                : 'Ask about crops, greenhouse, irrigation, or upload a plant photo?',
+                            hintStyle: const TextStyle(
+                              fontSize: 12,
+                              color: Color(0xFF737887),
+                            ),
+                            border: InputBorder.none,
+                          ),
+                          onSubmitted: _sendMessage,
+                        ),
+                      ),
+                      IconButton(
+                        key: const Key('advisor-microphone'),
+                        tooltip: _listening
+                            ? 'Stop listening'
+                            : 'Dictate a question',
+                        onPressed: _isLoading ? null : _toggleListening,
+                        icon: Icon(
+                          _listening
+                              ? Icons.stop_circle_outlined
+                              : Icons.mic_none_rounded,
+                          color:
+                              _listening ? Colors.red : const Color(0xFF11860B),
                         ),
                       ),
                     ],
                   ),
-                ],
-              ),
-            ),
-          ],
-        ),
-        actions: [
-          IconButton(
-            icon: const Icon(Icons.refresh),
-            tooltip: AppLocalizations.of(context).text('newConversation'),
-            onPressed: () {
-              setState(() {
-                _messages.clear();
-                _addWelcomeMessage();
-                _chatSession = _model?.startChat();
-              });
-            },
-          ),
-          PopupMenuButton<String>(
-            icon: const Icon(Icons.more_vert),
-            onSelected: (value) {
-              if (value == 'tips') {
-                _showTipsDialog();
-              }
-            },
-            itemBuilder: (context) => [
-              PopupMenuItem(
-                value: 'tips',
-                child: Row(
-                  children: [
-                    const Icon(Icons.lightbulb_outline, color: Colors.amber),
-                    const SizedBox(width: 8),
-                    Text(AppLocalizations.of(context).text('tipsForDiagnosis')),
-                  ],
                 ),
+              ),
+              const SizedBox(width: 8),
+              IconButton.filled(
+                key: const Key('advisor-send'),
+                tooltip: 'Send question',
+                style: IconButton.styleFrom(
+                  backgroundColor: const Color(0xFF0DA000),
+                  padding: const EdgeInsets.all(13),
+                ),
+                onPressed: _isLoading
+                    ? null
+                    : () => _sendMessage(_messageController.text),
+                icon: _isLoading
+                    ? const SizedBox(
+                        width: 22,
+                        height: 22,
+                        child: CircularProgressIndicator(
+                          strokeWidth: 2,
+                          color: Colors.white,
+                        ),
+                      )
+                    : const Icon(Icons.send_rounded, color: Colors.white),
               ),
             ],
           ),
-        ],
-      ),
-      body: Column(
-        children: [
-          // Messages
-          Expanded(
-            child: ListView.builder(
-              controller: _scrollController,
-              padding: const EdgeInsets.all(16),
-              itemCount: _messages.length + (_isLoading ? 1 : 0),
-              itemBuilder: (context, index) {
-                if (index == _messages.length && _isLoading) {
-                  return _buildTypingIndicator(context);
-                }
-                return _buildMessageBubble(_messages[index]);
-              },
-            ),
-          ),
+        ),
+      );
 
-          // Quick prompts (show only if minimal messages)
-          if (_messages.length <= 1)
-            Container(
-              height: 50,
-              margin: const EdgeInsets.only(bottom: 8),
-              child: ListView.builder(
-                scrollDirection: Axis.horizontal,
-                padding: const EdgeInsets.symmetric(horizontal: 16),
-                itemCount: _quickPrompts.length,
-                itemBuilder: (context, index) {
-                  final prompt = _quickPrompts[index];
-                  final promptText = prompt['text'] as String? ?? '';
-                  final promptIcon = prompt['icon'] as String? ?? '💬';
-                  return GestureDetector(
-                    onTap: () => _sendMessage(promptText),
-                    child: Container(
-                      margin: const EdgeInsets.only(right: 8),
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 14,
-                        vertical: 10,
-                      ),
-                      decoration: BoxDecoration(
-                        color: Colors.white,
-                        borderRadius: BorderRadius.circular(20),
-                        border: Border.all(
-                          color: const Color(0xFF4CAF50).withAlpha(77),
-                        ),
-                        boxShadow: [
-                          BoxShadow(
-                            color: Colors.black.withAlpha(13),
-                            blurRadius: 5,
-                          ),
-                        ],
-                      ),
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Text(
-                            promptIcon,
-                            style: const TextStyle(fontSize: 16),
-                          ),
-                          const SizedBox(width: 6),
-                          ConstrainedBox(
-                            constraints: const BoxConstraints(maxWidth: 200),
-                            child: Text(
-                              promptText,
-                              style: TextStyle(
-                                fontSize: 12,
-                                color: Colors.grey[700],
-                              ),
-                              overflow: TextOverflow.ellipsis,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  );
-                },
-              ),
-            ),
+  Future<void> _setLanguage(String code) async {
+    if (_listening) await _speech.stop();
+    if (!mounted) return;
+    setState(() {
+      _language = code;
+      _listening = false;
+    });
+    await context.read<AppSettings>().setAiLanguage(code);
+  }
 
-          // Input area
-          Container(
-            padding: const EdgeInsets.all(16),
-            decoration: BoxDecoration(
-              color: Colors.white,
-              boxShadow: [
-                BoxShadow(
-                  color: Colors.black.withValues(alpha: 0.05),
-                  blurRadius: 10,
-                  offset: const Offset(0, -5),
+  Future<void> _toggleListening() async {
+    if (_listening) {
+      await _speech.stop();
+      if (mounted) setState(() => _listening = false);
+      return;
+    }
+    try {
+      _speech.statusListener = (status) {
+        if (mounted && status != 'listening') {
+          setState(() => _listening = false);
+        }
+      };
+      _speech.errorListener = (error) {
+        if (mounted) {
+          setState(() => _listening = false);
+          _showError(
+            'Voice input could not start. Check microphone permission or type your question.',
+          );
+        }
+      };
+      final ready = await _speech.initialize(
+        onStatus: _speech.statusListener,
+        onError: _speech.errorListener,
+      );
+      if (!mounted) return;
+      if (!ready) {
+        _showError(
+          'Voice input is unavailable on this device. You can type or upload a photo.',
+        );
+        return;
+      }
+      setState(() => _listening = true);
+      await _speech.listen(
+        localeId: {'en': 'en-US', 'si': 'si-LK', 'ta': 'ta-LK'}[_language],
+        onResult: (result) {
+          if (!mounted) return;
+          _messageController.value = TextEditingValue(
+            text: result.recognizedWords,
+            selection: TextSelection.collapsed(
+              offset: result.recognizedWords.length,
+            ),
+          );
+        },
+      );
+    } on Object {
+      if (mounted) {
+        setState(() => _listening = false);
+        _showError('Microphone unavailable. Please type your question.');
+      }
+    }
+  }
+
+  void _openTool(AdvisorTool tool) {
+    if (tool == AdvisorTool.cropHealth) {
+      _showImageSourceDialog();
+      return;
+    }
+    final page = advisorFeaturePage(tool, ownerUid: _userId);
+    if (page != null) {
+      Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => page));
+    }
+  }
+
+  void _showFarmTools() => showModalBottomSheet<void>(
+        context: context,
+        showDragHandle: true,
+        isScrollControlled: true,
+        builder: (sheetContext) => SafeArea(
+          child: SizedBox(
+            height: MediaQuery.sizeOf(context).height * .7,
+            child: ListView(
+              children: [
+                const ListTile(
+                  title: Text(
+                    'Your GreenPlan tools',
+                    style: TextStyle(fontWeight: FontWeight.bold),
+                  ),
                 ),
+                for (final tool in AdvisorTool.values
+                    .where((tool) => tool != AdvisorTool.prices))
+                  ListTile(
+                    leading: Icon(advisorToolIcon(tool), color: advisorGreen),
+                    title: Text(advisorToolLabel(tool)),
+                    trailing: const Icon(Icons.chevron_right),
+                    onTap: () {
+                      Navigator.pop(sheetContext);
+                      _openTool(tool);
+                    },
+                  ),
               ],
             ),
-            child: SafeArea(
-              child: Row(
-                children: [
-                  // Image button
-                  GestureDetector(
-                    onTap: _showImageSourceDialog,
-                    child: Container(
-                      padding: const EdgeInsets.all(12),
-                      decoration: BoxDecoration(
-                        color: const Color(0xFF4CAF50).withValues(alpha: 0.1),
-                        borderRadius: BorderRadius.circular(14),
-                      ),
-                      child: const Icon(
-                        Icons.camera_alt,
-                        color: Color(0xFF4CAF50),
-                      ),
-                    ),
-                  ),
-                  const SizedBox(width: 12),
-                  // Text input
-                  Expanded(
-                    child: Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 16),
-                      decoration: BoxDecoration(
-                        color: Colors.grey[100],
-                        borderRadius: BorderRadius.circular(24),
-                      ),
-                      child: TextField(
-                        controller: _messageController,
-                        decoration: InputDecoration(
-                          hintText: AppLocalizations.of(context)
-                              .text('askAboutCrops'),
-                          hintStyle: GoogleFonts.poppins(
-                            color: Colors.grey[500],
-                            fontSize: 14,
-                          ),
-                          border: InputBorder.none,
-                        ),
-                        maxLines: null,
-                        textCapitalization: TextCapitalization.sentences,
-                        onSubmitted: _sendMessage,
-                      ),
-                    ),
-                  ),
-                  const SizedBox(width: 12),
-                  // Send button
-                  GestureDetector(
-                    onTap: () => _sendMessage(_messageController.text),
-                    child: Container(
-                      padding: const EdgeInsets.all(12),
-                      decoration: BoxDecoration(
-                        gradient: const LinearGradient(
-                          colors: [Color(0xFF4CAF50), Color(0xFF2E7D32)],
-                        ),
-                        borderRadius: BorderRadius.circular(14),
-                        boxShadow: [
-                          BoxShadow(
-                            color:
-                                const Color(0xFF4CAF50).withValues(alpha: 0.4),
-                            blurRadius: 8,
-                            offset: const Offset(0, 3),
-                          ),
-                        ],
-                      ),
-                      child: const Icon(Icons.send, color: Colors.white),
-                    ),
-                  ),
-                ],
-              ),
-            ),
           ),
-        ],
-      ),
-    );
+        ),
+      );
+
+  void _navigateStandalone(int index) {
+    if (index == 2) return;
+    if (index == 0) {
+      Navigator.of(context).popUntil((route) => route.isFirst);
+      return;
+    }
+    final tool = switch (index) {
+      1 => AdvisorTool.greenhouse,
+      3 => AdvisorTool.harvestCalendar,
+      _ => AdvisorTool.income
+    };
+    _openTool(tool);
   }
 
   void _showTipsDialog() {
@@ -859,7 +1123,7 @@ $languageInstruction
             const SizedBox(width: 8),
             Text(
               AppLocalizations.of(context).text('tipsBetterResults'),
-              style: GoogleFonts.poppins(
+              style: const TextStyle(
                 fontWeight: FontWeight.bold,
                 fontSize: 18,
               ),
@@ -903,8 +1167,8 @@ $languageInstruction
             onPressed: () => Navigator.pop(context),
             child: Text(
               AppLocalizations.of(context).text('gotIt'),
-              style: GoogleFonts.poppins(
-                color: const Color(0xFF2E7D32),
+              style: const TextStyle(
+                color: Color(0xFF2E7D32),
                 fontWeight: FontWeight.w600,
               ),
             ),
@@ -1057,7 +1321,7 @@ $languageInstruction
             const SizedBox(width: 8),
             Text(
               AppLocalizations.of(context).text('analyzing'),
-              style: GoogleFonts.poppins(
+              style: TextStyle(
                 color: Colors.grey[600],
                 fontSize: 13,
               ),

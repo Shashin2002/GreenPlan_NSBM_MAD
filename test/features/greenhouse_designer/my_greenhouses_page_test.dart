@@ -98,8 +98,10 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('Delete Plan'));
     await tester.pumpAndSettle();
-    expect(find.text('Delete “North greenhouse”? This cannot be undone.'),
-        findsOneWidget);
+    expect(
+      find.text('Delete “North greenhouse”? This cannot be undone.'),
+      findsOneWidget,
+    );
     await tester.tap(find.text('Cancel'));
     await tester.pumpAndSettle();
 
@@ -129,7 +131,7 @@ void main() {
     expect(find.text('North greenhouse'), findsNothing);
     expect(find.text('South greenhouse'), findsOneWidget);
     final stored = await firestore.collection('Farmers').doc('owner-1').get();
-    expect((stored.data()!['greenhousePlans'] as List), hasLength(1));
+    expect(stored.data()!['greenhousePlans'] as List, hasLength(1));
   });
 
   testWidgets('only loads plans belonging to the supplied owner',

@@ -1,7 +1,7 @@
-import 'package:smart_gebere/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:smart_gebere/geo_Location/wetherdata.dart';
+import 'package:smart_gebere/l10n/app_localizations.dart';
 
 class WeekDetailPage extends StatefulWidget {
   const WeekDetailPage({required this.week, super.key});
@@ -53,7 +53,7 @@ class _WeekDetailPageState extends State<WeekDetailPage>
             isLoading = false;
           });
         }
-      } catch (e) {
+      } on Object {
         if (mounted) {
           setState(() => isLoading = false);
         }

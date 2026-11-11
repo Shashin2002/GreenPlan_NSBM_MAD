@@ -25,9 +25,9 @@ void main() {
     await tester.runAsync(() async {
       final config = jsonDecode(
         await File('.dart_tool/package_config.json').readAsString(),
-      ) as Map;
-      final flutter = (config['packages'] as List)
-          .cast<Map>()
+      ) as Map<String, dynamic>;
+      final flutter = (config['packages'] as List<dynamic>)
+          .cast<Map<String, dynamic>>()
           .firstWhere((p) => p['name'] == 'flutter');
       final root = Directory.fromUri(Uri.parse(flutter['rootUri'] as String))
           .parent
@@ -51,7 +51,7 @@ void main() {
       await icons.load();
       final emojiFile =
           File('${Platform.environment['WINDIR']}/Fonts/seguiemj.ttf');
-      if (await emojiFile.exists()) {
+      if (emojiFile.existsSync()) {
         final emoji = FontLoader('Segoe UI Emoji')
           ..addFont(
             Future.value(

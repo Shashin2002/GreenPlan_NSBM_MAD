@@ -68,7 +68,8 @@ class HarvestAppHeader extends StatelessWidget {
                 color: HarvestUi.green,
                 borderRadius: BorderRadius.circular(13),
               ),
-              child: const Icon(Icons.eco_rounded, color: Colors.white, size: 23),
+              child:
+                  const Icon(Icons.eco_rounded, color: Colors.white, size: 23),
             )
           else
             Material(
@@ -297,7 +298,8 @@ class HarvestSectionHeading extends StatelessWidget {
                   const SizedBox(height: 3),
                   Text(
                     subtitle!,
-                    style: const TextStyle(color: HarvestUi.muted, fontSize: 11),
+                    style:
+                        const TextStyle(color: HarvestUi.muted, fontSize: 11),
                   ),
                 ],
               ],
@@ -314,7 +316,8 @@ class HarvestSectionHeading extends StatelessWidget {
               ),
               child: Text(
                 action!,
-                style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 12),
+                style:
+                    const TextStyle(fontWeight: FontWeight.w700, fontSize: 12),
               ),
             ),
         ],
@@ -434,13 +437,15 @@ class HarvestBarChart extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    if (values.isEmpty) return SizedBox(height: height);
     final maxValue = values.reduce((a, b) => a > b ? a : b);
     return SizedBox(
       height: height,
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: List.generate(values.length, (index) {
-          final barHeight = (values[index] / maxValue) * (height - 24);
+          final barHeight =
+              maxValue <= 0 ? 0.0 : (values[index] / maxValue) * (height - 24);
           return Expanded(
             child: Column(
               mainAxisAlignment: MainAxisAlignment.end,

@@ -6,7 +6,7 @@ Future<bool> checkConnectivity() async {
   try {
     final result = await Connectivity().checkConnectivity();
     return result.isNotEmpty && !result.contains(ConnectivityResult.none);
-  } catch (_) {
+  } on Object catch (_) {
     return true; // Assume online if check fails
   }
 }
@@ -16,4 +16,3 @@ Stream<bool> onConnectivityChanged() {
     return results.isNotEmpty && !results.contains(ConnectivityResult.none);
   });
 }
-

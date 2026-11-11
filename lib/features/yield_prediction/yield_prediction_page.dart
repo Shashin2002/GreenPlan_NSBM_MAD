@@ -417,7 +417,7 @@ Keep JSON keys, enum values, units and numeric fields in the specified format.
                             borderRadius: BorderRadius.circular(12),
                           ),
                         ),
-                        items: ['hectare', 'acre', 'timad']
+                        items: ['hectare', 'acre']
                             .map(
                               (u) => DropdownMenuItem(value: u, child: Text(u)),
                             )

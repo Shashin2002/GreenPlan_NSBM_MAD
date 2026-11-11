@@ -510,7 +510,7 @@ class _PrivacyPageState extends State<PrivacyPage> {
   }
 
   static const String _privacyPolicyText = '''
-Smart Gebere Privacy Policy
+GreenPlan Privacy Policy
 
 Last updated: December 2024
 
@@ -542,12 +542,12 @@ For privacy concerns, contact: privacy@smartgebere.com
 ''';
 
   static const String _termsOfServiceText = '''
-Smart Gebere Terms of Service
+GreenPlan Terms of Service
 
 Last updated: December 2024
 
 1. Acceptance of Terms
-By using Smart Gebere, you agree to these terms.
+By using GreenPlan, you agree to these terms.
 
 2. Use of Service
 - The app provides agricultural guidance only

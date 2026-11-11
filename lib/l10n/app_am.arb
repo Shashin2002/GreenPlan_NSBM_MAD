@@ -1,6 +1,6 @@
 {
   "@@locale": "am",
-  "appName": "ስማርት ገበሬ",
+  "appName": "GreenPlan",
   "logout": "ውጣ",
   "openProfile": "መገለጫን ክፈት",
   "settings": "ቅንብሮች",
@@ -11,7 +11,7 @@
   "createdTasks": "የተፈጠሩ ተግባሮች",
   "expectedEvents": "የሚጠበቁ ክስተቶች",
 
-  "welcomeToApp": "እንኳን ወደ ስማርት ገበሬ በደህና መጣህ",
+  "welcomeToApp": "GreenPlan-ን በደህና ተቀበሉ",
   "tagline": "ገበሬዎችን በስማርት መፍትሄዎች ማበረታታት",
   "createAccount": "መለያ ፍጠር",
   "firstName": "ስም",

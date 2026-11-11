@@ -1,985 +1,621 @@
-import 'package:cloud_firestore/cloud_firestore.dart';
+// ignore_for_file: deprecated_member_use, require_trailing_commas, use_if_null_to_convert_nulls_to_bools
+
 import 'package:firebase_auth/firebase_auth.dart';
-import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
-import 'package:provider/provider.dart';
+import 'package:smart_gebere/core/models/farm_record.dart';
+import 'package:smart_gebere/features/farm_records/greenhouse_record_repository.dart';
+import 'package:smart_gebere/features/greenhouse_designer/data/greenhouse_plan_repository.dart';
+import 'package:smart_gebere/features/greenhouse_designer/domain/greenhouse_plan.dart';
+import 'package:smart_gebere/l10n/app_localizations.dart';
 import 'package:uuid/uuid.dart';
 
-import '../../core/models/farm_record.dart';
-import '../../core/services/connectivity_service.dart';
-import '../../core/services/offline_storage.dart';
-import '../../l10n/app_localizations.dart';
-
+/// Greenhouse-first presentation of the existing owner-scoped records.
+/// The legacy public class name remains compatible with existing routes.
 class FarmRecordsPage extends StatefulWidget {
-  const FarmRecordsPage({super.key});
-
+  const FarmRecordsPage({
+    this.auth,
+    this.recordRepository,
+    this.planRepository,
+    super.key,
+  });
+  final FirebaseAuth? auth;
+  final GreenhouseRecordRepository? recordRepository;
+  final GreenhousePlanRepository? planRepository;
   @override
   State<FarmRecordsPage> createState() => _FarmRecordsPageState();
 }
 
-class _FarmRecordsPageState extends State<FarmRecordsPage>
-    with SingleTickerProviderStateMixin {
-  late TabController _tabController;
-  List<FarmRecord> _records = [];
-  bool _isLoading = true;
-  FarmAnalytics? _analytics;
+class _FarmRecordsPageState extends State<FarmRecordsPage> {
+  late final FirebaseAuth _auth = widget.auth ?? FirebaseAuth.instance;
+  late final GreenhouseRecordRepository _recordRepository =
+      widget.recordRepository ?? GreenhouseRecordRepository();
+  late final GreenhousePlanRepository _planRepository =
+      widget.planRepository ?? GreenhousePlanRepository();
+  final _search = TextEditingController();
+  List<GreenhousePlan> _plans = const [];
+  List<FarmRecord> _records = const [];
+  String? _selectedPlanId;
+  RecordType? _selectedType;
+  bool _loading = true;
+  String? _error;
 
   @override
   void initState() {
     super.initState();
-    _tabController = TabController(length: 3, vsync: this);
-    _loadRecords();
+    _search.addListener(() => setState(() {}));
+    _load();
   }
 
   @override
   void dispose() {
-    _tabController.dispose();
+    _search.dispose();
     super.dispose();
   }
 
-  Future<void> _loadRecords() async {
-    setState(() => _isLoading = true);
-
-    final userId = FirebaseAuth.instance.currentUser?.uid;
-    if (userId == null) {
-      setState(() => _isLoading = false);
+  Future<void> _load() async {
+    final uid = _auth.currentUser?.uid;
+    if (uid == null) {
+      setState(() {
+        _loading = false;
+        _error = 'Sign in to manage greenhouse records.';
+      });
       return;
     }
-
-    // Load from local storage first
-    final localRecords = OfflineStorage.getAllFarmRecords();
-    if (localRecords.isNotEmpty) {
-      _records = localRecords.map(FarmRecord.fromJson).toList();
-      _analytics = FarmAnalytics.fromRecords(_records);
-      setState(() {});
-    }
-
-    // Try to fetch from Firestore
-    final connectivity =
-        Provider.of<ConnectivityService>(context, listen: false);
-    if (connectivity.isOnline) {
-      try {
-        final snapshot = await FirebaseFirestore.instance
-            .collection('farmers')
-            .doc(userId)
-            .collection('records')
-            .orderBy('date', descending: true)
-            .get();
-
-        _records = snapshot.docs
-            .map((doc) => FarmRecord.fromJson(doc.data()))
-            .toList();
-
-        // Update local cache
-        for (final record in _records) {
-          await OfflineStorage.saveFarmRecord(record.id, record.toJson());
-        }
-
-        _analytics = FarmAnalytics.fromRecords(_records);
-      } on Object catch (e) {
-        debugPrint('[FarmRecords] Error loading from Firestore: $e');
+    setState(() {
+      _loading = true;
+      _error = null;
+    });
+    try {
+      final loadedPlans = await _planRepository.loadPlans(uid);
+      final loadedRecords = await _recordRepository.load(uid);
+      if (!mounted) return;
+      setState(() {
+        _plans = loadedPlans.plans;
+        _records = loadedRecords;
+        _loading = false;
+      });
+    } on Object {
+      if (mounted) {
+        setState(() {
+          _loading = false;
+          _error = 'Could not load greenhouse records.';
+        });
       }
-    }
-
-    if (mounted) {
-      setState(() => _isLoading = false);
     }
   }
 
-  Future<void> _addRecord() async {
-    final result = await Navigator.push<FarmRecord>(
+  List<FarmRecord> get _visibleRecords {
+    final query = _search.text.trim().toLowerCase();
+    return _records.where((record) {
+      final planMatches =
+          _selectedPlanId == null || record.greenhousePlanId == _selectedPlanId;
+      final categoryMatches =
+          _selectedType == null || record.type == _selectedType;
+      final searchMatches = query.isEmpty ||
+          record.displayTitle.toLowerCase().contains(query) ||
+          record.description.toLowerCase().contains(query);
+      return planMatches && categoryMatches && searchMatches;
+    }).toList()
+      ..sort((a, b) => b.date.compareTo(a.date));
+  }
+
+  Future<void> _edit([FarmRecord? existing]) async {
+    final uid = _auth.currentUser?.uid;
+    if (uid == null) return;
+    if (_plans.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+        content: Text('Create a greenhouse plan before adding a record.'),
+      ));
+      return;
+    }
+    final record = await Navigator.push<FarmRecord>(
       context,
       MaterialPageRoute(
-        builder: (context) => const AddRecordPage(),
+        builder: (_) => GreenhouseRecordForm(
+          plans: _plans,
+          ownerUid: uid,
+          initial: existing,
+        ),
       ),
     );
-
-    if (result != null) {
-      await _saveRecord(result);
+    if (record == null) return;
+    try {
+      await _recordRepository.save(uid, record);
+      await _load();
+      if (mounted) {
+        ScaffoldMessenger.of(context)
+            .showSnackBar(const SnackBar(content: Text('Record saved.')));
+      }
+    } on Object {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+          content: Text('Could not save the record. Please retry.'),
+        ));
+      }
     }
   }
 
-  Future<void> _saveRecord(FarmRecord record) async {
-    final connectivity =
-        Provider.of<ConnectivityService>(context, listen: false);
-
-    // Save locally
-    await OfflineStorage.saveFarmRecord(record.id, record.toJson());
-
-    // Try to save to Firestore
-    if (connectivity.isOnline) {
-      try {
-        await FirebaseFirestore.instance
-            .collection('farmers')
-            .doc(record.userId)
-            .collection('records')
-            .doc(record.id)
-            .set(record.toJson());
-      } on Object catch (e) {
-        debugPrint('[FarmRecords] Error saving to Firestore: $e');
-        await OfflineStorage.addToSyncQueue('farm_record', record.toJson());
+  Future<void> _delete(FarmRecord record) async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('Delete record?'),
+        content:
+            Text('Delete “${record.displayTitle}”? This cannot be undone.'),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: const Text('Cancel'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(context, true),
+            child: const Text('Delete'),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true) return;
+    try {
+      await _recordRepository.delete(_auth.currentUser!.uid, record);
+      await _load();
+    } on Object {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(content: Text('Could not delete record.')));
       }
-    } else {
-      await OfflineStorage.addToSyncQueue('farm_record', record.toJson());
     }
-
-    await _loadRecords();
   }
 
   @override
-  Widget build(BuildContext context) {
-    final loc = AppLocalizations.of(context);
-    final connectivity = Provider.of<ConnectivityService>(context);
-
-    return Scaffold(
-      appBar: AppBar(
-        title: Text(loc.farmRecords),
-        backgroundColor: const Color(0xFF6A1B9A),
-        foregroundColor: Colors.white,
-        actions: [
-          if (!connectivity.isOnline)
-            const Padding(
-              padding: EdgeInsets.only(right: 8),
-              child: Icon(Icons.cloud_off, color: Colors.orange),
-            ),
-          IconButton(
-            icon: const Icon(Icons.refresh),
-            onPressed: _loadRecords,
-          ),
-        ],
-        bottom: TabBar(
-          controller: _tabController,
-          labelColor: Colors.white,
-          unselectedLabelColor: Colors.white60,
-          indicatorColor: Colors.white,
-          tabs: [
-            Tab(text: loc.records, icon: const Icon(Icons.list)),
-            Tab(text: loc.analytics, icon: const Icon(Icons.analytics)),
-            Tab(text: loc.summary, icon: const Icon(Icons.pie_chart)),
-          ],
+  Widget build(BuildContext context) => Scaffold(
+        backgroundColor: const Color(0xFFF2FAF4),
+        floatingActionButton: FloatingActionButton.extended(
+          onPressed: _loading ? null : _edit,
+          backgroundColor: const Color(0xFF138A36),
+          icon: const Icon(Icons.add),
+          label: Text(AppLocalizations.of(context).text('recordsAdd')),
         ),
-      ),
-      body: _isLoading
-          ? const Center(child: CircularProgressIndicator())
-          : TabBarView(
-              controller: _tabController,
-              children: [
-                _buildRecordsList(),
-                _buildAnalyticsTab(),
-                _buildSummaryTab(),
-              ],
-            ),
-      floatingActionButton: FloatingActionButton.extended(
-        onPressed: _addRecord,
-        backgroundColor: const Color(0xFF6A1B9A),
-        foregroundColor: Colors.white,
-        icon: const Icon(Icons.add),
-        label: Text(loc.addRecord),
-      ),
-    );
-  }
-
-  Widget _buildRecordsList() {
-    final loc = AppLocalizations.of(context);
-
-    if (_records.isEmpty) {
-      return Center(
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Icon(Icons.book_outlined, size: 80, color: Colors.grey[300]),
-            const SizedBox(height: 16),
-            Text(
-              loc.noRecords,
-              style: TextStyle(color: Colors.grey[600], fontSize: 18),
-            ),
-            const SizedBox(height: 8),
-            Text(
-              loc.tapToAddRecord,
-              style: TextStyle(color: Colors.grey[400]),
-            ),
-          ],
-        ),
-      );
-    }
-
-    // Group records by month
-    final grouped = <String, List<FarmRecord>>{};
-    for (final record in _records) {
-      final key =
-          '${record.date.year}-${record.date.month.toString().padLeft(2, '0')}';
-      grouped.putIfAbsent(key, () => []).add(record);
-    }
-
-    return ListView(
-      padding: const EdgeInsets.all(16),
-      children: grouped.entries.expand((entry) {
-        final monthRecords = entry.value;
-        return [
-          Padding(
-            padding: const EdgeInsets.symmetric(vertical: 8),
-            child: Text(
-              entry.key,
-              style: const TextStyle(
-                fontWeight: FontWeight.bold,
-                fontSize: 16,
-                color: Color(0xFF6A1B9A),
-              ),
-            ),
-          ),
-          ...monthRecords.map(_buildRecordCard),
-        ];
-      }).toList(),
-    );
-  }
-
-  Widget _buildRecordCard(FarmRecord record) {
-    return Card(
-      margin: const EdgeInsets.only(bottom: 12),
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-      child: Material(
-        type: MaterialType.transparency,
-        child: ListTile(
-          leading: CircleAvatar(
-            backgroundColor:
-                _getRecordColor(record.type).withValues(alpha: 0.1),
-            child: Icon(
-              _getRecordIcon(record.type),
-              color: _getRecordColor(record.type),
-            ),
-          ),
-          title: Text(
-            record.description,
-            style: const TextStyle(fontWeight: FontWeight.bold),
-          ),
-          subtitle: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
+        body: SafeArea(
+          child: Column(
             children: [
-              Text('${record.cropName} • ${record.type.displayName}'),
-              Text(
-                '${record.date.day}/${record.date.month}/${record.date.year}',
-                style: TextStyle(color: Colors.grey[600], fontSize: 12),
-              ),
-            ],
-          ),
-          trailing: record.amount != null
-              ? Text(
-                  '${record.amount!.toStringAsFixed(0)} ${record.currency}',
-                  style: TextStyle(
-                    fontWeight: FontWeight.bold,
-                    color: record.type == RecordType.income
-                        ? Colors.green
-                        : Colors.red,
+              Container(
+                width: double.infinity,
+                padding: const EdgeInsets.fromLTRB(20, 18, 20, 24),
+                decoration: const BoxDecoration(
+                  gradient: LinearGradient(
+                    colors: [Color(0xFF063C22), Color(0xFF167A39)],
                   ),
-                )
-              : null,
-          onTap: () => _showRecordDetails(record),
-        ),
-      ),
-    );
-  }
-
-  void _showRecordDetails(FarmRecord record) {
-    showModalBottomSheet<void>(
-      context: context,
-      isScrollControlled: true,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
-      ),
-      builder: (context) => RecordDetailsSheet(record: record),
-    );
-  }
-
-  Widget _buildAnalyticsTab() {
-    final loc = AppLocalizations.of(context);
-
-    if (_analytics == null || _records.isEmpty) {
-      return Center(
-        child: Text(loc.noDataForAnalytics),
-      );
-    }
-
-    return ListView(
-      padding: const EdgeInsets.all(16),
-      children: [
-        // Summary Cards
-        Row(
-          children: [
-            Expanded(
-              child: _buildSummaryCard(
-                loc.totalExpenses,
-                '${_analytics!.totalExpenses.toStringAsFixed(0)} ETB',
-                Colors.red,
-                Icons.arrow_downward,
-              ),
-            ),
-            const SizedBox(width: 12),
-            Expanded(
-              child: _buildSummaryCard(
-                loc.totalIncome,
-                '${_analytics!.totalIncome.toStringAsFixed(0)} ETB',
-                Colors.green,
-                Icons.arrow_upward,
-              ),
-            ),
-          ],
-        ),
-        const SizedBox(height: 12),
-        Row(
-          children: [
-            Expanded(
-              child: _buildSummaryCard(
-                loc.netProfit,
-                '${_analytics!.netProfit.toStringAsFixed(0)} ETB',
-                _analytics!.netProfit >= 0 ? Colors.green : Colors.red,
-                _analytics!.netProfit >= 0
-                    ? Icons.trending_up
-                    : Icons.trending_down,
-              ),
-            ),
-            const SizedBox(width: 12),
-            Expanded(
-              child: _buildSummaryCard(
-                loc.laborHours,
-                '${_analytics!.totalLaborHours} hrs',
-                Colors.blue,
-                Icons.access_time,
-              ),
-            ),
-          ],
-        ),
-        const SizedBox(height: 24),
-
-        // Income by Month Chart
-        if (_analytics!.incomeByMonth.isNotEmpty) ...[
-          Text(
-            loc.incomeByMonth,
-            style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
-          ),
-          const SizedBox(height: 12),
-          SizedBox(
-            height: 200,
-            child: _buildIncomeChart(),
-          ),
-          const SizedBox(height: 24),
-        ],
-
-        // Harvest by Crop Chart
-        if (_analytics!.harvestByCrop.isNotEmpty) ...[
-          Text(
-            loc.harvestByCrop,
-            style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
-          ),
-          const SizedBox(height: 12),
-          SizedBox(
-            height: 200,
-            child: _buildHarvestChart(),
-          ),
-        ],
-      ],
-    );
-  }
-
-  Widget _buildSummaryCard(
-    String title,
-    String value,
-    Color color,
-    IconData icon,
-  ) {
-    return Container(
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: color.withValues(alpha: 0.1),
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: color.withValues(alpha: 0.2)),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              Icon(icon, color: color, size: 20),
-              const SizedBox(width: 8),
-              Expanded(
-                child: Text(
-                  title,
-                  style: TextStyle(color: color, fontSize: 12),
-                  overflow: TextOverflow.ellipsis,
+                  borderRadius:
+                      BorderRadius.vertical(bottom: Radius.circular(26)),
                 ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 8),
-          Text(
-            value,
-            style: TextStyle(
-              color: color,
-              fontSize: 18,
-              fontWeight: FontWeight.bold,
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildIncomeChart() {
-    final entries = _analytics!.incomeByMonth.entries.toList()
-      ..sort((a, b) => a.key.compareTo(b.key));
-
-    if (entries.isEmpty) return const SizedBox.shrink();
-
-    return BarChart(
-      BarChartData(
-        alignment: BarChartAlignment.spaceAround,
-        maxY: entries.map((e) => e.value).reduce((a, b) => a > b ? a : b) * 1.2,
-        barGroups: entries.asMap().entries.map((entry) {
-          return BarChartGroupData(
-            x: entry.key,
-            barRods: [
-              BarChartRodData(
-                toY: entry.value.value,
-                color: const Color(0xFF4CAF50),
-                width: 16,
-                borderRadius:
-                    const BorderRadius.vertical(top: Radius.circular(4)),
-              ),
-            ],
-          );
-        }).toList(),
-        titlesData: FlTitlesData(
-          bottomTitles: AxisTitles(
-            sideTitles: SideTitles(
-              showTitles: true,
-              getTitlesWidget: (value, meta) {
-                if (value.toInt() < entries.length) {
-                  final month = entries[value.toInt()].key.split('-').last;
-                  return Text(month, style: const TextStyle(fontSize: 10));
-                }
-                return const Text('');
-              },
-            ),
-          ),
-          leftTitles: AxisTitles(
-            sideTitles: SideTitles(
-              showTitles: true,
-              reservedSize: 50,
-              getTitlesWidget: (value, meta) {
-                return Text(
-                  '${(value / 1000).toStringAsFixed(0)}K',
-                  style: const TextStyle(fontSize: 10),
-                );
-              },
-            ),
-          ),
-          topTitles: const AxisTitles(),
-          rightTitles: const AxisTitles(),
-        ),
-        borderData: FlBorderData(show: false),
-        gridData: const FlGridData(show: false),
-      ),
-    );
-  }
-
-  Widget _buildHarvestChart() {
-    final entries = _analytics!.harvestByCrop.entries.toList();
-
-    if (entries.isEmpty) return const SizedBox.shrink();
-
-    final colors = [
-      const Color(0xFF4CAF50),
-      const Color(0xFF2196F3),
-      const Color(0xFFFFC107),
-      const Color(0xFFE91E63),
-      const Color(0xFF9C27B0),
-    ];
-
-    return PieChart(
-      PieChartData(
-        sections: entries.asMap().entries.map((entry) {
-          return PieChartSectionData(
-            value: entry.value.value,
-            title:
-                '${entry.value.key}\n${entry.value.value.toStringAsFixed(0)}',
-            color: colors[entry.key % colors.length],
-            radius: 80,
-            titleStyle: const TextStyle(
-              fontSize: 10,
-              fontWeight: FontWeight.bold,
-              color: Colors.white,
-            ),
-          );
-        }).toList(),
-        sectionsSpace: 2,
-        centerSpaceRadius: 0,
-      ),
-    );
-  }
-
-  Widget _buildSummaryTab() {
-    final loc = AppLocalizations.of(context);
-
-    if (_analytics == null || _records.isEmpty) {
-      return Center(child: Text(loc.noDataForAnalytics));
-    }
-
-    return ListView(
-      padding: const EdgeInsets.all(16),
-      children: [
-        // Expenses by Category
-        Text(
-          loc.expensesByCategory,
-          style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
-        ),
-        const SizedBox(height: 12),
-        ..._analytics!.expensesByCategory.entries.map((entry) {
-          final total = _analytics!.totalExpenses;
-          final percent = total > 0 ? (entry.value / total * 100) : 0;
-
-          return Padding(
-            padding: const EdgeInsets.only(bottom: 12),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                child: Row(
                   children: [
-                    Text(entry.key),
-                    Text(
-                      '${entry.value.toStringAsFixed(0)} ETB (${percent.toStringAsFixed(1)}%)',
-                      style: const TextStyle(fontWeight: FontWeight.bold),
+                    IconButton(
+                      onPressed: () => Navigator.maybePop(context),
+                      color: Colors.white,
+                      icon: const Icon(Icons.arrow_back),
+                    ),
+                    Expanded(
+                      child: Text(
+                        AppLocalizations.of(context).farmRecords,
+                        style: const TextStyle(
+                          color: Colors.white,
+                          fontSize: 22,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                    ),
+                    IconButton(
+                      onPressed: _load,
+                      color: Colors.white,
+                      icon: const Icon(Icons.refresh),
                     ),
                   ],
                 ),
-                const SizedBox(height: 4),
-                ClipRRect(
-                  borderRadius: BorderRadius.circular(4),
-                  child: LinearProgressIndicator(
-                    value: percent / 100,
-                    backgroundColor: Colors.grey[200],
-                    valueColor: const AlwaysStoppedAnimation(Color(0xFF6A1B9A)),
-                    minHeight: 8,
-                  ),
-                ),
-              ],
+              ),
+              Expanded(child: _body()),
+            ],
+          ),
+        ),
+      );
+
+  Widget _body() {
+    if (_loading) return const Center(child: CircularProgressIndicator());
+    if (_error != null) {
+      return Center(
+        child: Column(mainAxisSize: MainAxisSize.min, children: [
+          Text(_error!),
+          TextButton(onPressed: _load, child: const Text('Retry')),
+        ]),
+      );
+    }
+    if (_plans.isEmpty) {
+      return const Center(
+        child: Padding(
+          padding: EdgeInsets.all(28),
+          child: Column(mainAxisSize: MainAxisSize.min, children: [
+            Icon(Icons.warehouse_outlined, size: 64, color: Color(0xFF198754)),
+            SizedBox(height: 12),
+            Text('No greenhouse plans yet',
+                style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold)),
+            SizedBox(height: 8),
+            Text('Create a plan before recording greenhouse activity.',
+                textAlign: TextAlign.center),
+          ]),
+        ),
+      );
+    }
+    return ListView(
+      padding: const EdgeInsets.all(16),
+      children: [
+        DropdownButtonFormField<String?>(
+          value: _selectedPlanId,
+          decoration: _input('Greenhouse'),
+          items: [
+            DropdownMenuItem(
+                child: Text(AppLocalizations.of(context)
+                    .text('recordsAllGreenhouses'))),
+            ..._plans.map(
+              (plan) =>
+                  DropdownMenuItem(value: plan.id, child: Text(plan.name)),
             ),
-          );
-        }),
+          ],
+          onChanged: (value) => setState(() => _selectedPlanId = value),
+        ),
+        const SizedBox(height: 12),
+        TextField(
+          controller: _search,
+          decoration: _input('Search records').copyWith(
+            prefixIcon: const Icon(Icons.search),
+          ),
+        ),
+        const SizedBox(height: 12),
+        Wrap(
+          spacing: 8,
+          runSpacing: 8,
+          children: [
+            ChoiceChip(
+              label: Text(AppLocalizations.of(context).text('recordsAll')),
+              selected: _selectedType == null,
+              onSelected: (_) => setState(() => _selectedType = null),
+            ),
+            ...RecordType.values.map(
+              (type) => ChoiceChip(
+                label: Text(type.displayName),
+                selected: _selectedType == type,
+                onSelected: (_) => setState(() => _selectedType = type),
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: 16),
+        _summary(),
+        const SizedBox(height: 12),
+        if (_visibleRecords.isEmpty)
+          const Padding(
+            padding: EdgeInsets.all(32),
+            child: Center(child: Text('No matching greenhouse records.')),
+          )
+        else
+          ..._visibleRecords.map(_recordCard),
       ],
     );
   }
 
-  Color _getRecordColor(RecordType type) {
-    switch (type) {
-      case RecordType.expense:
-        return Colors.red;
-      case RecordType.income:
-        return Colors.green;
-      case RecordType.input:
-        return Colors.orange;
-      case RecordType.harvest:
-        return Colors.blue;
-      case RecordType.labor:
-        return Colors.purple;
-      case RecordType.observation:
-        return Colors.grey;
-    }
+  Widget _summary() {
+    final now = DateTime.now();
+    final thisMonth = _records
+        .where((record) =>
+            record.date.year == now.year && record.date.month == now.month)
+        .length;
+    return Row(children: [
+      _summaryTile('Total records', '${_records.length}'),
+      const SizedBox(width: 10),
+      _summaryTile('This month', '$thisMonth'),
+    ]);
   }
 
-  IconData _getRecordIcon(RecordType type) {
-    switch (type) {
-      case RecordType.expense:
-        return Icons.money_off;
-      case RecordType.income:
-        return Icons.attach_money;
-      case RecordType.input:
-        return Icons.inventory;
-      case RecordType.harvest:
-        return Icons.grass;
-      case RecordType.labor:
-        return Icons.people;
-      case RecordType.observation:
-        return Icons.visibility;
-    }
+  Widget _summaryTile(String label, String value) => Expanded(
+        child: Container(
+          padding: const EdgeInsets.all(14),
+          decoration: BoxDecoration(
+            color: Colors.white,
+            borderRadius: BorderRadius.circular(16),
+          ),
+          child:
+              Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Text(value,
+                style: const TextStyle(
+                  fontSize: 22,
+                  fontWeight: FontWeight.bold,
+                  color: Color(0xFF126B36),
+                )),
+            Text(label),
+          ]),
+        ),
+      );
+
+  Widget _recordCard(FarmRecord record) {
+    final planName = _plans
+            .where((plan) => plan.id == record.greenhousePlanId)
+            .map((plan) => plan.name)
+            .firstOrNull ??
+        'Legacy / unlinked record';
+    return Card(
+      child: ListTile(
+        leading: CircleAvatar(
+          backgroundColor: const Color(0xFFE1F5E6),
+          child: Icon(_icon(record.type), color: const Color(0xFF198754)),
+        ),
+        title: Text(record.displayTitle),
+        subtitle: Text(
+          '$planName\n${record.date.day}/${record.date.month}/${record.date.year} • ${record.description}',
+          maxLines: 2,
+          overflow: TextOverflow.ellipsis,
+        ),
+        isThreeLine: true,
+        onTap: () => Navigator.push<void>(
+          context,
+          MaterialPageRoute(
+            builder: (_) => GreenhouseRecordDetailsPage(
+              record: record,
+              greenhouseName: planName,
+              onEdit: () {
+                Navigator.pop(context);
+                _edit(record);
+              },
+              onDelete: () {
+                Navigator.pop(context);
+                _delete(record);
+              },
+            ),
+          ),
+        ),
+        trailing: PopupMenuButton<String>(
+          onSelected: (value) {
+            if (value == 'edit') _edit(record);
+            if (value == 'delete') _delete(record);
+          },
+          itemBuilder: (_) => const [
+            PopupMenuItem(value: 'edit', child: Text('Edit')),
+            PopupMenuItem(value: 'delete', child: Text('Delete')),
+          ],
+        ),
+      ),
+    );
   }
+
+  IconData _icon(RecordType type) => switch (type) {
+        RecordType.harvest => Icons.agriculture_outlined,
+        RecordType.input => Icons.water_drop_outlined,
+        RecordType.observation => Icons.visibility_outlined,
+        RecordType.labor => Icons.handyman_outlined,
+        RecordType.expense => Icons.receipt_long_outlined,
+        RecordType.income => Icons.payments_outlined,
+      };
+
+  InputDecoration _input(String label) => InputDecoration(
+        labelText: label,
+        filled: true,
+        fillColor: Colors.white,
+        border: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(14),
+          borderSide: BorderSide.none,
+        ),
+      );
 }
 
-// Add Record Page
-class AddRecordPage extends StatefulWidget {
-  const AddRecordPage({super.key});
+class GreenhouseRecordDetailsPage extends StatelessWidget {
+  const GreenhouseRecordDetailsPage({
+    required this.record,
+    required this.greenhouseName,
+    required this.onEdit,
+    required this.onDelete,
+    super.key,
+  });
+
+  final FarmRecord record;
+  final String greenhouseName;
+  final VoidCallback onEdit;
+  final VoidCallback onDelete;
 
   @override
-  State<AddRecordPage> createState() => _AddRecordPageState();
+  Widget build(BuildContext context) => Scaffold(
+        backgroundColor: const Color(0xFFF2FAF4),
+        appBar: AppBar(
+          title: const Text('Record Details'),
+          backgroundColor: const Color(0xFF0B4C2C),
+          foregroundColor: Colors.white,
+          actions: [
+            IconButton(
+              tooltip: 'Edit record',
+              onPressed: onEdit,
+              icon: const Icon(Icons.edit_outlined),
+            ),
+            IconButton(
+              tooltip: 'Delete record',
+              onPressed: onDelete,
+              icon: const Icon(Icons.delete_outline),
+            ),
+          ],
+        ),
+        body: ListView(
+          padding: const EdgeInsets.all(20),
+          children: [
+            Text(record.displayTitle,
+                style: Theme.of(context).textTheme.headlineSmall),
+            const SizedBox(height: 18),
+            _detail(context, Icons.warehouse_outlined, 'Greenhouse',
+                greenhouseName),
+            _detail(context, Icons.category_outlined, 'Category',
+                record.type.displayName),
+            _detail(context, Icons.calendar_today_outlined, 'Date',
+                '${record.date.day}/${record.date.month}/${record.date.year}'),
+            if (record.quantity != null)
+              _detail(context, Icons.straighten_outlined, 'Quantity',
+                  '${record.quantity} ${record.unit ?? ''}'.trim()),
+            const SizedBox(height: 14),
+            const Text('Notes', style: TextStyle(fontWeight: FontWeight.bold)),
+            const SizedBox(height: 6),
+            Text(record.description),
+            if (record.notes?.trim().isNotEmpty == true) ...[
+              const SizedBox(height: 14),
+              Text(record.notes!),
+            ],
+          ],
+        ),
+      );
+
+  Widget _detail(
+          BuildContext context, IconData icon, String label, String value) =>
+      Card(
+        child: ListTile(
+          leading: Icon(icon, color: const Color(0xFF198754)),
+          title: Text(label),
+          subtitle: Text(value),
+        ),
+      );
 }
 
-class _AddRecordPageState extends State<AddRecordPage> {
-  final _formKey = GlobalKey<FormState>();
-  final _descriptionController = TextEditingController();
-  final _amountController = TextEditingController();
-  final _quantityController = TextEditingController();
-  final _notesController = TextEditingController();
+class GreenhouseRecordForm extends StatefulWidget {
+  const GreenhouseRecordForm({
+    required this.plans,
+    required this.ownerUid,
+    this.initial,
+    super.key,
+  });
+  final List<GreenhousePlan> plans;
+  final String ownerUid;
+  final FarmRecord? initial;
+  @override
+  State<GreenhouseRecordForm> createState() => _GreenhouseRecordFormState();
+}
 
-  RecordType _selectedType = RecordType.expense;
-  String _selectedCrop = 'Teff';
-  ExpenseCategory _selectedCategory = ExpenseCategory.other;
-  DateTime _selectedDate = DateTime.now();
-
-  final List<String> _crops = [
-    'Teff',
-    'Wheat',
-    'Maize',
-    'Sorghum',
-    'Barley',
-    'Coffee',
-    'Sesame',
-    'Chickpea',
-    'Lentil',
-    'General',
-  ];
+class _GreenhouseRecordFormState extends State<GreenhouseRecordForm> {
+  final _form = GlobalKey<FormState>();
+  final _title = TextEditingController();
+  final _description = TextEditingController();
+  final _quantity = TextEditingController();
+  late String _planId;
+  late RecordType _type;
+  late DateTime _date;
+  bool _saving = false;
+  @override
+  void initState() {
+    super.initState();
+    final initial = widget.initial;
+    _planId = initial?.greenhousePlanId ?? widget.plans.first.id;
+    _type = initial?.type ?? RecordType.observation;
+    _date = initial?.date ?? DateTime.now();
+    _title.text = initial?.title ?? '';
+    _description.text = initial?.description ?? '';
+    _quantity.text = initial?.quantity?.toString() ?? '';
+  }
 
   @override
   void dispose() {
-    _descriptionController.dispose();
-    _amountController.dispose();
-    _quantityController.dispose();
-    _notesController.dispose();
+    _title.dispose();
+    _description.dispose();
+    _quantity.dispose();
     super.dispose();
   }
 
   @override
-  Widget build(BuildContext context) {
-    final loc = AppLocalizations.of(context);
-
-    return Scaffold(
-      appBar: AppBar(
-        title: Text(loc.addRecord),
-        backgroundColor: const Color(0xFF6A1B9A),
-        foregroundColor: Colors.white,
-      ),
-      body: Form(
-        key: _formKey,
-        child: ListView(
-          padding: const EdgeInsets.all(16),
-          children: [
-            // Record Type
-            Text(
-              loc.recordType,
-              style: const TextStyle(fontWeight: FontWeight.bold),
-            ),
-            const SizedBox(height: 8),
-            Wrap(
-              spacing: 8,
-              runSpacing: 8,
-              children: RecordType.values.map((type) {
-                final isSelected = _selectedType == type;
-                return ChoiceChip(
-                  label: Text(type.displayName),
-                  selected: isSelected,
-                  onSelected: (selected) {
-                    if (selected) setState(() => _selectedType = type);
-                  },
-                  selectedColor: const Color(0xFF6A1B9A),
-                  labelStyle: TextStyle(
-                    color: isSelected ? Colors.white : Colors.black,
-                  ),
-                );
-              }).toList(),
-            ),
-            const SizedBox(height: 20),
-
-            // Crop
+  Widget build(BuildContext context) => Scaffold(
+        appBar: AppBar(
+          title: Text(widget.initial == null
+              ? 'Add Greenhouse Record'
+              : 'Edit Greenhouse Record'),
+          backgroundColor: const Color(0xFF0B4C2C),
+          foregroundColor: Colors.white,
+        ),
+        body: Form(
+          key: _form,
+          child: ListView(padding: const EdgeInsets.all(20), children: [
             DropdownButtonFormField<String>(
-              initialValue: _selectedCrop,
-              decoration: InputDecoration(
-                labelText: loc.crop,
-                border:
-                    OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
-              ),
-              items: _crops.map((crop) {
-                return DropdownMenuItem(value: crop, child: Text(crop));
-              }).toList(),
-              onChanged: (value) =>
-                  setState(() => _selectedCrop = value ?? _selectedCrop),
+              value: _planId,
+              decoration: const InputDecoration(labelText: 'Greenhouse'),
+              items: widget.plans
+                  .map((plan) =>
+                      DropdownMenuItem(value: plan.id, child: Text(plan.name)))
+                  .toList(),
+              onChanged: (value) => setState(() => _planId = value!),
             ),
-            const SizedBox(height: 16),
-
-            // Description
+            const SizedBox(height: 14),
+            DropdownButtonFormField<RecordType>(
+              value: _type,
+              decoration: const InputDecoration(labelText: 'Category'),
+              items: RecordType.values
+                  .map((type) => DropdownMenuItem(
+                      value: type, child: Text(type.displayName)))
+                  .toList(),
+              onChanged: (value) => setState(() => _type = value!),
+            ),
+            const SizedBox(height: 14),
             TextFormField(
-              controller: _descriptionController,
-              decoration: InputDecoration(
-                labelText: loc.description,
-                border:
-                    OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
-              ),
-              validator: (value) =>
-                  value?.isEmpty ?? false ? loc.required : null,
-            ),
-            const SizedBox(height: 16),
-
-            // Amount
-            if (_selectedType != RecordType.observation) ...[
-              TextFormField(
-                controller: _amountController,
+                controller: _title,
+                decoration: const InputDecoration(labelText: 'Title'),
+                validator: (value) => value == null || value.trim().isEmpty
+                    ? 'Enter a title'
+                    : null),
+            const SizedBox(height: 14),
+            TextFormField(
+                controller: _description,
+                maxLines: 3,
+                decoration:
+                    const InputDecoration(labelText: 'Description / notes'),
+                validator: (value) => value == null || value.trim().isEmpty
+                    ? 'Enter a description'
+                    : null),
+            const SizedBox(height: 14),
+            TextFormField(
+                controller: _quantity,
                 keyboardType: TextInputType.number,
-                decoration: InputDecoration(
-                  labelText: '${loc.amount} (ETB)',
-                  border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                ),
-              ),
-              const SizedBox(height: 16),
-            ],
-
-            // Category (for expenses)
-            if (_selectedType == RecordType.expense ||
-                _selectedType == RecordType.input) ...[
-              DropdownButtonFormField<ExpenseCategory>(
-                initialValue: _selectedCategory,
-                decoration: InputDecoration(
-                  labelText: loc.category,
-                  border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                ),
-                items: ExpenseCategory.values.map((cat) {
-                  return DropdownMenuItem(
-                    value: cat,
-                    child: Text(cat.displayName),
-                  );
-                }).toList(),
-                onChanged: (value) => setState(
-                  () => _selectedCategory = value ?? _selectedCategory,
-                ),
-              ),
-              const SizedBox(height: 16),
-            ],
-
-            // Quantity (for harvest/input)
-            if (_selectedType == RecordType.harvest ||
-                _selectedType == RecordType.input) ...[
-              TextFormField(
-                controller: _quantityController,
-                keyboardType: TextInputType.number,
-                decoration: InputDecoration(
-                  labelText: '${loc.quantity} (kg)',
-                  border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                ),
-              ),
-              const SizedBox(height: 16),
-            ],
-
-            // Date
+                decoration:
+                    const InputDecoration(labelText: 'Quantity (optional)')),
             ListTile(
-              contentPadding: EdgeInsets.zero,
-              leading: const Icon(Icons.calendar_today),
-              title: Text(loc.date),
-              subtitle: Text(
-                '${_selectedDate.day}/${_selectedDate.month}/${_selectedDate.year}',
-              ),
+              leading: const Icon(Icons.calendar_today_outlined),
+              title: const Text('Record date'),
+              subtitle: Text('${_date.day}/${_date.month}/${_date.year}'),
               onTap: () async {
-                final date = await showDatePicker(
-                  context: context,
-                  initialDate: _selectedDate,
-                  firstDate: DateTime(2020),
-                  lastDate: DateTime.now(),
-                );
-                if (date != null) {
-                  setState(() => _selectedDate = date);
-                }
+                final picked = await showDatePicker(
+                    context: context,
+                    initialDate: _date,
+                    firstDate: DateTime(2020),
+                    lastDate: DateTime.now());
+                if (picked != null) setState(() => _date = picked);
               },
             ),
-            const SizedBox(height: 16),
-
-            // Notes
-            TextFormField(
-              controller: _notesController,
-              maxLines: 3,
-              decoration: InputDecoration(
-                labelText: loc.notes,
-                border:
-                    OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
-              ),
+            const SizedBox(height: 20),
+            FilledButton(
+              onPressed: _saving ? null : _submit,
+              style: FilledButton.styleFrom(
+                  backgroundColor: const Color(0xFF138A36)),
+              child: Text(_saving ? 'Saving…' : 'Save Record'),
             ),
-            const SizedBox(height: 24),
-
-            // Save Button
-            SizedBox(
-              height: 54,
-              child: ElevatedButton(
-                onPressed: _saveRecord,
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: const Color(0xFF6A1B9A),
-                  foregroundColor: Colors.white,
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                ),
-                child: Text(
-                  loc.save,
-                  style: const TextStyle(
-                    fontSize: 16,
-                    fontWeight: FontWeight.bold,
-                  ),
-                ),
-              ),
-            ),
-          ],
+          ]),
         ),
-      ),
-    );
-  }
-
-  void _saveRecord() {
-    if (!_formKey.currentState!.validate()) return;
-
-    final userId = FirebaseAuth.instance.currentUser?.uid;
-    if (userId == null) return;
-
+      );
+  void _submit() {
+    if (!_form.currentState!.validate()) return;
+    setState(() => _saving = true);
     final now = DateTime.now();
-    final record = FarmRecord(
-      id: const Uuid().v4(),
-      userId: userId,
-      type: _selectedType,
-      cropName: _selectedCrop,
-      date: _selectedDate,
-      description: _descriptionController.text.trim(),
-      amount: double.tryParse(_amountController.text),
-      expenseCategory: _selectedCategory,
-      quantity: double.tryParse(_quantityController.text),
-      unit: 'kg',
-      harvestQuantity: _selectedType == RecordType.harvest
-          ? double.tryParse(_quantityController.text)
-          : null,
-      harvestUnit: 'kg',
-      notes: _notesController.text.trim(),
-      createdAt: now,
-      updatedAt: now,
-    );
-
-    Navigator.pop(context, record);
-  }
-}
-
-// Record Details Sheet
-class RecordDetailsSheet extends StatelessWidget {
-  const RecordDetailsSheet({required this.record, super.key});
-  final FarmRecord record;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.all(24),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              Icon(
-                _getRecordIcon(record.type),
-                color: _getRecordColor(record.type),
-                size: 32,
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      record.description,
-                      style: const TextStyle(
-                        fontSize: 18,
-                        fontWeight: FontWeight.bold,
-                      ),
-                    ),
-                    Text(
-                      '${record.cropName} • ${record.type.displayName}',
-                      style: TextStyle(color: Colors.grey[600]),
-                    ),
-                  ],
-                ),
-              ),
-            ],
-          ),
-          const Divider(height: 32),
-          if (record.amount != null) ...[
-            _buildDetailRow(
-              'Amount',
-              '${record.amount!.toStringAsFixed(0)} ${record.currency}',
-            ),
-          ],
-          if (record.quantity != null || record.harvestQuantity != null) ...[
-            _buildDetailRow(
-              'Quantity',
-              '${record.quantity ?? record.harvestQuantity} ${record.unit ?? 'kg'}',
-            ),
-          ],
-          _buildDetailRow(
-            'Date',
-            '${record.date.day}/${record.date.month}/${record.date.year}',
-          ),
-          if (record.notes?.isNotEmpty ?? false) ...[
-            const SizedBox(height: 16),
-            Text(
-              AppLocalizations.of(context).text('notes'),
-              style: const TextStyle(fontWeight: FontWeight.bold),
-            ),
-            const SizedBox(height: 4),
-            Text(record.notes!),
-          ],
-          const SizedBox(height: 24),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildDetailRow(String label, String value) {
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 8),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-        children: [
-          Text(label, style: TextStyle(color: Colors.grey[600])),
-          Text(value, style: const TextStyle(fontWeight: FontWeight.bold)),
-        ],
-      ),
-    );
-  }
-
-  Color _getRecordColor(RecordType type) {
-    switch (type) {
-      case RecordType.expense:
-        return Colors.red;
-      case RecordType.income:
-        return Colors.green;
-      case RecordType.input:
-        return Colors.orange;
-      case RecordType.harvest:
-        return Colors.blue;
-      case RecordType.labor:
-        return Colors.purple;
-      case RecordType.observation:
-        return Colors.grey;
-    }
-  }
-
-  IconData _getRecordIcon(RecordType type) {
-    switch (type) {
-      case RecordType.expense:
-        return Icons.money_off;
-      case RecordType.income:
-        return Icons.attach_money;
-      case RecordType.input:
-        return Icons.inventory;
-      case RecordType.harvest:
-        return Icons.grass;
-      case RecordType.labor:
-        return Icons.people;
-      case RecordType.observation:
-        return Icons.visibility;
-    }
+    final plan = widget.plans.firstWhere((plan) => plan.id == _planId);
+    Navigator.pop(
+        context,
+        FarmRecord(
+          id: widget.initial?.id ?? const Uuid().v4(),
+          userId: widget.ownerUid,
+          greenhousePlanId: _planId,
+          type: _type,
+          cropName: plan.activeCrop?.name ?? '',
+          title: _title.text.trim(),
+          date: _date,
+          description: _description.text.trim(),
+          quantity: double.tryParse(_quantity.text),
+          unit: _quantity.text.trim().isEmpty ? null : 'units',
+          createdAt: widget.initial?.createdAt ?? now,
+          updatedAt: now,
+        ));
   }
 }

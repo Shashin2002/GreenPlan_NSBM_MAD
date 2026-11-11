@@ -1,6 +1,6 @@
 {
   "@@locale": "en",
-  "appName": "Smart Gebere",
+  "appName": "GreenPlan",
   "logout": "Logout",
   "openProfile": "Open profile",
   "settings": "Settings",
@@ -10,7 +10,7 @@
   "createTask": "Create Task",
   "createdTasks": "Created Tasks",
   "expectedEvents": "Expected Events",
-  "welcomeToApp": "Welcome to Smart Gebere",
+  "welcomeToApp": "Welcome to GreenPlan",
   "tagline": "Empowering Farmers with Smart Solutions",
   "dashboardSubtitle": "Smart Greenhouse Farming",
   "dashboardDaysRemaining": "Days remaining",

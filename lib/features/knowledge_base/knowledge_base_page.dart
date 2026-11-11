@@ -8,9 +8,12 @@ import '../../core/services/connectivity_service.dart';
 import '../../core/services/offline_storage.dart';
 import '../../l10n/app_localizations.dart';
 import '../../settings/app_settings.dart';
+import 'data/sri_lanka_knowledge_articles.dart';
 
 class KnowledgeBasePage extends StatefulWidget {
-  const KnowledgeBasePage({super.key});
+  const KnowledgeBasePage({this.initialArticles, super.key});
+
+  final List<KnowledgeArticle>? initialArticles;
 
   @override
   State<KnowledgeBasePage> createState() => _KnowledgeBasePageState();
@@ -26,7 +29,13 @@ class _KnowledgeBasePageState extends State<KnowledgeBasePage> {
   @override
   void initState() {
     super.initState();
-    _loadArticles();
+    final initialArticles = widget.initialArticles;
+    if (initialArticles == null) {
+      _loadArticles();
+    } else {
+      _articles = KnowledgeBaseCatalog.merge(initialArticles);
+      _isLoading = false;
+    }
   }
 
   @override
@@ -39,11 +48,10 @@ class _KnowledgeBasePageState extends State<KnowledgeBasePage> {
     setState(() => _isLoading = true);
 
     // Load from local cache first
-    final cachedArticles = OfflineStorage.getAllKnowledgeArticles();
-    if (cachedArticles.isNotEmpty) {
-      _articles = cachedArticles.map(KnowledgeArticle.fromJson).toList();
-      setState(() {});
-    }
+    final cachedArticles =
+        OfflineStorage.getAllKnowledgeArticles().map(KnowledgeArticle.fromJson);
+    _articles = KnowledgeBaseCatalog.merge(cachedArticles);
+    if (_articles.isNotEmpty && mounted) setState(() {});
 
     // Try to fetch from Firestore
     final connectivity =
@@ -56,33 +64,22 @@ class _KnowledgeBasePageState extends State<KnowledgeBasePage> {
             .get();
 
         if (snapshot.docs.isNotEmpty) {
-          _articles = snapshot.docs
-              .map((doc) => KnowledgeArticle.fromJson(doc.data()))
-              .toList();
-
-          // Update local cache
-          for (final article in _articles) {
-            await OfflineStorage.cacheKnowledgeArticle(
-              article.id,
-              article.toJson(),
-            );
-          }
+          final remoteArticles = snapshot.docs.map(
+            (doc) => KnowledgeArticle.fromJson({...doc.data(), 'id': doc.id}),
+          );
+          _articles = KnowledgeBaseCatalog.merge(remoteArticles);
         }
       } on Object catch (e) {
         debugPrint('[KnowledgeBase] Error loading from Firestore: $e');
       }
     }
 
-    // If no articles loaded, use default Ethiopian crop guides
-    if (_articles.isEmpty) {
-      _articles = EthiopianCropGuides.getDefaultArticles();
-      // Cache them locally
-      for (final article in _articles) {
-        await OfflineStorage.cacheKnowledgeArticle(
-          article.id,
-          article.toJson(),
-        );
-      }
+    // Keep the same curated catalog available on both online and offline paths.
+    for (final article in _articles) {
+      await OfflineStorage.cacheKnowledgeArticle(
+        article.id,
+        article.toJson(),
+      );
     }
 
     if (mounted) {
@@ -91,31 +88,14 @@ class _KnowledgeBasePageState extends State<KnowledgeBasePage> {
   }
 
   List<KnowledgeArticle> get _filteredArticles {
-    var filtered = _articles;
-
-    // Filter by category
-    if (_selectedCategory != null) {
-      filtered =
-          filtered.where((a) => a.category == _selectedCategory).toList();
-    }
-
-    // Filter by search query
-    if (_searchQuery.isNotEmpty) {
-      final query = _searchQuery.toLowerCase();
-      final langCode =
-          Provider.of<AppSettings>(context, listen: false).locale.languageCode;
-
-      filtered = filtered.where((a) {
-        final title = a.getTitle(langCode).toLowerCase();
-        final content = a.getContent(langCode).toLowerCase();
-        final tags = a.tags.join(' ').toLowerCase();
-        return title.contains(query) ||
-            content.contains(query) ||
-            tags.contains(query);
-      }).toList();
-    }
-
-    return filtered;
+    final langCode =
+        Provider.of<AppSettings>(context, listen: false).locale.languageCode;
+    return KnowledgeBaseCatalog.filter(
+      articles: _articles,
+      query: _searchQuery,
+      category: _selectedCategory,
+      languageCode: langCode,
+    );
   }
 
   @override
@@ -333,6 +313,15 @@ class _KnowledgeBasePageState extends State<KnowledgeBasePage> {
                     overflow: TextOverflow.ellipsis,
                   ),
                   const SizedBox(height: 8),
+                  if (article.summaryEn.isNotEmpty) ...[
+                    Text(
+                      article.summaryEn,
+                      style: TextStyle(color: Colors.grey[700], height: 1.4),
+                      maxLines: 3,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                    const SizedBox(height: 12),
+                  ],
 
                   // Category and views
                   Row(

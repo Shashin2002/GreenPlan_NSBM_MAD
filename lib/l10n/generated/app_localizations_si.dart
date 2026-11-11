@@ -39,7 +39,7 @@ class GeneratedAppLocalizationsSi extends GeneratedAppLocalizations {
   String get expectedEvents => 'Expected Events';
 
   @override
-  String get welcomeToApp => 'Welcome to GreenPlan';
+  String get welcomeToApp => 'GreenPlan වෙත සාදරයෙන් පිළිගනිමු';
 
   @override
   String get tagline => 'Empowering Farmers with Smart Solutions';

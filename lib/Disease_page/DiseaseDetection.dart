@@ -1,5 +1,4 @@
-import 'dart:convert';
-import 'dart:io';
+import 'dart:async';
 
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/foundation.dart';
@@ -8,10 +7,11 @@ import 'package:flutter/services.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:flutter_markdown/flutter_markdown.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:google_generative_ai/google_generative_ai.dart';
 import 'package:image_picker/image_picker.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 import 'package:smart_gebere/core/models/detection_history.dart';
+import 'package:smart_gebere/core/services/disease_analysis_service.dart';
+import 'package:smart_gebere/core/services/private_cache_session.dart';
+import 'package:smart_gebere/features/ai_doctor/disease_history_repository.dart';
 import 'package:smart_gebere/l10n/app_localizations.dart';
 import 'package:smart_gebere/settings/ai_language.dart';
 import 'package:smart_gebere/utils/theme/popup_theme.dart';
@@ -20,9 +20,15 @@ class ImageAnalyzer extends StatefulWidget {
   const ImageAnalyzer({
     super.key,
     this.onDetectionSaved,
+    this.analysisService,
+    this.cacheSession,
+    this.historyRepository,
   });
 
   final ValueChanged<DetectionEntry>? onDetectionSaved;
+  final DiseaseAnalysisService? analysisService;
+  final PrivateCacheSession? cacheSession;
+  final DiseaseHistoryRepository? historyRepository;
 
   @override
   State<ImageAnalyzer> createState() => ImageAnalyzerState();
@@ -32,7 +38,7 @@ class ImageAnalyzerState extends State<ImageAnalyzer>
     with SingleTickerProviderStateMixin {
   Uint8List? _imageBytes;
   String generatedText = '';
-  late GenerativeModel? _model;
+  DiseaseAnalysisService? _analysisService;
   bool _isLoading = false;
   List<DetectionEntry> _history = [];
   int _selectedTab = 0;
@@ -40,7 +46,36 @@ class ImageAnalyzerState extends State<ImageAnalyzer>
   late Animation<double> _fadeAnim;
   late Animation<double> _scaleAnim;
 
-  static const String _historyKey = 'detection_history';
+  late final PrivateCacheSession _cacheSession;
+  late final DiseaseHistoryRepository _historyRepository;
+  int _sessionEpoch = 0;
+  BuildContext? _visibleSheetContext;
+
+  bool _isCurrent(PrivateCacheLease? lease, int epoch) =>
+      mounted &&
+      epoch == _sessionEpoch &&
+      (lease?.isCurrent ?? _cacheSession.capture() == null);
+
+  void _onCacheSessionChanged() {
+    _sessionEpoch++;
+    final sheetContext = _visibleSheetContext;
+    _visibleSheetContext = null;
+    if (sheetContext != null && sheetContext.mounted) {
+      final route = ModalRoute.of(sheetContext);
+      if (route != null && route.isCurrent) {
+        Navigator.of(sheetContext).pop();
+      }
+    }
+    if (!mounted) return;
+    setState(() {
+      _imageBytes = null;
+      generatedText = '';
+      _isLoading = false;
+      _history = [];
+      _selectedTab = 0;
+    });
+    unawaited(_loadHistory());
+  }
 
   void _debugLog(String message) {
     if (!kDebugMode) return;
@@ -58,8 +93,11 @@ class ImageAnalyzerState extends State<ImageAnalyzer>
   @override
   void initState() {
     super.initState();
+    _cacheSession = widget.cacheSession ?? PrivateCacheSession.firebase;
+    _historyRepository = widget.historyRepository ?? DiseaseHistoryRepository();
+    _cacheSession.addListener(_onCacheSessionChanged);
     _initializeModel();
-    _loadHistory();
+    unawaited(_loadHistory());
     _animController = AnimationController(
       duration: const Duration(milliseconds: 600),
       vsync: this,
@@ -75,48 +113,40 @@ class ImageAnalyzerState extends State<ImageAnalyzer>
 
   @override
   void dispose() {
+    _cacheSession.removeListener(_onCacheSessionChanged);
+    _sessionEpoch++;
     _animController.dispose();
     super.dispose();
   }
 
   Future<void> _loadHistory() async {
+    final lease = _cacheSession.capture();
+    final epoch = _sessionEpoch;
+    if (lease == null) return;
     try {
-      final prefs = await SharedPreferences.getInstance();
-      final historyJson = prefs.getString(_historyKey);
-      if (historyJson != null) {
-        final decoded = jsonDecode(historyJson);
-        final historyItems = decoded is List ? decoded : <dynamic>[];
-        setState(() {
-          _history = historyItems
-              .whereType<Map>()
-              .map(
-                (entry) => DetectionEntry.fromJson(
-                  Map<String, dynamic>.from(entry),
-                ),
-              )
-              .toList();
-          // Sort by newest first
-          _history.sort((a, b) => b.timestamp.compareTo(a.timestamp));
-        });
-      }
-    } catch (e) {
-      _debugLog('Error loading history: $e');
+      final entries = await _historyRepository.load(lease);
+      if (!_isCurrent(lease, epoch)) return;
+      setState(() => _history = entries);
+    } on PrivateCacheSessionChanged {
+      // Ignore results from an account that has since changed.
+    } on Object catch (e) {
+      if (_isCurrent(lease, epoch)) _debugLog('Error loading history: $e');
     }
   }
 
-  Future<void> _saveHistory() async {
-    try {
-      final prefs = await SharedPreferences.getInstance();
-      final historyJson = jsonEncode(_history.map((e) => e.toJson()).toList());
-      await prefs.setString(_historyKey, historyJson);
-    } catch (e) {
-      _debugLog('Error saving history: $e');
-    }
-  }
+  Future<bool> _addToHistory(
+    String result,
+    Uint8List? imageBytes,
+    PrivateCacheLease? lease,
+    int epoch,
+  ) async {
+    if (!_isCurrent(lease, epoch)) return false;
+    // Unauthenticated visitors can analyse an image but cannot persist
+    // a scan to a shared, ownerless history key.
+    if (lease == null) return true;
 
-  Future<void> _addToHistory(String result, Uint8List? imageBytes) async {
     final entry = DetectionEntry(
-      id: DateTime.now().millisecondsSinceEpoch.toString(),
+      id: DateTime.now().microsecondsSinceEpoch.toString(),
       timestamp: DateTime.now(),
       result: result,
       diseaseName: DetectionEntry.extractDiseaseName(result),
@@ -124,19 +154,27 @@ class ImageAnalyzerState extends State<ImageAnalyzer>
       imageBytes: imageBytes,
       isHealthy: DetectionEntry.checkIfHealthy(result),
     );
-
-    setState(() {
-      _history.insert(0, entry);
-      // Keep only last 20 entries
-      if (_history.length > 20) {
-        _history = _history.sublist(0, 20);
-      }
-    });
-    await _saveHistory();
+    final updated = [entry, ..._history].take(20).toList();
+    try {
+      await _historyRepository.save(lease, updated);
+    } on PrivateCacheSessionChanged {
+      return false;
+    } on Object catch (e) {
+      if (!_isCurrent(lease, epoch)) return false;
+      _debugLog('Could not save disease history: $e');
+      // A failed local save should not conceal a completed diagnosis.
+      return true;
+    }
+    if (!_isCurrent(lease, epoch)) return false;
+    setState(() => _history = updated);
     widget.onDetectionSaved?.call(entry);
+    return true;
   }
 
   Future<void> _clearHistory() async {
+    final lease = _cacheSession.capture();
+    final epoch = _sessionEpoch;
+    if (lease == null) return;
     final l10n = AppLocalizations.of(context);
     final confirm = await showDialog<bool>(
       context: context,
@@ -155,106 +193,129 @@ class ImageAnalyzerState extends State<ImageAnalyzer>
         ],
       ),
     );
-
-    if (confirm ?? false) {
-      setState(() => _history.clear());
-      await _saveHistory();
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(l10n.historyCleared)),
-        );
-      }
+    if (confirm != true || !_isCurrent(lease, epoch)) return;
+    try {
+      await _historyRepository.clear(lease);
+      if (!_isCurrent(lease, epoch)) return;
+      setState(() => _history = []);
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(l10n.historyCleared)),
+      );
+    } on PrivateCacheSessionChanged {
+      // Never apply a previous owner's clear result to the new account.
+    } on Object catch (e) {
+      if (_isCurrent(lease, epoch)) _debugLog('Error clearing history: $e');
     }
   }
 
   void _deleteHistoryEntry(String id) {
-    setState(() {
-      _history.removeWhere((e) => e.id == id);
-    });
-    _saveHistory();
+    final lease = _cacheSession.capture();
+    final epoch = _sessionEpoch;
+    if (lease == null || !_isCurrent(lease, epoch)) return;
+    final updated = _history.where((entry) => entry.id != id).toList();
+    setState(() => _history = updated);
+    unawaited(_persistDeletedHistory(lease, updated, epoch));
+  }
+
+  Future<void> _persistDeletedHistory(
+    PrivateCacheLease lease,
+    List<DetectionEntry> entries,
+    int epoch,
+  ) async {
+    try {
+      await _historyRepository.save(lease, entries);
+    } on PrivateCacheSessionChanged {
+      // The old account's pending write must not update the new one.
+    } on Object catch (e) {
+      if (_isCurrent(lease, epoch)) {
+        _debugLog('Error deleting history entry: $e');
+        unawaited(_loadHistory());
+      }
+    }
   }
 
   void _initializeModel() {
-    final apiKey = dotenv.env['API_KEY'] ?? 'No API Key Found';
-    final preferredModel = dotenv.env['GEMINI_MODEL'] ?? 'gemini-2.5-flash';
-    _debugLog('API key present: ${apiKey.isNotEmpty}');
-    if (apiKey.isEmpty) {
-      setState(() {
-        generatedText = 'API Key is missing. Please set it in the code.';
-      });
+    if (widget.analysisService != null) {
+      _analysisService = widget.analysisService;
       return;
     }
-
-    _model = GenerativeModel(
-      model: preferredModel,
+    final apiKey = dotenv.env['API_KEY']?.trim() ?? '';
+    if (apiKey.isEmpty) {
+      generatedText =
+          'AI configuration is missing. Please configure the API key.';
+      return;
+    }
+    _analysisService = DiseaseAnalysisService(
       apiKey: apiKey,
-      safetySettings: [
-        SafetySetting(HarmCategory.harassment, HarmBlockThreshold.high),
-        SafetySetting(HarmCategory.hateSpeech, HarmBlockThreshold.high),
-      ],
+      preferredModel: dotenv.env['GEMINI_MODEL'] ?? 'gemini-2.5-flash',
+      isWeb: kIsWeb,
+      webModel: dotenv.env['GEMINI_WEB_MODEL'] ?? 'gemini-3.5-flash-lite',
+      fallbackModel: dotenv.env['GEMINI_WEB_FALLBACK_MODEL'],
     );
-
-    _debugLog('Preferred Gemini model: $preferredModel');
   }
 
   void _showImageSourceDialog() {
+    if (_isLoading) return;
     final l10n = AppLocalizations.of(context);
-    showModalBottomSheet(
+    showModalBottomSheet<void>(
       context: context,
       backgroundColor: Colors.transparent,
-      builder: (ctx) => Container(
-        decoration: BoxDecoration(
-          color: Theme.of(context).scaffoldBackgroundColor,
-          borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
-        ),
-        padding: const EdgeInsets.all(24),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Container(
-              width: 40,
-              height: 4,
-              decoration: BoxDecoration(
-                color: Colors.grey[400],
-                borderRadius: BorderRadius.circular(2),
-              ),
-            ),
-            const SizedBox(height: 20),
-            Text(
-              l10n.chooseSource,
-              style: GoogleFonts.poppins(
-                fontSize: 20,
-                fontWeight: FontWeight.bold,
-              ),
-            ),
-            const SizedBox(height: 24),
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-              children: [
-                _buildSourceOption(
-                  icon: Icons.photo_library_rounded,
-                  label: l10n.gallery,
-                  color: Colors.purple,
-                  onTap: () {
-                    Navigator.pop(ctx);
-                    _pickFiles();
-                  },
+      builder: (ctx) {
+        _visibleSheetContext = ctx;
+        return Container(
+          decoration: BoxDecoration(
+            color: Theme.of(context).scaffoldBackgroundColor,
+            borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
+          ),
+          padding: const EdgeInsets.all(24),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Container(
+                width: 40,
+                height: 4,
+                decoration: BoxDecoration(
+                  color: Colors.grey[400],
+                  borderRadius: BorderRadius.circular(2),
                 ),
-                _buildSourceOption(
-                  icon: Icons.camera_alt_rounded,
-                  label: l10n.takePhoto,
-                  color: Colors.blue,
-                  onTap: () {
-                    Navigator.pop(ctx);
-                    _captureImage();
-                  },
+              ),
+              const SizedBox(height: 20),
+              Text(
+                l10n.chooseSource,
+                style: GoogleFonts.poppins(
+                  fontSize: 20,
+                  fontWeight: FontWeight.bold,
                 ),
-              ],
-            ),
-            const SizedBox(height: 20),
-          ],
-        ),
-      ),
+              ),
+              const SizedBox(height: 24),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                children: [
+                  _buildSourceOption(
+                    icon: Icons.photo_library_rounded,
+                    label: l10n.gallery,
+                    color: Colors.purple,
+                    onTap: () {
+                      Navigator.pop(ctx);
+                      _pickFiles();
+                    },
+                  ),
+                  _buildSourceOption(
+                    icon: Icons.camera_alt_rounded,
+                    label: l10n.takePhoto,
+                    color: Colors.blue,
+                    onTap: () {
+                      Navigator.pop(ctx);
+                      _captureImage();
+                    },
+                  ),
+                ],
+              ),
+              const SizedBox(height: 20),
+            ],
+          ),
+        );
+      },
     );
   }
 
@@ -293,49 +354,69 @@ class ImageAnalyzerState extends State<ImageAnalyzer>
   }
 
   Future<void> _pickFiles() async {
+    if (_isLoading) return;
+    final lease = _cacheSession.capture();
+    final epoch = _sessionEpoch;
     try {
       final result = await FilePicker.platform.pickFiles(
         type: FileType.custom,
         allowedExtensions: ['jpg', 'jpeg', 'png'],
+        withData: true,
       );
-
-      if (result != null) {
-        final file = result.files.first;
-
-        if (kIsWeb) {
-          // On web, use bytes directly
-          if (file.bytes != null) {
-            setState(() {
-              _imageBytes = file.bytes;
-              generatedText = '';
-            });
-          }
-        } else if (file.path != null) {
-          setState(() {
-            _imageBytes = File(file.path!).readAsBytesSync();
-            generatedText = '';
-          });
-        }
-      }
-    } catch (e) {
-      _debugLog('Error selecting file: $e');
-    }
-  }
-
-  Future<void> _captureImage() async {
-    final picker = ImagePicker();
-    final image = await picker.pickImage(source: ImageSource.camera);
-
-    if (image != null) {
-      final bytes = await image.readAsBytes();
+      if (result == null || !_isCurrent(lease, epoch)) return;
+      final file = result.files.first;
+      final bytes = file.bytes ?? await file.xFile.readAsBytes();
+      DiseaseAnalysisService.imageMimeType(bytes);
+      if (!_isCurrent(lease, epoch)) return;
       setState(() {
         _imageBytes = bytes;
         generatedText = '';
       });
+    } on Object catch (e) {
+      _debugLog('Error selecting file: $e');
+      if (_isCurrent(lease, epoch)) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text(
+              'Unable to open this image. Please choose a JPG or PNG file.',
+            ),
+          ),
+        );
+      }
+    }
+  }
+
+  Future<void> _captureImage() async {
+    if (_isLoading) return;
+    final lease = _cacheSession.capture();
+    final epoch = _sessionEpoch;
+    try {
+      final image = await ImagePicker().pickImage(source: ImageSource.camera);
+      if (image == null) return;
+      final bytes = await image.readAsBytes();
+      DiseaseAnalysisService.imageMimeType(bytes);
+      if (!_isCurrent(lease, epoch)) return;
+      setState(() {
+        _imageBytes = bytes;
+        generatedText = '';
+      });
+    } on Object catch (error) {
+      _debugLog('Camera error: $error');
+      if (!_isCurrent(lease, epoch)) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text(
+            'Camera unavailable. Please use Gallery to upload a photo.',
+          ),
+        ),
+      );
     }
   }
 
   Future<void> _generateDiseaseInfo() async {
+    if (_isLoading) return;
+    final lease = _cacheSession.capture();
+    final epoch = _sessionEpoch;
     final l10n = AppLocalizations.of(context);
     _debugLog('Detect clicked. isLoading=$_isLoading');
 
@@ -349,7 +430,7 @@ class ImageAnalyzerState extends State<ImageAnalyzer>
       return;
     }
 
-    if (_model == null) {
+    if (_analysisService == null) {
       GreenPlanPopupTheme.showSnackBar(
         context,
         message: l10n.modelNotInitialized,
@@ -364,75 +445,36 @@ class ImageAnalyzerState extends State<ImageAnalyzer>
       generatedText = '';
     });
 
-    final language = await AiLanguage.responseLanguage();
-    if (!mounted) return;
-    final prompt = '''
-      Analyze the provided plant leaf image and provide the following details:
-
-      **Disease Name:**
-      **Symptoms:**
-      **Possible Causes:**
-      **Precautions:**
-      **Treatment Options:**
-
-      If the plant appears healthy, clearly state "The plant appears healthy" and provide general care tips.
-      If the image quality is poor or no disease is detected, indicate that clearly.
-      Be concise but informative.
-      Write descriptions in $language. Keep the exact English section headings
-      and the healthy-plant status phrase above so history can identify them.
-    ''';
-
-    final content = [
-      Content.multi([
-        TextPart(prompt),
-        DataPart('image/jpeg', _imageBytes!),
-      ]),
-    ];
-
     try {
-      _debugLog('Calling generateContent...');
-      GenerateContentResponse response;
-      try {
-        response = await _model!.generateContent(content);
-      } catch (e) {
-        final msg = e.toString();
-        if (msg.contains('is not found') || msg.contains('not supported')) {
-          _debugLog(
-            'Preferred model unavailable; falling back to gemini-1.5-flash',
-          );
-          final apiKey = dotenv.env['API_KEY'] ?? '';
-          _model = GenerativeModel(
-            model: 'gemini-1.5-flash',
-            apiKey: apiKey,
-            safetySettings: [
-              SafetySetting(HarmCategory.harassment, HarmBlockThreshold.high),
-              SafetySetting(HarmCategory.hateSpeech, HarmBlockThreshold.high),
-            ],
-          );
-          response = await _model!.generateContent(content);
-        } else {
-          rethrow;
-        }
+      final language = await AiLanguage.responseLanguage();
+      if (!_isCurrent(lease, epoch)) return;
+      final imageBytes = _imageBytes;
+      if (imageBytes == null) {
+        throw StateError('Please select an image before analysis.');
       }
+      final result = await _analysisService!.analyze(imageBytes, language);
+      if (!_isCurrent(lease, epoch)) return;
+      _debugPrintAiResponse('DiseaseDetection', result);
 
-      _debugPrintAiResponse('DiseaseDetection', response.text);
-
-      if (mounted) {
-        setState(() {
-          generatedText = response.text ?? 'No response generated.';
-          _isLoading = false;
-        });
-
-        // Auto-save to history
-        await _addToHistory(generatedText, _imageBytes);
-
-        _showResultSheet();
-      }
-    } catch (e) {
+      // Persist only to the owner captured before the AI call; the result must
+      // never reappear after logout or an account switch.
+      if (!await _addToHistory(result, imageBytes, lease, epoch)) return;
+      if (!_isCurrent(lease, epoch)) return;
+      setState(() {
+        generatedText = result;
+        _isLoading = false;
+      });
+      _showResultSheet();
+    } on Object catch (e) {
+      if (!_isCurrent(lease, epoch)) return;
       _debugLog('AI call failed: $e');
       if (mounted) {
         setState(() {
-          generatedText = 'Failed to generate response: $e';
+          final message = e.toString().toLowerCase();
+          generatedText = message.contains('503') ||
+                  message.contains('unavailable')
+              ? 'The AI service is busy right now. Please try again shortly.'
+              : 'Failed to generate response. Please try again.';
           _isLoading = false;
         });
       }
@@ -535,11 +577,12 @@ class ImageAnalyzerState extends State<ImageAnalyzer>
     final confidence = DetectionEntry.estimateConfidence(generatedText);
     final isHealthy = DetectionEntry.checkIfHealthy(generatedText);
 
-    showModalBottomSheet(
+    showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
       backgroundColor: Colors.transparent,
-      builder: (context) {
+      builder: (sheetContext) {
+        _visibleSheetContext = sheetContext;
         return Container(
           height: MediaQuery.of(context).size.height * 0.85,
           decoration: BoxDecoration(
@@ -868,6 +911,13 @@ class ImageAnalyzerState extends State<ImageAnalyzer>
                         ),
                 ),
               ),
+              if (!_isLoading && generatedText.isNotEmpty) ...[
+                const SizedBox(height: 16),
+                Text(
+                  generatedText,
+                  style: Theme.of(context).textTheme.bodyMedium,
+                ),
+              ],
               // Recent detections preview
               if (_history.isNotEmpty) ...[
                 const SizedBox(height: 32),
@@ -1200,11 +1250,12 @@ class ImageAnalyzerState extends State<ImageAnalyzer>
   }
 
   void _showHistoryDetail(DetectionEntry entry, AppLocalizations l10n) {
-    showModalBottomSheet(
+    showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
       backgroundColor: Colors.transparent,
-      builder: (context) {
+      builder: (sheetContext) {
+        _visibleSheetContext = sheetContext;
         return Container(
           height: MediaQuery.of(context).size.height * 0.85,
           decoration: BoxDecoration(

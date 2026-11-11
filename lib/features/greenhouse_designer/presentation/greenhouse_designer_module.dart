@@ -4,13 +4,13 @@ import 'package:smart_gebere/Disease_page/DiseaseDetection.dart' as disease;
 import 'package:smart_gebere/core/models/detection_history.dart';
 import 'package:smart_gebere/features/greenhouse_designer/data/greenhouse_plan_repository.dart';
 import 'package:smart_gebere/features/greenhouse_designer/domain/greenhouse_plan.dart';
+import 'package:smart_gebere/features/greenhouse_designer/presentation/designer_entry_pages.dart';
 import 'package:smart_gebere/features/greenhouse_designer/presentation/greenhouse_dashboard_page.dart';
 import 'package:smart_gebere/features/greenhouse_designer/presentation/greenhouse_design_page.dart';
 import 'package:smart_gebere/features/greenhouse_designer/presentation/greenhouse_location_page.dart';
 import 'package:smart_gebere/features/greenhouse_designer/presentation/greenhouse_materials_page.dart';
 import 'package:smart_gebere/features/greenhouse_designer/presentation/greenhouse_plan_success_page.dart';
 import 'package:smart_gebere/features/greenhouse_designer/presentation/greenhouse_setup_page.dart';
-import 'package:smart_gebere/features/greenhouse_designer/presentation/designer_entry_pages.dart';
 import 'package:smart_gebere/features/greenhouse_designer/presentation/my_greenhouses_page.dart';
 import 'package:smart_gebere/features/greenhouse_designer/presentation/unified_designer_dashboard.dart';
 import 'package:uuid/uuid.dart';
@@ -270,6 +270,17 @@ class _GreenhouseDesignerModuleState extends State<GreenhouseDesignerModule> {
               updated.copyWith(lifecycle: GreenhousePlanLifecycle.completed),
             );
             if (!mounted) return;
+            // Only a confirmed cloud save may notify a parent workflow.
+            // Fertilizer Schedule uses this callback to refresh its eligible
+            // crops and close the Designer route. Without the callback,
+            // the user remains on the success screen and the parent never
+            // learns about the newly saved plan.
+            if (savedToCloud && widget.onPlanSaved != null) {
+              final savedPlan = _selectedPlan;
+              setState(() => _isSaving = false);
+              if (savedPlan != null) widget.onPlanSaved!(savedPlan);
+              return;
+            }
             setState(() {
               _isSaving = false;
               if (savedToCloud) {
@@ -341,25 +352,29 @@ class _GreenhouseDesignerModuleState extends State<GreenhouseDesignerModule> {
   Future<void> _openTemplates() async {
     final draft = await Navigator.of(context).push<GreenhouseSetupDraft>(
       MaterialPageRoute<GreenhouseSetupDraft>(
-          builder: (_) => const DesignerTemplatesPage()),
+        builder: (_) => const DesignerTemplatesPage(),
+      ),
     );
-    if (draft != null && mounted)
+    if (draft != null && mounted) {
       setState(() {
         _setupDraft = draft;
         _view = _GreenhouseDesignerView.setup;
       });
+    }
   }
 
   Future<void> _openMeasurement() async {
     final draft = await Navigator.of(context).push<GreenhouseSetupDraft>(
       MaterialPageRoute<GreenhouseSetupDraft>(
-          builder: (_) => const MeasurementPlanPage()),
+        builder: (_) => const MeasurementPlanPage(),
+      ),
     );
-    if (draft != null && mounted)
+    if (draft != null && mounted) {
       setState(() {
         _setupDraft = draft;
         _view = _GreenhouseDesignerView.setup;
       });
+    }
   }
 
   Widget _buildOverview() => Scaffold(
@@ -585,7 +600,6 @@ class _GreenhouseDesignerModuleState extends State<GreenhouseDesignerModule> {
       _showMessage('Could not save this plan on this device.');
       return false;
     }
-    return false;
   }
 
   Future<void> _addActivity(GreenhouseActivity activity) async {

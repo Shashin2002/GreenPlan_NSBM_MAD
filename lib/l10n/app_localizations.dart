@@ -3,6 +3,8 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
+import 'farming_calendar_strings.dart';
+
 /// In-repo localization following the app's existing translation structure.
 /// Supports English, Sinhala (Sri Lanka), and Tamil.
 class AppLocalizations {
@@ -27,7 +29,14 @@ class AppLocalizations {
   String get _lang => locale.languageCode;
 
   String _t(String key) {
-    final value = _values[_lang]?[key] ?? _values['en']![key];
+    // Prefer any translation in the requested language over English fallback.
+    // This also keeps both feature catalogs available after merging.
+    final value = farmingCalendarStrings[_lang]?[key] ??
+        _values[_lang]?[key] ??
+        _fertilizerValues[_lang]?[key] ??
+        farmingCalendarStrings['en']?[key] ??
+        _values['en']?[key] ??
+        _fertilizerValues['en']?[key];
     if (value == null) {
       throw StateError('Missing localization key "$key" for locale $_lang.');
     }
@@ -45,6 +54,7 @@ class AppLocalizations {
     return Set.unmodifiable({
       ...values.keys,
       ...?_fertilizerValues[locale.languageCode]?.keys,
+      ...?farmingCalendarStrings[locale.languageCode]?.keys,
     });
   }
 
@@ -131,21 +141,27 @@ class AppLocalizations {
       'fertilizerInventorySupplier': 'Supplier (optional)',
       'fertilizerInventoryTotalPrice': 'Total price (LKR)',
       'fertilizerInventoryNotes': 'Notes (optional)',
-      'fertilizerInventoryInvalidNumber': 'Enter a valid non-negative quantity.',
+      'fertilizerInventoryInvalidNumber':
+          'Enter a valid non-negative quantity.',
       'fertilizerInventoryThresholdTooHigh':
           'The low-stock threshold cannot exceed the reference quantity.',
       'fertilizerInventoryRequired': 'This field is required.',
       'fertilizerInventorySaveFailed': 'Could not save this inventory item.',
       'fertilizerInventoryRestockFailed': 'Could not record this restock.',
-      'fertilizerInventoryDeductFailed': 'Could not deduct the requested quantity.',
-      'fertilizerInventoryActionFailed': 'This inventory action could not be completed.',
-      'fertilizerInventoryLoadFailed': 'Could not load inventory. Check your connection and try again.',
-      'fertilizerInventorySignIn': 'Sign in with the account that owns this inventory.',
+      'fertilizerInventoryDeductFailed':
+          'Could not deduct the requested quantity.',
+      'fertilizerInventoryActionFailed':
+          'This inventory action could not be completed.',
+      'fertilizerInventoryLoadFailed':
+          'Could not load inventory. Check your connection and try again.',
+      'fertilizerInventorySignIn':
+          'Sign in with the account that owns this inventory.',
       'fertilizerInventoryAdded': 'Inventory item added.',
       'fertilizerInventoryUpdated': 'Inventory item updated.',
       'fertilizerInventoryRestocked': 'Stock and purchase history updated.',
       'fertilizerInventoryDeducted': 'Stock quantity deducted.',
-      'fertilizerInventoryDeleted': 'Inventory item deleted. Purchase history was retained.',
+      'fertilizerInventoryDeleted':
+          'Inventory item deleted. Purchase history was retained.',
       'fertilizerInventoryPurchaseHistory': 'Purchase history',
       'fertilizerInventoryBarcodeAction': 'Barcode scanner unavailable',
       'fertilizerInventoryBarcodeUnavailableLabel': 'Barcode unavailable',
@@ -156,16 +172,19 @@ class AppLocalizations {
       'fertilizerInventoryStatusOut': 'Out of stock',
       'fertilizerInventoryStockLevel': 'Stock level',
       'fertilizerInventoryEmptyTitle': 'Your inventory is empty',
-      'fertilizerInventoryEmptyBody': 'Add fertilizers or greenhouse supplies to start tracking stock.',
+      'fertilizerInventoryEmptyBody':
+          'Add fertilizers or greenhouse supplies to start tracking stock.',
       'fertilizerInventoryDeleteTitle': 'Delete inventory item?',
-      'fertilizerInventoryDeleteBody': 'Remove {name} from current inventory? Purchase history will remain.',
+      'fertilizerInventoryDeleteBody':
+          'Remove {name} from current inventory? Purchase history will remain.',
       'fertilizerInventoryRestock': 'Restock',
       'fertilizerInventoryRestockQuantity': 'Quantity received',
       'fertilizerInventoryDeduct': 'Deduct',
       'fertilizerInventoryDeductQuantity': 'Quantity to deduct',
       'fertilizerInventoryAvailable': 'Available',
       'fertilizerInventoryQuantity': 'Quantity',
-      'fertilizerInventoryHistoryFailed': 'Purchase history could not be loaded.',
+      'fertilizerInventoryHistoryFailed':
+          'Purchase history could not be loaded.',
       'fertilizerInventoryHistoryEmpty': 'No purchases have been recorded yet.',
       'notAvailable': 'Not provided',
     },
@@ -250,21 +269,26 @@ class AppLocalizations {
       'fertilizerInventorySupplier': 'සැපයුම්කරු (විකල්ප)',
       'fertilizerInventoryTotalPrice': 'මුළු මිල (LKR)',
       'fertilizerInventoryNotes': 'සටහන් (විකල්ප)',
-      'fertilizerInventoryInvalidNumber': 'වලංගු ශූන්‍ය නොවන ධන අගයක් ඇතුළත් කරන්න.',
+      'fertilizerInventoryInvalidNumber':
+          'වලංගු ශූන්‍ය නොවන ධන අගයක් ඇතුළත් කරන්න.',
       'fertilizerInventoryThresholdTooHigh':
           'අඩු තොග සීමාව යොමු ප්‍රමාණයට වඩා වැඩි විය නොහැක.',
       'fertilizerInventoryRequired': 'මෙම ක්ෂේත්‍රය අවශ්‍යයි.',
       'fertilizerInventorySaveFailed': 'තොග අයිතමය සුරැකිය නොහැකි විය.',
-      'fertilizerInventoryRestockFailed': 'නැවත තොග පිරවීම සටහන් කළ නොහැකි විය.',
+      'fertilizerInventoryRestockFailed':
+          'නැවත තොග පිරවීම සටහන් කළ නොහැකි විය.',
       'fertilizerInventoryDeductFailed': 'ඉල්ලූ ප්‍රමාණය අඩු කළ නොහැකි විය.',
       'fertilizerInventoryActionFailed': 'තොග ක්‍රියාව සම්පූර්ණ කළ නොහැකි විය.',
-      'fertilizerInventoryLoadFailed': 'තොගය ලබාගත නොහැක. සම්බන්ධතාව පරීක්ෂා කර නැවත උත්සාහ කරන්න.',
+      'fertilizerInventoryLoadFailed':
+          'තොගය ලබාගත නොහැක. සම්බන්ධතාව පරීක්ෂා කර නැවත උත්සාහ කරන්න.',
       'fertilizerInventorySignIn': 'මෙම තොගයේ හිමිකරු වන ගිණුමෙන් පිවිසෙන්න.',
       'fertilizerInventoryAdded': 'තොග අයිතමය එක් කරන ලදී.',
       'fertilizerInventoryUpdated': 'තොග අයිතමය යාවත්කාලීන කරන ලදී.',
-      'fertilizerInventoryRestocked': 'තොගය සහ මිලදී ගැනීමේ ඉතිහාසය යාවත්කාලීන කරන ලදී.',
+      'fertilizerInventoryRestocked':
+          'තොගය සහ මිලදී ගැනීමේ ඉතිහාසය යාවත්කාලීන කරන ලදී.',
       'fertilizerInventoryDeducted': 'තොග ප්‍රමාණය අඩු කරන ලදී.',
-      'fertilizerInventoryDeleted': 'තොග අයිතමය මකා ඇත. මිලදී ගැනීමේ ඉතිහාසය තබා ඇත.',
+      'fertilizerInventoryDeleted':
+          'තොග අයිතමය මකා ඇත. මිලදී ගැනීමේ ඉතිහාසය තබා ඇත.',
       'fertilizerInventoryPurchaseHistory': 'මිලදී ගැනීමේ ඉතිහාසය',
       'fertilizerInventoryBarcodeAction': 'තීරුකේත ස්කෑනරය නොමැත',
       'fertilizerInventoryBarcodeUnavailableLabel': 'තීරුකේතය නොමැත',
@@ -275,16 +299,19 @@ class AppLocalizations {
       'fertilizerInventoryStatusOut': 'තොගය අවසන්',
       'fertilizerInventoryStockLevel': 'තොග මට්ටම',
       'fertilizerInventoryEmptyTitle': 'ඔබගේ තොගය හිස්ය',
-      'fertilizerInventoryEmptyBody': 'තොග නිරීක්ෂණය ආරම්භ කිරීමට පොහොර හෝ හරිතාගාර සැපයුම් එක් කරන්න.',
+      'fertilizerInventoryEmptyBody':
+          'තොග නිරීක්ෂණය ආරම්භ කිරීමට පොහොර හෝ හරිතාගාර සැපයුම් එක් කරන්න.',
       'fertilizerInventoryDeleteTitle': 'තොග අයිතමය මකන්නද?',
-      'fertilizerInventoryDeleteBody': 'වත්මන් තොගයෙන් {name} ඉවත් කරන්නද? මිලදී ගැනීමේ ඉතිහාසය තබා ගනී.',
+      'fertilizerInventoryDeleteBody':
+          'වත්මන් තොගයෙන් {name} ඉවත් කරන්නද? මිලදී ගැනීමේ ඉතිහාසය තබා ගනී.',
       'fertilizerInventoryRestock': 'නැවත තොග පුරවන්න',
       'fertilizerInventoryRestockQuantity': 'ලැබුණු ප්‍රමාණය',
       'fertilizerInventoryDeduct': 'අඩු කරන්න',
       'fertilizerInventoryDeductQuantity': 'අඩු කළ යුතු ප්‍රමාණය',
       'fertilizerInventoryAvailable': 'පවතින ප්‍රමාණය',
       'fertilizerInventoryQuantity': 'ප්‍රමාණය',
-      'fertilizerInventoryHistoryFailed': 'මිලදී ගැනීමේ ඉතිහාසය ලබාගත නොහැකි විය.',
+      'fertilizerInventoryHistoryFailed':
+          'මිලදී ගැනීමේ ඉතිහාසය ලබාගත නොහැකි විය.',
       'fertilizerInventoryHistoryEmpty': 'තවම මිලදී ගැනීම් සටහන් කර නැත.',
       'notAvailable': 'සඳහන් කර නැත',
     },
@@ -371,21 +398,29 @@ class AppLocalizations {
       'fertilizerInventorySupplier': 'வழங்குநர் (விருப்பம்)',
       'fertilizerInventoryTotalPrice': 'மொத்த விலை (LKR)',
       'fertilizerInventoryNotes': 'குறிப்புகள் (விருப்பம்)',
-      'fertilizerInventoryInvalidNumber': 'சரியான பூஜ்யம் அல்லது நேர்மறை எண்ணை உள்ளிடவும்.',
+      'fertilizerInventoryInvalidNumber':
+          'சரியான பூஜ்யம் அல்லது நேர்மறை எண்ணை உள்ளிடவும்.',
       'fertilizerInventoryThresholdTooHigh':
           'குறைந்த இருப்பு வரம்பு குறிப்பு அளவை விட அதிகமாக இருக்க முடியாது.',
       'fertilizerInventoryRequired': 'இந்தப் புலம் தேவை.',
-      'fertilizerInventorySaveFailed': 'இந்த இருப்பு பொருளைச் சேமிக்க முடியவில்லை.',
-      'fertilizerInventoryRestockFailed': 'மறுபடியும் வாங்கியதைப் பதிவு செய்ய முடியவில்லை.',
+      'fertilizerInventorySaveFailed':
+          'இந்த இருப்பு பொருளைச் சேமிக்க முடியவில்லை.',
+      'fertilizerInventoryRestockFailed':
+          'மறுபடியும் வாங்கியதைப் பதிவு செய்ய முடியவில்லை.',
       'fertilizerInventoryDeductFailed': 'கோரிய அளவைக் கழிக்க முடியவில்லை.',
-      'fertilizerInventoryActionFailed': 'இந்த இருப்பு செயல்பாட்டை முடிக்க முடியவில்லை.',
-      'fertilizerInventoryLoadFailed': 'இருப்பை ஏற்ற முடியவில்லை. இணைப்பைச் சரிபார்த்து மீண்டும் முயற்சிக்கவும்.',
-      'fertilizerInventorySignIn': 'இந்த இருப்பின் உரிமையாளர் கணக்கில் உள்நுழையவும்.',
+      'fertilizerInventoryActionFailed':
+          'இந்த இருப்பு செயல்பாட்டை முடிக்க முடியவில்லை.',
+      'fertilizerInventoryLoadFailed':
+          'இருப்பை ஏற்ற முடியவில்லை. இணைப்பைச் சரிபார்த்து மீண்டும் முயற்சிக்கவும்.',
+      'fertilizerInventorySignIn':
+          'இந்த இருப்பின் உரிமையாளர் கணக்கில் உள்நுழையவும்.',
       'fertilizerInventoryAdded': 'இருப்பு பொருள் சேர்க்கப்பட்டது.',
       'fertilizerInventoryUpdated': 'இருப்பு பொருள் புதுப்பிக்கப்பட்டது.',
-      'fertilizerInventoryRestocked': 'இருப்பும் கொள்முதல் வரலாறும் புதுப்பிக்கப்பட்டன.',
+      'fertilizerInventoryRestocked':
+          'இருப்பும் கொள்முதல் வரலாறும் புதுப்பிக்கப்பட்டன.',
       'fertilizerInventoryDeducted': 'இருப்பு அளவு கழிக்கப்பட்டது.',
-      'fertilizerInventoryDeleted': 'இருப்பு பொருள் நீக்கப்பட்டது. கொள்முதல் வரலாறு வைக்கப்பட்டது.',
+      'fertilizerInventoryDeleted':
+          'இருப்பு பொருள் நீக்கப்பட்டது. கொள்முதல் வரலாறு வைக்கப்பட்டது.',
       'fertilizerInventoryPurchaseHistory': 'கொள்முதல் வரலாறு',
       'fertilizerInventoryBarcodeAction': 'பார்கோடு ஸ்கேனர் இல்லை',
       'fertilizerInventoryBarcodeUnavailableLabel': 'பார்கோடு இல்லை',
@@ -396,17 +431,21 @@ class AppLocalizations {
       'fertilizerInventoryStatusOut': 'இருப்பு இல்லை',
       'fertilizerInventoryStockLevel': 'இருப்பு நிலை',
       'fertilizerInventoryEmptyTitle': 'உங்கள் இருப்பு காலியாக உள்ளது',
-      'fertilizerInventoryEmptyBody': 'இருப்பைக் கண்காணிக்க உரங்கள் அல்லது பசுமைக்குடில் பொருட்களைச் சேர்க்கவும்.',
+      'fertilizerInventoryEmptyBody':
+          'இருப்பைக் கண்காணிக்க உரங்கள் அல்லது பசுமைக்குடில் பொருட்களைச் சேர்க்கவும்.',
       'fertilizerInventoryDeleteTitle': 'இருப்பு பொருளை நீக்கவா?',
-      'fertilizerInventoryDeleteBody': 'தற்போதைய இருப்பிலிருந்து {name} ஐ அகற்றவா? கொள்முதல் வரலாறு இருக்கும்.',
+      'fertilizerInventoryDeleteBody':
+          'தற்போதைய இருப்பிலிருந்து {name} ஐ அகற்றவா? கொள்முதல் வரலாறு இருக்கும்.',
       'fertilizerInventoryRestock': 'மறுபடியும் நிரப்பு',
       'fertilizerInventoryRestockQuantity': 'பெறப்பட்ட அளவு',
       'fertilizerInventoryDeduct': 'கழி',
       'fertilizerInventoryDeductQuantity': 'கழிக்க வேண்டிய அளவு',
       'fertilizerInventoryAvailable': 'கிடைப்பது',
       'fertilizerInventoryQuantity': 'அளவு',
-      'fertilizerInventoryHistoryFailed': 'கொள்முதல் வரலாற்றை ஏற்ற முடியவில்லை.',
-      'fertilizerInventoryHistoryEmpty': 'இதுவரை கொள்முதல்கள் பதிவு செய்யப்படவில்லை.',
+      'fertilizerInventoryHistoryFailed':
+          'கொள்முதல் வரலாற்றை ஏற்ற முடியவில்லை.',
+      'fertilizerInventoryHistoryEmpty':
+          'இதுவரை கொள்முதல்கள் பதிவு செய்யப்படவில்லை.',
       'notAvailable': 'வழங்கப்படவில்லை',
     },
   };
@@ -729,6 +768,53 @@ class AppLocalizations {
       'priceHistory': 'Price History',
       'sellRecommendation': 'Sell Recommendation',
       'getRecommendation': 'Get Recommendation',
+      'noticeUnread': 'unread',
+      'noticeCaughtUp': 'All caught up',
+      'noticeMarkAll': 'Mark all read',
+      'noticeUnreadFilter': 'Unread',
+      'noticeAll': 'All',
+      'noticeHarvest': 'Harvest',
+      'noticeAlerts': 'Alerts',
+      'noticeTips': 'Tips',
+      'noticeToday': 'Today',
+      'noticeYesterday': 'Yesterday',
+      'noticeThisWeek': 'Earlier this week',
+      'noticeEarlier': 'Earlier',
+      'noticeEmpty': 'No notifications here yet.',
+      'noticeSaveError': 'Could not save read status. Please try again.',
+      'noticeLoadError': 'Some notifications could not be loaded.',
+      'noticeHarvestDue': 'Harvest reminder',
+      'noticeTaskDue': 'Crop care due',
+      'noticeViewHarvest': 'View harvest',
+      'noticeViewSchedule': 'View schedule',
+      'dashboardWeatherUnavailable':
+          'Weather is unavailable. Check location access and retry.',
+      'cropAdvisor': 'Crop Advisor',
+      'cropLibrary': 'Crop Library',
+      'mixCalculator': 'Mix Calculator',
+      'harvestCalendar': 'Harvest Calendar',
+      'logHarvest': 'Log Harvest',
+      'incomeTracker': 'Income Tracker',
+      'costAnalysis': 'Cost Analysis',
+      'dashboardViewAll': 'View All',
+      'dashboardShowLess': 'Show less',
+      'dashboardWelcome':
+          'Manage your greenhouse, monitor crops, and grow smarter.',
+      'dashboardProgress': 'My Crops Progress',
+      'dashboardProgressHint':
+          'Track growing stages and progress in your crop plans.',
+      'dashboardEvents': 'Upcoming farming activities',
+      'dashboardRain': 'Rainfall',
+      'dashboardYield': 'Crop-wise Yield',
+      'dashboardNoHarvest': 'No harvests recorded yet.',
+      'dashboardHome': 'Home',
+      'dashboardSubtitle': 'Smart Greenhouse Farming',
+      'dashboardDaysRemaining': 'Days remaining',
+      'dashboardDesigner': 'Designer',
+      'dashboardBot': 'AI Bot',
+      'dashboardCalendar': 'Calendar',
+      'dashboardOverdue': 'Overdue',
+      'dashboardUpcoming': 'Upcoming',
       'appName': 'GreenPlan',
       'logout': 'Logout',
       'settings': 'Settings',
@@ -943,7 +1029,7 @@ class AppLocalizations {
       'resetLinkSent': 'Reset link sent!',
       'accountCreatedSuccessfully': 'Account Created Successfully! 🎉',
       'accountCreatedDescription':
-          'Your GreenPlan account is ready. Let\'s set up your greenhouse next.',
+          "Your GreenPlan account is ready. Let's set up your greenhouse next.",
       'diseaseDetected': 'Disease Detected',
       'suggestedCare': 'Suggested Care',
       'higherYield': 'Higher Yield',
@@ -1434,6 +1520,52 @@ class AppLocalizations {
       'recordsDeleteBody': 'This cannot be undone.',
     },
     'si': {
+      'noticeUnread': 'නොකියවූ',
+      'noticeCaughtUp': 'සියල්ල කියවා අවසන්',
+      'noticeMarkAll': 'සියල්ල කියවූ ලෙස සලකුණු කරන්න',
+      'noticeUnreadFilter': 'නොකියවූ',
+      'noticeAll': 'සියල්ල',
+      'noticeHarvest': 'අස්වැන්න',
+      'noticeAlerts': 'අනතුරු ඇඟවීම්',
+      'noticeTips': 'උපදෙස්',
+      'noticeToday': 'අද',
+      'noticeYesterday': 'ඊයේ',
+      'noticeThisWeek': 'මේ සතියේ පෙර',
+      'noticeEarlier': 'කලින්',
+      'noticeEmpty': 'තවම දැනුම්දීම් නොමැත.',
+      'noticeSaveError': 'කියවූ තත්ත්වය සුරැකිය නොහැකි විය. නැවත උත්සාහ කරන්න.',
+      'noticeLoadError': 'සමහර දැනුම්දීම් පූරණය කළ නොහැකි විය.',
+      'noticeHarvestDue': 'අස්වනු මතක් කිරීම',
+      'noticeTaskDue': 'බෝග රැකවරණ කාර්යයක් නියමිතයි',
+      'noticeViewHarvest': 'අස්වැන්න බලන්න',
+      'noticeViewSchedule': 'කාලසටහන බලන්න',
+      'dashboardWeatherUnavailable':
+          'කාලගුණ දත්ත නොමැත. ස්ථාන ප්‍රවේශය පරීක්ෂා කර නැවත උත්සාහ කරන්න.',
+      'cropAdvisor': 'බෝග උපදේශක',
+      'cropLibrary': 'බෝග පුස්තකාලය',
+      'mixCalculator': 'මිශ්\u200dරණ ගණකය',
+      'harvestCalendar': 'අස්වනු දින දර්ශනය',
+      'logHarvest': 'අස්වැන්න සටහන් කරන්න',
+      'incomeTracker': 'ආදායම් වාර්තා',
+      'costAnalysis': 'පිරිවැය විශ්ලේෂණය',
+      'dashboardViewAll': 'සියල්ල බලන්න',
+      'dashboardShowLess': 'අඩුවෙන් පෙන්වන්න',
+      'dashboardWelcome': 'ඔබේ හරිතාගාර සහ බෝග කළමනාකරණය කරන්න.',
+      'dashboardProgress': 'මගේ බෝග ප්\u200dරගතිය',
+      'dashboardProgressHint':
+          'බෝග සැලසුම්වල වර්ධන අවධි සහ ප්\u200dරගතිය බලන්න.',
+      'dashboardEvents': 'ඉදිරි ගොවිතැන් කටයුතු',
+      'dashboardRain': 'වර්ෂාපතනය',
+      'dashboardYield': 'බෝග අනුව අස්වැන්න',
+      'dashboardNoHarvest': 'තවම අස්වැන්න වාර්තා කර නැත.',
+      'dashboardHome': 'මුල් පිටුව',
+      'dashboardSubtitle': 'ස්මාර්ට් හරිතාගාර ගොවිතැන',
+      'dashboardDaysRemaining': 'ඉතිරි දින',
+      'dashboardDesigner': 'සැලසුම්කරු',
+      'dashboardBot': 'AI සහායක',
+      'dashboardCalendar': 'දින දර්ශනය',
+      'dashboardOverdue': 'ප්\u200dරමාදයි',
+      'dashboardUpcoming': 'ඉදිරියේදී',
       'appName': 'GreenPlan',
       'logout': 'ඉවත්වන්න',
       'settings': 'සැකසීම්',
@@ -3310,6 +3442,53 @@ class AppLocalizations {
       'yourGreenhouseCompanion': 'Hiriyaa mana magariisaa kee',
     },
     'ta': {
+      'noticeUnread': 'படிக்காதவை',
+      'noticeCaughtUp': 'அனைத்தையும் படித்துவிட்டீர்கள்',
+      'noticeMarkAll': 'அனைத்தையும் படித்ததாகக் குறிக்கவும்',
+      'noticeUnreadFilter': 'படிக்காதவை',
+      'noticeAll': 'அனைத்தும்',
+      'noticeHarvest': 'அறுவடை',
+      'noticeAlerts': 'எச்சரிக்கைகள்',
+      'noticeTips': 'ஆலோசனைகள்',
+      'noticeToday': 'இன்று',
+      'noticeYesterday': 'நேற்று',
+      'noticeThisWeek': 'இந்த வாரத்தின் முற்பகுதியில்',
+      'noticeEarlier': 'முன்னர்',
+      'noticeEmpty': 'இதுவரை அறிவிப்புகள் இல்லை.',
+      'noticeSaveError':
+          'படித்த நிலையைச் சேமிக்க முடியவில்லை. மீண்டும் முயற்சிக்கவும்.',
+      'noticeLoadError': 'சில அறிவிப்புகளை ஏற்ற முடியவில்லை.',
+      'noticeHarvestDue': 'அறுவடை நினைவூட்டல்',
+      'noticeTaskDue': 'பயிர் பராமரிப்புப் பணி நிலுவையில் உள்ளது',
+      'noticeViewHarvest': 'அறுவடையைப் பார்க்கவும்',
+      'noticeViewSchedule': 'அட்டவணையைப் பார்க்கவும்',
+      'dashboardWeatherUnavailable':
+          'வானிலை கிடைக்கவில்லை. இருப்பிட அணுகலைச் சரிபார்த்து மீண்டும் முயல்க.',
+      'cropAdvisor': 'பயிர் ஆலோசகர்',
+      'cropLibrary': 'பயிர் நூலகம்',
+      'mixCalculator': 'கலவை கணிப்பான்',
+      'harvestCalendar': 'அறுவடை நாட்காட்டி',
+      'logHarvest': 'அறுவடை பதிவு',
+      'incomeTracker': 'வருமான கண்காணிப்பு',
+      'costAnalysis': 'செலவு பகுப்பாய்வு',
+      'dashboardViewAll': 'அனைத்தையும் காண்க',
+      'dashboardShowLess': 'குறைவாகக் காட்டு',
+      'dashboardWelcome':
+          'உங்கள் பசுமைக்குடிலையும் பயிர்களையும் நிர்வகியுங்கள்.',
+      'dashboardProgress': 'எனது பயிர் முன்னேற்றம்',
+      'dashboardProgressHint': 'பயிர்த் திட்டங்களில் வளர்ச்சி நிலைகளைக் காண்க.',
+      'dashboardEvents': 'எதிர்வரும் விவசாய நடவடிக்கைகள்',
+      'dashboardRain': 'மழைப்பொழிவு',
+      'dashboardYield': 'பயிர் வாரியான விளைச்சல்',
+      'dashboardNoHarvest': 'அறுவடை இன்னும் பதிவு செய்யப்படவில்லை.',
+      'dashboardHome': 'முகப்பு',
+      'dashboardSubtitle': 'ஸ்மார்ட் பசுமைக்குடில் விவசாயம்',
+      'dashboardDaysRemaining': 'மீதமுள்ள நாட்கள்',
+      'dashboardDesigner': 'வடிவமைப்பாளர்',
+      'dashboardBot': 'AI உதவியாளர்',
+      'dashboardCalendar': 'நாட்காட்டி',
+      'dashboardOverdue': 'காலதாமதம்',
+      'dashboardUpcoming': 'எதிர்வரும்',
       'appName': 'GreenPlan',
       'logout': 'வெளியேறு',
       'settings': 'அமைப்புகள்',

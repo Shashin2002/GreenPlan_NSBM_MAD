@@ -45,6 +45,12 @@ class GeneratedAppLocalizationsOm extends GeneratedAppLocalizations {
   String get tagline => 'Qonnaan bultoota furmaata smart ta\'een jabeessuu';
 
   @override
+  String get dashboardSubtitle => 'Smart Greenhouse Farming';
+
+  @override
+  String get dashboardDaysRemaining => 'Days remaining';
+
+  @override
   String get createAccount => 'Herrega Uumi';
 
   @override
@@ -87,7 +93,7 @@ class GeneratedAppLocalizationsOm extends GeneratedAppLocalizations {
   String get languageEnglish => 'English';
 
   @override
-  String get languageTamil => 'Tamil';
+  String get languageTamil => 'Afaan Taamil';
 
   @override
   String get save => 'Olkaa\'i';

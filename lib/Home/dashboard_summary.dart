@@ -39,6 +39,8 @@ class DashboardSummary {
   final int taskCount;
 }
 
+// This interface is an injection boundary implemented by production and test adapters.
+// ignore: one_member_abstracts
 abstract interface class DashboardGateway {
   Future<DashboardSummary> loadSummary(String userId);
 }

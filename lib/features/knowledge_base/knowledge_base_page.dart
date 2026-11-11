@@ -69,7 +69,7 @@ class _KnowledgeBasePageState extends State<KnowledgeBasePage> {
           );
           _articles = KnowledgeBaseCatalog.merge(remoteArticles);
         }
-      } catch (e) {
+      } on Object catch (e) {
         debugPrint('[KnowledgeBase] Error loading from Firestore: $e');
       }
     }

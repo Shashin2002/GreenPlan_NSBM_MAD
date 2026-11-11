@@ -107,8 +107,11 @@ class _GreenhouseSetupPageState extends State<GreenhouseSetupPage> {
         tiers == null ||
         tiers < 1 ||
         tiers > 20) {
-      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
-          content: Text('Enter a valid aisle width and tier count.')));
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Enter a valid aisle width and tier count.'),
+        ),
+      );
       return;
     }
     widget.onContinue(
@@ -198,27 +201,17 @@ class _GreenhouseSetupPageState extends State<GreenhouseSetupPage> {
                       suffix: 'm',
                     ),
                     const SizedBox(height: 14),
-                    Row(children: [
-                      Expanded(
-                          child: _numberField(
-                              controller: _aisleController,
-                              label: 'Aisle width',
-                              suffix: 'm')),
-                      const SizedBox(width: 12),
-                      Expanded(
-                          child: _numberField(
-                              controller: _tiersController,
-                              label: 'Tiers',
-                              suffix: 'levels')),
-                    ]),
-                    const SizedBox(height: 14),
                     DropdownButtonFormField<String>(
                       initialValue: _cropName,
                       decoration: const InputDecoration(
-                          labelText: 'Main crop', border: OutlineInputBorder()),
+                        labelText: 'Main crop',
+                        border: OutlineInputBorder(),
+                      ),
                       items: const ['Tomato', 'Cucumber', 'Pepper']
-                          .map((crop) =>
-                              DropdownMenuItem(value: crop, child: Text(crop)))
+                          .map(
+                            (crop) => DropdownMenuItem(
+                                value: crop, child: Text(crop)),
+                          )
                           .toList(),
                       onChanged: (value) => setState(() => _cropName = value),
                     ),
@@ -228,6 +221,26 @@ class _GreenhouseSetupPageState extends State<GreenhouseSetupPage> {
                       label: 'Budget',
                       suffix: 'k Rs',
                       helperText: 'Budget is entered in thousands of LKR.',
+                    ),
+                    const SizedBox(height: 14),
+                    Row(
+                      children: [
+                        Expanded(
+                          child: _numberField(
+                            controller: _aisleController,
+                            label: 'Aisle width',
+                            suffix: 'm',
+                          ),
+                        ),
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: _numberField(
+                            controller: _tiersController,
+                            label: 'Tiers',
+                            suffix: 'levels',
+                          ),
+                        ),
+                      ],
                     ),
                     const SizedBox(height: 18),
                     DropdownButtonFormField<GreenhouseOrientation>(

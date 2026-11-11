@@ -48,6 +48,7 @@ class HomeDashboardRepository implements HomeDashboardDataSource {
                 'dateRange': map['date_range'],
                 'tasks': map['tasks'],
                 'stage': map['stage'],
+                'completedTasks': map['completedTasks'],
               };
             }).toList()
           : <Map<String, dynamic>>[];
@@ -59,12 +60,10 @@ class HomeDashboardRepository implements HomeDashboardDataSource {
       final plantedDate = dates is List && dates.isNotEmpty
           ? DateTime.tryParse(dates.first.toString())
           : null;
-      final elapsedDays = plantedDate == null
-          ? 0
-          : currentTime.difference(plantedDate).inDays.abs();
-      final progress = weeks.isEmpty
-          ? 0
-          : (elapsedDays / (weeks.length * 7) * 100).clamp(0, 100).toInt();
+      final elapsedDays =
+          plantedDate == null || currentTime.isBefore(plantedDate)
+              ? null
+              : currentTime.difference(plantedDate).inDays;
 
       crops.add({
         'cropName': crop['name']?.toString() ?? 'Unknown Crop',
@@ -72,7 +71,6 @@ class HomeDashboardRepository implements HomeDashboardDataSource {
         'firstWeekDateRange': firstWeek?['date_range'] ?? <dynamic>[],
         'weeks': weeks,
         'daysSinceFirstPlanting': elapsedDays,
-        'progressPercentage': progress,
       });
     }
     return crops.reversed.toList();

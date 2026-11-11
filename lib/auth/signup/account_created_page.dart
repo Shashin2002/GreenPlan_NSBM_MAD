@@ -123,13 +123,25 @@ class _SuccessMark extends StatelessWidget {
                 const Icon(Icons.check_rounded, size: 56, color: Colors.white),
           ),
           const Positioned(
-              left: 0, top: 26, child: _Confetti(color: Color(0xFF2B8DFF))),
+            left: 0,
+            top: 26,
+            child: _Confetti(color: Color(0xFF2B8DFF)),
+          ),
           const Positioned(
-              right: 4, top: 18, child: _Confetti(color: Color(0xFFFFC400))),
+            right: 4,
+            top: 18,
+            child: _Confetti(color: Color(0xFFFFC400)),
+          ),
           const Positioned(
-              right: 4, bottom: 25, child: _Confetti(color: Color(0xFFAF4CFF))),
+            right: 4,
+            bottom: 25,
+            child: _Confetti(color: Color(0xFFAF4CFF)),
+          ),
           const Positioned(
-              left: 18, bottom: 18, child: _Confetti(color: Color(0xFF00A52B))),
+            left: 18,
+            bottom: 18,
+            child: _Confetti(color: Color(0xFF00A52B)),
+          ),
         ],
       );
 }
@@ -145,7 +157,9 @@ class _Confetti extends StatelessWidget {
           height: 8,
           width: 24,
           decoration: BoxDecoration(
-              color: color, borderRadius: BorderRadius.circular(6)),
+            color: color,
+            borderRadius: BorderRadius.circular(6),
+          ),
         ),
       );
 }

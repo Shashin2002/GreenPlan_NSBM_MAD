@@ -421,8 +421,8 @@ String greenhouseReplyInstruction(String question, String fallbackLanguage) {
                   : 'English';
   return 'Current question language hint: $language. Reply in $language unless '
       'the user explicitly requests another reply language or clearly uses '
-      'another language. For Singlish write Sinhala script, and for Tamilish/'
-      'Tanglish write Tamil script, not Latin transliteration, unless the user '
+      'another language. For Singlish write Sinhala script, and for '
+      'Tamilish/Tanglish write Tamil script, not Latin transliteration, unless the user '
       'explicitly asks for Latin script. Understand casual spelling, abbreviations '
       'and English farming terms mixed into the question. '
       'A Sri Lankan location alone never means Sinhala. '

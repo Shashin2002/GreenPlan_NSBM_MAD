@@ -67,7 +67,7 @@ void main() {
     ]);
 
     expect(accuracy, isNotNull);
-    expect(accuracy!, greaterThan(0));
+    expect(accuracy, greaterThan(0));
     expect(accuracy, lessThanOrEqualTo(100));
   });
 }

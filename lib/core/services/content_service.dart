@@ -1,6 +1,7 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/foundation.dart';
 
+import '../../features/knowledge_base/data/sri_lanka_knowledge_articles.dart';
 import '../models/knowledge_article.dart';
 import 'offline_storage.dart';
 
@@ -71,7 +72,9 @@ class ContentService {
     if (!forceRefresh) {
       final cached = OfflineStorage.getAllKnowledgeArticles();
       if (cached.isNotEmpty) {
-        return cached.map(KnowledgeArticle.fromJson).toList();
+        return KnowledgeBaseCatalog.merge(
+          cached.map(KnowledgeArticle.fromJson),
+        );
       }
     }
 
@@ -81,11 +84,12 @@ class ContentService {
           .orderBy('updatedAt', descending: true)
           .get();
 
-      final articles = snapshot.docs
+      final remoteArticles = snapshot.docs
           .map(
             (doc) => KnowledgeArticle.fromJson({...doc.data(), 'id': doc.id}),
           )
           .toList();
+      final articles = KnowledgeBaseCatalog.merge(remoteArticles);
 
       // Cache locally
       for (final article in articles) {
@@ -99,9 +103,9 @@ class ContentService {
     } catch (e) {
       debugPrint('[ContentService] Error fetching articles: $e');
       // Return cached articles if available
-      return OfflineStorage.getAllKnowledgeArticles()
-          .map(KnowledgeArticle.fromJson)
-          .toList();
+      return KnowledgeBaseCatalog.merge(
+        OfflineStorage.getAllKnowledgeArticles().map(KnowledgeArticle.fromJson),
+      );
     }
   }
 
@@ -112,11 +116,15 @@ class ContentService {
       if (doc.exists && doc.data() != null) {
         final article =
             KnowledgeArticle.fromJson({...doc.data()!, 'id': doc.id});
-        await OfflineStorage.cacheKnowledgeArticle(
-          article.id,
-          article.toJson(),
-        );
-        return article;
+        for (final resolved in KnowledgeBaseCatalog.merge([article])) {
+          if (resolved.id == article.id) {
+            await OfflineStorage.cacheKnowledgeArticle(
+              resolved.id,
+              resolved.toJson(),
+            );
+            return resolved;
+          }
+        }
       }
     } catch (e) {
       debugPrint('[ContentService] Error fetching article $id: $e');

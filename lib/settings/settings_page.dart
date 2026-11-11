@@ -1,17 +1,25 @@
-import 'package:smart_gebere/settings/settings_card.dart';
-import 'package:smart_gebere/settings/about_us_page.dart';
-import 'package:smart_gebere/settings/settings_change_password_dialog.dart';
-import 'package:smart_gebere/settings/app_settings.dart';
-import 'package:smart_gebere/auth/login/login.dart';
-import 'package:smart_gebere/l10n/app_localizations.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:package_info_plus/package_info_plus.dart';
 import 'package:provider/provider.dart';
+import 'package:smart_gebere/auth/login/login.dart';
 import 'package:smart_gebere/core/services/offline_storage.dart';
 import 'package:smart_gebere/features/personal_profile/edit_personal_profile_page.dart';
+import 'package:smart_gebere/l10n/app_localizations.dart';
+import 'package:smart_gebere/settings/about_us_page.dart';
+import 'package:smart_gebere/settings/app_settings.dart';
+import 'package:smart_gebere/settings/settings_card.dart';
+import 'package:smart_gebere/settings/settings_change_password_dialog.dart';
 import 'package:smart_gebere/utils/theme/popup_theme.dart';
+
+const supportedMeasurementUnits = <String>['hectares', 'acres'];
+
+String normalizeMeasurementUnit(String? unit) =>
+    unit == 'acres' ? 'acres' : 'hectares';
+
+String formatGreenPlanVersion(String version) => 'GreenPlan v$version';
 
 class SettingsPage extends StatefulWidget {
   const SettingsPage({this.authGateway, super.key});
@@ -37,6 +45,7 @@ class _SettingsPageState extends State<SettingsPage>
   bool _analyticsEnabled = true;
   String _measurementUnit = 'hectares';
   String _temperatureUnit = 'celsius';
+  String _appVersionSubtitle = 'GreenPlan';
   double _cacheSize = 0;
 
   @override
@@ -70,6 +79,21 @@ class _SettingsPageState extends State<SettingsPage>
     final analytics = OfflineStorage.getUserPref<bool>('analytics_enabled');
     final measureUnit = OfflineStorage.getUserPref<String>('measurement_unit');
     final tempUnit = OfflineStorage.getUserPref<String>('temperature_unit');
+    final normalizedMeasureUnit = normalizeMeasurementUnit(measureUnit);
+
+    if (measureUnit == 'timad' ||
+        (measureUnit != null && measureUnit != normalizedMeasureUnit)) {
+      await OfflineStorage.setUserPref(
+        'measurement_unit',
+        normalizedMeasureUnit,
+      );
+    }
+    String? appVersion;
+    try {
+      appVersion = (await PackageInfo.fromPlatform()).version;
+    } on Exception catch (_) {
+      // Settings should remain available on platforms without package metadata.
+    }
 
     if (mounted) {
       setState(() {
@@ -79,16 +103,19 @@ class _SettingsPageState extends State<SettingsPage>
         _autoSync = autoSync ?? true;
         _locationEnabled = location ?? true;
         _analyticsEnabled = analytics ?? true;
-        _measurementUnit = measureUnit ?? 'hectares';
+        _measurementUnit = normalizedMeasureUnit;
         _temperatureUnit = tempUnit ?? 'celsius';
+        if (appVersion != null) {
+          _appVersionSubtitle = formatGreenPlanVersion(appVersion);
+        }
       });
     }
 
-    _calculateCacheSize();
+    await _calculateCacheSize();
   }
 
   Future<void> _calculateCacheSize() async {
-    await Future.delayed(const Duration(milliseconds: 300));
+    await Future<void>.delayed(const Duration(milliseconds: 300));
     if (mounted) {
       setState(() {
         _cacheSize = 12.5;
@@ -98,7 +125,7 @@ class _SettingsPageState extends State<SettingsPage>
 
   Future<void> _saveSetting(String key, dynamic value) async {
     await OfflineStorage.setUserPref(key, value);
-    HapticFeedback.lightImpact();
+    await HapticFeedback.lightImpact();
   }
 
   @override
@@ -217,6 +244,13 @@ class _SettingsPageState extends State<SettingsPage>
                         subtitle: l10n.text('updateSecurityCredentials'),
                         onTap: () => _showChangePasswordDialog(user),
                       ),
+                      _buildDivider(),
+                      _buildNavigationTile(
+                        icon: Icons.mark_email_unread_outlined,
+                        title: l10n.text('resetPassword'),
+                        subtitle: l10n.text('passwordResetConfirmation'),
+                        onTap: () => _showPasswordResetDialog(user),
+                      ),
                     ]),
                     const SizedBox(height: 24),
 
@@ -266,20 +300,14 @@ class _SettingsPageState extends State<SettingsPage>
                         title: l10n.text('measurementUnit'),
                         subtitle: l10n.text('forFieldSizes'),
                         value: _measurementUnit,
-                        items: [
-                          DropdownMenuItem(
-                            value: 'hectares',
-                            child: Text(l10n.text('hectares')),
-                          ),
-                          DropdownMenuItem(
-                            value: 'acres',
-                            child: Text(l10n.text('acres')),
-                          ),
-                          DropdownMenuItem(
-                            value: 'timad',
-                            child: Text(l10n.text('timad')),
-                          ),
-                        ],
+                        items: supportedMeasurementUnits
+                            .map(
+                              (unit) => DropdownMenuItem(
+                                value: unit,
+                                child: Text(l10n.text(unit)),
+                              ),
+                            )
+                            .toList(),
                         onChanged: (value) async {
                           if (value == null) return;
                           setState(() => _measurementUnit = value);
@@ -529,7 +557,7 @@ class _SettingsPageState extends State<SettingsPage>
                       _buildNavigationTile(
                         icon: Icons.info_outline,
                         title: l10n.text('appVersion'),
-                        subtitle: l10n.text('appVersionSubtitle'),
+                        subtitle: _appVersionSubtitle,
                         onTap: () {},
                       ),
                       _buildDivider(),
@@ -710,7 +738,7 @@ class _SettingsPageState extends State<SettingsPage>
               await context.read<AppSettings>().setLocale(
                     code == 'si' ? const Locale('si', 'LK') : Locale(code),
                   );
-              HapticFeedback.selectionClick();
+              await HapticFeedback.selectionClick();
             },
           ),
         ),
@@ -869,7 +897,7 @@ class _SettingsPageState extends State<SettingsPage>
   }
 
   Future<void> _clearCache() async {
-    showDialog(
+    await showDialog<void>(
       context: context,
       builder: (context) => AlertDialog(
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
@@ -886,15 +914,14 @@ class _SettingsPageState extends State<SettingsPage>
               Navigator.pop(context);
               await OfflineStorage.clearBox(OfflineStorage.weatherCacheBox);
               await OfflineStorage.clearBox(OfflineStorage.cropSuggestionsBox);
-              if (mounted) {
-                setState(() => _cacheSize = 0.0);
-                GreenPlanPopupTheme.showSnackBar(
-                  context,
-                  message: AppLocalizations.of(context).text('cacheCleared'),
-                  tone: GreenPlanFeedbackTone.success,
-                  icon: Icons.check_circle_outline,
-                );
-              }
+              if (!mounted || !context.mounted) return;
+              setState(() => _cacheSize = 0.0);
+              GreenPlanPopupTheme.showSnackBar(
+                context,
+                message: AppLocalizations.of(context).text('cacheCleared'),
+                tone: GreenPlanFeedbackTone.success,
+                icon: Icons.check_circle_outline,
+              );
             },
             style: ElevatedButton.styleFrom(
               backgroundColor: GreenPlanPopupTheme.destructiveSurface,
@@ -909,7 +936,7 @@ class _SettingsPageState extends State<SettingsPage>
   }
 
   void _clearAIHistory() {
-    showDialog(
+    showDialog<void>(
       context: context,
       builder: (context) => AlertDialog(
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
@@ -955,6 +982,87 @@ class _SettingsPageState extends State<SettingsPage>
     );
   }
 
+  /// Optional password reset by email, alongside the existing authenticated
+  /// change-password flow. Do not expose a success state unless Firebase agrees.
+  Future<void> _showPasswordResetDialog(User? user) async {
+    final l10n = AppLocalizations.of(context);
+    final email = user?.email?.trim();
+    if (email == null || email.isEmpty) {
+      GreenPlanPopupTheme.showSnackBar(
+        context,
+        message: l10n.text('passwordResetIdentityUnavailable'),
+        tone: GreenPlanFeedbackTone.error,
+        icon: Icons.error_outline,
+      );
+      return;
+    }
+    if (!user!.providerData
+        .any((provider) => provider.providerId == 'password')) {
+      GreenPlanPopupTheme.showSnackBar(
+        context,
+        message: l10n.text('passwordResetProviderUnsupported'),
+        tone: GreenPlanFeedbackTone.info,
+        icon: Icons.info_outline,
+      );
+      return;
+    }
+    if (!user.emailVerified) {
+      GreenPlanPopupTheme.showSnackBar(
+        context,
+        message: l10n.text('passwordResetEmailNotVerified'),
+        tone: GreenPlanFeedbackTone.error,
+        icon: Icons.error_outline,
+      );
+      return;
+    }
+
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: Text(l10n.text('resetPassword')),
+        content: Text('${l10n.text('settingsPasswordResetPrompt')}\n$email'),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext, false),
+            child: Text(l10n.cancel),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(dialogContext, true),
+            child: Text(l10n.text('sendEmail')),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true || !mounted) return;
+
+    try {
+      await FirebaseAuth.instance.sendPasswordResetEmail(email: email);
+      if (!mounted) return;
+      GreenPlanPopupTheme.showSnackBar(
+        context,
+        message: l10n.text('passwordResetEmailSent'),
+        tone: GreenPlanFeedbackTone.success,
+        icon: Icons.mark_email_read_outlined,
+      );
+    } on FirebaseAuthException catch (error) {
+      if (!mounted) return;
+      GreenPlanPopupTheme.showSnackBar(
+        context,
+        message: error.message ?? l10n.text('tryAgain'),
+        tone: GreenPlanFeedbackTone.error,
+        icon: Icons.error_outline,
+      );
+    } on Object {
+      if (!mounted) return;
+      GreenPlanPopupTheme.showSnackBar(
+        context,
+        message: l10n.text('tryAgain'),
+        tone: GreenPlanFeedbackTone.error,
+        icon: Icons.error_outline,
+      );
+    }
+  }
+
   void _showLogoutDialog() {
     showDialog<void>(
       context: context,
@@ -987,7 +1095,8 @@ class _SettingsPageState extends State<SettingsPage>
               insetPadding:
                   const EdgeInsets.symmetric(horizontal: 20, vertical: 24),
               shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(24)),
+                borderRadius: BorderRadius.circular(24),
+              ),
               child: ConstrainedBox(
                 constraints: const BoxConstraints(maxWidth: 480),
                 child: Padding(
@@ -1003,8 +1112,10 @@ class _SettingsPageState extends State<SettingsPage>
                           color: const Color(0xFFFEE2E2),
                           borderRadius: BorderRadius.circular(16),
                         ),
-                        child: const Icon(Icons.logout_rounded,
-                            color: Color(0xFFB91C1C)),
+                        child: const Icon(
+                          Icons.logout_rounded,
+                          color: Color(0xFFB91C1C),
+                        ),
                       ),
                       const SizedBox(height: 18),
                       Text(
@@ -1041,7 +1152,8 @@ class _SettingsPageState extends State<SettingsPage>
                                     const BorderSide(color: Color(0xFF86A897)),
                                 minimumSize: const Size(112, 48),
                                 shape: RoundedRectangleBorder(
-                                    borderRadius: BorderRadius.circular(12)),
+                                  borderRadius: BorderRadius.circular(12),
+                                ),
                               ),
                               child: Text(l10n.cancel),
                             ),
@@ -1053,14 +1165,17 @@ class _SettingsPageState extends State<SettingsPage>
                                 foregroundColor: const Color(0xFFB91C1C),
                                 minimumSize: const Size(112, 48),
                                 shape: RoundedRectangleBorder(
-                                    borderRadius: BorderRadius.circular(12)),
+                                  borderRadius: BorderRadius.circular(12),
+                                ),
                               ),
                               child: signingOut
                                   ? const SizedBox(
                                       width: 20,
                                       height: 20,
                                       child: CircularProgressIndicator(
-                                          strokeWidth: 2, color: Colors.white),
+                                        strokeWidth: 2,
+                                        color: Colors.white,
+                                      ),
                                     )
                                   : Text(l10n.text('signOut')),
                             ),

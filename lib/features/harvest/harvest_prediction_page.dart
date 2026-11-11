@@ -46,9 +46,7 @@ class _HarvestPredictionPageState extends State<HarvestPredictionPage> {
                   selectionExists ? _selectedForecastKey : _allForecastsKey;
               final selectedForecasts = activeKey == _allForecastsKey
                   ? forecasts
-                  : forecasts
-                      .where((item) => item.key == activeKey)
-                      .toList();
+                  : forecasts.where((item) => item.key == activeKey).toList();
               final primaryForecast =
                   selectedForecasts.firstOrNull ?? forecasts.firstOrNull;
               return ListView(
@@ -292,17 +290,15 @@ class _HarvestPredictionPageState extends State<HarvestPredictionPage> {
                       height: 36,
                       alignment: Alignment.center,
                       decoration: BoxDecoration(
-                        color: index == 0
-                            ? HarvestUi.green
-                            : HarvestUi.greenLight,
+                        color:
+                            index == 0 ? HarvestUi.green : HarvestUi.greenLight,
                         borderRadius: BorderRadius.circular(12),
                       ),
                       child: Text(
                         '${index + 1}',
                         style: TextStyle(
-                          color: index == 0
-                              ? Colors.white
-                              : HarvestUi.greenDark,
+                          color:
+                              index == 0 ? Colors.white : HarvestUi.greenDark,
                           fontSize: 13,
                           fontWeight: FontWeight.w800,
                         ),
@@ -337,7 +333,8 @@ class _HarvestPredictionPageState extends State<HarvestPredictionPage> {
                     HarvestBadge(
                       label:
                           '${shown[index].forecast.averageYieldKg.toStringAsFixed(1)} kg',
-                      color: index == 0 ? Colors.white : const Color(0xFF68796A),
+                      color:
+                          index == 0 ? Colors.white : const Color(0xFF68796A),
                       backgroundColor: index == 0
                           ? HarvestUi.green
                           : const Color(0xFFECEFEA),

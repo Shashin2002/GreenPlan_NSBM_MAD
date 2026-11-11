@@ -47,12 +47,13 @@ List<int> financePdf(List<String> lines) {
       content.writeln('($safe) Tj T*');
     }
     content.write('ET');
-    objects.add(
-      '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R >> >> /Contents $streamId 0 R >>',
-    );
-    objects.add(
-      '<< /Length ${ascii.encode(content.toString()).length} >>\nstream\n$content\nendstream',
-    );
+    objects
+      ..add(
+        '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R >> >> /Contents $streamId 0 R >>',
+      )
+      ..add(
+        '<< /Length ${ascii.encode(content.toString()).length} >>\nstream\n$content\nendstream',
+      );
   }
   objects[0] = '<< /Type /Catalog /Pages 2 0 R >>';
   objects[1] =

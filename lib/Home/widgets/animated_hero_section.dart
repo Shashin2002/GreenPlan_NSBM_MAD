@@ -1,13 +1,13 @@
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
-import 'package:smart_gebere/l10n/app_localizations.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:smart_gebere/core/services/connectivity_service.dart';
 import 'package:smart_gebere/features/weather_advisor/weather_advisor_page.dart';
+import 'package:smart_gebere/l10n/app_localizations.dart';
 import 'package:smart_gebere/settings/settings_page.dart';
 
-/// A stunning animated hero section for the Smart Gebere dashboard
+/// Animated GreenPlan greenhouse hero with accessible dashboard actions.
 class AnimatedHeroSection extends StatefulWidget {
   const AnimatedHeroSection({
     required this.weatherData,
@@ -83,95 +83,118 @@ class _AnimatedHeroSectionState extends State<AnimatedHeroSection>
   @override
   Widget build(BuildContext context) {
     return SliverAppBar(
-      expandedHeight: 260,
+      expandedHeight: 254,
       pinned: true,
-      backgroundColor: const Color(0xFF1B5E20),
+      backgroundColor: const Color(0xFF065D25),
+      foregroundColor: Colors.white,
+      titleSpacing: 5,
+      leadingWidth: 43,
       leading: Builder(
-        builder: (ctx) => IconButton(
+        builder: (scaffoldContext) => IconButton(
+          tooltip:
+              MaterialLocalizations.of(scaffoldContext).openAppDrawerTooltip,
           icon: const Icon(Icons.menu, color: Colors.white),
-          onPressed: () => Scaffold.of(ctx).openDrawer(),
+          constraints: const BoxConstraints(minWidth: 40, minHeight: 40),
+          padding: EdgeInsets.zero,
+          onPressed: () => Scaffold.of(scaffoldContext).openDrawer(),
         ),
+      ),
+      title: const Row(
+        children: [
+          Icon(Icons.eco, color: Color(0xFF9CE52E), size: 28),
+          SizedBox(width: 6),
+          Flexible(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'GreenPlan',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(fontSize: 21, fontWeight: FontWeight.w800),
+                ),
+                Text(
+                  'Smart Greenhouse Farming',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(fontSize: 9, color: Colors.white70),
+                ),
+              ],
+            ),
+          ),
+        ],
       ),
       actions: _buildActions(),
       flexibleSpace: FlexibleSpaceBar(
         background: Stack(
           fit: StackFit.expand,
           children: [
-            // Layer 1: Gradient background
-            Container(
-              decoration: const BoxDecoration(
+            const DecoratedBox(
+              decoration: BoxDecoration(
                 gradient: LinearGradient(
                   begin: Alignment.topLeft,
                   end: Alignment.bottomRight,
                   colors: [
-                    Color(0xFF0D3B0D),
-                    Color(0xFF1B5E20),
-                    Color(0xFF2E7D32),
-                    Color(0xFF43A047),
+                    Color(0xFF064D22),
+                    Color(0xFF348F35),
+                    Color(0xFFB8DC70),
                   ],
-                  stops: [0.0, 0.3, 0.6, 1.0],
                 ),
               ),
             ),
-
-            // Layer 2: Animated sun
+            Opacity(opacity: 0.38, child: _buildAnimatedClouds()),
             _buildAnimatedSun(),
-
-            // Layer 3: Animated clouds
-            _buildAnimatedClouds(),
-
-            // Layer 4: Floating particles
-            AnimatedBuilder(
-              animation: _particleController,
-              builder: (context, child) {
-                return CustomPaint(
-                  size: Size.infinite,
-                  painter: _ParticlePainter(
-                    progress: _particleController.value,
-                  ),
-                );
-              },
-            ),
-
-            // Layer 5: Growing plants at bottom
             Positioned(
+              right: -20,
               bottom: 0,
-              left: 0,
-              right: 0,
-              height: 80,
+              width: 350,
+              height: 160,
               child: AnimatedBuilder(
                 animation: _floatingController,
-                builder: (context, child) {
-                  return CustomPaint(
+                builder: (context, child) => Transform.translate(
+                  offset: Offset(0, (_floatingController.value - 0.5) * 5),
+                  child: child,
+                ),
+                child: CustomPaint(painter: _GreenhousePainter()),
+              ),
+            ),
+            AnimatedBuilder(
+              animation: _particleController,
+              builder: (context, child) => CustomPaint(
+                painter: _ParticlePainter(progress: _particleController.value),
+              ),
+            ),
+            Positioned(
+              left: 0,
+              right: 0,
+              bottom: 0,
+              height: 62,
+              child: Opacity(
+                opacity: 0.32,
+                child: AnimatedBuilder(
+                  animation: _floatingController,
+                  builder: (context, child) => CustomPaint(
                     painter: _PlantsPainter(
                       swayOffset: _floatingController.value * 6 - 3,
                     ),
-                  );
-                },
+                  ),
+                ),
               ),
             ),
-
-            // Layer 6: Ground fade
-            Positioned(
-              bottom: 0,
-              left: 0,
-              right: 0,
-              height: 30,
-              child: Container(
+            Positioned.fill(
+              child: DecoratedBox(
                 decoration: BoxDecoration(
                   gradient: LinearGradient(
-                    begin: Alignment.topCenter,
-                    end: Alignment.bottomCenter,
                     colors: [
+                      const Color(0xFF004D20).withValues(alpha: 0.94),
+                      const Color(0xFF004D20).withValues(alpha: 0.40),
                       Colors.transparent,
-                      const Color(0xFF1B5E20).withAlpha(200),
                     ],
                   ),
                 ),
               ),
             ),
-
-            // Layer 7: User content
             _buildUserContent(),
           ],
         ),
@@ -180,121 +203,159 @@ class _AnimatedHeroSectionState extends State<AnimatedHeroSection>
   }
 
   List<Widget> _buildActions() {
+    final l10n = AppLocalizations.of(context);
+    final profileLabel = l10n.text('openProfile');
+    final displayName = widget.displayName?.trim();
+
     return [
       if (!widget.connectivity.isOnline)
-        Container(
-          margin: const EdgeInsets.only(right: 4),
-          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-          decoration: BoxDecoration(
-            color: Colors.orange.withAlpha(51),
-            borderRadius: BorderRadius.circular(12),
-          ),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              const Icon(Icons.cloud_off, color: Colors.orange, size: 16),
-              const SizedBox(width: 4),
-              Text(
-                AppLocalizations.of(context).text('offline'),
-                style: const TextStyle(color: Colors.orange, fontSize: 12),
-              ),
-            ],
+        Tooltip(
+          message: l10n.text('offline'),
+          child: const Padding(
+            padding: EdgeInsets.symmetric(horizontal: 3),
+            child:
+                Icon(Icons.cloud_off_outlined, color: Colors.white70, size: 18),
           ),
         ),
       IconButton(
+        tooltip: l10n.text('notifications'),
+        constraints: const BoxConstraints(minWidth: 40, minHeight: 40),
+        padding: EdgeInsets.zero,
         icon: const Icon(Icons.notifications_outlined, color: Colors.white),
-        tooltip: 'Notifications unavailable',
         onPressed: widget.onNotificationsTap,
       ),
       IconButton(
+        tooltip: l10n.text('settings'),
+        constraints: const BoxConstraints(minWidth: 40, minHeight: 40),
+        padding: EdgeInsets.zero,
         icon: const Icon(Icons.settings_outlined, color: Colors.white),
-        onPressed: () => Navigator.push(
-          context,
+        onPressed: () => Navigator.of(context).push(
           MaterialPageRoute<void>(builder: (_) => const SettingsPage()),
+        ),
+      ),
+      Padding(
+        padding: const EdgeInsets.only(right: 8),
+        child: Tooltip(
+          message: profileLabel,
+          child: Semantics(
+            key: const Key('home-profile-avatar'),
+            container: true,
+            button: true,
+            label: profileLabel,
+            excludeSemantics: true,
+            onTap: widget.onProfileTap,
+            child: Material(
+              color: Colors.transparent,
+              shape: const CircleBorder(),
+              clipBehavior: Clip.antiAlias,
+              child: InkWell(
+                customBorder: const CircleBorder(),
+                focusNode: _profileFocusNode,
+                onTap: widget.onProfileTap,
+                child: AnimatedBuilder(
+                  animation: _pulseController,
+                  builder: (context, child) => Transform.scale(
+                    scale: 0.98 + _pulseController.value * 0.04,
+                    child: child,
+                  ),
+                  child: CircleAvatar(
+                    radius: 17,
+                    backgroundColor: Colors.white24,
+                    foregroundColor: Colors.white,
+                    child: Text(
+                      displayName != null && displayName.isNotEmpty
+                          ? displayName.substring(0, 1).toUpperCase()
+                          : 'G',
+                      style: const TextStyle(fontWeight: FontWeight.bold),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
         ),
       ),
     ];
   }
 
   Widget _buildAnimatedSun() {
-    return AnimatedBuilder(
-      animation: Listenable.merge([_sunController, _pulseController]),
-      builder: (context, child) {
-        final glowIntensity = 0.3 + (_pulseController.value * 0.3);
-
-        return Positioned(
-          right: 25,
-          top: 55,
-          child: Transform.rotate(
-            angle: _sunController.value * 2 * math.pi,
-            child: Stack(
-              alignment: Alignment.center,
-              children: [
-                // Outer glow
-                Container(
-                  width: 90,
-                  height: 90,
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    gradient: RadialGradient(
-                      colors: [
-                        Colors.amber.withAlpha((255 * glowIntensity).toInt()),
-                        Colors.amber.withAlpha((80 * glowIntensity).toInt()),
-                        Colors.transparent,
-                      ],
+    return Positioned(
+      right: 25,
+      top: 55,
+      child: Opacity(
+        opacity: 0.42,
+        child: AnimatedBuilder(
+          animation: Listenable.merge([_sunController, _pulseController]),
+          builder: (context, child) {
+            final glowIntensity = 0.3 + (_pulseController.value * 0.3);
+            return Transform.rotate(
+              angle: _sunController.value * 2 * math.pi,
+              child: Stack(
+                alignment: Alignment.center,
+                children: [
+                  Container(
+                    width: 90,
+                    height: 90,
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      gradient: RadialGradient(
+                        colors: [
+                          Colors.amber.withAlpha((255 * glowIntensity).toInt()),
+                          Colors.amber.withAlpha((80 * glowIntensity).toInt()),
+                          Colors.transparent,
+                        ],
+                      ),
                     ),
                   ),
-                ),
-                // Sun rays
-                ...List.generate(8, (i) {
-                  final angle = i * 45 * math.pi / 180;
-                  return Transform.rotate(
-                    angle: angle,
-                    child: Container(
-                      width: 2.5,
-                      height: 50,
-                      decoration: BoxDecoration(
-                        gradient: LinearGradient(
-                          begin: Alignment.topCenter,
-                          end: Alignment.bottomCenter,
-                          colors: [
-                            Colors.amber.withAlpha(180),
-                            Colors.amber.withAlpha(30),
-                            Colors.transparent,
-                          ],
+                  ...List.generate(8, (i) {
+                    final angle = i * 45 * math.pi / 180;
+                    return Transform.rotate(
+                      angle: angle,
+                      child: Container(
+                        width: 2.5,
+                        height: 50,
+                        decoration: BoxDecoration(
+                          gradient: LinearGradient(
+                            begin: Alignment.topCenter,
+                            end: Alignment.bottomCenter,
+                            colors: [
+                              Colors.amber.withAlpha(180),
+                              Colors.amber.withAlpha(30),
+                              Colors.transparent,
+                            ],
+                          ),
+                          borderRadius: BorderRadius.circular(2),
                         ),
-                        borderRadius: BorderRadius.circular(2),
                       ),
-                    ),
-                  );
-                }),
-                // Sun core
-                Container(
-                  width: 35,
-                  height: 35,
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    gradient: const RadialGradient(
-                      colors: [
-                        Color(0xFFFFEB3B),
-                        Color(0xFFFFC107),
-                        Color(0xFFFF9800),
+                    );
+                  }),
+                  Container(
+                    width: 35,
+                    height: 35,
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      gradient: const RadialGradient(
+                        colors: [
+                          Color(0xFFFFEB3B),
+                          Color(0xFFFFC107),
+                          Color(0xFFFF9800),
+                        ],
+                      ),
+                      boxShadow: [
+                        BoxShadow(
+                          color: Colors.amber.withAlpha(150),
+                          blurRadius: 15,
+                          spreadRadius: 3,
+                        ),
                       ],
                     ),
-                    boxShadow: [
-                      BoxShadow(
-                        color: Colors.amber.withAlpha(150),
-                        blurRadius: 15,
-                        spreadRadius: 3,
-                      ),
-                    ],
                   ),
-                ),
-              ],
-            ),
-          ),
-        );
-      },
+                ],
+              ),
+            );
+          },
+        ),
+      ),
     );
   }
 
@@ -369,202 +430,124 @@ class _AnimatedHeroSectionState extends State<AnimatedHeroSection>
   }
 
   Widget _buildUserContent() {
-    final profileLabel = AppLocalizations.of(context).text('openProfile');
+    final name = widget.displayName?.trim();
+    final displayName = name != null && name.isNotEmpty ? name : 'Farmer';
 
-    return SafeArea(
-      child: Padding(
-        padding: const EdgeInsets.all(20),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          mainAxisAlignment: MainAxisAlignment.end,
-          children: [
-            Row(
-              children: [
-                // Pulsing avatar
-                Tooltip(
-                  message: profileLabel,
-                  child: Semantics(
-                    key: const Key('home-profile-avatar'),
-                    container: true,
-                    button: true,
-                    label: profileLabel,
-                    excludeSemantics: true,
-                    onTap: widget.onProfileTap,
-                    child: Material(
-                      type: MaterialType.transparency,
-                      shape: const CircleBorder(),
-                      clipBehavior: Clip.antiAlias,
-                      child: InkWell(
-                        customBorder: const CircleBorder(),
-                        focusNode: _profileFocusNode,
-                        focusColor: Colors.white.withAlpha(70),
-                        mouseCursor: SystemMouseCursors.click,
-                        onTap: widget.onProfileTap,
-                        child: AnimatedBuilder(
-                          animation: _pulseController,
-                          builder: (context, child) {
-                            final scale = 1.0 + (_pulseController.value * 0.05);
-
-                            return Transform.scale(
-                              scale: scale,
-                              child: Container(
-                                padding: const EdgeInsets.all(3),
-                                decoration: BoxDecoration(
-                                  shape: BoxShape.circle,
-                                  border: Border.all(
-                                    color: Colors.white,
-                                    width: 2,
-                                  ),
-                                  boxShadow: [
-                                    BoxShadow(
-                                      color: Colors.white.withAlpha(40),
-                                      blurRadius: 12 * scale,
-                                      spreadRadius: 2,
-                                    ),
-                                  ],
-                                ),
-                                child: CircleAvatar(
-                                  radius: 28,
-                                  backgroundColor: Colors.white.withAlpha(50),
-                                  child: Text(
-                                    (widget.displayName?.isNotEmpty ?? false)
-                                        ? widget.displayName![0].toUpperCase()
-                                        : '🌾',
-                                    style: GoogleFonts.poppins(
-                                      fontSize: 24,
-                                      fontWeight: FontWeight.bold,
-                                      color: Colors.white,
-                                    ),
-                                  ),
-                                ),
-                              ),
-                            );
-                          },
-                        ),
-                      ),
+    return Positioned(
+      left: 20,
+      right: 14,
+      bottom: 19,
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.end,
+        children: [
+          Expanded(
+            child: AnimatedBuilder(
+              animation: _floatingController,
+              builder: (context, child) => Transform.translate(
+                offset: Offset(0, (_floatingController.value - 0.5) * 3),
+                child: child,
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(
+                    widget.getGreeting(),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: GoogleFonts.poppins(
+                      color: Colors.white,
+                      fontSize: 14,
                     ),
                   ),
-                ),
-                const SizedBox(width: 16),
-                // Greeting and name
-                Expanded(
-                  child: AnimatedBuilder(
-                    animation: _floatingController,
-                    builder: (context, child) {
-                      final offset = (_floatingController.value - 0.5) * 4;
-
-                      return Transform.translate(
-                        offset: Offset(0, offset),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              widget.getGreeting(),
-                              style: GoogleFonts.poppins(
-                                color: Colors.white70,
-                                fontSize: 14,
-                                fontWeight: FontWeight.w500,
-                              ),
-                            ),
-                            const SizedBox(height: 2),
-                            Text(
-                              widget.displayName ?? 'Farmer',
-                              style: GoogleFonts.poppins(
-                                color: Colors.white,
-                                fontSize: 24,
-                                fontWeight: FontWeight.bold,
-                                shadows: [
-                                  Shadow(
-                                    color: Colors.black.withAlpha(50),
-                                    blurRadius: 8,
-                                    offset: const Offset(2, 2),
-                                  ),
-                                ],
-                              ),
-                              overflow: TextOverflow.ellipsis,
-                            ),
-                          ],
-                        ),
-                      );
-                    },
+                  const SizedBox(height: 3),
+                  Text(
+                    displayName,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: GoogleFonts.poppins(
+                      color: Colors.white,
+                      fontSize: 26,
+                      fontWeight: FontWeight.bold,
+                    ),
                   ),
-                ),
-                // Weather card
-                _buildWeatherCard(),
-              ],
+                  const SizedBox(height: 4),
+                  const Text(
+                    'Manage your greenhouse, monitor crops,\nand grow smarter with AI-powered support.',
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      color: Colors.white,
+                      fontSize: 10,
+                      height: 1.4,
+                    ),
+                  ),
+                ],
+              ),
             ),
-          ],
-        ),
+          ),
+          const SizedBox(width: 6),
+          _buildWeatherCard(),
+        ],
       ),
     );
   }
 
   Widget _buildWeatherCard() {
-    return InkWell(
-      borderRadius: BorderRadius.circular(20),
-      onTap: () => Navigator.push(
-        context,
-        MaterialPageRoute<void>(builder: (_) => const WeatherAdvisorPage()),
-      ),
-      child: AnimatedBuilder(
-        animation: Listenable.merge([_floatingController, _pulseController]),
-        builder: (context, child) {
-          final floatOffset = (_floatingController.value - 0.5) * 6;
-          final scale = 0.97 + (_pulseController.value * 0.03);
+    final condition = widget.weatherData?['condition']?.toString().trim();
+    final iconText = widget.weatherData?['icon']?.toString();
 
-          return Transform.translate(
-            offset: Offset(0, floatOffset),
-            child: Transform.scale(
-              scale: scale,
-              child: Container(
-                padding: const EdgeInsets.all(14),
-                decoration: BoxDecoration(
-                  color: Colors.white.withAlpha(40),
-                  borderRadius: BorderRadius.circular(20),
-                  border: Border.all(
-                    color: Colors.white.withAlpha(60),
-                    width: 1.5,
-                  ),
-                  boxShadow: [
-                    BoxShadow(
-                      color: Colors.black.withAlpha(25),
-                      blurRadius: 12,
-                      offset: const Offset(0, 4),
-                    ),
-                  ],
-                ),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Text(
-                      (widget.weatherData?['icon'] as String?) ?? '🌡️',
-                      style: const TextStyle(fontSize: 26),
-                    ),
-                    const SizedBox(height: 4),
-                    Text(
-                      widget.getWeatherTemperature(),
-                      style: GoogleFonts.poppins(
-                        color: Colors.white,
-                        fontWeight: FontWeight.bold,
-                        fontSize: 14,
-                      ),
-                    ),
-                    if (widget.weatherData?['condition'] != null)
-                      Text(
-                        (widget.weatherData!['condition'] as String)
-                            .split(' ')
-                            .first,
-                        style: GoogleFonts.poppins(
-                          color: Colors.white70,
-                          fontSize: 10,
-                        ),
-                      ),
-                  ],
-                ),
-              ),
+    return Tooltip(
+      message: AppLocalizations.of(context).text('weather'),
+      child: Material(
+        color: Colors.transparent,
+        child: InkWell(
+          borderRadius: BorderRadius.circular(14),
+          onTap: () => Navigator.of(context).push(
+            MaterialPageRoute<void>(
+              builder: (_) => const WeatherAdvisorPage(),
             ),
-          );
-        },
+          ),
+          child: Container(
+            constraints: const BoxConstraints(minWidth: 67, maxWidth: 90),
+            padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 8),
+            decoration: BoxDecoration(
+              color: Colors.white.withValues(alpha: 0.17),
+              border: Border.all(color: Colors.white30),
+              borderRadius: BorderRadius.circular(14),
+            ),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(
+                  iconText == null || iconText.isEmpty ? '☀' : iconText,
+                  style: const TextStyle(fontSize: 23),
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  widget.getWeatherTemperature(),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: GoogleFonts.poppins(
+                    color: Colors.white,
+                    fontSize: 12,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+                if (condition != null && condition.isNotEmpty)
+                  Text(
+                    condition.split(' ').first,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
+                      fontSize: 9,
+                      color: Colors.white70,
+                    ),
+                  ),
+              ],
+            ),
+          ),
+        ),
       ),
     );
   }
@@ -724,8 +707,8 @@ class _PlantsPainter extends CustomPainter {
         );
       }
     } else if (type % 3 == 1) {
-      // Teff-like
-      final teffPaint = Paint()
+      // Decorative flower head
+      final flowerPaint = Paint()
         ..color = const Color(0xFFBCAAA4)
         ..strokeWidth = 1
         ..style = PaintingStyle.stroke;
@@ -734,7 +717,7 @@ class _PlantsPainter extends CustomPainter {
         canvas.drawLine(
           Offset(topX, topY),
           Offset(topX + math.cos(angle) * 8, topY + math.sin(angle) * 8),
-          teffPaint,
+          flowerPaint,
         );
       }
     } else {
@@ -750,4 +733,55 @@ class _PlantsPainter extends CustomPainter {
   @override
   bool shouldRepaint(covariant _PlantsPainter oldDelegate) =>
       oldDelegate.swayOffset != swayOffset;
+}
+
+class _GreenhousePainter extends CustomPainter {
+  @override
+  void paint(Canvas canvas, Size size) {
+    final fill = Paint()
+      ..color = const Color(0xFFA7DEF0).withValues(alpha: .65);
+    final line = Paint()
+      ..color = const Color(0xFF245D40)
+      ..strokeWidth = 2
+      ..style = PaintingStyle.stroke;
+    final house = Path()
+      ..moveTo(55, 145)
+      ..lineTo(55, 65)
+      ..lineTo(120, 15)
+      ..lineTo(290, 40)
+      ..lineTo(335, 80)
+      ..lineTo(335, 145)
+      ..close();
+    canvas
+      ..drawPath(house, fill)
+      ..drawPath(house, line)
+      ..drawPath(
+        Path()
+          ..moveTo(55, 65)
+          ..lineTo(185, 80)
+          ..lineTo(335, 80)
+          ..moveTo(120, 15)
+          ..lineTo(185, 80)
+          ..lineTo(185, 145),
+        line,
+      );
+    for (var i = 0; i < 6; i++) {
+      final x = 65.0 + i * 47;
+      canvas
+        ..drawLine(Offset(x, 80), Offset(x, 145), line)
+        ..drawOval(
+          Rect.fromLTWH(x, 120, 33, 24),
+          Paint()..color = const Color(0xFF52A526),
+        );
+    }
+    canvas
+      ..drawLine(const Offset(55, 106), const Offset(335, 106), line)
+      ..drawOval(
+        const Rect.fromLTWH(5, 140, 360, 35),
+        Paint()..color = const Color(0xFF58A32B),
+      );
+  }
+
+  @override
+  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
 }

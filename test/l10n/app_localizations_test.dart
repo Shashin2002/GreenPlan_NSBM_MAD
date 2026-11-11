@@ -41,6 +41,20 @@ void main() {
     }
   });
 
+  test(
+    'GreenPlan branding and measurement labels resolve in supported locales',
+    () {
+      for (final locale in AppLocalizations.supportedLocales) {
+        final l10n = AppLocalizations(locale);
+        expect(l10n.text('appName'), contains('GreenPlan'));
+        expect(l10n.text('welcomeToApp'), contains('GreenPlan'));
+        expect(() => l10n.text('timad'), throwsA(isA<StateError>()));
+        expect(l10n.text('hectares'), isNotEmpty);
+        expect(l10n.text('acres'), isNotEmpty);
+      }
+    },
+  );
+
   test('unknown localization keys fail explicitly instead of leaking', () {
     expect(
       () => AppLocalizations(const Locale('en')).text('missingKey'),

@@ -9,7 +9,7 @@ class GeneratedAppLocalizationsSi extends GeneratedAppLocalizations {
   GeneratedAppLocalizationsSi([String locale = 'si']) : super(locale);
 
   @override
-  String get appName => 'Smart Gebere';
+  String get appName => 'GreenPlan';
 
   @override
   String get logout => 'Logout';
@@ -39,7 +39,7 @@ class GeneratedAppLocalizationsSi extends GeneratedAppLocalizations {
   String get expectedEvents => 'Expected Events';
 
   @override
-  String get welcomeToApp => 'Welcome to Smart Gebere';
+  String get welcomeToApp => 'Welcome to GreenPlan';
 
   @override
   String get tagline => 'Empowering Farmers with Smart Solutions';

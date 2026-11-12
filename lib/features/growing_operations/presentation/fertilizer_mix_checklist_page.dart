@@ -130,7 +130,8 @@ class _FertilizerMixChecklistPageState
     return Scaffold(
       backgroundColor: const Color(0xFFF1F8E9),
       appBar: AppBar(
-        title: Text(AppLocalizations.of(context).inlineText('Mixing checklist'),
+        title: Text(
+          AppLocalizations.of(context).inlineText('Mixing checklist'),
           style: GoogleFonts.poppins(fontSize: 20, fontWeight: FontWeight.w600),
         ),
         backgroundColor: _dark,
@@ -146,20 +147,26 @@ class _FertilizerMixChecklistPageState
               padding: const EdgeInsets.all(20),
               children: [
                 if (widget.isDevelopmentPreview)
-                  const Padding(
+                  Padding(
                     padding: EdgeInsets.only(bottom: 16),
-                    child: Text(AppLocalizations.of(context).inlineText('DEVELOPMENT PREVIEW | no inventory changes')),
+                    child: Text(AppLocalizations.of(context).inlineText(
+                        'DEVELOPMENT PREVIEW | no inventory changes')),
                   ),
                 _card([
                   _heading('Your mix'),
-                  Text(AppLocalizations.of(context).inlineText('Review your quantities before preparing each batch.'),
+                  Text(
+                    AppLocalizations.of(context).inlineText(
+                        'Review your quantities before preparing each batch.'),
                     style: TextStyle(color: Color(0xFF52665A), height: 1.5),
                   ),
                   const SizedBox(height: 16),
-                  Text(AppLocalizations.of(context).inlineText('Product: ${widget.product.displayName}')),
+                  Text(AppLocalizations.of(context)
+                      .inlineText('Product: ${widget.product.displayName}')),
                   const SizedBox(height: 8),
-                  Text(AppLocalizations.of(context).inlineText('Concentration: ')
-                      '${_number(calculation.parameters.concentrationGramsPerLitre)} g/L'),
+                  Text(
+                    AppLocalizations.of(context).inlineText('Concentration: ') +
+                        '${_number(calculation.parameters.concentrationGramsPerLitre)} g/L',
+                  ),
                   const SizedBox(height: 16),
                   _summaryFacts([
                     'Total water: ${_number(calculation.waterLitres)} L',
@@ -216,7 +223,9 @@ class _FertilizerMixChecklistPageState
                   const SizedBox(height: 16),
                   Semantics(
                     liveRegion: true,
-                    child: Text(AppLocalizations.of(context).inlineText('${_completedSteps.length} of ${steps.length} steps checked'),
+                    child: Text(
+                      AppLocalizations.of(context).inlineText(
+                          '${_completedSteps.length} of ${steps.length} steps checked'),
                       key: const Key('checklist-progress'),
                       style: const TextStyle(
                         color: _dark,
@@ -277,9 +286,11 @@ class _FertilizerMixChecklistPageState
                     ),
                 ]),
                 const SizedBox(height: 20),
-                Text(AppLocalizations.of(context).inlineText('Finishing only closes this preparation checklist. It does ')
-                  'not record application, change stock or complete a schedule. '
-                  'Going back leaves the checklist unfinished.',
+                Text(
+                  AppLocalizations.of(context).inlineText(
+                          'Finishing only closes this preparation checklist. It does ') +
+                      'not record application, change stock or complete a schedule. '
+                          'Going back leaves the checklist unfinished.',
                   style: TextStyle(color: Color(0xFF24352A), height: 1.5),
                 ),
                 const SizedBox(height: 16),
@@ -297,7 +308,8 @@ class _FertilizerMixChecklistPageState
                     ),
                   ),
                   icon: const Icon(Icons.check_rounded),
-                  label: Text(AppLocalizations.of(context).inlineText('Finish')),
+                  label:
+                      Text(AppLocalizations.of(context).inlineText('Finish')),
                 ),
               ],
             ),

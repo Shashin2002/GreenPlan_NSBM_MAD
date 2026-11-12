@@ -18,7 +18,7 @@ class DetectionEntry {
     if (json['imageBase64'] != null) {
       try {
         bytes = base64Decode(json['imageBase64'] as String);
-      } catch (_) {
+      } on Object catch (_) {
         bytes = null;
       }
     }

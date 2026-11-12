@@ -178,8 +178,7 @@ class _FertilizerInventoryPageState extends State<FertilizerInventoryPage> {
     }
   }
 
-  bool get _canAct =>
-      mounted && _active && widget.repository.isCurrentOwner;
+  bool get _canAct => mounted && _active && widget.repository.isCurrentOwner;
 
   void _feedback(String message, GreenPlanFeedbackTone tone) {
     GreenPlanPopupTheme.showSnackBar(
@@ -194,7 +193,8 @@ class _FertilizerInventoryPageState extends State<FertilizerInventoryPage> {
 
   void _showBarcodeUnavailable() {
     _feedback(
-      AppLocalizations.of(context).text('fertilizerInventoryBarcodeUnavailable'),
+      AppLocalizations.of(context)
+          .text('fertilizerInventoryBarcodeUnavailable'),
       GreenPlanFeedbackTone.info,
     );
   }
@@ -284,8 +284,9 @@ class _FertilizerInventoryPageState extends State<FertilizerInventoryPage> {
 
   Widget _inventoryContent(List<FertilizerInventoryItem> items) {
     final l10n = AppLocalizations.of(context);
-    final inStock =
-        items.where((item) => item.status == FertilizerStockStatus.inStock).length;
+    final inStock = items
+        .where((item) => item.status == FertilizerStockStatus.inStock)
+        .length;
     final low =
         items.where((item) => item.status == FertilizerStockStatus.low).length;
     final out =
@@ -295,9 +296,7 @@ class _FertilizerInventoryPageState extends State<FertilizerInventoryPage> {
     return LayoutBuilder(
       builder: (context, constraints) {
         final width = constraints.maxWidth;
-        final itemCardWidth = width < 680
-            ? width
-            : (width - 20) / 2;
+        final itemCardWidth = width < 680 ? width : (width - 20) / 2;
         final summaryCardWidth = width >= 760
             ? (width - 24) / 3
             : width >= 480
@@ -333,9 +332,8 @@ class _FertilizerInventoryPageState extends State<FertilizerInventoryPage> {
                       ),
                     ),
                     FilledButton.icon(
-                      onPressed: _canAct && !_openingDialog
-                          ? _openItemForm
-                          : null,
+                      onPressed:
+                          _canAct && !_openingDialog ? _openItemForm : null,
                       icon: const Icon(Icons.add),
                       label: Text(l10n.text('fertilizerInventoryAddStock')),
                     ),
@@ -449,11 +447,13 @@ class _FertilizerInventoryPageState extends State<FertilizerInventoryPage> {
                           ),
                     ),
                     const SizedBox(height: 3),
-                    Text(AppLocalizations.of(context).inlineText('$count'),
-                      style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-                            color: FertilizerUiTheme.bodyText,
-                            fontWeight: FontWeight.w700,
-                          ),
+                    Text(
+                      AppLocalizations.of(context).inlineText('$count'),
+                      style:
+                          Theme.of(context).textTheme.headlineSmall?.copyWith(
+                                color: FertilizerUiTheme.bodyText,
+                                fontWeight: FontWeight.w700,
+                              ),
                     ),
                   ],
                 ),
@@ -571,7 +571,9 @@ class _FertilizerInventoryPageState extends State<FertilizerInventoryPage> {
                       ),
                 ),
               ),
-              Text(AppLocalizations.of(context).inlineText('${_quantity(item.quantity)} / ${_quantity(item.maximumQuantity)} ${item.unit.name}'),
+              Text(
+                AppLocalizations.of(context).inlineText(
+                    '${_quantity(item.quantity)} / ${_quantity(item.maximumQuantity)} ${item.unit.name}'),
                 style: Theme.of(context).textTheme.titleSmall?.copyWith(
                       color: FertilizerUiTheme.bodyText,
                       fontWeight: FontWeight.w700,
@@ -591,8 +593,10 @@ class _FertilizerInventoryPageState extends State<FertilizerInventoryPage> {
             ),
           ),
           const SizedBox(height: 8),
-          Text(AppLocalizations.of(context).inlineText('${l10n.text('fertilizerInventoryLowThreshold')}: ')
-            '${_quantity(item.lowStockThreshold)} ${item.unit.name}',
+          Text(
+            AppLocalizations.of(context).inlineText(
+                    '${l10n.text('fertilizerInventoryLowThreshold')}: ') +
+                '${_quantity(item.lowStockThreshold)} ${item.unit.name}',
             style: Theme.of(context).textTheme.bodySmall?.copyWith(
                   color: FertilizerUiTheme.secondaryText,
                 ),
@@ -610,9 +614,8 @@ class _FertilizerInventoryPageState extends State<FertilizerInventoryPage> {
                 label: Text(l10n.text('fertilizerInventoryEdit')),
               ),
               TextButton.icon(
-                onPressed: busy || _openingDialog
-                    ? null
-                    : () => _openRestock(item),
+                onPressed:
+                    busy || _openingDialog ? null : () => _openRestock(item),
                 icon: const Icon(Icons.add_shopping_cart_outlined, size: 18),
                 label: Text(l10n.text('fertilizerInventoryRestock')),
               ),
@@ -732,13 +735,13 @@ class _FertilizerInventoryPageState extends State<FertilizerInventoryPage> {
   String _quantity(double value) =>
       value == value.roundToDouble() ? value.toInt().toString() : '$value';
 
-  String _categoryKey(FertilizerInventoryCategory category) => switch (category) {
+  String _categoryKey(FertilizerInventoryCategory category) =>
+      switch (category) {
         FertilizerInventoryCategory.fertilizer =>
           'fertilizerInventoryCategoryFertilizer',
         FertilizerInventoryCategory.growBags =>
           'fertilizerInventoryCategoryGrowBags',
-        FertilizerInventoryCategory.seeds =>
-          'fertilizerInventoryCategorySeeds',
+        FertilizerInventoryCategory.seeds => 'fertilizerInventoryCategorySeeds',
         FertilizerInventoryCategory.dripEmitters =>
           'fertilizerInventoryCategoryDripEmitters',
         FertilizerInventoryCategory.custom =>

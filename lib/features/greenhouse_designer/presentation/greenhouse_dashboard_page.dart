@@ -49,10 +49,12 @@ class GreenhouseDashboardPage extends StatelessWidget {
     return Scaffold(
       backgroundColor: const Color(0xFFF4F8F1),
       appBar: AppBar(
-        title: Text(AppLocalizations.of(context).inlineText('Greenhouse dashboard')),
+        title: Text(
+            AppLocalizations.of(context).inlineText('Greenhouse dashboard')),
         actions: [
           PopupMenuButton<String>(
-            tooltip: AppLocalizations.of(context).inlineText('Greenhouse actions'),
+            tooltip:
+                AppLocalizations.of(context).inlineText('Greenhouse actions'),
             onSelected: (action) {
               switch (action) {
                 case 'layout':
@@ -63,12 +65,19 @@ class GreenhouseDashboardPage extends StatelessWidget {
                   onOpenMaterials();
               }
             },
-            itemBuilder: (context) => const [
-              PopupMenuItem(value: 'layout', child: Text(AppLocalizations.of(context).inlineText('Edit layout'))),
-              PopupMenuItem(value: 'location', child: Text(AppLocalizations.of(context).inlineText('Edit location'))),
+            itemBuilder: (context) => [
+              PopupMenuItem(
+                  value: 'layout',
+                  child: Text(
+                      AppLocalizations.of(context).inlineText('Edit layout'))),
+              PopupMenuItem(
+                  value: 'location',
+                  child: Text(AppLocalizations.of(context)
+                      .inlineText('Edit location'))),
               PopupMenuItem(
                 value: 'materials',
-                child: Text(AppLocalizations.of(context).inlineText('Materials & irrigation')),
+                child: Text(AppLocalizations.of(context)
+                    .inlineText('Materials & irrigation')),
               ),
             ],
           ),
@@ -197,13 +206,15 @@ class GreenhouseDashboardPage extends StatelessWidget {
     final quantity = await showDialog<double>(
       context: context,
       builder: (context) => AlertDialog(
-        title: Text(AppLocalizations.of(context).inlineText('Log harvested yield')),
+        title: Text(
+            AppLocalizations.of(context).inlineText('Log harvested yield')),
         content: TextField(
           controller: controller,
           autofocus: true,
           keyboardType: const TextInputType.numberWithOptions(decimal: true),
           decoration: InputDecoration(
-            labelText: AppLocalizations.of(context).inlineText('Actual harvested weight'),
+            labelText: AppLocalizations.of(context)
+                .inlineText('Actual harvested weight'),
             suffixText: 'kg',
           ),
         ),
@@ -248,14 +259,16 @@ class GreenhouseDashboardPage extends StatelessWidget {
       context: context,
       builder: (context) => StatefulBuilder(
         builder: (context, setDialogState) => AlertDialog(
-          title: Text(AppLocalizations.of(context).inlineText('Schedule greenhouse task')),
+          title: Text(AppLocalizations.of(context)
+              .inlineText('Schedule greenhouse task')),
           content: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
               TextField(
                 controller: titleController,
                 autofocus: true,
-                decoration: InputDecoration(labelText: AppLocalizations.of(context).inlineText('Task')),
+                decoration: InputDecoration(
+                    labelText: AppLocalizations.of(context).inlineText('Task')),
               ),
               const SizedBox(height: 8),
               OutlinedButton.icon(
@@ -330,8 +343,10 @@ class _PlanHeader extends StatelessWidget {
               child: Image.memory(
                 base64Decode(plan.landPhotoPreviewBase64!),
                 fit: BoxFit.cover,
-                errorBuilder: (context, error, stackTrace) => const SizedBox(
-                  child: Center(child: Text(AppLocalizations.of(context).inlineText('Local photo preview unavailable'))),
+                errorBuilder: (context, error, stackTrace) => SizedBox(
+                  child: Center(
+                      child: Text(AppLocalizations.of(context)
+                          .inlineText('Local photo preview unavailable'))),
                 ),
               ),
             ),
@@ -348,11 +363,16 @@ class _PlanHeader extends StatelessWidget {
                       ),
                 ),
                 const SizedBox(height: 4),
-                Text(AppLocalizations.of(context).inlineText('${plan.lengthMeters} m × ${plan.widthMeters} m × ${plan.heightMeters} m  ·  ${plan.areaSquareMeters.toStringAsFixed(1)} m²'),
+                Text(
+                  AppLocalizations.of(context).inlineText(
+                      '${plan.lengthMeters} m × ${plan.widthMeters} m × ${plan.heightMeters} m  ·  ${plan.areaSquareMeters.toStringAsFixed(1)} m²'),
                 ),
                 const SizedBox(height: 4),
-                Text(AppLocalizations.of(context).inlineText('Budget entered: LKR ${_formatLkr(plan.budgetLkr)}')),
-                Text(AppLocalizations.of(context).inlineText('No supplier cost or construction suitability has been inferred.'),
+                Text(AppLocalizations.of(context).inlineText(
+                    'Budget entered: LKR ${_formatLkr(plan.budgetLkr)}')),
+                Text(
+                  AppLocalizations.of(context).inlineText(
+                      'No supplier cost or construction suitability has been inferred.'),
                   style: TextStyle(fontSize: 12, color: Colors.black54),
                 ),
               ],
@@ -385,7 +405,9 @@ class _SyncBanner extends StatelessWidget {
             const Icon(Icons.sync_problem, color: Color(0xFF9A5A00)),
             const SizedBox(width: 8),
             Expanded(child: Text(message)),
-            TextButton(onPressed: onRetry, child: Text(AppLocalizations.of(context).inlineText('Sync'))),
+            TextButton(
+                onPressed: onRetry,
+                child: Text(AppLocalizations.of(context).inlineText('Sync'))),
           ],
         ),
       );
@@ -470,8 +492,10 @@ class _CropCycleCard extends StatelessWidget {
           children: [
             Row(
               children: [
-                const Expanded(
-                  child: Text(AppLocalizations.of(context).inlineText('Current crop cycle'),
+                Expanded(
+                  child: Text(
+                    AppLocalizations.of(context)
+                        .inlineText('Current crop cycle'),
                     style: TextStyle(fontWeight: FontWeight.w800, fontSize: 17),
                   ),
                 ),
@@ -483,7 +507,8 @@ class _CropCycleCard extends StatelessWidget {
               ],
             ),
             if (crop == null)
-              Text(AppLocalizations.of(context).inlineText('No active crop has been entered.'))
+              Text(AppLocalizations.of(context)
+                  .inlineText('No active crop has been entered.'))
             else ...[
               Text(
                 crop.name,
@@ -495,9 +520,13 @@ class _CropCycleCard extends StatelessWidget {
               const SizedBox(height: 8),
               LinearProgressIndicator(value: (progress ?? 0) / 100),
               const SizedBox(height: 6),
-              Text(AppLocalizations.of(context).inlineText('${(progress ?? 0).toStringAsFixed(0)}% of ${crop.durationDays} planned days · expected harvest ${MaterialLocalizations.of(context).formatMediumDate(crop.expectedHarvestAt)}'),
+              Text(
+                AppLocalizations.of(context).inlineText(
+                    '${(progress ?? 0).toStringAsFixed(0)}% of ${crop.durationDays} planned days · expected harvest ${MaterialLocalizations.of(context).formatMediumDate(crop.expectedHarvestAt)}'),
               ),
-              Text(AppLocalizations.of(context).inlineText('Calendar estimate from the grower-entered planting date and duration.'),
+              Text(
+                AppLocalizations.of(context).inlineText(
+                    'Calendar estimate from the grower-entered planting date and duration.'),
                 style: TextStyle(fontSize: 12, color: Colors.black54),
               ),
             ],
@@ -526,23 +555,31 @@ class _LayoutSummary extends StatelessWidget {
             children: [
               Row(
                 children: [
-                  const Expanded(
-                    child: Text(AppLocalizations.of(context).inlineText('Layout & irrigation'),
+                  Expanded(
+                    child: Text(
+                      AppLocalizations.of(context)
+                          .inlineText('Layout & irrigation'),
                       style:
                           TextStyle(fontWeight: FontWeight.w800, fontSize: 17),
                     ),
                   ),
                   TextButton(
                     onPressed: onEditLayout,
-                    child: Text(AppLocalizations.of(context).inlineText('Edit')),
+                    child:
+                        Text(AppLocalizations.of(context).inlineText('Edit')),
                   ),
                 ],
               ),
-              Text(AppLocalizations.of(context).inlineText('${plan.layout.rows} rows · ${plan.layout.columns} positions per row · ${plan.layout.tiers} tiers · ${plan.layout.plantSpacingMeters} m plant spacing · ${plan.layout.rowSpacingMeters} m row spacing'),
+              Text(
+                AppLocalizations.of(context).inlineText(
+                    '${plan.layout.rows} rows · ${plan.layout.columns} positions per row · ${plan.layout.tiers} tiers · ${plan.layout.plantSpacingMeters} m plant spacing · ${plan.layout.rowSpacingMeters} m row spacing'),
               ),
               const SizedBox(height: 4),
-              Text(AppLocalizations.of(context).inlineText('Method: ${plan.irrigationMethod.label}')),
-              Text(AppLocalizations.of(context).inlineText('Configured layout values; verify actual site and crop spacing.'),
+              Text(AppLocalizations.of(context)
+                  .inlineText('Method: ${plan.irrigationMethod.label}')),
+              Text(
+                AppLocalizations.of(context).inlineText(
+                    'Configured layout values; verify actual site and crop spacing.'),
                 style: TextStyle(fontSize: 12, color: Colors.black54),
               ),
             ],
@@ -567,11 +604,15 @@ class _LocationSummary extends StatelessWidget {
             backgroundColor: Color(0xFFE4EFE1),
             child: Icon(Icons.place_outlined, color: Color(0xFF2E7D32)),
           ),
-          title: Text(AppLocalizations.of(context).inlineText('Farm location & conditions')),
-          subtitle: Text(AppLocalizations.of(context).inlineText('${plan.location.climateZone.label} climate · ${plan.location.waterSource.label} water · ${plan.location.latitude.toStringAsFixed(4)}, ${plan.location.longitude.toStringAsFixed(4)}'),
+          title: Text(AppLocalizations.of(context)
+              .inlineText('Farm location & conditions')),
+          subtitle: Text(
+            AppLocalizations.of(context).inlineText(
+                '${plan.location.climateZone.label} climate · ${plan.location.waterSource.label} water · ${plan.location.latitude.toStringAsFixed(4)}, ${plan.location.longitude.toStringAsFixed(4)}'),
           ),
           trailing: IconButton(
-            tooltip: AppLocalizations.of(context).inlineText('Edit farm location'),
+            tooltip:
+                AppLocalizations.of(context).inlineText('Edit farm location'),
             onPressed: onEditLocation,
             icon: const Icon(Icons.edit_outlined),
           ),
@@ -603,7 +644,8 @@ class _ActionCard extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(AppLocalizations.of(context).inlineText('Production actions'),
+              Text(
+                AppLocalizations.of(context).inlineText('Production actions'),
                 style: TextStyle(fontWeight: FontWeight.w800, fontSize: 17),
               ),
               const SizedBox(height: 10),
@@ -644,7 +686,9 @@ class _ActionCard extends StatelessWidget {
                 ],
               ),
               const SizedBox(height: 8),
-              Text(AppLocalizations.of(context).inlineText('Logs and task dates are grower-entered. AI scan output is a screening aid, not a diagnosis.'),
+              Text(
+                AppLocalizations.of(context).inlineText(
+                    'Logs and task dates are grower-entered. AI scan output is a screening aid, not a diagnosis.'),
                 style: TextStyle(fontSize: 12, color: Colors.black54),
               ),
             ],
@@ -684,7 +728,8 @@ class _TaskCard extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(AppLocalizations.of(context).inlineText('Upcoming tasks'),
+              Text(
+                AppLocalizations.of(context).inlineText('Upcoming tasks'),
                 style: TextStyle(fontWeight: FontWeight.w800, fontSize: 17),
               ),
               for (final task in tasks)
@@ -711,23 +756,31 @@ class _CropHistoryCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Card(
         child: ExpansionTile(
-          title: Text(AppLocalizations.of(context).inlineText('Crop history'),
+          title: Text(
+            AppLocalizations.of(context).inlineText('Crop history'),
             style: TextStyle(fontWeight: FontWeight.w800),
           ),
-          subtitle: Text(AppLocalizations.of(context).inlineText('${crops.length} completed or replaced cycles')),
+          subtitle: Text(AppLocalizations.of(context)
+              .inlineText('${crops.length} completed or replaced cycles')),
           children: crops.isEmpty
-              ? const [
-                  ListTile(title: Text(AppLocalizations.of(context).inlineText('No previous crop cycles recorded.'))),
+              ? [
+                  ListTile(
+                      title: Text(AppLocalizations.of(context)
+                          .inlineText('No previous crop cycles recorded.'))),
                 ]
               : [
                   for (final crop in crops.reversed)
                     ListTile(
                       title: Text(crop.name),
-                      subtitle: Text(AppLocalizations.of(context).inlineText('${MaterialLocalizations.of(context).formatMediumDate(crop.plantedAt)} · planned ${crop.durationDays} days'),
+                      subtitle: Text(
+                        AppLocalizations.of(context).inlineText(
+                            '${MaterialLocalizations.of(context).formatMediumDate(crop.plantedAt)} · planned ${crop.durationDays} days'),
                       ),
                       trailing: crop.endedAt == null
                           ? null
-                          : Text(AppLocalizations.of(context).inlineText('Ended ${MaterialLocalizations.of(context).formatShortDate(crop.endedAt!)}'),
+                          : Text(
+                              AppLocalizations.of(context).inlineText(
+                                  'Ended ${MaterialLocalizations.of(context).formatShortDate(crop.endedAt!)}'),
                             ),
                     ),
                 ],
@@ -746,22 +799,32 @@ class _ActivityCard extends StatelessWidget {
       ..sort((a, b) => b.occurredAt.compareTo(a.occurredAt));
     return Card(
       child: ExpansionTile(
-        title: Text(AppLocalizations.of(context).inlineText('Recent farm records'),
+        title: Text(
+          AppLocalizations.of(context).inlineText('Recent farm records'),
           style: TextStyle(fontWeight: FontWeight.w800),
         ),
-        subtitle: Text(AppLocalizations.of(context).inlineText('${activities.length} records')),
+        subtitle: Text(AppLocalizations.of(context)
+            .inlineText('${activities.length} records')),
         children: sorted.isEmpty
-            ? const [ListTile(title: Text(AppLocalizations.of(context).inlineText('No records have been entered.')))]
+            ? [
+                ListTile(
+                    title: Text(AppLocalizations.of(context)
+                        .inlineText('No records have been entered.')))
+              ]
             : [
                 for (final activity in sorted.take(20))
                   ListTile(
                     leading: Icon(_activityIcon(activity.type)),
                     title: Text(activity.title),
-                    subtitle: Text(AppLocalizations.of(context).inlineText('${MaterialLocalizations.of(context).formatMediumDate(activity.occurredAt)} · ${activity.description}'),
+                    subtitle: Text(
+                      AppLocalizations.of(context).inlineText(
+                          '${MaterialLocalizations.of(context).formatMediumDate(activity.occurredAt)} · ${activity.description}'),
                     ),
                     trailing: activity.quantity == null
                         ? null
-                        : Text(AppLocalizations.of(context).inlineText('${activity.quantity!.toStringAsFixed(1)} ${activity.unit ?? ''}'),
+                        : Text(
+                            AppLocalizations.of(context).inlineText(
+                                '${activity.quantity!.toStringAsFixed(1)} ${activity.unit ?? ''}'),
                           ),
                   ),
               ],

@@ -2,12 +2,15 @@ import 'dart:convert';
 import 'package:flutter/foundation.dart';
 import 'package:hive_flutter/hive_flutter.dart';
 
+import 'private_cache_session.dart';
+
 /// Offline-first storage service using Hive.
 /// Provides local caching with sync queue for when connectivity returns.
 class OfflineStorage {
   static const String _cropSuggestionsBox = 'crop_suggestions';
   static const String _diseaseResultsBox = 'disease_results';
   static const String _weatherCacheBox = 'weather_cache';
+  static const String _marketPricesBox = 'market_prices';
   static const String _farmProfileBox = 'farm_profile';
   static const String _farmRecordsBox = 'farm_records';
   static const String _knowledgeBaseBox = 'knowledge_base';
@@ -26,6 +29,7 @@ class OfflineStorage {
       Hive.openBox<String>(_cropSuggestionsBox),
       Hive.openBox<String>(_diseaseResultsBox),
       Hive.openBox<String>(_weatherCacheBox),
+      Hive.openBox<String>(_marketPricesBox),
       Hive.openBox<String>(_farmProfileBox),
       Hive.openBox<String>(_farmRecordsBox),
       Hive.openBox<String>(_knowledgeBaseBox),
@@ -56,7 +60,7 @@ class OfflineStorage {
     if (raw == null) return null;
     try {
       return jsonDecode(raw) as Map<String, dynamic>;
-    } catch (_) {
+    } on Object catch (_) {
       return null;
     }
   }
@@ -69,7 +73,7 @@ class OfflineStorage {
       if (raw != null) {
         try {
           results.add(jsonDecode(raw) as Map<String, dynamic>);
-        } catch (_) {}
+        } on Object catch (_) {}
       }
     }
     return results;
@@ -83,6 +87,47 @@ class OfflineStorage {
   static Future<void> clearBox(String boxName) async {
     final box = Hive.box<String>(boxName);
     await box.clear();
+  }
+
+  // Market Prices Cache (non-personal, unverified estimates)
+
+  static Future<void> cacheMarketPrices(
+    String regionKey,
+    List<Map<String, dynamic>> prices,
+  ) async {
+    await save(_marketPricesBox, regionKey, {
+      'prices': prices,
+      'cachedAt': DateTime.now().toUtc().toIso8601String(),
+    });
+  }
+
+  static List<Map<String, dynamic>>? getCachedMarketPrices(
+    String regionKey, {
+    Duration maxAge = const Duration(hours: 24),
+  }) {
+    final data = get(_marketPricesBox, regionKey);
+
+    if (data == null) return null;
+
+    final now = DateTime.now().toUtc();
+    final cachedAt = DateTime.tryParse(
+      data['cachedAt']?.toString() ?? '',
+    );
+
+    if (cachedAt == null ||
+        cachedAt.isAfter(now) ||
+        now.difference(cachedAt) > maxAge) {
+      return null;
+    }
+
+    final prices = data['prices'];
+
+    if (prices is! List) return null;
+
+    return prices
+        .whereType<Map<String, dynamic>>()
+        .map(Map<String, dynamic>.from)
+        .toList();
   }
 
   // ─────────────────────────────────────────────────────────────────────────
@@ -120,16 +165,39 @@ class OfflineStorage {
 
   static Future<void> cacheDiseaseResult(
     String id,
-    Map<String, dynamic> result,
-  ) async {
-    await save(_diseaseResultsBox, id, {
+    Map<String, dynamic> result, {
+    required PrivateCacheLease lease,
+  }) async {
+    lease.check();
+    if (result['userId'] != lease.uid) {
+      throw ArgumentError('Disease result owner does not match the session.');
+    }
+    await save(_diseaseResultsBox, '${Uri.encodeComponent(lease.uid)}:$id', {
       ...result,
       'cachedAt': DateTime.now().toIso8601String(),
     });
+    lease.check();
   }
 
-  static List<Map<String, dynamic>> getAllDiseaseResults() {
-    return getAll(_diseaseResultsBox);
+  static List<Map<String, dynamic>> getAllDiseaseResults({
+    PrivateCacheSession? session,
+  }) {
+    final lease = (session ?? PrivateCacheSession.firebase).capture();
+    if (lease == null) return [];
+    return getAll(_diseaseResultsBox)
+        .where((record) => record['userId'] == lease.uid)
+        .toList();
+  }
+
+  static Future<void> clearDiseaseResults(PrivateCacheLease lease) async {
+    lease.check();
+    final box = Hive.box<String>(_diseaseResultsBox);
+    for (final key in box.keys.toList()) {
+      lease.check();
+      if (get(_diseaseResultsBox, key.toString())?['userId'] == lease.uid) {
+        await box.delete(key);
+      }
+    }
   }
 
   // ─────────────────────────────────────────────────────────────────────────
@@ -165,12 +233,41 @@ class OfflineStorage {
   // Farm Profile
   // ─────────────────────────────────────────────────────────────────────────
 
-  static Future<void> saveFarmProfile(Map<String, dynamic> profile) async {
-    await save(_farmProfileBox, 'current', profile);
+  static String farmProfileKey(String uid) =>
+      'profile.v2.${Uri.encodeComponent(uid)}';
+
+  static Future<void> saveFarmProfile(
+    Map<String, dynamic> profile, {
+    required PrivateCacheLease lease,
+  }) async {
+    lease.check();
+    if (profile['userId'] != lease.uid) {
+      throw ArgumentError('Farm profile owner does not match the session.');
+    }
+    await save(_farmProfileBox, farmProfileKey(lease.uid), profile);
+    lease.check();
   }
 
-  static Map<String, dynamic>? getFarmProfile() {
-    return get(_farmProfileBox, 'current');
+  static Map<String, dynamic>? getFarmProfile({PrivateCacheSession? session}) {
+    final lease = (session ?? PrivateCacheSession.firebase).capture();
+    if (lease == null) return null;
+    final scoped = get(_farmProfileBox, farmProfileKey(lease.uid));
+    if (scoped != null) {
+      return scoped['userId'] == lease.uid ? scoped : null;
+    }
+    // The old profile contains an explicit UID. Never assign unknown legacy
+    // data to whoever signs in next; an owner-matched record can be recovered.
+    final legacy = get(_farmProfileBox, 'current');
+    return legacy?['userId'] == lease.uid ? legacy : null;
+  }
+
+  static Future<void> clearFarmProfile(PrivateCacheLease lease) async {
+    lease.check();
+    await delete(_farmProfileBox, farmProfileKey(lease.uid));
+    lease.check();
+    if (get(_farmProfileBox, 'current')?['userId'] == lease.uid) {
+      await delete(_farmProfileBox, 'current');
+    }
   }
 
   // ─────────────────────────────────────────────────────────────────────────
@@ -205,7 +302,12 @@ class OfflineStorage {
   }
 
   static List<Map<String, dynamic>> getSyncQueue() {
-    return getAll(_syncQueueBox);
+    final box = Hive.box<String>(_syncQueueBox);
+    return [
+      for (final key in box.keys)
+        if (get(_syncQueueBox, key.toString()) case final item?)
+          {...item, 'queueKey': key.toString()},
+    ];
   }
 
   static Future<void> removeFromSyncQueue(String id) async {

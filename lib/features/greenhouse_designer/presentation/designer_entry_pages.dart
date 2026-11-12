@@ -13,10 +13,14 @@ class DesignerTemplatesPage extends StatelessWidget {
             foregroundColor: Colors.white,
             title: Text(AppLocalizations.of(context).inlineText('Templates'))),
         body: ListView(padding: const EdgeInsets.all(18), children: [
-          const Wrap(spacing: 8, children: [
+          Wrap(spacing: 8, children: [
             Chip(label: Text(AppLocalizations.of(context).inlineText('All'))),
-            Chip(label: Text(AppLocalizations.of(context).inlineText('Vegetables'))),
-            Chip(label: Text(AppLocalizations.of(context).inlineText('Leafy Greens'))),
+            Chip(
+                label: Text(
+                    AppLocalizations.of(context).inlineText('Vegetables'))),
+            Chip(
+                label: Text(
+                    AppLocalizations.of(context).inlineText('Leafy Greens'))),
             Chip(label: Text(AppLocalizations.of(context).inlineText('Fruits')))
           ]),
           const SizedBox(height: 14),
@@ -58,7 +62,8 @@ class _TemplateCard extends StatelessWidget {
             Text(template.name,
                 style:
                     const TextStyle(fontWeight: FontWeight.w800, fontSize: 18)),
-            Text(AppLocalizations.of(context).inlineText('${template.dimensions.$1} × ${template.dimensions.$2} m')),
+            Text(AppLocalizations.of(context).inlineText(
+                '${template.dimensions.$1} × ${template.dimensions.$2} m')),
             Text(template.description),
             const SizedBox(height: 10),
             OutlinedButton.icon(
@@ -72,7 +77,8 @@ class _TemplateCard extends StatelessWidget {
                         budgetLkr: 0,
                         orientation: GreenhouseOrientation.northSouth)),
                 icon: const Icon(Icons.arrow_forward),
-                label: Text(AppLocalizations.of(context).inlineText('Use Template')))
+                label: Text(
+                    AppLocalizations.of(context).inlineText('Use Template')))
           ])));
 }
 
@@ -104,7 +110,9 @@ class _MeasurementPlanPageState extends State<MeasurementPlanPage> {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-      appBar: AppBar(title: Text(AppLocalizations.of(context).inlineText('Plan from Measurement'))),
+      appBar: AppBar(
+          title: Text(AppLocalizations.of(context)
+              .inlineText('Plan from Measurement'))),
       body: Form(
           key: _form,
           child: ListView(padding: const EdgeInsets.all(20), children: [
@@ -140,6 +148,7 @@ class _MeasurementPlanPageState extends State<MeasurementPlanPage> {
                           budgetLkr: 0,
                           orientation: GreenhouseOrientation.northSouth));
                 },
-                child: Text(AppLocalizations.of(context).inlineText('Generate Editable Plan')))
+                child: Text(AppLocalizations.of(context)
+                    .inlineText('Generate Editable Plan')))
           ])));
 }

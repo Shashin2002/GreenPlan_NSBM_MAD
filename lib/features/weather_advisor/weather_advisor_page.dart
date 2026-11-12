@@ -55,6 +55,7 @@ class _WeatherAdvisorPageState extends State<WeatherAdvisorPage> {
     try {
       // Get location
       await _getLocation();
+      if (!mounted) return;
 
       if (_position != null) {
         // Check cache first
@@ -73,7 +74,7 @@ class _WeatherAdvisorPageState extends State<WeatherAdvisorPage> {
           await _fetchWeatherData();
         }
       }
-    } catch (e) {
+    } on Object catch (e) {
       debugPrint('[WeatherAdvisor] Error: $e');
       if (mounted) {
         setState(() => _error = e.toString());
@@ -101,9 +102,10 @@ class _WeatherAdvisorPageState extends State<WeatherAdvisorPage> {
       }
 
       _position = await Geolocator.getCurrentPosition(
-        desiredAccuracy: LocationAccuracy.medium,
+        locationSettings:
+            const LocationSettings(accuracy: LocationAccuracy.medium),
       );
-    } catch (e) {
+    } on Object catch (e) {
       debugPrint('[WeatherAdvisor] Location error: $e');
       // Use default Ethiopian coordinates (Addis Ababa)
       _position = Position(
@@ -148,11 +150,12 @@ class _WeatherAdvisorPageState extends State<WeatherAdvisorPage> {
         final cacheKey =
             '${_position!.latitude.toStringAsFixed(2)}_${_position!.longitude.toStringAsFixed(2)}';
         await OfflineStorage.cacheWeather(cacheKey, data);
+        if (!mounted) return;
 
         _processWeatherData(data);
         await _generateAIAdvice(data);
       }
-    } catch (e) {
+    } on Object catch (e) {
       debugPrint('[WeatherAdvisor] API error: $e');
     }
   }
@@ -300,7 +303,7 @@ class _WeatherAdvisorPageState extends State<WeatherAdvisorPage> {
   }
 
   Future<void> _generateAIAdvice(Map<String, dynamic> weatherData) async {
-    if (_model == null) return;
+    if (!mounted || _model == null) return;
 
     final settings = Provider.of<AppSettings>(context, listen: false);
     final language = settings.aiLanguageName();
@@ -344,7 +347,7 @@ Return ONLY the JSON array.
       if (parsed != null && mounted) {
         setState(() {
           _advice = parsed
-              .whereType<Map>()
+              .whereType<Map<String, dynamic>>()
               .map(
                 (advice) => FarmingAdvice.fromJson(
                   Map<String, dynamic>.from(advice),
@@ -353,7 +356,7 @@ Return ONLY the JSON array.
               .toList();
         });
       }
-    } catch (e) {
+    } on Object catch (e) {
       debugPrint('[WeatherAdvisor] AI error: $e');
     }
   }

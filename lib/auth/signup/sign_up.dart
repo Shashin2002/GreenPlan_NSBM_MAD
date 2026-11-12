@@ -376,16 +376,16 @@ class _SignupPageState extends State<SignupPage> {
                         TextSpan(text: l10n.text('agreeToTermsPrefix')),
                         TextSpan(
                           text: l10n.termsOfService,
-                          style: TextStyle(
-                            color: const Color(0xFF1F5D3B),
+                          style: const TextStyle(
+                            color: Color(0xFF1F5D3B),
                             fontWeight: FontWeight.w600,
                           ),
                         ),
                         TextSpan(text: l10n.text('and')),
                         TextSpan(
                           text: l10n.privacyPolicy,
-                          style: TextStyle(
-                            color: const Color(0xFF1F5D3B),
+                          style: const TextStyle(
+                            color: Color(0xFF1F5D3B),
                             fontWeight: FontWeight.w600,
                           ),
                         ),

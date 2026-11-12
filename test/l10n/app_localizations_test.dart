@@ -1,3 +1,6 @@
+import 'dart:convert';
+import 'dart:io';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -6,6 +9,18 @@ import 'package:smart_gebere/l10n/fallback_localizations.dart';
 import 'package:smart_gebere/onboarding/onboarding_page.dart';
 
 void main() {
+  test('all ARB source catalogs are valid JSON', () {
+    final arbFiles = Directory('lib/l10n')
+        .listSync()
+        .whereType<File>()
+        .where((file) => file.path.endsWith('.arb'));
+
+    for (final file in arbFiles) {
+      final catalog = jsonDecode(file.readAsStringSync());
+      expect(catalog, isA<Map<String, dynamic>>(), reason: file.path);
+    }
+  });
+
   test('language selector labels are native and fully translated', () {
     for (final locale in <Locale>[
       const Locale('en'),
@@ -41,11 +56,36 @@ void main() {
     }
   });
 
+  test(
+    'GreenPlan branding and measurement labels resolve in supported locales',
+    () {
+      for (final locale in AppLocalizations.supportedLocales) {
+        final l10n = AppLocalizations(locale);
+        expect(l10n.text('appName'), contains('GreenPlan'));
+        expect(l10n.text('welcomeToApp'), contains('GreenPlan'));
+        expect(() => l10n.text('timad'), throwsA(isA<StateError>()));
+        expect(l10n.text('hectares'), isNotEmpty);
+        expect(l10n.text('acres'), isNotEmpty);
+      }
+    },
+  );
+
   test('unknown localization keys fail explicitly instead of leaking', () {
     expect(
       () => AppLocalizations(const Locale('en')).text('missingKey'),
       throwsA(isA<StateError>()),
     );
+  });
+
+  test('English crop planning onboarding subtitle refers to Sri Lanka', () {
+    final subtitle =
+        AppLocalizations(const Locale('en')).text('onboardingCropPlanningDesc');
+
+    expect(
+      subtitle,
+      'Get AI-powered crop recommendations based on your location, soil type, and weather conditions in Sri Lanka.',
+    );
+    expect(subtitle, isNot(contains('Ethiopia')));
   });
 
   test('settings labels are translated in Sinhala and Tamil', () {

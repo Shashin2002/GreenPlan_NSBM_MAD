@@ -15,6 +15,7 @@ enum HomeFeatureDestination {
   logHarvest,
   incomeTracker,
   costAnalysis,
+  reminders,
 }
 
 class HomeQuickAction {
@@ -112,6 +113,12 @@ class HomeFeatureEntry {
 
 const homeFeatureEntries = <HomeFeatureEntry>[
   HomeFeatureEntry(
+    destination: HomeFeatureDestination.reminders,
+    label: 'Reminders',
+    icon: Icons.notifications_none_outlined,
+    color: Color(0xFF17831E),
+  ),
+  HomeFeatureEntry(
     destination: HomeFeatureDestination.newPlan,
     label: 'New Plan',
     icon: Icons.add_home_work_outlined,
@@ -194,13 +201,18 @@ const homeFeatureEntries = <HomeFeatureEntry>[
   ),
 ];
 
+String _featureLabel(AppLocalizations l, String key) =>
+    AppLocalizations.keysFor(l.locale).contains(key) ? l.text(key) : key;
+
 class HomeQuickActions extends StatefulWidget {
   const HomeQuickActions({
     required this.existingActions,
     required this.onOpenFeature,
     super.key,
+    this.referenceLayout = false,
   });
 
+  final bool referenceLayout;
   final List<HomeQuickAction> existingActions;
   final ValueChanged<HomeFeatureDestination> onOpenFeature;
 
@@ -213,19 +225,82 @@ class _HomeQuickActionsState extends State<HomeQuickActions> {
 
   @override
   Widget build(BuildContext context) {
+    final l = Localizations.of<AppLocalizations>(context, AppLocalizations) ??
+        AppLocalizations(const Locale('en'));
     final available = homeFeatureEntries.where((entry) => entry.isEnabled);
     final unavailable = homeFeatureEntries.where((entry) => !entry.isEnabled);
+    const referenceDestinations = <HomeFeatureDestination>{
+      HomeFeatureDestination.myGreenhouses,
+      HomeFeatureDestination.cropAdvisor,
+      HomeFeatureDestination.cropLibrary,
+      HomeFeatureDestination.mixCalculator,
+      HomeFeatureDestination.harvestCalendar,
+      HomeFeatureDestination.logHarvest,
+      HomeFeatureDestination.incomeTracker,
+      HomeFeatureDestination.costAnalysis,
+    };
+    final visibleEntries = widget.referenceLayout
+        ? available.where(
+            (entry) =>
+                _showAll || referenceDestinations.contains(entry.destination),
+          )
+        : available.where(
+            (entry) =>
+                _showAll ||
+                entry.destination == HomeFeatureDestination.myGreenhouses,
+          );
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
+        Row(
+          children: [
+            Expanded(
+              child: Text(
+                l.quickActions,
+                style:
+                    const TextStyle(fontSize: 18, fontWeight: FontWeight.w800),
+              ),
+            ),
+            TextButton.icon(
+              key: const Key('quick-actions-toggle'),
+              onPressed: () => setState(() => _showAll = !_showAll),
+              icon: Icon(
+                _showAll ? Icons.expand_less : Icons.arrow_forward,
+                size: 16,
+              ),
+              label: Text(
+                _showAll
+                    ? l.text('dashboardShowLess')
+                    : l.text('dashboardViewAll'),
+              ),
+              style: TextButton.styleFrom(
+                foregroundColor: const Color(0xFF17831E),
+                textStyle: const TextStyle(
+                  fontSize: 11,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+            ),
+          ],
+        ),
         LayoutBuilder(
           builder: (context, constraints) {
-            final cardWidth = constraints.maxWidth < 300 ? 92.0 : 98.0;
+            final columns =
+                widget.referenceLayout && constraints.maxWidth >= 1050
+                    ? 8
+                    : widget.referenceLayout && constraints.maxWidth >= 760
+                        ? 6
+                        : constraints.maxWidth < 340
+                            ? 4
+                            : 5;
+            final cardWidth =
+                (constraints.maxWidth - (columns - 1) * 8) / columns;
             final actions = <Widget>[
               for (final action in widget.existingActions)
                 SizedBox(
                   width: cardWidth,
-                  height: 120,
+                  height: (82.0 + (_showAll ? 36 : 10)) *
+                      MediaQuery.textScalerOf(context).scale(1),
                   child: _QuickActionCard(
                     label: action.label,
                     icon: action.icon,
@@ -233,25 +308,63 @@ class _HomeQuickActionsState extends State<HomeQuickActions> {
                     onTap: action.onTap,
                   ),
                 ),
-              for (final entry in available)
+              for (final entry in visibleEntries)
                 SizedBox(
                   width: cardWidth,
-                  height: 120,
+                  height: (82.0 + (_showAll ? 36 : 10)) *
+                      MediaQuery.textScalerOf(context).scale(1),
                   child: _QuickActionCard(
-                    label: entry.label,
+                    label: _featureLabel(
+                      l,
+                      const <String, String>{
+                            'My Greenhouses': 'myGreenhouses',
+                            'Crop Advisor': 'cropAdvisor',
+                            'Crop Library': 'cropLibrary',
+                            'Mix Calculator': 'mixCalculator',
+                            'Harvest Calendar': 'harvestCalendar',
+                            'Log Harvest': 'logHarvest',
+                            'Income Tracker': 'incomeTracker',
+                            'Cost Analysis': 'costAnalysis',
+                            'Inventory': 'fertilizerInventoryTitle',
+                            'Fertilizer Schedule': 'fcFertilizer',
+                            'Reminders': 'fcReminders',
+                            'Planting Log': 'plantingLog',
+                            'Growth Calendar': 'growthCalendar',
+                          }[entry.label] ??
+                          entry.label,
+                    ),
                     icon: entry.icon,
                     color: entry.color,
                     cardKey: Key('quick-action-${entry.destination.name}'),
                     onTap: () => widget.onOpenFeature(entry.destination),
                   ),
                 ),
-              if (_showAll)
+              if (_showAll && !widget.referenceLayout)
                 for (final entry in unavailable)
                   SizedBox(
                     width: cardWidth,
-                    height: 120,
+                    height: (82.0 + (_showAll ? 36 : 10)) *
+                        MediaQuery.textScalerOf(context).scale(1),
                     child: _QuickActionCard(
-                      label: entry.label,
+                      label: _featureLabel(
+                        l,
+                        const <String, String>{
+                              'My Greenhouses': 'myGreenhouses',
+                              'Crop Advisor': 'cropAdvisor',
+                              'Crop Library': 'cropLibrary',
+                              'Mix Calculator': 'mixCalculator',
+                              'Harvest Calendar': 'harvestCalendar',
+                              'Log Harvest': 'logHarvest',
+                              'Income Tracker': 'incomeTracker',
+                              'Cost Analysis': 'costAnalysis',
+                              'Inventory': 'fertilizerInventoryTitle',
+                              'Fertilizer Schedule': 'fcFertilizer',
+                              'Reminders': 'fcReminders',
+                              'Planting Log': 'plantingLog',
+                              'Growth Calendar': 'growthCalendar',
+                            }[entry.label] ??
+                            entry.label,
+                      ),
                       icon: entry.icon,
                       color: entry.color,
                       cardKey: Key('quick-action-${entry.destination.name}'),
@@ -260,22 +373,12 @@ class _HomeQuickActionsState extends State<HomeQuickActions> {
                   ),
             ];
             return Wrap(
-              spacing: 10,
-              runSpacing: 10,
+              spacing: 8,
+              runSpacing: 8,
               children: actions,
             );
           },
         ),
-        if (unavailable.isNotEmpty)
-          Align(
-            alignment: Alignment.centerRight,
-            child: TextButton.icon(
-              key: const Key('quick-actions-toggle'),
-              onPressed: () => setState(() => _showAll = !_showAll),
-              icon: Icon(_showAll ? Icons.expand_less : Icons.expand_more),
-              label: Text(_showAll ? 'Show less' : 'Show all'),
-            ),
-          ),
       ],
     );
   }
@@ -321,21 +424,21 @@ class _QuickActionCard extends StatelessWidget {
             onTap: onTap,
             borderRadius: BorderRadius.circular(18),
             child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 7),
+              padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 3),
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
                   CircleAvatar(
-                    radius: 21,
+                    radius: 17,
                     backgroundColor:
-                        color.withValues(alpha: enabled ? .12 : .06),
+                        color.withValues(alpha: enabled ? .04 : .02),
                     child: Icon(
                       icon,
-                      size: 21,
+                      size: 27,
                       color: enabled ? color : Colors.grey,
                     ),
                   ),
-                  const SizedBox(height: 5),
+                  const SizedBox(height: 4),
                   Text(
                     label,
                     style: TextStyle(

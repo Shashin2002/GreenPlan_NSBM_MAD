@@ -1,13 +1,15 @@
 import 'dart:async';
 import 'dart:convert';
+
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
-import 'finance_store.dart';
-import 'finance_widgets.dart';
+
 import '../harvest/data/harvest_models.dart';
 import '../harvest/data/harvest_repository.dart';
 import 'package:smart_gebere/l10n/app_localizations.dart';
+import 'finance_store.dart';
+import 'finance_widgets.dart';
 
 class BuyerForm extends StatefulWidget {
   const BuyerForm({required this.store, super.key, this.buyer});
@@ -57,7 +59,9 @@ class _BuyerFormState extends State<BuyerForm> {
       onError: (Object error) {
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(content: Text(AppLocalizations.of(context).inlineText('Could not load crops: $error'))),
+            SnackBar(
+                content: Text(AppLocalizations.of(context)
+                    .inlineText('Could not load crops: $error'))),
           );
         }
       },
@@ -90,7 +94,8 @@ class _BuyerFormState extends State<BuyerForm> {
           controller: controller,
           autofocus: true,
           maxLength: 30,
-          decoration: InputDecoration(labelText: AppLocalizations.of(context).inlineText('Crop name')),
+          decoration: InputDecoration(
+              labelText: AppLocalizations.of(context).inlineText('Crop name')),
         ),
         actions: [
           TextButton(
@@ -120,7 +125,9 @@ class _BuyerFormState extends State<BuyerForm> {
     } on Object catch (error) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(AppLocalizations.of(context).inlineText('Could not add crop: $error'))),
+          SnackBar(
+              content: Text(AppLocalizations.of(context)
+                  .inlineText('Could not add crop: $error'))),
         );
       }
     }
@@ -153,17 +160,17 @@ class _BuyerFormState extends State<BuyerForm> {
           terms: buyer['terms']! as String,
         ),
       );
-      // The harvest repository mirrors buyers into the finance store for the
-      // authenticated user. Keep the store injected into this form in sync as
-      // well: it can represent a different locally scoped ledger (for example
-      // while a user session is still being established).
+      // Keep the injected finance ledger up to date as well as the harvest
+      // repository, since it may be scoped to a different local session.
       await widget.store.saveBuyer(buyer);
+      await widget.store.load();
       if (mounted) Navigator.pop(context, buyer['id']);
-    } catch (_) {
+    } on Object {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text(AppLocalizations.of(context).inlineText('Could not save buyer. Please retry.')),
+          SnackBar(
+            content: Text(AppLocalizations.of(context)
+                .inlineText('Could not save buyer. Please retry.')),
           ),
         );
       }
@@ -200,26 +207,29 @@ class _BuyerFormState extends State<BuyerForm> {
       final choice = await showDialog<Map<String, String>>(
         context: context,
         builder: (ctx) => SimpleDialog(
-          title: Text(AppLocalizations.of(context).inlineText('Choose a contact')),
+          title:
+              Text(AppLocalizations.of(context).inlineText('Choose a contact')),
           children: contacts
               .map(
                 (c) => SimpleDialogOption(
                   onPressed: () => Navigator.pop(ctx, c),
-                  child: Text(AppLocalizations.of(context).inlineText('${c['name']}  ${c['phone']}')),
+                  child: Text(AppLocalizations.of(context)
+                      .inlineText('${c['name']}  ${c['phone']}')),
                 ),
               )
               .toList(),
         ),
       );
       if (choice != null && mounted) {
-        fields[0].text = choice['name']!;
-        fields[2].text = choice['phone']!;
+        fields[0].text = choice['name'] ?? '';
+        fields[2].text = choice['phone'] ?? '';
       }
-    } catch (_) {
+    } on Object {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text(AppLocalizations.of(context).inlineText('Choose a valid exported .vcf contacts file.')),
+          SnackBar(
+            content: Text(AppLocalizations.of(context)
+                .inlineText('Choose a valid exported .vcf contacts file.')),
           ),
         );
       }
@@ -289,7 +299,8 @@ class _BuyerFormState extends State<BuyerForm> {
             children: [
               ...crops.map(
                 (c) => FilterChip(
-                  label: Text(AppLocalizations.of(context).inlineText('${_cropEmoji(c)} $c')),
+                  label: Text(AppLocalizations.of(context)
+                      .inlineText('${_cropEmoji(c)} $c')),
                   selected: selected.contains(c),
                   selectedColor: financeGreen,
                   labelStyle: TextStyle(
@@ -365,9 +376,11 @@ class _BuyerFormState extends State<BuyerForm> {
             saving ? null : importContact,
             outlined: true,
           ),
-          const Padding(
+          Padding(
             padding: EdgeInsets.only(top: 8),
-            child: Text(AppLocalizations.of(context).inlineText('Import an exported .vcf contacts file.'),
+            child: Text(
+              AppLocalizations.of(context)
+                  .inlineText('Import an exported .vcf contacts file.'),
               style: TextStyle(color: financeMuted, fontSize: 11),
             ),
           ),
@@ -424,7 +437,7 @@ class _SaleFormState extends State<SaleForm> {
     super.dispose();
   }
 
-  Future<void> save(bool draft) async {
+  Future<void> save({required bool draft}) async {
     if (!form.currentState!.validate()) return;
     setState(() => saving = true);
     try {
@@ -462,7 +475,7 @@ class _SaleFormState extends State<SaleForm> {
         await widget.store.load();
       }
       if (mounted) Navigator.pop(context, true);
-    } catch (e) {
+    } on Object catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
@@ -518,7 +531,8 @@ class _SaleFormState extends State<SaleForm> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(AppLocalizations.of(context).inlineText('TOTAL AMOUNT'),
+                Text(
+                  AppLocalizations.of(context).inlineText('TOTAL AMOUNT'),
                   style: TextStyle(
                     color: Colors.white,
                     fontWeight: FontWeight.bold,
@@ -548,7 +562,9 @@ class _SaleFormState extends State<SaleForm> {
                   ),
                 ),
                 const SizedBox(height: 6),
-                Text(AppLocalizations.of(context).inlineText('Auto-calculated from weight × rate'),
+                Text(
+                  AppLocalizations.of(context)
+                      .inlineText('Auto-calculated from weight × rate'),
                   style: TextStyle(
                     color: Color(0xFFCEEDD1),
                     fontSize: 12,
@@ -566,7 +582,8 @@ class _SaleFormState extends State<SaleForm> {
                   financeLabel('Harvest entry'),
                   DropdownButtonFormField<String>(
                     key: ValueKey(
-                        'harvest-$harvestId-${widget.store.harvests.length}'),
+                      'harvest-$harvestId-${widget.store.harvests.length}',
+                    ),
                     initialValue: harvestId,
                     isExpanded: true,
                     icon: const Icon(
@@ -579,7 +596,9 @@ class _SaleFormState extends State<SaleForm> {
                         .map(
                           (h) => DropdownMenuItem<String>(
                             value: h['id'] as String,
-                            child: Text(AppLocalizations.of(context).inlineText('${cropEmoji((h['cropEmoji'] as String?)?.isNotEmpty ?? false ? h['cropEmoji'] as String : h['crop'] as String)} ${h['crop']} • ${NumberFormat('0.##').format(widget.store.available(h, excluding: widget.sale?['id'] as String?))} kg available • ${DateFormat('MMM d').format(DateTime.parse(h['date'] as String))}'),
+                            child: Text(
+                              AppLocalizations.of(context).inlineText(
+                                  '${cropEmoji((h['cropEmoji'] as String?)?.isNotEmpty ?? false ? h['cropEmoji'] as String : h['crop'] as String)} ${h['crop']} • ${NumberFormat('0.##').format(widget.store.available(h, excluding: widget.sale?['id'] as String?))} kg available • ${DateFormat('MMM d').format(DateTime.parse(h['date'] as String))}'),
                               overflow: TextOverflow.ellipsis,
                               style: const TextStyle(
                                 fontSize: 13,
@@ -594,15 +613,19 @@ class _SaleFormState extends State<SaleForm> {
                     onChanged: (v) => setState(() => harvestId = v),
                   ),
                   if (widget.store.harvests.isEmpty)
-                    const Padding(
+                    Padding(
                       padding: EdgeInsets.only(top: 8),
-                      child: Text(AppLocalizations.of(context).inlineText('Add a harvest entry to record your first sale.')),
+                      child: Text(
+                        AppLocalizations.of(context).inlineText(
+                            'Add a harvest entry to record your first sale.'),
+                      ),
                     ),
                   if (widget.store.harvests.isEmpty)
                     TextButton.icon(
                       onPressed: saving ? null : addHarvest,
                       icon: const Icon(Icons.add, color: financeGreen),
-                      label: Text(AppLocalizations.of(context).inlineText('Add harvest entry')),
+                      label: Text(AppLocalizations.of(context)
+                          .inlineText('Add harvest entry')),
                     ),
                   const SizedBox(height: 18),
                   Row(
@@ -716,7 +739,8 @@ class _SaleFormState extends State<SaleForm> {
                     TextButton.icon(
                       onPressed: saving ? null : addBuyer,
                       icon: const Icon(Icons.add, size: 16),
-                      label: Text(AppLocalizations.of(context).inlineText('Add buyer')),
+                      label: Text(
+                          AppLocalizations.of(context).inlineText('Add buyer')),
                     ),
                   const SizedBox(height: 16),
                   Row(
@@ -882,11 +906,15 @@ class _SaleFormState extends State<SaleForm> {
             color: const Color(0xFFE6F5E8),
             child: Row(
               children: [
-                Text(AppLocalizations.of(context).inlineText('📊'), style: TextStyle(fontSize: 22)),
+                Text(AppLocalizations.of(context).inlineText('📊'),
+                    style: TextStyle(fontSize: 22)),
                 const SizedBox(width: 14),
                 Expanded(
-                  child: Text(AppLocalizations.of(context).inlineText('This sale will add ${money(total.isFinite ? total : 0)} to your ${DateFormat('MMMM').format(date)} ')
-                    '${status == 'Paid now' ? 'paid income' : 'receivables'} and update your analytics dashboard. Drafts are excluded.',
+                  child: Text(
+                    AppLocalizations.of(context).inlineText(
+                          'This sale will add ${money(total.isFinite ? total : 0)} to your ${DateFormat('MMMM').format(date)} ',
+                        ) +
+                        '${status == 'Paid now' ? 'paid income' : 'receivables'} and update your analytics dashboard. Drafts are excluded.',
                     style: const TextStyle(
                       color: financeInk,
                       fontSize: 12,
@@ -904,7 +932,7 @@ class _SaleFormState extends State<SaleForm> {
                 Expanded(
                   child: financeButton(
                     'Save as draft',
-                    saving ? null : () => save(true),
+                    saving ? null : () => save(draft: true),
                     outlined: true,
                   ),
                 ),
@@ -912,7 +940,7 @@ class _SaleFormState extends State<SaleForm> {
                 Expanded(
                   child: financeButton(
                     saving ? 'Saving...' : 'Save sale',
-                    saving ? null : () => save(false),
+                    saving ? null : () => save(draft: false),
                   ),
                 ),
               ],
@@ -1081,12 +1109,14 @@ Future<bool> financeEditor(
                         );
                       }
                       if (ctx.mounted) Navigator.pop(ctx, true);
-                    } catch (_) {
+                    } on Object {
                       if (ctx.mounted) {
                         setDialog(() => busy = false);
                         ScaffoldMessenger.of(ctx).showSnackBar(
-                          const SnackBar(
-                            content: Text(AppLocalizations.of(context).inlineText('Could not save. Please retry.'),
+                          SnackBar(
+                            content: Text(
+                              AppLocalizations.of(context)
+                                  .inlineText('Could not save. Please retry.'),
                             ),
                           ),
                         );

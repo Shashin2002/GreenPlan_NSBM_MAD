@@ -1,3 +1,6 @@
+import 'dart:async';
+
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -8,10 +11,14 @@ class SlideableExpectedEvents extends StatefulWidget {
   const SlideableExpectedEvents({
     super.key,
     this.userId,
+    this.ownerUid,
+    this.firestore,
     this.dataSource,
   });
 
   final String? userId;
+  final String? ownerUid;
+  final FirebaseFirestore? firestore;
   final HomeDashboardDataSource? dataSource;
 
   @override
@@ -20,13 +27,15 @@ class SlideableExpectedEvents extends StatefulWidget {
 }
 
 class _SlideableExpectedEventsState extends State<SlideableExpectedEvents> {
-  final PageController _pageController = PageController(viewportFraction: 0.92);
+  final PageController _pageController = PageController(viewportFraction: 0.76);
   int _currentPage = 0;
-  late final HomeDashboardDataSource _repository =
-      widget.dataSource ?? HomeDashboardRepository();
+  late HomeDashboardDataSource _repository;
   late Future<List<Map<String, dynamic>>> _eventsFuture;
+  StreamSubscription<DocumentSnapshot<Map<String, dynamic>>>? _subscription;
+  StreamSubscription<User?>? _authSubscription;
+  Object? _watchError;
 
-  // Color palette for events
+  // Color palette for events.
   final List<List<Color>> _gradients = [
     [const Color(0xFFF57C00), const Color(0xFFFFB74D)],
     [const Color(0xFF1565C0), const Color(0xFF42A5F5)],
@@ -35,22 +44,129 @@ class _SlideableExpectedEventsState extends State<SlideableExpectedEvents> {
     [const Color(0xFFD32F2F), const Color(0xFFEF5350)],
   ];
 
+  String? get _userId =>
+      widget.userId ??
+      widget.ownerUid ??
+      FirebaseAuth.instance.currentUser?.uid;
+
   @override
   void initState() {
     super.initState();
+    _repository = widget.dataSource ??
+        HomeDashboardRepository(firestore: widget.firestore);
     _eventsFuture = _fetchEvents();
+    _listenForChanges();
+    _listenForAuthChanges();
+  }
+
+  @override
+  void didUpdateWidget(covariant SlideableExpectedEvents oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.userId != widget.userId ||
+        oldWidget.ownerUid != widget.ownerUid ||
+        oldWidget.firestore != widget.firestore ||
+        oldWidget.dataSource != widget.dataSource) {
+      _subscription?.cancel();
+      _subscription = null;
+      _authSubscription?.cancel();
+      _authSubscription = null;
+      _repository = widget.dataSource ??
+          HomeDashboardRepository(firestore: widget.firestore);
+      _watchError = null;
+      _currentPage = 0;
+      _eventsFuture = _fetchEvents();
+      _listenForChanges();
+      _listenForAuthChanges();
+    }
+  }
+
+  void _listenForAuthChanges() {
+    if (widget.dataSource != null || widget.firestore != null) return;
+    _authSubscription = FirebaseAuth.instance.authStateChanges().listen((_) {
+      if (!mounted) return;
+      _subscription?.cancel();
+      _subscription = null;
+      setState(() {
+        _currentPage = 0;
+        _watchError = null;
+        _eventsFuture = _fetchEvents();
+      });
+      _listenForChanges();
+    });
+  }
+
+  void _listenForChanges() {
+    // Injected data sources remain testable without a live Firestore stream.
+    if (widget.dataSource != null || widget.firestore != null) return;
+    final uid = _userId;
+    if (uid == null || FirebaseAuth.instance.currentUser?.uid != uid) return;
+
+    _subscription = (widget.firestore ?? FirebaseFirestore.instance)
+        .collection('Farmers')
+        .doc(uid)
+        .snapshots()
+        .listen(
+      (_) {
+        if (!mounted ||
+            _userId != uid ||
+            FirebaseAuth.instance.currentUser?.uid != uid) {
+          return;
+        }
+        setState(() {
+          _watchError = null;
+          _eventsFuture = _fetchEvents();
+        });
+      },
+      onError: (Object error) {
+        debugPrint('[ExpectedEvents] Firestore watch failed: $error');
+        if (mounted && _userId == uid) {
+          setState(() => _watchError = error);
+        }
+      },
+    );
   }
 
   @override
   void dispose() {
+    _subscription?.cancel();
+    _authSubscription?.cancel();
     _pageController.dispose();
     super.dispose();
   }
 
   Future<List<Map<String, dynamic>>> _fetchEvents() async {
-    final userId = widget.userId ?? FirebaseAuth.instance.currentUser?.uid;
-    if (userId == null) return [];
-    return _repository.loadExpectedEvents(userId);
+    final uid = _userId;
+    if (uid == null) return <Map<String, dynamic>>[];
+
+    // Production must not display a previous farmer's information after logout.
+    if (widget.dataSource == null &&
+        widget.firestore == null &&
+        FirebaseAuth.instance.currentUser?.uid != uid) {
+      return <Map<String, dynamic>>[];
+    }
+
+    final events = await _repository.loadExpectedEvents(uid);
+    if (!mounted ||
+        _userId != uid ||
+        (widget.dataSource == null &&
+            widget.firestore == null &&
+            FirebaseAuth.instance.currentUser?.uid != uid)) {
+      return <Map<String, dynamic>>[];
+    }
+    return events;
+  }
+
+  void _refreshEvents() {
+    if (!mounted) return;
+    setState(() {
+      _watchError = null;
+      _eventsFuture = _fetchEvents();
+    });
+  }
+
+  static Set<int> _completedIndexes(Object? value) {
+    if (value is! Iterable) return <int>{};
+    return value.whereType<num>().map((index) => index.toInt()).toSet();
   }
 
   @override
@@ -64,19 +180,19 @@ class _SlideableExpectedEventsState extends State<SlideableExpectedEvents> {
           );
         }
 
-        if (snapshot.hasError) {
+        if (snapshot.hasError || _watchError != null) {
           return Center(
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                Text(AppLocalizations.of(context).inlineText('Expected events could not be loaded. Check your connection and try again.'),
+                Text(
+                  AppLocalizations.of(context).inlineText(
+                      'Expected events could not be loaded. Check your connection and try again.'),
                   textAlign: TextAlign.center,
                   style: GoogleFonts.poppins(color: Colors.grey[600]),
                 ),
                 TextButton.icon(
-                  onPressed: () => setState(() {
-                    _eventsFuture = _fetchEvents();
-                  }),
+                  onPressed: _refreshEvents,
                   icon: const Icon(Icons.refresh),
                   label: Text(AppLocalizations.of(context).inlineText('Retry')),
                 ),
@@ -104,24 +220,31 @@ class _SlideableExpectedEventsState extends State<SlideableExpectedEvents> {
                 },
               ),
             ),
-            const SizedBox(height: 12),
+            const SizedBox(height: 4),
             // Page indicators
             Row(
               mainAxisAlignment: MainAxisAlignment.center,
               children: List.generate(
                 events.length > 5 ? 5 : events.length,
-                (index) => AnimatedContainer(
-                  duration: const Duration(milliseconds: 300),
-                  margin: const EdgeInsets.symmetric(horizontal: 4),
-                  height: 8,
-                  width: _currentPage == index ? 24 : 8,
-                  decoration: BoxDecoration(
-                    color: _currentPage == index
-                        ? const Color(0xFFF57C00)
-                        : const Color(0xFFBDBDBD),
-                    borderRadius: BorderRadius.circular(4),
-                  ),
-                ),
+                (index) {
+                  final visibleCount = events.length > 5 ? 5 : events.length;
+                  final first = _currentPage > 2 ? _currentPage - 2 : 0;
+                  final lastStart = events.length - visibleCount;
+                  final offset = first > lastStart ? lastStart : first;
+                  final eventIndex = offset + index;
+                  return AnimatedContainer(
+                    duration: const Duration(milliseconds: 300),
+                    margin: const EdgeInsets.symmetric(horizontal: 4),
+                    height: 5,
+                    width: _currentPage == eventIndex ? 24 : 8,
+                    decoration: BoxDecoration(
+                      color: _currentPage == eventIndex
+                          ? const Color(0xFFF57C00)
+                          : const Color(0xFFBDBDBD),
+                      borderRadius: BorderRadius.circular(4),
+                    ),
+                  );
+                },
               ),
             ),
           ],
@@ -130,128 +253,99 @@ class _SlideableExpectedEventsState extends State<SlideableExpectedEvents> {
     );
   }
 
-  Widget _buildEmptyState() {
-    return Center(
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          Container(
-            padding: const EdgeInsets.all(16),
-            decoration: BoxDecoration(
-              color: const Color(0xFFF57C00).withValues(alpha: 0.1),
-              shape: BoxShape.circle,
-            ),
-            child: const Icon(
+  Widget _buildEmptyState() => Center(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const Icon(
               Icons.event_available,
-              size: 40,
-              color: Color(0xFFF57C00),
+              color: Color(0xFF9AA3A9),
+              size: 30,
             ),
-          ),
-          const SizedBox(height: 12),
-          Text(
-            AppLocalizations.of(context).text('noUpcomingEvents'),
-            style: GoogleFonts.poppins(
-              fontSize: 14,
-              color: Colors.grey[600],
-            ),
-            textAlign: TextAlign.center,
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildEventCard(Map<String, dynamic> event, int index) {
-    final gradient = _gradients[index % _gradients.length];
-    final daysLeft = event['daysLeft'] as int? ?? 0;
-    final isOngoing = event['isOngoing'] as bool? ?? false;
-    final tasks = event['tasks'] as List<dynamic>? ?? [];
-    final completedTasks = event['completedTasks'] as Set<int>? ?? <int>{};
-    final completedCount = completedTasks.length;
-    final totalTasks = tasks.length;
-
-    return InkWell(
-      borderRadius: BorderRadius.circular(24),
-      onTap: () => _showTaskDialog(event, gradient),
-      child: Container(
-        margin: const EdgeInsets.symmetric(horizontal: 6, vertical: 8),
-        decoration: BoxDecoration(
-          gradient: LinearGradient(
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
-            colors: gradient,
-          ),
-          borderRadius: BorderRadius.circular(24),
-          boxShadow: [
-            BoxShadow(
-              color: gradient[0].withValues(alpha: 0.4),
-              offset: const Offset(0, 8),
-              blurRadius: 16,
+            const SizedBox(height: 5),
+            Text(
+              AppLocalizations.of(context).text('noUpcomingEvents'),
+              style: const TextStyle(color: Colors.grey, fontSize: 12),
             ),
           ],
         ),
-        child: Stack(
+      );
+
+  Widget _buildEventCard(Map<String, dynamic> event, int index) {
+    final end = DateTime.tryParse(event['end_date']?.toString() ?? '');
+    final start = DateTime.tryParse(event['start_date']?.toString() ?? '');
+    final gradient = _gradients[
+        end != null && DateTime.now().isAfter(end.add(const Duration(days: 1)))
+            ? 4
+            : event['isOngoing'] == true || event['inProgress'] == true
+                ? 1
+                : 0];
+    final tasks = event['tasks'] as List<dynamic>? ?? [];
+    final completed = _completedIndexes(event['completedTasks'])
+        .where((index) => index >= 0 && index < tasks.length)
+        .length;
+    final days = (event['daysLeft'] as num?)?.toInt() ?? 0;
+    final name = event['name']?.toString() ?? '';
+    final rice = name.toLowerCase().contains('rice') ||
+        name.toLowerCase().contains('paddy');
+    return InkWell(
+      onTap: () => _showTaskDialog(event, gradient),
+      child: Container(
+        margin: const EdgeInsets.symmetric(horizontal: 3, vertical: 4),
+        padding: const EdgeInsets.all(8),
+        decoration: BoxDecoration(
+          gradient: LinearGradient(colors: gradient),
+          borderRadius: BorderRadius.circular(14),
+        ),
+        child: Row(
           children: [
-            // Background pattern
-            Positioned(
-              right: -20,
-              bottom: -20,
-              child: Icon(
-                Icons.event,
-                size: 120,
-                color: Colors.white.withValues(alpha: 0.08),
-              ),
+            ClipRRect(
+              borderRadius: BorderRadius.circular(9),
+              child: rice
+                  ? Image.asset(
+                      'assets/dashboard_crops.png',
+                      width: 43,
+                      height: 46,
+                      fit: BoxFit.cover,
+                    )
+                  : const Icon(Icons.grass, color: Colors.white, size: 35),
             ),
-            // Content
-            Padding(
-              padding: const EdgeInsets.all(18),
+            const SizedBox(width: 8),
+            Expanded(
               child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  // Header row
+                  Text(
+                    name,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
+                      color: Colors.white,
+                      fontSize: 12,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                  const SizedBox(height: 5),
                   Row(
                     children: [
                       Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              event['name']?.toString() ?? '',
-                              style: GoogleFonts.poppins(
-                                fontSize: 20,
-                                fontWeight: FontWeight.bold,
-                                color: Colors.white,
-                              ),
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                            ),
-                            const SizedBox(height: 4),
-                            // Status badge
-                            Container(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 10,
-                                vertical: 4,
-                              ),
-                              decoration: BoxDecoration(
-                                color: isOngoing
-                                    ? Colors.greenAccent.withValues(alpha: 0.3)
-                                    : Colors.white.withValues(alpha: 0.2),
-                                borderRadius: BorderRadius.circular(12),
-                              ),
-                              child: Text(
-                                isOngoing
-                                    ? AppLocalizations.of(context).inProgress
-                                    : daysLeft > 0
-                                        ? '📅 ${AppLocalizations.of(context).text('daysUntil').replaceAll('{n}', '$daysLeft')}'
-                                        : '? ${AppLocalizations.of(context).completed}',
-                                style: GoogleFonts.poppins(
-                                  fontSize: 11,
-                                  color: Colors.white,
-                                  fontWeight: FontWeight.w600,
-                                ),
-                              ),
-                            ),
-                          ],
+                        child: Text(
+                          completed == tasks.length && tasks.isNotEmpty
+                              ? AppLocalizations.of(context).completed
+                              : start != null && DateTime.now().isBefore(start)
+                                  ? AppLocalizations.of(context)
+                                      .text('dashboardUpcoming')
+                                  : days < 0
+                                      ? AppLocalizations.of(context)
+                                          .text('dashboardOverdue')
+                                      : AppLocalizations.of(context).inProgress,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(
+                            color: Colors.white,
+                            fontSize: 10,
+                          ),
                         ),
                       ),
                       // Task progress indicator
@@ -262,8 +356,8 @@ class _SlideableExpectedEventsState extends State<SlideableExpectedEvents> {
                           alignment: Alignment.center,
                           children: [
                             CircularProgressIndicator(
-                              value: totalTasks > 0
-                                  ? completedCount / totalTasks
+                              value: tasks.isNotEmpty
+                                  ? completed / tasks.length
                                   : 0,
                               strokeWidth: 5,
                               backgroundColor:
@@ -275,7 +369,9 @@ class _SlideableExpectedEventsState extends State<SlideableExpectedEvents> {
                             Column(
                               mainAxisSize: MainAxisSize.min,
                               children: [
-                                Text(AppLocalizations.of(context).inlineText('$completedCount/$totalTasks'),
+                                Text(
+                                  AppLocalizations.of(context)
+                                      .inlineText('$completed/${tasks.length}'),
                                   style: GoogleFonts.poppins(
                                     fontSize: 12,
                                     fontWeight: FontWeight.bold,
@@ -296,55 +392,10 @@ class _SlideableExpectedEventsState extends State<SlideableExpectedEvents> {
                       ),
                     ],
                   ),
-                  const Spacer(),
-                  // Stage info
-                  Container(
-                    width: double.infinity,
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 14,
-                      vertical: 10,
-                    ),
-                    decoration: BoxDecoration(
-                      color: Colors.white,
-                      borderRadius: BorderRadius.circular(14),
-                      boxShadow: [
-                        BoxShadow(
-                          color: Colors.black.withValues(alpha: 0.1),
-                          blurRadius: 4,
-                          offset: const Offset(0, 2),
-                        ),
-                      ],
-                    ),
-                    child: Row(
-                      children: [
-                        Icon(
-                          Icons.touch_app,
-                          size: 18,
-                          color: gradient[0],
-                        ),
-                        const SizedBox(width: 8),
-                        Expanded(
-                          child: Text(
-                            AppLocalizations.of(context)
-                                .text('tapToManageTasks'),
-                            style: GoogleFonts.poppins(
-                              fontSize: 13,
-                              fontWeight: FontWeight.w600,
-                              color: gradient[0],
-                            ),
-                          ),
-                        ),
-                        Icon(
-                          Icons.arrow_forward_ios,
-                          size: 12,
-                          color: Colors.grey[400],
-                        ),
-                      ],
-                    ),
-                  ),
                 ],
               ),
             ),
+            const Icon(Icons.chevron_right, color: Colors.white70, size: 23),
           ],
         ),
       ),
@@ -358,11 +409,11 @@ class _SlideableExpectedEventsState extends State<SlideableExpectedEvents> {
         ? taskValues.map((task) => task.toString()).toList()
         : <String>[];
     final completedValues = event['completedTasks'];
-    var completedTasks = completedValues is Iterable
-        ? completedValues.whereType<num>().map((value) => value.toInt()).toSet()
-        : <int>{};
+    var completedTasks = _completedIndexes(completedValues)
+      ..removeWhere((index) => index < 0 || index >= tasks.length);
+    var saving = false;
 
-    showModalBottomSheet(
+    showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
       backgroundColor: Colors.transparent,
@@ -448,7 +499,9 @@ class _SlideableExpectedEventsState extends State<SlideableExpectedEvents> {
                                 Column(
                                   mainAxisSize: MainAxisSize.min,
                                   children: [
-                                    Text(AppLocalizations.of(context).inlineText('${(progress * 100).toInt()}%'),
+                                    Text(
+                                      AppLocalizations.of(context).inlineText(
+                                          '${(progress * 100).toInt()}%'),
                                       style: GoogleFonts.poppins(
                                         fontSize: 16,
                                         fontWeight: FontWeight.bold,
@@ -462,7 +515,7 @@ class _SlideableExpectedEventsState extends State<SlideableExpectedEvents> {
                           ),
                         ],
                       ),
-                      const SizedBox(height: 12),
+                      const SizedBox(height: 4),
                       // Date range
                       Container(
                         padding: const EdgeInsets.symmetric(
@@ -482,7 +535,9 @@ class _SlideableExpectedEventsState extends State<SlideableExpectedEvents> {
                               size: 18,
                             ),
                             const SizedBox(width: 8),
-                            Text(AppLocalizations.of(context).inlineText("${event['start_date']} - ${event['end_date']}"),
+                            Text(
+                              AppLocalizations.of(context).inlineText(
+                                  "${event['start_date']} - ${event['end_date']}"),
                               style: GoogleFonts.poppins(
                                 color: Colors.white,
                                 fontWeight: FontWeight.w500,
@@ -505,8 +560,11 @@ class _SlideableExpectedEventsState extends State<SlideableExpectedEvents> {
                       return InkWell(
                         borderRadius: BorderRadius.circular(16),
                         onTap: () async {
+                          if (saving) return;
                           final previous = Set<int>.from(completedTasks);
+                          final sheetContext = context;
                           setModalState(() {
+                            saving = true;
                             if (isCompleted) {
                               completedTasks.remove(index);
                             } else {
@@ -521,15 +579,19 @@ class _SlideableExpectedEventsState extends State<SlideableExpectedEvents> {
                               event['weekIndex'] as int,
                               completedTasks.toList(),
                             );
-                            if (mounted) {
-                              setState(() => _eventsFuture = _fetchEvents());
-                            }
+                            _refreshEvents();
                           } on Object catch (error) {
-                            setModalState(() => completedTasks = previous);
-                            if (mounted) {
+                            if (sheetContext.mounted) {
+                              setModalState(() {
+                                completedTasks = previous;
+                              });
+                            }
+                            if (mounted && messenger.mounted) {
                               messenger.showSnackBar(
-                                const SnackBar(
-                                  content: Text(AppLocalizations.of(context).inlineText('Could not update tasks. Check your connection and try again.'),
+                                SnackBar(
+                                  content: Text(
+                                    AppLocalizations.of(context).inlineText(
+                                        'Could not update tasks. Check your connection and try again.'),
                                   ),
                                 ),
                               );
@@ -537,6 +599,12 @@ class _SlideableExpectedEventsState extends State<SlideableExpectedEvents> {
                             debugPrint(
                               '[ExpectedEvents] Save failed: $error',
                             );
+                          } finally {
+                            if (sheetContext.mounted) {
+                              setModalState(() {
+                                saving = false;
+                              });
+                            }
                           }
                         },
                         child: AnimatedContainer(
@@ -616,7 +684,9 @@ class _SlideableExpectedEventsState extends State<SlideableExpectedEvents> {
                                   color: Colors.grey[200],
                                   borderRadius: BorderRadius.circular(10),
                                 ),
-                                child: Text(AppLocalizations.of(context).inlineText('#${index + 1}'),
+                                child: Text(
+                                  AppLocalizations.of(context)
+                                      .inlineText('#${index + 1}'),
                                   style: GoogleFonts.poppins(
                                     fontSize: 11,
                                     color: Colors.grey[600],
@@ -638,38 +708,53 @@ class _SlideableExpectedEventsState extends State<SlideableExpectedEvents> {
                     children: [
                       Expanded(
                         child: OutlinedButton(
-                          onPressed: () async {
-                            final previous = Set<int>.from(completedTasks);
-                            setModalState(() {
-                              completedTasks = Set<int>.from(
-                                List.generate(tasks.length, (i) => i),
-                              );
-                            });
-                            try {
-                              await _updateTaskCompletion(
-                                event['userId']?.toString(),
-                                event['cropIndex'] as int,
-                                event['weekIndex'] as int,
-                                completedTasks.toList(),
-                              );
-                              if (mounted) {
-                                setState(() => _eventsFuture = _fetchEvents());
-                              }
-                            } on Object catch (error) {
-                              setModalState(() => completedTasks = previous);
-                              if (mounted) {
-                                messenger.showSnackBar(
-                                  const SnackBar(
-                                    content: Text(AppLocalizations.of(context).inlineText('Could not update tasks. Check your connection and try again.'),
-                                    ),
-                                  ),
-                                );
-                              }
-                              debugPrint(
-                                '[ExpectedEvents] Save failed: $error',
-                              );
-                            }
-                          },
+                          onPressed: saving
+                              ? null
+                              : () async {
+                                  final previous =
+                                      Set<int>.from(completedTasks);
+                                  final sheetContext = context;
+                                  setModalState(() {
+                                    saving = true;
+                                    completedTasks = Set<int>.from(
+                                      List.generate(tasks.length, (i) => i),
+                                    );
+                                  });
+                                  try {
+                                    await _updateTaskCompletion(
+                                      event['userId']?.toString(),
+                                      event['cropIndex'] as int,
+                                      event['weekIndex'] as int,
+                                      completedTasks.toList(),
+                                    );
+                                    _refreshEvents();
+                                  } on Object catch (error) {
+                                    if (sheetContext.mounted) {
+                                      setModalState(() {
+                                        completedTasks = previous;
+                                      });
+                                    }
+                                    if (mounted && messenger.mounted) {
+                                      messenger.showSnackBar(
+                                        SnackBar(
+                                          content: Text(
+                                            AppLocalizations.of(context).inlineText(
+                                                'Could not update tasks. Check your connection and try again.'),
+                                          ),
+                                        ),
+                                      );
+                                    }
+                                    debugPrint(
+                                      '[ExpectedEvents] Save failed: $error',
+                                    );
+                                  } finally {
+                                    if (sheetContext.mounted) {
+                                      setModalState(() {
+                                        saving = false;
+                                      });
+                                    }
+                                  }
+                                },
                           style: OutlinedButton.styleFrom(
                             side: BorderSide(color: gradient[0]),
                             padding: const EdgeInsets.symmetric(vertical: 14),
@@ -689,7 +774,11 @@ class _SlideableExpectedEventsState extends State<SlideableExpectedEvents> {
                       const SizedBox(width: 12),
                       Expanded(
                         child: ElevatedButton(
-                          onPressed: () => Navigator.pop(context),
+                          onPressed: saving
+                              ? null
+                              : () {
+                                  Navigator.pop(context);
+                                },
                           style: ElevatedButton.styleFrom(
                             backgroundColor: gradient[0],
                             padding: const EdgeInsets.symmetric(vertical: 14),
@@ -723,9 +812,11 @@ class _SlideableExpectedEventsState extends State<SlideableExpectedEvents> {
     int weekIndex,
     List<int> completedTasks,
   ) async {
-    final userId = expectedUserId;
+    final activeUid = _userId;
+    final userId = expectedUserId ?? activeUid;
     if (userId == null) throw StateError('You are no longer signed in.');
-    if (FirebaseAuth.instance.currentUser?.uid != userId) {
+    if (activeUid != userId ||
+        FirebaseAuth.instance.currentUser?.uid != userId) {
       throw StateError(
         'Your account changed. Reload the dashboard to continue.',
       );

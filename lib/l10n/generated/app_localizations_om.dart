@@ -9,7 +9,7 @@ class GeneratedAppLocalizationsOm extends GeneratedAppLocalizations {
   GeneratedAppLocalizationsOm([String locale = 'om']) : super(locale);
 
   @override
-  String get appName => 'Smart Gebere';
+  String get appName => 'GreenPlan';
 
   @override
   String get logout => 'Ba\'i';
@@ -39,10 +39,16 @@ class GeneratedAppLocalizationsOm extends GeneratedAppLocalizations {
   String get expectedEvents => 'Taateewwan Eegaman';
 
   @override
-  String get welcomeToApp => 'Baga nagaan gara Smart Gebere dhuftan';
+  String get welcomeToApp => 'Baga nagaan gara GreenPlan dhuftan';
 
   @override
   String get tagline => 'Qonnaan bultoota furmaata smart ta\'een jabeessuu';
+
+  @override
+  String get dashboardSubtitle => 'Smart Greenhouse Farming';
+
+  @override
+  String get dashboardDaysRemaining => 'Days remaining';
 
   @override
   String get createAccount => 'Herrega Uumi';
@@ -87,7 +93,7 @@ class GeneratedAppLocalizationsOm extends GeneratedAppLocalizations {
   String get languageEnglish => 'English';
 
   @override
-  String get languageTamil => 'Tamil';
+  String get languageTamil => 'Afaan Taamil';
 
   @override
   String get save => 'Olkaa\'i';

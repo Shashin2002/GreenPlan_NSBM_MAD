@@ -255,11 +255,15 @@ class _FertilizerMixCalculatorPageState
   Widget build(BuildContext context) {
     if (!_sessionActive) {
       return Scaffold(
-        appBar: AppBar(title: Text(AppLocalizations.of(context).inlineText('Mix Calculator'))),
-        body: const Center(
+        appBar: AppBar(
+            title: Text(
+                AppLocalizations.of(context).inlineText('Mix Calculator'))),
+        body: Center(
           child: Padding(
             padding: EdgeInsets.all(24),
-            child: Text(AppLocalizations.of(context).inlineText('Your account changed. Return to Home and open the calculator again.'),
+            child: Text(
+              AppLocalizations.of(context).inlineText(
+                  'Your account changed. Return to Home and open the calculator again.'),
             ),
           ),
         ),
@@ -294,7 +298,8 @@ class _FertilizerMixCalculatorPageState
             ),
             const SizedBox(width: 12),
             Expanded(
-              child: Text(AppLocalizations.of(context).inlineText('Mix Calculator'),
+              child: Text(
+                AppLocalizations.of(context).inlineText('Mix Calculator'),
                 maxLines: 2,
                 style: GoogleFonts.poppins(
                   color: Colors.white,
@@ -374,8 +379,10 @@ class _FertilizerMixCalculatorPageState
                               ),
                             ),
                             const SizedBox(height: 14),
-                            Text(AppLocalizations.of(context).inlineText('Saving a recipe or opening the checklist ')
-                              'does not deduct inventory.',
+                            Text(
+                              AppLocalizations.of(context).inlineText(
+                                      'Saving a recipe or opening the checklist ') +
+                                  'does not deduct inventory.',
                               textAlign: TextAlign.center,
                               style: TextStyle(
                                 color: _muted,
@@ -462,7 +469,9 @@ class _FertilizerMixCalculatorPageState
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(AppLocalizations.of(context).inlineText('Prepare your fertilizer mix'),
+                Text(
+                  AppLocalizations.of(context)
+                      .inlineText('Prepare your fertilizer mix'),
                   style: GoogleFonts.poppins(
                     color: Colors.white,
                     fontSize: 18,
@@ -484,7 +493,9 @@ class _FertilizerMixCalculatorPageState
                   ),
                 ),
                 const SizedBox(height: 4),
-                Text(AppLocalizations.of(context).inlineText('Grams, litres & per-plant doses'),
+                Text(
+                  AppLocalizations.of(context)
+                      .inlineText('Grams, litres & per-plant doses'),
                   style: TextStyle(
                     color: Colors.white70,
                     fontSize: 12,
@@ -766,7 +777,8 @@ class _FertilizerMixCalculatorPageState
                   height: 1.2,
                 ),
               ),
-              Text(AppLocalizations.of(context).inlineText('g/L'),
+              Text(
+                AppLocalizations.of(context).inlineText('g/L'),
                 style: TextStyle(
                   color: _muted,
                   fontSize: 16,
@@ -799,16 +811,18 @@ class _FertilizerMixCalculatorPageState
               },
             ),
           ),
-          const Row(
+          Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Expanded(
-                child: Text(AppLocalizations.of(context).inlineText('0.5 g/L'),
+                child: Text(
+                  AppLocalizations.of(context).inlineText('0.5 g/L'),
                   style: TextStyle(color: _muted, fontSize: 12),
                 ),
               ),
               Expanded(
-                child: Text(AppLocalizations.of(context).inlineText('4.0 g/L'),
+                child: Text(
+                  AppLocalizations.of(context).inlineText('4.0 g/L'),
                   textAlign: TextAlign.end,
                   style: TextStyle(color: _muted, fontSize: 12),
                 ),
@@ -937,8 +951,10 @@ class _FertilizerMixCalculatorPageState
                       ),
                       if (calculation != null) ...[
                         const SizedBox(height: 4),
-                        Text(AppLocalizations.of(context).inlineText('Last batch: ')
-                          '${_formatNumber(calculation.batches.last.waterLitres)} L',
+                        Text(
+                          AppLocalizations.of(context)
+                                  .inlineText('Last batch: ') +
+                              '${_formatNumber(calculation.batches.last.waterLitres)} L',
                           style: const TextStyle(
                             color: _muted,
                             fontSize: 12,
@@ -954,7 +970,9 @@ class _FertilizerMixCalculatorPageState
           ),
           if (calculation == null) ...[
             const SizedBox(height: 14),
-            Text(AppLocalizations.of(context).inlineText('Enter positive values above to calculate your mix.'),
+            Text(
+              AppLocalizations.of(context).inlineText(
+                  'Enter positive values above to calculate your mix.'),
               style: TextStyle(
                 color: _muted,
                 fontSize: 12,
@@ -1065,7 +1083,8 @@ class _FertilizerMixCalculatorPageState
           key: const Key('start-mixing-button'),
           onPressed: _isSaving ? null : _startMixing,
           icon: const Icon(Icons.checklist_rounded, size: 21),
-          label: Text(AppLocalizations.of(context).inlineText('Start mixing'),
+          label: Text(
+            AppLocalizations.of(context).inlineText('Start mixing'),
             textAlign: TextAlign.center,
           ),
           style: FilledButton.styleFrom(
@@ -1122,7 +1141,8 @@ class _FertilizerMixCalculatorPageState
                 key: const Key('saved-recipes-button'),
                 onPressed: _openSavedRecipes,
                 icon: const Icon(Icons.bookmarks_outlined),
-                label: Text(AppLocalizations.of(context).inlineText('Saved recipes')),
+                label: Text(
+                    AppLocalizations.of(context).inlineText('Saved recipes')),
                 style: OutlinedButton.styleFrom(
                   foregroundColor: _greenDark,
                   minimumSize: const Size(0, 52),
@@ -1132,8 +1152,10 @@ class _FertilizerMixCalculatorPageState
             ],
             if (widget.recipeRepository == null) ...[
               const SizedBox(height: 12),
-              Text(AppLocalizations.of(context).inlineText('Recipe saving is unavailable until persistent storage ')
-                'is configured.',
+              Text(
+                AppLocalizations.of(context).inlineText(
+                        'Recipe saving is unavailable until persistent storage ') +
+                    'is configured.',
                 textAlign: TextAlign.center,
                 style: TextStyle(
                   color: _muted,
@@ -1346,7 +1368,8 @@ class _StepRow extends StatelessWidget {
             color: _greenTint,
             shape: BoxShape.circle,
           ),
-          child: Text(AppLocalizations.of(context).inlineText('$number'),
+          child: Text(
+            AppLocalizations.of(context).inlineText('$number'),
             style: const TextStyle(
               color: _greenDark,
               fontWeight: FontWeight.w700,

@@ -1,4 +1,3 @@
-import 'package:smart_gebere/scheduling/schedule.dart';
 import 'dart:convert';
 
 import 'package:cloud_firestore/cloud_firestore.dart';
@@ -8,12 +7,13 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:smart_gebere/Loading/loading.dart';
 import 'package:smart_gebere/geo_Location/location.dart';
 import 'package:smart_gebere/l10n/app_localizations.dart';
+import 'package:smart_gebere/scheduling/schedule.dart';
 
 class CropListPage extends StatefulWidget {
   const CropListPage({super.key});
 
   @override
-  _CropListPageState createState() => _CropListPageState();
+  State<CropListPage> createState() => _CropListPageState();
 }
 
 class _CropListPageState extends State<CropListPage> {
@@ -30,7 +30,7 @@ class _CropListPageState extends State<CropListPage> {
     if (v is String) return v;
     try {
       if (v is Map || v is List) return jsonEncode(v);
-    } catch (_) {}
+    } on Object catch (_) {}
     return v.toString();
   }
 
@@ -74,14 +74,17 @@ class _CropListPageState extends State<CropListPage> {
         final fields = data?['fields'];
         setState(() {
           savedFields = fields is List
-              ? fields.whereType<Map>().map(Map<String, dynamic>.from).toList()
+              ? fields
+                  .whereType<Map<String, dynamic>>()
+                  .map(Map<String, dynamic>.from)
+                  .toList()
               : <Map<String, dynamic>>[];
           isLoadingFields = false;
         });
       } else {
         setState(() => isLoadingFields = false);
       }
-    } catch (e) {
+    } on Object catch (e) {
       debugPrint('[CropListPage] Error loading fields: $e');
       setState(() => isLoadingFields = false);
     }
@@ -108,7 +111,7 @@ class _CropListPageState extends State<CropListPage> {
           crops = suggestions.map(_normalizeCrop).toList();
         });
       }
-    } catch (e) {
+    } on Object catch (e) {
       debugPrint('[CropListPage] Error: $e');
       if (mounted) {
         setState(() {
@@ -552,7 +555,7 @@ class CropCard extends StatefulWidget {
   final Map<String, dynamic>? selectedField;
 
   @override
-  _CropCardState createState() => _CropCardState();
+  State<CropCard> createState() => _CropCardState();
 }
 
 class _CropCardState extends State<CropCard> {
@@ -710,7 +713,7 @@ class _CropCardState extends State<CropCard> {
                       onPressed: () {
                         Navigator.push(
                           context,
-                          MaterialPageRoute(
+                          MaterialPageRoute<void>(
                             builder: (context) => CropPlantingScreen(
                               crop: widget.crop,
                               fieldData: widget.selectedField,

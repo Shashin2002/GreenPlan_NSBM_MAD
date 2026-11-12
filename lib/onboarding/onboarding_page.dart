@@ -7,9 +7,14 @@ import 'package:smart_gebere/splash/language_selection_page.dart';
 
 /// Three illustrated, informational pages shown only before onboarding is saved.
 class OnboardingPage extends StatefulWidget {
-  const OnboardingPage({super.key, this.onCompleted});
+  const OnboardingPage({
+    super.key,
+    this.onCompleted,
+    this.loginBuilder,
+  });
 
   final Future<void> Function()? onCompleted;
+  final WidgetBuilder? loginBuilder;
 
   @override
   State<OnboardingPage> createState() => _OnboardingPageState();
@@ -60,7 +65,9 @@ class _OnboardingPageState extends State<OnboardingPage> {
           OfflineStorage.setUserPref('onboarding_completed', true));
       if (!mounted) return;
       await Navigator.of(context).pushReplacement(
-        MaterialPageRoute<void>(builder: (_) => const LanguageSelectionPage()),
+        MaterialPageRoute<void>(
+          builder: widget.loginBuilder ?? (_) => const LanguageSelectionPage(),
+        ),
       );
     } finally {
       if (mounted) setState(() => _completing = false);
@@ -78,7 +85,19 @@ class _OnboardingPageState extends State<OnboardingPage> {
     final l10n = AppLocalizations.of(context);
     return Scaffold(
       body: DecoratedBox(
-        decoration: const BoxDecoration(color: Color(0xFFF0FFF5)),
+        // Retain the illustrated three-page flow while adopting the other
+        // version's subtle, page-specific background treatment.
+        decoration: BoxDecoration(
+          gradient: LinearGradient(
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+            colors: [
+              _items[_page].accent.withValues(alpha: 0.10),
+              const Color(0xFFF0FFF5),
+              _items[_page].accent.withValues(alpha: 0.05),
+            ],
+          ),
+        ),
         child: SafeArea(
           child: Column(
             children: [
@@ -104,10 +123,13 @@ class _OnboardingPageState extends State<OnboardingPage> {
                   controller: _controller,
                   itemCount: _items.length,
                   onPageChanged: (value) => setState(() => _page = value),
-                  itemBuilder: (context, index) => _OnboardingContent(
-                    item: _items[index],
-                    title: l10n.text(_items[index].titleKey),
-                    description: l10n.text(_items[index].descriptionKey),
+                  itemBuilder: (context, index) => KeyedSubtree(
+                    key: ValueKey('onboarding-current-page-$index'),
+                    child: _OnboardingContent(
+                      item: _items[index],
+                      title: l10n.text(_items[index].titleKey),
+                      description: l10n.text(_items[index].descriptionKey),
+                    ),
                   ),
                 ),
               ),
@@ -122,8 +144,8 @@ class _OnboardingPageState extends State<OnboardingPage> {
                     margin: const EdgeInsets.symmetric(horizontal: 4),
                     decoration: BoxDecoration(
                       color: index == _page
-                          ? const Color(0xFF00A52B)
-                          : const Color(0xFFC6DDCC),
+                          ? _items[_page].accent
+                          : _items[_page].accent.withValues(alpha: 0.22),
                       borderRadius: BorderRadius.circular(20),
                     ),
                   ),
@@ -132,6 +154,7 @@ class _OnboardingPageState extends State<OnboardingPage> {
               Padding(
                 padding: const EdgeInsets.fromLTRB(24, 22, 24, 28),
                 child: AuthGradientButton(
+                  key: const ValueKey('onboarding-next'),
                   label: _page == _items.length - 1
                       ? l10n.text('getStarted')
                       : l10n.text('next'),
@@ -263,22 +286,36 @@ class _ScanStatusCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(mainAxisSize: MainAxisSize.min, children: [
-            const Icon(Icons.error_rounded, color: Color(0xFFD92D20), size: 17),
-            const SizedBox(width: 5),
-            Text(l10n.text('diseaseDetected'),
+          Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const Icon(Icons.error_rounded,
+                  color: Color(0xFFD92D20), size: 17),
+              const SizedBox(width: 5),
+              Text(
+                l10n.text('diseaseDetected'),
                 style:
-                    const TextStyle(fontSize: 11, fontWeight: FontWeight.w700)),
-          ]),
-          SizedBox(height: 6),
-          Row(mainAxisSize: MainAxisSize.min, children: [
-            const Icon(Icons.check_circle_rounded,
-                color: Color(0xFF00A52B), size: 17),
-            const SizedBox(width: 5),
-            Text(l10n.text('suggestedCare'),
+                    const TextStyle(fontSize: 11, fontWeight: FontWeight.w700),
+              ),
+            ],
+          ),
+          const SizedBox(height: 6),
+          Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const Icon(
+                Icons.check_circle_rounded,
+                color: Color(0xFF00A52B),
+                size: 17,
+              ),
+              const SizedBox(width: 5),
+              Text(
+                l10n.text('suggestedCare'),
                 style:
-                    const TextStyle(fontSize: 11, fontWeight: FontWeight.w700)),
-          ]),
+                    const TextStyle(fontSize: 11, fontWeight: FontWeight.w700),
+              ),
+            ],
+          ),
         ],
       ),
     );
@@ -295,18 +332,28 @@ class _YieldCard extends StatelessWidget {
           color: Colors.white.withValues(alpha: .94),
           borderRadius: BorderRadius.circular(18),
         ),
-        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Text(AppLocalizations.of(context).text('higherYield'),
-              style:
-                  const TextStyle(fontSize: 12, fontWeight: FontWeight.w700)),
-          const Text('+24%',
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              AppLocalizations.of(context).text('higherYield'),
+              style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700),
+            ),
+            const Text(
+              '+24%',
               style: TextStyle(
-                  color: Color(0xFF008A18),
-                  fontSize: 24,
-                  fontWeight: FontWeight.w800)),
-          const Icon(Icons.trending_up_rounded,
-              color: Color(0xFF00A52B), size: 25),
-        ]),
+                color: Color(0xFF008A18),
+                fontSize: 24,
+                fontWeight: FontWeight.w800,
+              ),
+            ),
+            const Icon(
+              Icons.trending_up_rounded,
+              color: Color(0xFF00A52B),
+              size: 25,
+            ),
+          ],
+        ),
       );
 }
 

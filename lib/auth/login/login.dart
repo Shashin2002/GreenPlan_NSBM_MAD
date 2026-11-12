@@ -2,16 +2,14 @@
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:provider/provider.dart';
 import 'package:smart_gebere/auth/login/forgot_password_page.dart';
 import 'package:smart_gebere/auth/signup/sign_up.dart';
 import 'package:smart_gebere/core/services/offline_storage.dart';
-
 import 'package:smart_gebere/features/chamoth/presentation/widgets/green_plan_auth_scaffold.dart';
 import 'package:smart_gebere/features/chamoth/presentation/widgets/green_plan_auth_ui.dart';
 import 'package:smart_gebere/features/chamoth/presentation/widgets/green_plan_primary_button.dart';
 import 'package:smart_gebere/l10n/app_localizations.dart';
-import 'package:smart_gebere/settings/app_settings.dart';
+import 'package:smart_gebere/splash/language_selection_page.dart';
 
 abstract interface class LoginAuthGateway {
   Future<void> signIn({required String email, required String password});
@@ -134,6 +132,7 @@ class _LoginPageState extends State<LoginPage> {
         Navigator.of(context).popUntil((route) => route.isFirst);
       }
     } on FirebaseAuthException catch (error) {
+      if (!mounted) return;
       _showError(_firebaseError(error.code));
     } on Object {
       if (!mounted) return;
@@ -160,6 +159,18 @@ class _LoginPageState extends State<LoginPage> {
       default:
         return AppLocalizations.of(context).text('unableToLogIn');
     }
+  }
+
+  // Return to the separate language-selection screen. The auth gate
+  // remains underneath, so successful login still opens Home.
+  void _backToLanguageSelection() {
+    if (!mounted || _isLoading) return;
+
+    Navigator.of(context).pushReplacement<void, void>(
+      MaterialPageRoute<void>(
+        builder: (_) => const LanguageSelectionPage(),
+      ),
+    );
   }
 
   void _openPasswordRecovery() {
@@ -190,37 +201,10 @@ class _LoginPageState extends State<LoginPage> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Align(
-              alignment: Alignment.centerRight,
-              child: DropdownButton<String>(
-                value: Localizations.localeOf(context).languageCode,
-                underline: const SizedBox.shrink(),
-                items: [
-                  DropdownMenuItem(
-                    value: 'en',
-                    child: Text(l10n.languageEnglish),
-                  ),
-                  DropdownMenuItem(
-                    value: 'si',
-                    child: Text(l10n.languageSinhala),
-                  ),
-                  DropdownMenuItem(
-                    value: 'ta',
-                    child: Text(l10n.languageTamil),
-                  ),
-                ],
-                onChanged: (code) {
-                  if (code == null) return;
-                  context.read<AppSettings>().setLocale(
-                        code == 'si' ? const Locale('si', 'LK') : Locale(code),
-                      );
-                },
-              ),
-            ),
-            Align(
               alignment: Alignment.centerLeft,
               child: IconButton(
                 tooltip: AppLocalizations.of(context).text('back'),
-                onPressed: () => Navigator.maybePop(context),
+                onPressed: _backToLanguageSelection,
                 icon: const Icon(Icons.arrow_back_rounded),
               ),
             ),

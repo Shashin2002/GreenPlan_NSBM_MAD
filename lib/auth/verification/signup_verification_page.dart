@@ -1,8 +1,8 @@
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:smart_gebere/auth/signup/account_created_page.dart';
 import 'package:smart_gebere/auth/phone_verification/verify_otp_page.dart';
+import 'package:smart_gebere/auth/signup/account_created_page.dart';
 import 'package:smart_gebere/auth/signup/registration_readiness.dart';
 import 'package:smart_gebere/features/chamoth/presentation/widgets/green_plan_auth_scaffold.dart';
 import 'package:smart_gebere/l10n/app_localizations.dart';
@@ -173,7 +173,9 @@ class _SignupVerificationPageState extends State<SignupVerificationPage> {
                     ),
                   ),
                   const SizedBox(height: 22),
-                  Text(AppLocalizations.of(context).inlineText('STEP 2 OF 2 — ACCOUNT VERIFICATION'),
+                  Text(
+                    AppLocalizations.of(context)
+                        .inlineText('STEP 2 OF 2 — ACCOUNT VERIFICATION'),
                     textAlign: TextAlign.center,
                     style: GoogleFonts.poppins(
                       color: const Color(0xFF527762),
@@ -183,7 +185,9 @@ class _SignupVerificationPageState extends State<SignupVerificationPage> {
                     ),
                   ),
                   const SizedBox(height: 10),
-                  Text(AppLocalizations.of(context).inlineText('Verify your account'),
+                  Text(
+                    AppLocalizations.of(context)
+                        .inlineText('Verify your account'),
                     textAlign: TextAlign.center,
                     style: GoogleFonts.poppins(
                       color: const Color(0xFF17452D),
@@ -192,7 +196,9 @@ class _SignupVerificationPageState extends State<SignupVerificationPage> {
                     ),
                   ),
                   const SizedBox(height: 9),
-                  Text(AppLocalizations.of(context).inlineText("Choose how you'd like to verify your identity and secure your GreenPlan account."),
+                  Text(
+                    AppLocalizations.of(context).inlineText(
+                        "Choose how you'd like to verify your identity and secure your GreenPlan account."),
                     textAlign: TextAlign.center,
                     style: GoogleFonts.poppins(
                       color: const Color(0xFF66776B),
@@ -222,12 +228,15 @@ class _SignupVerificationPageState extends State<SignupVerificationPage> {
                       ),
                       child: Column(
                         children: [
-                          Text(AppLocalizations.of(context).inlineText('Open the verification link in your email, then return here.'),
+                          Text(
+                            AppLocalizations.of(context).inlineText(
+                                'Open the verification link in your email, then return here.'),
                             textAlign: TextAlign.center,
                           ),
                           TextButton(
                             onPressed: _loading ? null : _confirmEmail,
-                            child: Text(AppLocalizations.of(context).inlineText('I verified my email')),
+                            child: Text(AppLocalizations.of(context)
+                                .inlineText('I verified my email')),
                           ),
                         ],
                       ),
@@ -261,7 +270,7 @@ class _SignupVerificationPageState extends State<SignupVerificationPage> {
                       ),
                     ),
                   const SizedBox(height: 24),
-                  const Row(
+                  Row(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
                       Icon(
@@ -271,7 +280,9 @@ class _SignupVerificationPageState extends State<SignupVerificationPage> {
                       ),
                       SizedBox(width: 7),
                       Flexible(
-                        child: Text(AppLocalizations.of(context).inlineText('Your account must be verified before you can sign in.'),
+                        child: Text(
+                          AppLocalizations.of(context).inlineText(
+                              'Your account must be verified before you can sign in.'),
                           textAlign: TextAlign.center,
                           style: TextStyle(
                             color: Color(0xFF718278),

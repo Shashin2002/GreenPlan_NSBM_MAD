@@ -33,8 +33,11 @@ void main() {
         350,
         scrollable: find.byType(Scrollable).first,
       );
-      expect(tester.takeException(), isNull,
-          reason: '${size.width}px sale form');
+      expect(
+        tester.takeException(),
+        isNull,
+        reason: '${size.width}px sale form',
+      );
       await tester.pumpWidget(const SizedBox.shrink());
       await tester.pumpWidget(MaterialApp(home: BuyerForm(store: store)));
       await tester.pumpAndSettle();
@@ -43,8 +46,11 @@ void main() {
         350,
         scrollable: find.byType(Scrollable).first,
       );
-      expect(tester.takeException(), isNull,
-          reason: '${size.width}px buyer form');
+      expect(
+        tester.takeException(),
+        isNull,
+        reason: '${size.width}px buyer form',
+      );
       await tester.pumpWidget(const SizedBox.shrink());
     }
   });

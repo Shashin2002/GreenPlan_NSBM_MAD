@@ -2,7 +2,7 @@
   "@@locale": "si",
   "aiRespondIn": "Respond in {language}.",
   "alreadyHaveAccount": "Already have an account?",
-  "appName": "Smart Gebere",
+  "appName": "GreenPlan",
   "cancel": "Cancel",
   "confirmLogoutBody": "Are you sure you want to log out?",
   "confirmLogoutTitle": "Confirm Logout",
@@ -31,5 +31,7 @@
   "settings": "Settings",
   "signUp": "Sign Up",
   "tagline": "Empowering Farmers with Smart Solutions",
-  "welcomeToApp": "Welcome to Smart Gebere"
+  "dashboardSubtitle": "ස්මාර්ට් හරිතාගාර ගොවිතැන",
+  "dashboardDaysRemaining": "ඉතිරි දින",
+  "welcomeToApp": "GreenPlan වෙත සාදරයෙන් පිළිගනිමු"
 }

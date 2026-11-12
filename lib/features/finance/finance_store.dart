@@ -67,8 +67,9 @@ class FinanceStore extends ChangeNotifier {
     _apply(data);
     for (final store in _instances[owner]?.toList() ?? const <FinanceStore>[]) {
       if (store == this) continue;
-      store._apply(data);
-      store.notifyListeners();
+      store
+        .._apply(data)
+        ..notifyListeners();
     }
     notifyListeners();
   }

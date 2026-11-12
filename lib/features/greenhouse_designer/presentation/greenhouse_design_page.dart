@@ -84,7 +84,8 @@ class _GreenhouseDesignPageState extends State<GreenhouseDesignPage> {
       context: context,
       builder: (context) => StatefulBuilder(
         builder: (context, setDialogState) => AlertDialog(
-          title: Text(AppLocalizations.of(context).inlineText('Start $name cycle')),
+          title: Text(
+              AppLocalizations.of(context).inlineText('Start $name cycle')),
           content: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -94,7 +95,8 @@ class _GreenhouseDesignPageState extends State<GreenhouseDesignPage> {
                 keyboardType: TextInputType.number,
                 inputFormatters: [FilteringTextInputFormatter.digitsOnly],
                 decoration: InputDecoration(
-                  labelText: AppLocalizations.of(context).inlineText('Planned duration'),
+                  labelText: AppLocalizations.of(context)
+                      .inlineText('Planned duration'),
                   suffixText: 'days',
                 ),
               ),
@@ -112,7 +114,9 @@ class _GreenhouseDesignPageState extends State<GreenhouseDesignPage> {
                   }
                 },
                 icon: const Icon(Icons.calendar_today),
-                label: Text(AppLocalizations.of(context).inlineText('Planted: ${MaterialLocalizations.of(context).formatMediumDate(plantedAt)}'),
+                label: Text(
+                  AppLocalizations.of(context).inlineText(
+                      'Planted: ${MaterialLocalizations.of(context).formatMediumDate(plantedAt)}'),
                 ),
               ),
             ],
@@ -124,7 +128,8 @@ class _GreenhouseDesignPageState extends State<GreenhouseDesignPage> {
             ),
             FilledButton(
               onPressed: () => Navigator.pop(context, true),
-              child: Text(AppLocalizations.of(context).inlineText('Start crop')),
+              child:
+                  Text(AppLocalizations.of(context).inlineText('Start crop')),
             ),
           ],
         ),
@@ -221,7 +226,8 @@ class _GreenhouseDesignPageState extends State<GreenhouseDesignPage> {
     return Scaffold(
       backgroundColor: const Color(0xFFF4F8F1),
       appBar: AppBar(
-        title: Text(AppLocalizations.of(context).inlineText('Layout & configuration · 2 of 4')),
+        title: Text(AppLocalizations.of(context)
+            .inlineText('Layout & configuration · 2 of 4')),
         leading: IconButton(
           onPressed: widget.onBack,
           icon: const Icon(Icons.arrow_back),
@@ -244,7 +250,9 @@ class _GreenhouseDesignPageState extends State<GreenhouseDesignPage> {
                           fontWeight: FontWeight.w800,
                         ),
                   ),
-                  Text(AppLocalizations.of(context).inlineText('${_plan.lengthMeters} m × ${_plan.widthMeters} m × ${_plan.heightMeters} m · ${_plan.areaSquareMeters.toStringAsFixed(1)} m²'),
+                  Text(
+                    AppLocalizations.of(context).inlineText(
+                        '${_plan.lengthMeters} m × ${_plan.widthMeters} m × ${_plan.heightMeters} m · ${_plan.areaSquareMeters.toStringAsFixed(1)} m²'),
                   ),
                   const SizedBox(height: 16),
                   _StructureCard(
@@ -266,7 +274,8 @@ class _GreenhouseDesignPageState extends State<GreenhouseDesignPage> {
                   DropdownButtonFormField<GreenhouseIrrigationMethod>(
                     initialValue: _irrigationMethod,
                     decoration: InputDecoration(
-                      labelText: AppLocalizations.of(context).inlineText('Irrigation method'),
+                      labelText: AppLocalizations.of(context)
+                          .inlineText('Irrigation method'),
                       border: OutlineInputBorder(),
                     ),
                     items: GreenhouseIrrigationMethod.values
@@ -288,16 +297,21 @@ class _GreenhouseDesignPageState extends State<GreenhouseDesignPage> {
                   DropdownButtonFormField<String>(
                     initialValue: _growingSystem,
                     decoration: InputDecoration(
-                      labelText: AppLocalizations.of(context).inlineText('Growing system'),
+                      labelText: AppLocalizations.of(context)
+                          .inlineText('Growing system'),
                       border: OutlineInputBorder(),
                     ),
                     items: const [
                       'Pots / Grow Bags',
                       'Raised beds',
-                      'Hydroponic channels'
+                      'Hydroponic channels',
                     ]
-                        .map((system) => DropdownMenuItem(
-                            value: system, child: Text(system)))
+                        .map(
+                          (system) => DropdownMenuItem(
+                            value: system,
+                            child: Text(system),
+                          ),
+                        )
                         .toList(),
                     onChanged: (value) {
                       if (value != null) setState(() => _growingSystem = value);
@@ -316,7 +330,8 @@ class _GreenhouseDesignPageState extends State<GreenhouseDesignPage> {
                   FilledButton.icon(
                     onPressed: _continue,
                     icon: const Icon(Icons.dashboard_outlined),
-                    label: Text(AppLocalizations.of(context).inlineText('Next: Review & Cost')),
+                    label: Text(AppLocalizations.of(context)
+                        .inlineText('Next: Review & Cost')),
                     style: FilledButton.styleFrom(
                       backgroundColor: const Color(0xFF2E7D32),
                       padding: const EdgeInsets.symmetric(vertical: 16),
@@ -350,7 +365,8 @@ class _StructureCard extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(AppLocalizations.of(context).inlineText('Structure preview'),
+              Text(
+                AppLocalizations.of(context).inlineText('Structure preview'),
                 style: TextStyle(fontWeight: FontWeight.w800, fontSize: 17),
               ),
               const SizedBox(height: 10),
@@ -359,7 +375,9 @@ class _StructureCard extends StatelessWidget {
                 child: CustomPaint(
                   painter: _GreenhousePreviewPainter(),
                   child: Center(
-                    child: Text(AppLocalizations.of(context).inlineText('${plan.lengthMeters} m'),
+                    child: Text(
+                      AppLocalizations.of(context)
+                          .inlineText('${plan.lengthMeters} m'),
                       style: const TextStyle(
                         color: Color(0xFF205F2C),
                         fontWeight: FontWeight.w700,
@@ -376,7 +394,8 @@ class _StructureCard extends StatelessWidget {
                   color: Color(0xFF205F2C),
                 ),
               ),
-              Text(AppLocalizations.of(context).inlineText('Orientation: ${orientation.label}')),
+              Text(AppLocalizations.of(context)
+                  .inlineText('Orientation: ${orientation.label}')),
               Text(suggestion.reason),
               const SizedBox(height: 6),
               Text(
@@ -458,11 +477,14 @@ class _LayoutCard extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(AppLocalizations.of(context).inlineText('Planting layout'),
+              Text(
+                AppLocalizations.of(context).inlineText('Planting layout'),
                 style: TextStyle(fontWeight: FontWeight.w800, fontSize: 17),
               ),
               const SizedBox(height: 4),
-              Text(AppLocalizations.of(context).inlineText('Starter values are placeholders. Review and change every count and spacing value before saving.'),
+              Text(
+                AppLocalizations.of(context).inlineText(
+                    'Starter values are placeholders. Review and change every count and spacing value before saving.'),
                 style: TextStyle(fontSize: 12, color: Colors.black54),
               ),
               const SizedBox(height: 12),
@@ -519,7 +541,9 @@ class _LayoutCard extends StatelessWidget {
                 ],
               ),
               const SizedBox(height: 12),
-              Text(AppLocalizations.of(context).inlineText('Configured planting positions: $plantCount'),
+              Text(
+                AppLocalizations.of(context)
+                    .inlineText('Configured planting positions: $plantCount'),
                 style: const TextStyle(
                   fontWeight: FontWeight.w700,
                   color: Color(0xFF205F2C),
@@ -585,9 +609,11 @@ class _PlantingLayoutPreview extends StatelessWidget {
     final safeColumns = columns.clamp(0, 20);
     final safeTiers = tiers.clamp(0, 5);
     if (safeRows == 0 || safeColumns == 0 || safeTiers == 0) {
-      return const SizedBox(
+      return SizedBox(
         height: 56,
-        child: Center(child: Text(AppLocalizations.of(context).inlineText('Enter layout counts to preview positions.'))),
+        child: Center(
+            child: Text(AppLocalizations.of(context)
+                .inlineText('Enter layout counts to preview positions.'))),
       );
     }
     return Column(
@@ -613,7 +639,9 @@ class _PlantingLayoutPreview extends StatelessWidget {
               ],
             ),
           ),
-        Text(AppLocalizations.of(context).inlineText('Visual preview capped at 20 rows × 20 positions × 5 tiers.'),
+        Text(
+          AppLocalizations.of(context).inlineText(
+              'Visual preview capped at 20 rows × 20 positions × 5 tiers.'),
           style: TextStyle(fontSize: 11, color: Colors.black54),
         ),
       ],
@@ -665,7 +693,8 @@ class _EstimateSummary extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(AppLocalizations.of(context).inlineText('Planning assumptions'),
+            Text(
+              AppLocalizations.of(context).inlineText('Planning assumptions'),
               style: TextStyle(fontWeight: FontWeight.w800, fontSize: 17),
             ),
             const SizedBox(height: 8),
@@ -680,7 +709,9 @@ class _EstimateSummary extends StatelessWidget {
               style: const TextStyle(fontSize: 12, color: Colors.black54),
             ),
             const SizedBox(height: 8),
-            Text(AppLocalizations.of(context).inlineText('Budget is the grower-entered amount; no supplier prices or yield forecasts are inferred.'),
+            Text(
+              AppLocalizations.of(context).inlineText(
+                  'Budget is the grower-entered amount; no supplier prices or yield forecasts are inferred.'),
               style: TextStyle(fontSize: 12, color: Colors.black54),
             ),
           ],

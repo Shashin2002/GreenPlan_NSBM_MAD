@@ -29,7 +29,7 @@ class LoadingPage extends StatelessWidget {
               const SizedBox(height: 30),
               const CircularProgressIndicator(
                 strokeWidth: 6,
-                valueColor: const AlwaysStoppedAnimation<Color>(Colors.white),
+                valueColor: AlwaysStoppedAnimation<Color>(Colors.white),
               ),
             ],
           ),
@@ -43,7 +43,7 @@ class AnimatedLogo extends StatefulWidget {
   const AnimatedLogo({super.key});
 
   @override
-  _AnimatedLogoState createState() => _AnimatedLogoState();
+  State<AnimatedLogo> createState() => _AnimatedLogoState();
 }
 
 class _AnimatedLogoState extends State<AnimatedLogo>

@@ -17,6 +17,14 @@ Widget _quickActions({
   bool largeText = false,
 }) {
   return MaterialApp(
+    locale: const Locale('en'),
+    localizationsDelegates: const [
+      AppLocalizations.delegate,
+      GlobalMaterialLocalizations.delegate,
+      GlobalWidgetsLocalizations.delegate,
+      GlobalCupertinoLocalizations.delegate,
+    ],
+    supportedLocales: AppLocalizations.supportedLocales,
     builder: (context, child) => MediaQuery(
       data: MediaQuery.of(context).copyWith(
         textScaler: largeText ? const TextScaler.linear(1.6) : null,
@@ -41,14 +49,90 @@ Widget _quickActions({
 }
 
 void main() {
+  testWidgets('mobile dashboard shows ten actions in five columns',
+      (tester) async {
+    tester.view.physicalSize = const Size(390, 900);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: HomeQuickActions(
+            existingActions: List.generate(
+              9,
+              (index) => HomeQuickAction(
+                label: 'Action $index',
+                icon: Icons.eco,
+                color: Colors.green,
+                onTap: () {},
+              ),
+            ),
+            onOpenFeature: (_) {},
+          ),
+        ),
+      ),
+    );
+    expect(find.text('My Greenhouses'), findsOneWidget);
+    final first = tester.getTopLeft(find.text('Action 0'));
+    final fifth = tester.getTopLeft(find.text('Action 4'));
+    final sixth = tester.getTopLeft(find.text('Action 5'));
+    expect(first.dy, fifth.dy);
+    expect(sixth.dy, greaterThan(first.dy));
+    expect(find.text('Mix Calculator'), findsNothing);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets(
+      'reference layout keeps screenshot actions first and reveals extras on demand',
+      (tester) async {
+    tester.view.physicalSize = const Size(390, 1200);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: HomeQuickActions(
+            referenceLayout: true,
+            existingActions: List.generate(
+              9,
+              (index) => HomeQuickAction(
+                label: 'Action $index',
+                icon: Icons.eco,
+                color: Colors.green,
+                onTap: () {},
+              ),
+            ),
+            onOpenFeature: (_) {},
+          ),
+        ),
+      ),
+    );
+    expect(find.text('Mix Calculator'), findsOneWidget);
+    expect(find.text('Cost Analysis'), findsOneWidget);
+    expect(find.text('Coming soon'), findsNothing);
+    expect(find.text('Harvest Calendar'), findsOneWidget);
+    expect(find.text('Log Harvest'), findsOneWidget);
+    expect(find.text('Reminders'), findsNothing);
+    await tester.tap(find.byKey(const Key('quick-actions-toggle')));
+    await tester.pumpAndSettle();
+    expect(find.text('Reminders'), findsOneWidget);
+    expect(find.byType(InkWell), findsNWidgets(21));
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets(
       'production primary actions omit Prices and keep every destination',
       (tester) async {
     final opened = <HomeFeatureDestination>[];
     final primaryOpened = <String>[];
+
     await tester.pumpWidget(
       _quickActions(opened: opened, existingOpened: primaryOpened),
     );
+    await tester.pumpAndSettle();
+
     final labels = [
       'Create Task',
       'Scan Disease',
@@ -64,11 +148,62 @@ void main() {
       await tester.ensureVisible(action);
       await tester.tap(action);
     }
+
     expect(
       primaryOpened,
-      HomePrimaryDestination.values.map((value) => value.name),
+      HomePrimaryDestination.values.map((value) => value.name).toList(),
     );
     expect(find.textContaining('Prices'), findsNothing);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets(
+      'desktop actions use eight compact columns across the available width',
+      (tester) async {
+    tester.view.physicalSize = const Size(1920, 1080);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: HomeQuickActions(
+            referenceLayout: true,
+            existingActions: List.generate(
+              9,
+              (i) => HomeQuickAction(
+                label: 'Action $i',
+                icon: Icons.eco,
+                color: Colors.green,
+                onTap: () {},
+              ),
+            ),
+            onOpenFeature: (_) {},
+          ),
+        ),
+      ),
+    );
+    expect(
+      tester.getTopLeft(find.text('Action 0')).dy,
+      tester.getTopLeft(find.text('Action 7')).dy,
+    );
+    expect(
+      tester.getTopLeft(find.text('Action 8')).dy,
+      greaterThan(tester.getTopLeft(find.text('Action 0')).dy),
+    );
+    expect(
+      tester
+          .getSize(
+            find
+                .ancestor(
+                  of: find.text('Action 0'),
+                  matching: find.byType(SizedBox),
+                )
+                .first,
+          )
+          .height,
+      lessThanOrEqualTo(92),
+    );
     expect(tester.takeException(), isNull);
   });
 
@@ -80,23 +215,38 @@ void main() {
     await tester.pumpWidget(
       _quickActions(opened: opened, existingOpened: existingOpened),
     );
+    await tester.pumpAndSettle();
+
+    // Extra feature cards are hidden until the user expands Quick Actions.
+    expect(find.text('Mix Calculator'), findsNothing);
+    await tester.tap(find.byKey(const Key('quick-actions-toggle')));
+    await tester.pumpAndSettle();
 
     expect(find.text('Create Task'), findsOneWidget);
     expect(find.text('Weather'), findsOneWidget);
     expect(find.text('Prices'), findsNothing);
     expect(find.text('Market Prices'), findsNothing);
     expect(find.text('Mix Calculator'), findsOneWidget);
-    expect(find.text('Inventory'), findsOneWidget);
+    final inventoryAction = find.byKey(const Key('quick-action-inventory'));
+    await tester.scrollUntilVisible(
+      inventoryAction,
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.pumpAndSettle();
+    expect(inventoryAction, findsOneWidget);
     expect(find.text('Income Tracker'), findsOneWidget);
     expect(find.text('Cost Analysis'), findsOneWidget);
     expect(find.text('My Greenhouses'), findsOneWidget);
-    expect(find.text('New Plan'), findsNothing);
-    expect(find.text('Show all'), findsOneWidget);
+    expect(find.text('New Plan'), findsOneWidget);
+    expect(find.text('Show less'), findsOneWidget);
 
     await tester.tap(find.text('Create Task'));
     await tester.tap(find.text('Weather'));
     await tester.tap(find.text('Mix Calculator'));
-    await tester.tap(find.text('Inventory'));
+    await tester.ensureVisible(inventoryAction);
+    await tester.pumpAndSettle();
+    await tester.tap(inventoryAction);
     await tester.tap(find.text('Income Tracker'));
     await tester.tap(find.text('Cost Analysis'));
     expect(existingOpened, ['createTask', 'weather']);
@@ -186,8 +336,20 @@ void main() {
 
       expect(find.text('Show less'), findsOneWidget);
       expect(find.textContaining('Prices'), findsNothing);
-      expect(find.text('New Plan'), findsOneWidget);
-      expect(find.text('Coming soon'), findsNWidgets(5));
+      // The expanded grid may build off-screen cards lazily. Scroll to the
+      // existing action key before querying its visible label and semantics.
+      await tester.scrollUntilVisible(
+        find.byKey(const Key('quick-action-newPlan')),
+        200,
+        scrollable: find.byType(Scrollable).first,
+      );
+      await tester.pumpAndSettle();
+      expect(
+        find.byKey(const Key('quick-action-newPlan')),
+        findsOneWidget,
+      );
+      expect(find.text('Coming soon'), findsNWidgets(3));
+
       final newPlanSemantics = tester
           .getSemantics(find.byKey(const Key('quick-action-newPlan')))
           .getSemanticsData();
@@ -205,7 +367,7 @@ void main() {
         isFalse,
       );
 
-      final newPlan = find.text('New Plan');
+      final newPlan = find.byKey(const Key('quick-action-newPlan'));
       await tester.ensureVisible(newPlan);
       await tester.pumpAndSettle();
       await tester.tap(newPlan);
@@ -245,10 +407,13 @@ void main() {
         isTrue,
       );
 
-      await tester.tap(find.byKey(const Key('quick-actions-toggle')));
+      final collapseToggle = find.byKey(const Key('quick-actions-toggle'));
+      await tester.ensureVisible(collapseToggle);
+      await tester.pumpAndSettle();
+      await tester.tap(collapseToggle);
       await tester.pumpAndSettle();
 
-      expect(find.text('Show all'), findsOneWidget);
+      expect(find.text('View All'), findsOneWidget);
       expect(find.text('New Plan'), findsNothing);
     } finally {
       semantics.dispose();
@@ -275,6 +440,10 @@ void main() {
     );
     await tester.pumpAndSettle();
 
+    expect(tester.takeException(), isNull);
+    expect(find.text('Cost Analysis'), findsNothing);
+    await tester.tap(find.byKey(const Key('quick-actions-toggle')));
+    await tester.pumpAndSettle();
     expect(tester.takeException(), isNull);
     expect(find.text('Cost Analysis'), findsOneWidget);
 

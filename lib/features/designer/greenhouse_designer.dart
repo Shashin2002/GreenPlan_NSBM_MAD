@@ -26,10 +26,12 @@ class _GreenhouseDesignerState extends State<GreenhouseDesigner> {
       );
       if (!mounted || result == null || result.files.isEmpty) return;
       setState(() => _landReferenceName = result.files.single.name);
-    } catch (_) {
+    } on Object catch (_) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text(AppLocalizations.of(context).inlineText('Could not open the image picker.'))),
+        SnackBar(
+            content: Text(AppLocalizations.of(context)
+                .inlineText('Could not open the image picker.'))),
       );
     }
   }
@@ -37,7 +39,9 @@ class _GreenhouseDesignerState extends State<GreenhouseDesigner> {
   void _showCalculatingMessage() {
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
-      ..showSnackBar(const SnackBar(content: Text(AppLocalizations.of(context).inlineText('Calculating...'))));
+      ..showSnackBar(SnackBar(
+          content:
+              Text(AppLocalizations.of(context).inlineText('Calculating...'))));
   }
 
   @override
@@ -52,7 +56,8 @@ class _GreenhouseDesignerState extends State<GreenhouseDesigner> {
           icon: const Icon(Icons.arrow_back),
           onPressed: () => Navigator.maybePop(context),
         ),
-        title: Text(AppLocalizations.of(context).inlineText('Greenhouse Designer'),
+        title: Text(
+          AppLocalizations.of(context).inlineText('Greenhouse Designer'),
           style:
               TextStyle(color: _ink, fontSize: 19, fontWeight: FontWeight.w700),
         ),
@@ -110,7 +115,9 @@ class _GreenhouseDesignerState extends State<GreenhouseDesigner> {
                 );
               },
               icon: const Icon(Icons.receipt_long_outlined),
-              label: Text(AppLocalizations.of(context).inlineText('Generate Bill of Materials'),
+              label: Text(
+                AppLocalizations.of(context)
+                    .inlineText('Generate Bill of Materials'),
                 style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700),
               ),
               style: ElevatedButton.styleFrom(
@@ -129,15 +136,18 @@ class _GreenhouseDesignerState extends State<GreenhouseDesigner> {
   }
 
   Widget _buildIntro() {
-    return const Column(
+    return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(AppLocalizations.of(context).inlineText('Plan your greenhouse'),
+        Text(
+          AppLocalizations.of(context).inlineText('Plan your greenhouse'),
           style:
               TextStyle(color: _ink, fontSize: 22, fontWeight: FontWeight.w800),
         ),
         SizedBox(height: 5),
-        Text(AppLocalizations.of(context).inlineText('Review your land details and choose a setup that works for your farm.'),
+        Text(
+          AppLocalizations.of(context).inlineText(
+              'Review your land details and choose a setup that works for your farm.'),
           style:
               TextStyle(color: Color(0xFF68736B), fontSize: 13, height: 1.45),
         ),
@@ -161,15 +171,17 @@ class _GreenhouseDesignerState extends State<GreenhouseDesigner> {
             child: const Icon(Icons.landscape_outlined, color: _green),
           ),
           const SizedBox(width: 12),
-          const Expanded(
+          Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(AppLocalizations.of(context).inlineText('Land area'),
+                Text(
+                  AppLocalizations.of(context).inlineText('Land area'),
                   style: TextStyle(color: Color(0xFF667168), fontSize: 12),
                 ),
                 SizedBox(height: 3),
-                Text(AppLocalizations.of(context).inlineText('90 m²'),
+                Text(
+                  AppLocalizations.of(context).inlineText('90 m²'),
                   style: TextStyle(
                     color: _ink,
                     fontSize: 19,
@@ -258,7 +270,7 @@ class _GreenhouseDesignerState extends State<GreenhouseDesigner> {
         borderRadius: BorderRadius.circular(16),
         border: Border.all(color: const Color(0xFFD7E9DB)),
       ),
-      child: const Row(
+      child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Icon(Icons.auto_awesome, color: _green, size: 21),
@@ -267,7 +279,8 @@ class _GreenhouseDesignerState extends State<GreenhouseDesigner> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(AppLocalizations.of(context).inlineText('AI recommendation'),
+                Text(
+                  AppLocalizations.of(context).inlineText('AI recommendation'),
                   style: TextStyle(
                     color: _darkGreen,
                     fontSize: 14,
@@ -275,7 +288,9 @@ class _GreenhouseDesignerState extends State<GreenhouseDesigner> {
                   ),
                 ),
                 SizedBox(height: 5),
-                Text(AppLocalizations.of(context).inlineText('A naturally ventilated 12 × 6 m tunnel with drip irrigation is a good fit for this 90 m² area.'),
+                Text(
+                  AppLocalizations.of(context).inlineText(
+                      'A naturally ventilated 12 × 6 m tunnel with drip irrigation is a good fit for this 90 m² area.'),
                   style: TextStyle(
                     color: Color(0xFF526359),
                     fontSize: 12,

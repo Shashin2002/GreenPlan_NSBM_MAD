@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'package:fake_cloud_firestore/fake_cloud_firestore.dart';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -73,5 +74,101 @@ void main() {
   test('unowned ledger is never exposed as an account', () async {
     expect(await AiUserData.load('local'), {'status': 'signed_out'});
     expect(await AiUserData.load(''), {'status': 'signed_out'});
+  });
+  test(
+      'advisor reads owned greenhouse, schedule, harvest and saved-location weather',
+      () async {
+    SharedPreferences.setMockInitialValues({});
+    final db = FakeFirebaseFirestore();
+    await db.collection('Farmers').doc('a').set({
+      'greenhousePlans': [
+        {
+          'id': 'g1',
+          'ownerUid': 'a',
+          'name': 'Tomato House',
+          'lengthMeters': 12,
+          'widthMeters': 6,
+          'landPhotoPreviewBase64': 'private-photo',
+          'layout': {'rows': 4, 'columns': 20, 'tiers': 1},
+          'activeCrop': {'name': 'Tomato', 'durationDays': 90},
+        },
+        {'id': 'g2', 'ownerUid': 'b', 'name': 'private-other-account'},
+      ],
+      'crops': [
+        {
+          'name': 'Tomato',
+          'weeks': [
+            {
+              'week': 1,
+              'stage': 'Nursery',
+              'tasks': ['Water seedlings'],
+              'completedTasks': [0],
+              'date_range': ['2026-11-01', '2026-11-07'],
+            }
+          ],
+        }
+      ],
+    });
+    await db.collection('farmers').doc('a').set({
+      'latitude': 6.9,
+      'longitude': 79.9,
+      'soilType': 'Loam',
+      'phoneNumber': 'private-phone',
+    });
+    await db
+        .collection('farmers')
+        .doc('a')
+        .collection('harvests')
+        .doc('h')
+        .set({
+      'userId': 'a',
+      'cropName': 'Tomato',
+      'weightKg': 23,
+      'buyerPhone': 'private-buyer',
+    });
+    var weatherCalls = 0;
+    final result = await AiUserData.load(
+      'a',
+      firestore: db,
+      weatherLoader: (lat, lon) async {
+        weatherCalls++;
+        expect(lat, 6.9);
+        expect(lon, 79.9);
+        return {
+          'condition': 'Rain',
+          'current': {'temperature_2m': 27, 'precipitation': 2},
+        };
+      },
+    );
+    expect(result['greenhouses']['count'], 1);
+    expect(result['greenhouses']['plans'][0]['lengthMeters'], 12);
+    expect(
+      result['farm']['crops'][0]['schedule'][0]['tasks'],
+      ['Water seedlings'],
+    );
+    expect(result['harvests']['records'][0]['weightKg'], 23);
+    expect(result['farmProfile']['soilType'], 'Loam');
+    expect(result['weather']['current']['temperature_2m'], 27);
+    expect(weatherCalls, 1);
+    expect(jsonEncode(result), isNot(contains('private-')));
+    final other = await AiUserData.load('b', firestore: db);
+    expect(other['greenhouses']['count'], 0);
+    expect(other['harvests']['records'], isEmpty);
+    expect(other['weather']['status'], 'no_saved_farm_coordinates');
+  });
+
+  test('missing weather is unavailable and never a zero reading', () async {
+    SharedPreferences.setMockInitialValues({});
+    final db = FakeFirebaseFirestore();
+    await db
+        .collection('farmers')
+        .doc('a')
+        .set({'latitude': 7, 'longitude': 80});
+    final result = await AiUserData.load(
+      'a',
+      firestore: db,
+      weatherLoader: (lat, lon) async => throw StateError('offline'),
+    );
+    expect(result['weather'], {'status': 'unavailable'});
   });
 }

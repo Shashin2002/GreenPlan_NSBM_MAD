@@ -263,7 +263,7 @@ class _EditPersonalProfilePageState extends State<EditPersonalProfilePage> {
         country: country.name,
       );
       if (_repository is PersonalProfileRepository) {
-        await (_repository as PersonalProfileRepository).updateLocation(
+        await (_repository).updateLocation(
           province: _province.text,
           district: _district.text,
           city: _city.text,
@@ -458,7 +458,10 @@ class _EditPersonalProfilePageState extends State<EditPersonalProfilePage> {
                             _buildTextField(
                               controller: _province,
                               label: _localized(
-                                  context, 'profileProvince', 'Province'),
+                                context,
+                                'profileProvince',
+                                'Province',
+                              ),
                               hint: 'e.g. Western Province',
                               icon: Icons.map_outlined,
                               textCapitalization: TextCapitalization.words,
@@ -471,7 +474,10 @@ class _EditPersonalProfilePageState extends State<EditPersonalProfilePage> {
                             _buildTextField(
                               controller: _district,
                               label: _localized(
-                                  context, 'profileDistrict', 'District'),
+                                context,
+                                'profileDistrict',
+                                'District',
+                              ),
                               hint: 'e.g. Colombo',
                               icon: Icons.location_city_outlined,
                               textCapitalization: TextCapitalization.words,
@@ -484,7 +490,10 @@ class _EditPersonalProfilePageState extends State<EditPersonalProfilePage> {
                             _buildTextField(
                               controller: _city,
                               label: _localized(
-                                  context, 'profileCity', 'City or town'),
+                                context,
+                                'profileCity',
+                                'City or town',
+                              ),
                               hint: 'Optional',
                               icon: Icons.location_on_outlined,
                               textCapitalization: TextCapitalization.words,
@@ -497,7 +506,10 @@ class _EditPersonalProfilePageState extends State<EditPersonalProfilePage> {
                             _buildTextField(
                               controller: _address,
                               label: _localized(
-                                  context, 'profileAddress', 'Address'),
+                                context,
+                                'profileAddress',
+                                'Address',
+                              ),
                               hint: 'Optional',
                               icon: Icons.home_outlined,
                               textCapitalization: TextCapitalization.words,

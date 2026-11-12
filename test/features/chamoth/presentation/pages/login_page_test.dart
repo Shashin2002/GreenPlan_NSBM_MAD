@@ -10,6 +10,7 @@ import 'package:smart_gebere/auth/signup/sign_up.dart';
 import 'package:smart_gebere/l10n/app_localizations.dart';
 import 'package:smart_gebere/onboarding/onboarding_page.dart';
 import 'package:smart_gebere/settings/app_settings.dart';
+import 'package:smart_gebere/splash/language_selection_page.dart';
 
 class FakeLoginAuthGateway implements LoginAuthGateway {
   FakeLoginAuthGateway({
@@ -285,7 +286,8 @@ void main() {
     expect(find.byType(LoginPage), findsNothing);
   });
 
-  testWidgets('Back from Login returns to onboarding slide three',
+  testWidgets(
+      'Back from Login opens Language Selection after onboarding completes',
       (tester) async {
     final auth = FakeLoginAuthGateway();
     final store = FakeLoginEmailStore();
@@ -320,10 +322,8 @@ void main() {
 
     await tester.tap(find.byTooltip('Back'));
     await tester.pumpAndSettle();
-    expect(
-      find.byKey(const ValueKey('onboarding-current-page-2')),
-      findsOneWidget,
-    );
+    expect(find.byType(LanguageSelectionPage), findsOneWidget);
+    expect(find.byType(OnboardingPage), findsNothing);
   });
   testWidgets('does not overflow on a narrow screen', (tester) async {
     await tester.binding.setSurfaceSize(const Size(320, 568));

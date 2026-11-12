@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:smart_gebere/features/greenhouse_designer/domain/greenhouse_plan.dart';
+import 'package:smart_gebere/l10n/app_localizations.dart';
 
 class GreenhouseSetupDraft {
   const GreenhouseSetupDraft({
@@ -108,7 +109,7 @@ class _GreenhouseSetupPageState extends State<GreenhouseSetupPage> {
         tiers < 1 ||
         tiers > 20) {
       ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
-          content: Text('Enter a valid aisle width and tier count.')));
+          content: Text(AppLocalizations.of(context).inlineText('Enter a valid aisle width and tier count.'))));
       return;
     }
     widget.onContinue(
@@ -130,7 +131,7 @@ class _GreenhouseSetupPageState extends State<GreenhouseSetupPage> {
   Widget build(BuildContext context) => Scaffold(
         backgroundColor: const Color(0xFFF4F8F1),
         appBar: AppBar(
-          title: const Text('Basic setup · 1 of 4'),
+          title: Text(AppLocalizations.of(context).inlineText('Basic setup · 1 of 4')),
           leading: IconButton(
             onPressed: widget.onBack,
             icon: const Icon(Icons.arrow_back),
@@ -156,9 +157,9 @@ class _GreenhouseSetupPageState extends State<GreenhouseSetupPage> {
                     TextFormField(
                       controller: _nameController,
                       textCapitalization: TextCapitalization.words,
-                      decoration: const InputDecoration(
-                        labelText: 'Greenhouse name',
-                        hintText: 'e.g. North field greenhouse',
+                      decoration: InputDecoration(
+                        labelText: AppLocalizations.of(context).inlineText('Greenhouse name'),
+                        hintText: AppLocalizations.of(context).inlineText('e.g. North field greenhouse'),
                         border: OutlineInputBorder(),
                       ),
                       validator: (value) {
@@ -214,8 +215,8 @@ class _GreenhouseSetupPageState extends State<GreenhouseSetupPage> {
                     const SizedBox(height: 14),
                     DropdownButtonFormField<String>(
                       initialValue: _cropName,
-                      decoration: const InputDecoration(
-                          labelText: 'Main crop', border: OutlineInputBorder()),
+                      decoration: InputDecoration(
+                          labelText: AppLocalizations.of(context).inlineText('Main crop'), border: OutlineInputBorder()),
                       items: const ['Tomato', 'Cucumber', 'Pepper']
                           .map((crop) =>
                               DropdownMenuItem(value: crop, child: Text(crop)))
@@ -227,13 +228,13 @@ class _GreenhouseSetupPageState extends State<GreenhouseSetupPage> {
                       controller: _budgetController,
                       label: 'Budget',
                       suffix: 'k Rs',
-                      helperText: 'Budget is entered in thousands of LKR.',
+                      helperText: AppLocalizations.of(context).inlineText('Budget is entered in thousands of LKR.'),
                     ),
                     const SizedBox(height: 18),
                     DropdownButtonFormField<GreenhouseOrientation>(
                       initialValue: _orientation,
-                      decoration: const InputDecoration(
-                        labelText: 'Orientation',
+                      decoration: InputDecoration(
+                        labelText: AppLocalizations.of(context).inlineText('Orientation'),
                         border: OutlineInputBorder(),
                       ),
                       items: GreenhouseOrientation.values
@@ -255,7 +256,7 @@ class _GreenhouseSetupPageState extends State<GreenhouseSetupPage> {
                     FilledButton.icon(
                       onPressed: _continue,
                       icon: const Icon(Icons.arrow_forward),
-                      label: const Text('Continue to farm location'),
+                      label: Text(AppLocalizations.of(context).inlineText('Continue to farm location')),
                       style: FilledButton.styleFrom(
                         backgroundColor: const Color(0xFF2E7D32),
                         padding: const EdgeInsets.symmetric(vertical: 16),

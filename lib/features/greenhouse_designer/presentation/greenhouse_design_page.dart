@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:smart_gebere/features/crop_library/crop_library_page.dart';
 import 'package:smart_gebere/features/greenhouse_designer/domain/greenhouse_estimates.dart';
 import 'package:smart_gebere/features/greenhouse_designer/domain/greenhouse_plan.dart';
+import 'package:smart_gebere/l10n/app_localizations.dart';
 
 class GreenhouseDesignPage extends StatefulWidget {
   const GreenhouseDesignPage({
@@ -83,7 +84,7 @@ class _GreenhouseDesignPageState extends State<GreenhouseDesignPage> {
       context: context,
       builder: (context) => StatefulBuilder(
         builder: (context, setDialogState) => AlertDialog(
-          title: Text('Start $name cycle'),
+          title: Text(AppLocalizations.of(context).inlineText('Start $name cycle')),
           content: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -92,8 +93,8 @@ class _GreenhouseDesignPageState extends State<GreenhouseDesignPage> {
                 controller: durationController,
                 keyboardType: TextInputType.number,
                 inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-                decoration: const InputDecoration(
-                  labelText: 'Planned duration',
+                decoration: InputDecoration(
+                  labelText: AppLocalizations.of(context).inlineText('Planned duration'),
                   suffixText: 'days',
                 ),
               ),
@@ -111,8 +112,7 @@ class _GreenhouseDesignPageState extends State<GreenhouseDesignPage> {
                   }
                 },
                 icon: const Icon(Icons.calendar_today),
-                label: Text(
-                  'Planted: ${MaterialLocalizations.of(context).formatMediumDate(plantedAt)}',
+                label: Text(AppLocalizations.of(context).inlineText('Planted: ${MaterialLocalizations.of(context).formatMediumDate(plantedAt)}'),
                 ),
               ),
             ],
@@ -120,11 +120,11 @@ class _GreenhouseDesignPageState extends State<GreenhouseDesignPage> {
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(context, false),
-              child: const Text('Cancel'),
+              child: Text(AppLocalizations.of(context).inlineText('Cancel')),
             ),
             FilledButton(
               onPressed: () => Navigator.pop(context, true),
-              child: const Text('Start crop'),
+              child: Text(AppLocalizations.of(context).inlineText('Start crop')),
             ),
           ],
         ),
@@ -221,7 +221,7 @@ class _GreenhouseDesignPageState extends State<GreenhouseDesignPage> {
     return Scaffold(
       backgroundColor: const Color(0xFFF4F8F1),
       appBar: AppBar(
-        title: const Text('Layout & configuration · 2 of 4'),
+        title: Text(AppLocalizations.of(context).inlineText('Layout & configuration · 2 of 4')),
         leading: IconButton(
           onPressed: widget.onBack,
           icon: const Icon(Icons.arrow_back),
@@ -244,8 +244,7 @@ class _GreenhouseDesignPageState extends State<GreenhouseDesignPage> {
                           fontWeight: FontWeight.w800,
                         ),
                   ),
-                  Text(
-                    '${_plan.lengthMeters} m × ${_plan.widthMeters} m × ${_plan.heightMeters} m · ${_plan.areaSquareMeters.toStringAsFixed(1)} m²',
+                  Text(AppLocalizations.of(context).inlineText('${_plan.lengthMeters} m × ${_plan.widthMeters} m × ${_plan.heightMeters} m · ${_plan.areaSquareMeters.toStringAsFixed(1)} m²'),
                   ),
                   const SizedBox(height: 16),
                   _StructureCard(
@@ -266,8 +265,8 @@ class _GreenhouseDesignPageState extends State<GreenhouseDesignPage> {
                   const SizedBox(height: 14),
                   DropdownButtonFormField<GreenhouseIrrigationMethod>(
                     initialValue: _irrigationMethod,
-                    decoration: const InputDecoration(
-                      labelText: 'Irrigation method',
+                    decoration: InputDecoration(
+                      labelText: AppLocalizations.of(context).inlineText('Irrigation method'),
                       border: OutlineInputBorder(),
                     ),
                     items: GreenhouseIrrigationMethod.values
@@ -288,8 +287,8 @@ class _GreenhouseDesignPageState extends State<GreenhouseDesignPage> {
                   const SizedBox(height: 14),
                   DropdownButtonFormField<String>(
                     initialValue: _growingSystem,
-                    decoration: const InputDecoration(
-                      labelText: 'Growing system',
+                    decoration: InputDecoration(
+                      labelText: AppLocalizations.of(context).inlineText('Growing system'),
                       border: OutlineInputBorder(),
                     ),
                     items: const [
@@ -317,7 +316,7 @@ class _GreenhouseDesignPageState extends State<GreenhouseDesignPage> {
                   FilledButton.icon(
                     onPressed: _continue,
                     icon: const Icon(Icons.dashboard_outlined),
-                    label: const Text('Next: Review & Cost'),
+                    label: Text(AppLocalizations.of(context).inlineText('Next: Review & Cost')),
                     style: FilledButton.styleFrom(
                       backgroundColor: const Color(0xFF2E7D32),
                       padding: const EdgeInsets.symmetric(vertical: 16),
@@ -351,8 +350,7 @@ class _StructureCard extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const Text(
-                'Structure preview',
+              Text(AppLocalizations.of(context).inlineText('Structure preview'),
                 style: TextStyle(fontWeight: FontWeight.w800, fontSize: 17),
               ),
               const SizedBox(height: 10),
@@ -361,8 +359,7 @@ class _StructureCard extends StatelessWidget {
                 child: CustomPaint(
                   painter: _GreenhousePreviewPainter(),
                   child: Center(
-                    child: Text(
-                      '${plan.lengthMeters} m',
+                    child: Text(AppLocalizations.of(context).inlineText('${plan.lengthMeters} m'),
                       style: const TextStyle(
                         color: Color(0xFF205F2C),
                         fontWeight: FontWeight.w700,
@@ -379,7 +376,7 @@ class _StructureCard extends StatelessWidget {
                   color: Color(0xFF205F2C),
                 ),
               ),
-              Text('Orientation: ${orientation.label}'),
+              Text(AppLocalizations.of(context).inlineText('Orientation: ${orientation.label}')),
               Text(suggestion.reason),
               const SizedBox(height: 6),
               Text(
@@ -461,13 +458,11 @@ class _LayoutCard extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const Text(
-                'Planting layout',
+              Text(AppLocalizations.of(context).inlineText('Planting layout'),
                 style: TextStyle(fontWeight: FontWeight.w800, fontSize: 17),
               ),
               const SizedBox(height: 4),
-              const Text(
-                'Starter values are placeholders. Review and change every count and spacing value before saving.',
+              Text(AppLocalizations.of(context).inlineText('Starter values are placeholders. Review and change every count and spacing value before saving.'),
                 style: TextStyle(fontSize: 12, color: Colors.black54),
               ),
               const SizedBox(height: 12),
@@ -524,8 +519,7 @@ class _LayoutCard extends StatelessWidget {
                 ],
               ),
               const SizedBox(height: 12),
-              Text(
-                'Configured planting positions: $plantCount',
+              Text(AppLocalizations.of(context).inlineText('Configured planting positions: $plantCount'),
                 style: const TextStyle(
                   fontWeight: FontWeight.w700,
                   color: Color(0xFF205F2C),
@@ -593,7 +587,7 @@ class _PlantingLayoutPreview extends StatelessWidget {
     if (safeRows == 0 || safeColumns == 0 || safeTiers == 0) {
       return const SizedBox(
         height: 56,
-        child: Center(child: Text('Enter layout counts to preview positions.')),
+        child: Center(child: Text(AppLocalizations.of(context).inlineText('Enter layout counts to preview positions.'))),
       );
     }
     return Column(
@@ -619,8 +613,7 @@ class _PlantingLayoutPreview extends StatelessWidget {
               ],
             ),
           ),
-        const Text(
-          'Visual preview capped at 20 rows × 20 positions × 5 tiers.',
+        Text(AppLocalizations.of(context).inlineText('Visual preview capped at 20 rows × 20 positions × 5 tiers.'),
           style: TextStyle(fontSize: 11, color: Colors.black54),
         ),
       ],
@@ -672,8 +665,7 @@ class _EstimateSummary extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text(
-              'Planning assumptions',
+            Text(AppLocalizations.of(context).inlineText('Planning assumptions'),
               style: TextStyle(fontWeight: FontWeight.w800, fontSize: 17),
             ),
             const SizedBox(height: 8),
@@ -688,8 +680,7 @@ class _EstimateSummary extends StatelessWidget {
               style: const TextStyle(fontSize: 12, color: Colors.black54),
             ),
             const SizedBox(height: 8),
-            const Text(
-              'Budget is the grower-entered amount; no supplier prices or yield forecasts are inferred.',
+            Text(AppLocalizations.of(context).inlineText('Budget is the grower-entered amount; no supplier prices or yield forecasts are inferred.'),
               style: TextStyle(fontSize: 12, color: Colors.black54),
             ),
           ],

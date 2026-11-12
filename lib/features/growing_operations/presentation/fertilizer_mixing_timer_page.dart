@@ -100,12 +100,10 @@ class _FertilizerMixingTimerPageState extends State<FertilizerMixingTimerPage> {
       children: [
         Text(widget.product.displayName),
         const SizedBox(height: 8),
-        Text(
-          '${l10n.text('fertilizerTimerWaterAmount')}: '
+        Text(AppLocalizations.of(context).inlineText('${l10n.text('fertilizerTimerWaterAmount')}: ')
           '${number.format(batch.waterLitres)} L',
         ),
-        Text(
-          '${l10n.text('fertilizerTimerFertilizerAmount')}: '
+        Text(AppLocalizations.of(context).inlineText('${l10n.text('fertilizerTimerFertilizerAmount')}: ')
           '${number.format(batch.fertilizerGrams)} g',
         ),
       ],

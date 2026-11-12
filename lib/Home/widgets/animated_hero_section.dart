@@ -203,7 +203,7 @@ class _AnimatedHeroSectionState extends State<AnimatedHeroSection>
         ),
       IconButton(
         icon: const Icon(Icons.notifications_outlined, color: Colors.white),
-        tooltip: 'Notifications unavailable',
+        tooltip: AppLocalizations.of(context).inlineText('Notifications unavailable'),
         onPressed: widget.onNotificationsTap,
       ),
       IconButton(

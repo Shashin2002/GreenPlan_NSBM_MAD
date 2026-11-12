@@ -69,8 +69,7 @@ class _SlideableExpectedEventsState extends State<SlideableExpectedEvents> {
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                Text(
-                  'Expected events could not be loaded. Check your connection and try again.',
+                Text(AppLocalizations.of(context).inlineText('Expected events could not be loaded. Check your connection and try again.'),
                   textAlign: TextAlign.center,
                   style: GoogleFonts.poppins(color: Colors.grey[600]),
                 ),
@@ -79,7 +78,7 @@ class _SlideableExpectedEventsState extends State<SlideableExpectedEvents> {
                     _eventsFuture = _fetchEvents();
                   }),
                   icon: const Icon(Icons.refresh),
-                  label: const Text('Retry'),
+                  label: Text(AppLocalizations.of(context).inlineText('Retry')),
                 ),
               ],
             ),
@@ -276,8 +275,7 @@ class _SlideableExpectedEventsState extends State<SlideableExpectedEvents> {
                             Column(
                               mainAxisSize: MainAxisSize.min,
                               children: [
-                                Text(
-                                  '$completedCount/$totalTasks',
+                                Text(AppLocalizations.of(context).inlineText('$completedCount/$totalTasks'),
                                   style: GoogleFonts.poppins(
                                     fontSize: 12,
                                     fontWeight: FontWeight.bold,
@@ -450,8 +448,7 @@ class _SlideableExpectedEventsState extends State<SlideableExpectedEvents> {
                                 Column(
                                   mainAxisSize: MainAxisSize.min,
                                   children: [
-                                    Text(
-                                      '${(progress * 100).toInt()}%',
+                                    Text(AppLocalizations.of(context).inlineText('${(progress * 100).toInt()}%'),
                                       style: GoogleFonts.poppins(
                                         fontSize: 16,
                                         fontWeight: FontWeight.bold,
@@ -485,8 +482,7 @@ class _SlideableExpectedEventsState extends State<SlideableExpectedEvents> {
                               size: 18,
                             ),
                             const SizedBox(width: 8),
-                            Text(
-                              "${event['start_date']} - ${event['end_date']}",
+                            Text(AppLocalizations.of(context).inlineText("${event['start_date']} - ${event['end_date']}"),
                               style: GoogleFonts.poppins(
                                 color: Colors.white,
                                 fontWeight: FontWeight.w500,
@@ -533,8 +529,7 @@ class _SlideableExpectedEventsState extends State<SlideableExpectedEvents> {
                             if (mounted) {
                               messenger.showSnackBar(
                                 const SnackBar(
-                                  content: Text(
-                                    'Could not update tasks. Check your connection and try again.',
+                                  content: Text(AppLocalizations.of(context).inlineText('Could not update tasks. Check your connection and try again.'),
                                   ),
                                 ),
                               );
@@ -621,8 +616,7 @@ class _SlideableExpectedEventsState extends State<SlideableExpectedEvents> {
                                   color: Colors.grey[200],
                                   borderRadius: BorderRadius.circular(10),
                                 ),
-                                child: Text(
-                                  '#${index + 1}',
+                                child: Text(AppLocalizations.of(context).inlineText('#${index + 1}'),
                                   style: GoogleFonts.poppins(
                                     fontSize: 11,
                                     color: Colors.grey[600],
@@ -666,8 +660,7 @@ class _SlideableExpectedEventsState extends State<SlideableExpectedEvents> {
                               if (mounted) {
                                 messenger.showSnackBar(
                                   const SnackBar(
-                                    content: Text(
-                                      'Could not update tasks. Check your connection and try again.',
+                                    content: Text(AppLocalizations.of(context).inlineText('Could not update tasks. Check your connection and try again.'),
                                     ),
                                   ),
                                 );

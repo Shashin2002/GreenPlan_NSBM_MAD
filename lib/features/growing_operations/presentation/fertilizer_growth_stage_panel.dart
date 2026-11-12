@@ -170,8 +170,7 @@ class FertilizerGrowthStagePanel extends StatelessWidget {
               ],
             ),
             const SizedBox(height: 8),
-            Text(
-              '${_stageLabel(l10n, stage)} · '
+            Text(AppLocalizations.of(context).inlineText('${_stageLabel(l10n, stage)} · ')
               '${l10n.text('weekNumber').replaceAll('{n}', '$week')}',
               style: Theme.of(context).textTheme.titleSmall,
             ),

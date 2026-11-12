@@ -584,8 +584,7 @@ Respond in $language.
                               const AlwaysStoppedAnimation<Color>(Colors.white),
                         ),
                       ),
-                      Text(
-                        '${(progress * 100).toInt()}%',
+                      Text(AppLocalizations.of(context).inlineText('${(progress * 100).toInt()}%'),
                         style: GoogleFonts.poppins(
                           fontSize: 16,
                           fontWeight: FontWeight.bold,
@@ -708,8 +707,7 @@ Respond in $language.
                 child: Center(
                   child: task.isCompleted
                       ? const Icon(Icons.check, color: Colors.white, size: 20)
-                      : Text(
-                          '${task.week}',
+                      : Text(AppLocalizations.of(context).inlineText('${task.week}'),
                           style: GoogleFonts.poppins(
                             color: Colors.white,
                             fontWeight: FontWeight.bold,
@@ -780,8 +778,7 @@ Respond in $language.
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                Text(
-                                  '${l10n.week} ${task.week}',
+                                Text(AppLocalizations.of(context).inlineText('${l10n.week} ${task.week}'),
                                   style: GoogleFonts.poppins(
                                     fontSize: 12,
                                     color: Colors.grey[600],
@@ -810,8 +807,7 @@ Respond in $language.
                                   : Colors.grey.withValues(alpha: 0.1),
                               borderRadius: BorderRadius.circular(20),
                             ),
-                            child: Text(
-                              '${(task.completionPercentage * 100).toInt()}%',
+                            child: Text(AppLocalizations.of(context).inlineText('${(task.completionPercentage * 100).toInt()}%'),
                               style: GoogleFonts.poppins(
                                 fontSize: 12,
                                 fontWeight: FontWeight.bold,
@@ -1007,8 +1003,7 @@ Respond in $language.
                     borderRadius: BorderRadius.circular(12),
                   ),
                   child: Center(
-                    child: Text(
-                      'W${week.week}',
+                    child: Text(AppLocalizations.of(context).inlineText('W${week.week}'),
                       style: GoogleFonts.poppins(
                         fontWeight: FontWeight.bold,
                         color: stageColor,
@@ -1049,8 +1044,7 @@ Respond in $language.
                           ),
                         ),
                         const SizedBox(width: 8),
-                        Text(
-                          '${week.taskCompletion.where((c) => c).length}/${week.tasks.length}',
+                        Text(AppLocalizations.of(context).inlineText('${week.taskCompletion.where((c) => c).length}/${week.tasks.length}'),
                           style: GoogleFonts.poppins(
                             fontSize: 12,
                             color: Colors.grey[600],
@@ -1077,8 +1071,7 @@ Respond in $language.
     return Scaffold(
       backgroundColor: Colors.grey[50],
       appBar: AppBar(
-        title: Text(
-          '${widget.crop} ${l10n.plantingGuide}',
+        title: Text(AppLocalizations.of(context).inlineText('${widget.crop} ${l10n.plantingGuide}'),
           style: GoogleFonts.poppins(
             fontWeight: FontWeight.bold,
             fontSize: 18,

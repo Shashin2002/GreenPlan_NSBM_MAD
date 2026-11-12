@@ -614,8 +614,7 @@ class _CropCardState extends State<CropCard> {
                     child: Column(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
-                        Text(
-                          '${widget.suitability}',
+                        Text(AppLocalizations.of(context).inlineText('${widget.suitability}'),
                           style: GoogleFonts.poppins(
                             fontSize: 20,
                             fontWeight: FontWeight.bold,

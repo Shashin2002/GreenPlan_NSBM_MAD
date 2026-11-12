@@ -7,6 +7,7 @@ import 'package:smart_gebere/utils/theme/popup_theme.dart';
 
 import '../domain/fertilizer_recipe.dart';
 import '../domain/fertilizer_recipe_repository.dart';
+import 'package:smart_gebere/l10n/app_localizations.dart';
 
 class SavedFertilizerRecipesPage extends StatefulWidget {
   const SavedFertilizerRecipesPage({required this.library, super.key});
@@ -57,8 +58,8 @@ class _SavedRecipesState extends State<SavedFertilizerRecipesPage> {
       context: context,
       builder: (dialogContext) => AlertDialog(
         scrollable: true,
-        title: const Text('Delete this recipe? This cannot be undone.'),
-        content: Text('${recipe.product.displayName}\n'
+        title: Text(AppLocalizations.of(context).inlineText('Delete this recipe? This cannot be undone.')),
+        content: Text(AppLocalizations.of(context).inlineText('${recipe.product.displayName}\n')
             '${recipe.parameters.plantCount} plants, '
             '${NumberFormat('#,##0.##').format(recipe.parameters.waterPerPlantMl)} ml per plant\n'
             '${recipe.parameters.concentrationGramsPerLitre} g/L, '
@@ -75,7 +76,7 @@ class _SavedRecipesState extends State<SavedFertilizerRecipesPage> {
               decisionMade = true;
               Navigator.of(dialogContext).pop(false);
             },
-            child: const Text('Cancel'),
+            child: Text(AppLocalizations.of(context).inlineText('Cancel')),
           ),
           FilledButton(
             key: const Key('confirm-delete-recipe'),
@@ -88,7 +89,7 @@ class _SavedRecipesState extends State<SavedFertilizerRecipesPage> {
               decisionMade = true;
               Navigator.of(dialogContext).pop(_canAct);
             },
-            child: const Text('Delete'),
+            child: Text(AppLocalizations.of(context).inlineText('Delete')),
           ),
         ],
       ),
@@ -107,7 +108,7 @@ class _SavedRecipesState extends State<SavedFertilizerRecipesPage> {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content:
-              Text('${recipe.product.displayName} recipe deleted from cloud.'),
+              Text(AppLocalizations.of(context).inlineText('${recipe.product.displayName} recipe deleted from cloud.')),
         ),
       );
     } on Object {
@@ -115,7 +116,7 @@ class _SavedRecipesState extends State<SavedFertilizerRecipesPage> {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content:
-              Text('Could not delete ${recipe.product.displayName} recipe.'),
+              Text(AppLocalizations.of(context).inlineText('Could not delete ${recipe.product.displayName} recipe.')),
           action: SnackBarAction(
             label: 'Retry',
             onPressed: () => _confirmDeletion(recipe),
@@ -164,8 +165,7 @@ class _SavedRecipesState extends State<SavedFertilizerRecipesPage> {
           foregroundColor: Colors.white,
           toolbarHeight:
               MediaQuery.textScalerOf(context).scale(16) > 22 ? 128 : 76,
-          title: Text(
-            'Saved recipes',
+          title: Text(AppLocalizations.of(context).inlineText('Saved recipes'),
             style:
                 GoogleFonts.poppins(fontSize: 20, fontWeight: FontWeight.w600),
           ),
@@ -174,8 +174,7 @@ class _SavedRecipesState extends State<SavedFertilizerRecipesPage> {
             ? const Center(
                 child: Padding(
                   padding: EdgeInsets.all(24),
-                  child: Text(
-                    'Your account changed. Return to Home and open the calculator again.',
+                  child: Text(AppLocalizations.of(context).inlineText('Your account changed. Return to Home and open the calculator again.'),
                   ),
                 ),
               )
@@ -190,8 +189,7 @@ class _SavedRecipesState extends State<SavedFertilizerRecipesPage> {
                         child: Column(
                           mainAxisSize: MainAxisSize.min,
                           children: [
-                            const Text(
-                              'Could not load recipes. Check your connection and try again.',
+                            Text(AppLocalizations.of(context).inlineText('Could not load recipes. Check your connection and try again.'),
                               textAlign: TextAlign.center,
                             ),
                             const SizedBox(height: 16),
@@ -202,7 +200,7 @@ class _SavedRecipesState extends State<SavedFertilizerRecipesPage> {
                                 foregroundColor: Colors.white,
                                 minimumSize: const Size(0, 48),
                               ),
-                              child: const Text('Retry'),
+                              child: Text(AppLocalizations.of(context).inlineText('Retry')),
                             ),
                           ],
                         ),
@@ -247,8 +245,7 @@ class _SavedRecipesState extends State<SavedFertilizerRecipesPage> {
                               textAlign: TextAlign.center,
                             ),
                             const SizedBox(height: 8),
-                            const Text(
-                              'Save a recipe from the calculator to find it here.',
+                            Text(AppLocalizations.of(context).inlineText('Save a recipe from the calculator to find it here.'),
                               textAlign: TextAlign.center,
                             ),
                           ],
@@ -281,11 +278,9 @@ class _SavedRecipesState extends State<SavedFertilizerRecipesPage> {
                                         ),
                                       ),
                                       const SizedBox(height: 8),
-                                      Text(
-                                          '${recipe.parameters.plantCount} plants · '
+                                      Text(AppLocalizations.of(context).inlineText('${recipe.parameters.plantCount} plants · ')
                                           '${NumberFormat('#,##0.##').format(recipe.parameters.waterPerPlantMl)} ml per plant'),
-                                      Text(
-                                          '${recipe.parameters.concentrationGramsPerLitre} g/L · '
+                                      Text(AppLocalizations.of(context).inlineText('${recipe.parameters.concentrationGramsPerLitre} g/L · ')
                                           '${NumberFormat('#,##0.##').format(recipe.parameters.tankCapacityLitres)} L tank'),
                                       const SizedBox(height: 12),
                                       Text(
@@ -315,8 +310,7 @@ class _SavedRecipesState extends State<SavedFertilizerRecipesPage> {
                                         icon: const Icon(
                                           Icons.open_in_new,
                                         ),
-                                        label: const Text(
-                                          'Reopen recipe',
+                                        label: Text(AppLocalizations.of(context).inlineText('Reopen recipe'),
                                         ),
                                         style: OutlinedButton.styleFrom(
                                           foregroundColor: const Color(
@@ -339,8 +333,7 @@ class _SavedRecipesState extends State<SavedFertilizerRecipesPage> {
                                         const SizedBox(height: 8),
                                         Semantics(
                                           liveRegion: true,
-                                          child: const Text(
-                                              'Deletion pending cloud confirmation. '
+                                          child: Text(AppLocalizations.of(context).inlineText('Deletion pending cloud confirmation. ')
                                               'If offline, it will wait for reconnection.'),
                                         ),
                                       ],
@@ -348,8 +341,7 @@ class _SavedRecipesState extends State<SavedFertilizerRecipesPage> {
                                           FertilizerRecipeDeletionState.failed)
                                         Semantics(
                                           liveRegion: true,
-                                          child: const Text(
-                                            'Deletion was not confirmed. Your recipe is still shown; retry when ready.',
+                                          child: Text(AppLocalizations.of(context).inlineText('Deletion was not confirmed. Your recipe is still shown; retry when ready.'),
                                             style: TextStyle(
                                               color: Color(0xFFB3261E),
                                             ),

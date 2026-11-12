@@ -121,7 +121,7 @@ class AuthSessionGate extends StatelessWidget {
               body: Center(
                 child: Padding(
                   padding: EdgeInsets.all(24),
-                  child: Text('Finish account verification to continue.'),
+                  child: Text(AppLocalizations.of(context).inlineText('Finish account verification to continue.')),
                 ),
               ),
             );

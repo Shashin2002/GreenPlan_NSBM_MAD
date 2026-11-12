@@ -12,6 +12,7 @@ import 'finance_export.dart';
 import 'finance_forms.dart';
 import 'finance_store.dart';
 import 'finance_widgets.dart';
+import 'package:smart_gebere/l10n/app_localizations.dart';
 
 enum FinanceView { analytics, income, costs }
 
@@ -199,8 +200,7 @@ class _FinancePageState extends State<FinancePage> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text(
-              'Your farm ledger is ready',
+            Text(AppLocalizations.of(context).inlineText('Your farm ledger is ready'),
               style: TextStyle(
                 color: financeInk,
                 fontWeight: FontWeight.bold,
@@ -215,11 +215,11 @@ class _FinancePageState extends State<FinancePage> {
               children: [
                 TextButton(
                   onPressed: addHarvest,
-                  child: const Text('+ Harvest'),
+                  child: Text(AppLocalizations.of(context).inlineText('+ Harvest')),
                 ),
                 TextButton(
                   onPressed: () => guarded(store.seedDemo),
-                  child: const Text('Explore demo'),
+                  child: Text(AppLocalizations.of(context).inlineText('Explore demo')),
                 ),
               ],
             ),
@@ -299,7 +299,7 @@ class _FinancePageState extends State<FinancePage> {
                               Text(error!),
                               TextButton(
                                 onPressed: load,
-                                child: const Text('Retry'),
+                                child: Text(AppLocalizations.of(context).inlineText('Retry')),
                               ),
                             ],
                           ),
@@ -317,7 +317,7 @@ class _FinancePageState extends State<FinancePage> {
                                 if (widget.embedded &&
                                     Navigator.canPop(context))
                                   IconButton(
-                                    tooltip: 'Back',
+                                    tooltip: AppLocalizations.of(context).inlineText('Back'),
                                     onPressed: () => Navigator.pop(context),
                                     icon: const Icon(
                                       Icons.arrow_back,
@@ -379,7 +379,7 @@ class _FinancePageState extends State<FinancePage> {
                                   ),
                                 if (view == FinanceView.analytics)
                                   IconButton.filledTonal(
-                                    tooltip: 'Export analytics PDF',
+                                    tooltip: AppLocalizations.of(context).inlineText('Export analytics PDF'),
                                     onPressed: exportAnalytics,
                                     style: IconButton.styleFrom(
                                       backgroundColor: Colors.white,
@@ -391,7 +391,7 @@ class _FinancePageState extends State<FinancePage> {
                                   ),
                                 if (view == FinanceView.costs)
                                   IconButton.filledTonal(
-                                    tooltip: 'Payment reminders',
+                                    tooltip: AppLocalizations.of(context).inlineText('Payment reminders'),
                                     onPressed: reminders,
                                     style: IconButton.styleFrom(
                                       backgroundColor: Colors.white,
@@ -435,8 +435,7 @@ class _FinancePageState extends State<FinancePage> {
                                 child: Row(
                                   children: [
                                     const Expanded(
-                                      child: Text(
-                                        'Demo ledger • sample data',
+                                      child: Text(AppLocalizations.of(context).inlineText('Demo ledger • sample data'),
                                         style: TextStyle(
                                           fontSize: 12,
                                         ),
@@ -444,8 +443,7 @@ class _FinancePageState extends State<FinancePage> {
                                     ),
                                     TextButton(
                                       onPressed: resetDemo,
-                                      child: const Text(
-                                        'Clear demo',
+                                      child: Text(AppLocalizations.of(context).inlineText('Clear demo'),
                                       ),
                                     ),
                                   ],
@@ -473,12 +471,12 @@ class _FinancePageState extends State<FinancePage> {
                                 children: [
                                   TextButton(
                                     onPressed: importRecords,
-                                    child: const Text('Import farm records'),
+                                    child: Text(AppLocalizations.of(context).inlineText('Import farm records')),
                                   ),
                                   TextButton(
                                     onPressed: () =>
                                         financeEditor(context, store, 'Plan'),
-                                    child: const Text('Edit farm observations'),
+                                    child: Text(AppLocalizations.of(context).inlineText('Edit farm observations')),
                                   ),
                                 ],
                               ),
@@ -528,8 +526,7 @@ class _FinancePageState extends State<FinancePage> {
                                 ),
                               ),
                               if (i == 4)
-                                const Text(
-                                  '•',
+                                Text(AppLocalizations.of(context).inlineText('•'),
                                   style: TextStyle(
                                     color: financeGreen,
                                     height: .7,
@@ -575,15 +572,14 @@ class _FinancePageState extends State<FinancePage> {
     showDialog<void>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('Farm insights'),
-        content: Text(
-            'For $period, your ledger records ${money(revenue(sales))} in sales and ${money(cost)} in costs. '
+        title: Text(AppLocalizations.of(context).inlineText('Farm insights')),
+        content: Text(AppLocalizations.of(context).inlineText('For $period, your ledger records ${money(revenue(sales))} in sales and ${money(cost)} in costs. ')
             '${money(revenue(sales) - paid(sales))} is still outstanding. '
             'Review pending payments and compare crop yields before planning the next cycle.'),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx),
-            child: const Text('Close'),
+            child: Text(AppLocalizations.of(context).inlineText('Close')),
           ),
         ],
       ),
@@ -603,13 +599,12 @@ class _FinancePageState extends State<FinancePage> {
       context: context,
       builder: (ctx) => AlertDialog(
         title: Text(DateFormat.yMMMd().format(d)),
-        content: Text(
-          '${sales.length} sales • ${money(revenue(sales))}\n${rowsIn(store.harvests, d, d.add(const Duration(days: 1))).length} harvest entries',
+        content: Text(AppLocalizations.of(context).inlineText('${sales.length} sales • ${money(revenue(sales))}\n${rowsIn(store.harvests, d, d.add(const Duration(days: 1))).length} harvest entries'),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx),
-            child: const Text('Close'),
+            child: Text(AppLocalizations.of(context).inlineText('Close')),
           ),
         ],
       ),
@@ -743,7 +738,7 @@ class _FinancePageState extends State<FinancePage> {
                 child: ranked.isEmpty
                     ? const Padding(
                         padding: EdgeInsets.all(20),
-                        child: Text('Add harvest records to compare crops.'),
+                        child: Text(AppLocalizations.of(context).inlineText('Add harvest records to compare crops.')),
                       )
                     : Column(
                         children: ranked.map((e) {
@@ -769,8 +764,7 @@ class _FinancePageState extends State<FinancePage> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Text(
-                      'FARM HEALTH SCORE',
+                    Text(AppLocalizations.of(context).inlineText('FARM HEALTH SCORE'),
                       style: TextStyle(
                         color: Colors.white,
                         fontSize: 11,
@@ -788,8 +782,7 @@ class _FinancePageState extends State<FinancePage> {
                         fontWeight: FontWeight.w800,
                       ),
                     ),
-                    const Text(
-                      'Observed score • edit in Farm plan. Recorded by you, not an automated diagnosis.',
+                    Text(AppLocalizations.of(context).inlineText('Observed score • edit in Farm plan. Recorded by you, not an automated diagnosis.'),
                       style: TextStyle(color: Color(0xFFD5EAD7), fontSize: 12),
                     ),
                     const SizedBox(height: 12),
@@ -806,14 +799,13 @@ class _FinancePageState extends State<FinancePage> {
                 child: Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Text('🤖'),
+                    Text(AppLocalizations.of(context).inlineText('🤖')),
                     const SizedBox(width: 12),
                     Expanded(
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          const Text(
-                            'Farm insight',
+                          Text(AppLocalizations.of(context).inlineText('Farm insight'),
                             style: TextStyle(
                               color: Color(0xFFAA4D12),
                               fontWeight: FontWeight.w800,
@@ -1092,8 +1084,7 @@ class _FinancePageState extends State<FinancePage> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(
-                      'TOTAL EARNINGS • ${DateFormat('MMMM yyyy').format(month).toUpperCase()}',
+                    Text(AppLocalizations.of(context).inlineText('TOTAL EARNINGS • ${DateFormat('MMMM yyyy').format(month).toUpperCase()}'),
                       style: const TextStyle(
                         color: Colors.white,
                         fontSize: 11,
@@ -1180,7 +1171,7 @@ class _FinancePageState extends State<FinancePage> {
                     ),
                   ),
                   IconButton(
-                    tooltip: 'Choose month',
+                    tooltip: AppLocalizations.of(context).inlineText('Choose month'),
                     onPressed: () async {
                       final d = await showDatePicker(
                         context: context,
@@ -1218,7 +1209,7 @@ class _FinancePageState extends State<FinancePage> {
                 child: recent.isEmpty
                     ? const Padding(
                         padding: EdgeInsets.all(20),
-                        child: Text('No transactions for this month.'),
+                        child: Text(AppLocalizations.of(context).inlineText('No transactions for this month.')),
                       )
                     : Column(
                         children: recent
@@ -1276,7 +1267,7 @@ class _FinancePageState extends State<FinancePage> {
               financeTitle('Top buyers'),
               if (ranked.isEmpty)
                 const FinanceCard(
-                  child: Text('Buyer rankings appear after your first sale.'),
+                  child: Text(AppLocalizations.of(context).inlineText('Buyer rankings appear after your first sale.')),
                 ),
               ...ranked.map((e) {
                 final bs = sales.where((s) => s['buyerId'] == e.key).toList();
@@ -1510,25 +1501,25 @@ class _FinancePageState extends State<FinancePage> {
           TextButton.icon(
             onPressed: buyers,
             icon: const Icon(Icons.people_outline, size: 18),
-            label: const Text('Buyers'),
+            label: Text(AppLocalizations.of(context).inlineText('Buyers')),
           ),
           TextButton.icon(
             onPressed: addHarvest,
             icon: const Icon(Icons.grass, size: 18),
-            label: const Text('Harvest'),
+            label: Text(AppLocalizations.of(context).inlineText('Harvest')),
           ),
           TextButton.icon(
             onPressed: () => financeEditor(context, store, 'Expense'),
             icon: const Icon(Icons.add, size: 18),
-            label: const Text('Expense'),
+            label: Text(AppLocalizations.of(context).inlineText('Expense')),
           ),
           TextButton(
             onPressed: () => financeEditor(context, store, 'Plan'),
-            child: const Text('Farm plan'),
+            child: Text(AppLocalizations.of(context).inlineText('Farm plan')),
           ),
           TextButton(
             onPressed: importRecords,
-            child: const Text('Import farm records'),
+            child: Text(AppLocalizations.of(context).inlineText('Import farm records')),
           ),
         ],
       );
@@ -1547,8 +1538,7 @@ class _FinancePageState extends State<FinancePage> {
                   child: Row(
                     children: [
                       const Expanded(
-                        child: Text(
-                          'Buyers',
+                        child: Text(AppLocalizations.of(context).inlineText('Buyers'),
                           style: TextStyle(
                             fontSize: 22,
                             fontWeight: FontWeight.bold,
@@ -1556,7 +1546,7 @@ class _FinancePageState extends State<FinancePage> {
                         ),
                       ),
                       IconButton(
-                        tooltip: 'Add buyer',
+                        tooltip: AppLocalizations.of(context).inlineText('Add buyer'),
                         onPressed: () async {
                           await Navigator.push(
                             ctx,
@@ -1574,7 +1564,7 @@ class _FinancePageState extends State<FinancePage> {
                 Expanded(
                   child: store.buyers.isEmpty
                       ? const Center(
-                          child: Text('No buyers yet. Tap + to add one.'),
+                          child: Text(AppLocalizations.of(context).inlineText('No buyers yet. Tap + to add one.')),
                         )
                       : ListView(
                           children: store.buyers
@@ -1588,8 +1578,7 @@ class _FinancePageState extends State<FinancePage> {
                                     ),
                                   ),
                                   title: Text(b['name'] as String),
-                                  subtitle: Text(
-                                    '${b['phone']} • ${b['terms']}',
+                                  subtitle: Text(AppLocalizations.of(context).inlineText('${b['phone']} • ${b['terms']}'),
                                   ),
                                   trailing: const Icon(Icons.edit_outlined),
                                   onTap: () async {
@@ -1621,21 +1610,20 @@ class _FinancePageState extends State<FinancePage> {
     await showDialog<void>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: Text('${sale['crop']} sale'),
-        content: Text(
-          '${money(FinanceStore.amount(sale))}\n${store.buyerName(sale['buyerId'])}\n${sale['status']} • ${sale['method']}\n${sale['notes']}',
+        title: Text(AppLocalizations.of(context).inlineText('${sale['crop']} sale')),
+        content: Text(AppLocalizations.of(context).inlineText('${money(FinanceStore.amount(sale))}\n${store.buyerName(sale['buyerId'])}\n${sale['status']} • ${sale['method']}\n${sale['notes']}'),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx),
-            child: const Text('Close'),
+            child: Text(AppLocalizations.of(context).inlineText('Close')),
           ),
           TextButton(
             onPressed: () async {
               Navigator.pop(ctx);
               await addSale(sale);
             },
-            child: const Text('Edit sale'),
+            child: Text(AppLocalizations.of(context).inlineText('Edit sale')),
           ),
           if (sale['status'] != 'Paid now')
             FilledButton(
@@ -1647,7 +1635,7 @@ class _FinancePageState extends State<FinancePage> {
                   toast('Could not update payment.');
                 }
               },
-              child: const Text('Mark paid'),
+              child: Text(AppLocalizations.of(context).inlineText('Mark paid')),
             ),
         ],
       ),
@@ -1661,11 +1649,11 @@ class _FinancePageState extends State<FinancePage> {
     await showDialog<void>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('Payment reminders'),
+        title: Text(AppLocalizations.of(context).inlineText('Payment reminders')),
         content: SizedBox(
           width: 360,
           child: pending.isEmpty
-              ? const Text('No outstanding payments.')
+              ? Text(AppLocalizations.of(context).inlineText('No outstanding payments.'))
               : SingleChildScrollView(
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
@@ -1674,8 +1662,7 @@ class _FinancePageState extends State<FinancePage> {
                           (s) => ListTile(
                             contentPadding: EdgeInsets.zero,
                             title: Text(store.buyerName(s['buyerId'])),
-                            subtitle: Text(
-                              '${DateFormat.yMMMd().format(DateTime.parse(s['date'] as String))} • ${s['status']}',
+                            subtitle: Text(AppLocalizations.of(context).inlineText('${DateFormat.yMMMd().format(DateTime.parse(s['date'] as String))} • ${s['status']}'),
                             ),
                             trailing: Text(money(FinanceStore.amount(s))),
                             onTap: () {
@@ -1691,7 +1678,7 @@ class _FinancePageState extends State<FinancePage> {
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx),
-            child: const Text('Close'),
+            child: Text(AppLocalizations.of(context).inlineText('Close')),
           ),
         ],
       ),
@@ -1813,14 +1800,13 @@ class _FinancePageState extends State<FinancePage> {
     final yes = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('Clear demo ledger?'),
-        content: const Text(
-          'This removes the demo ledger, including changes made while exploring it.',
+        title: Text(AppLocalizations.of(context).inlineText('Clear demo ledger?')),
+        content: Text(AppLocalizations.of(context).inlineText('This removes the demo ledger, including changes made while exploring it.'),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx, false),
-            child: const Text('Cancel'),
+            child: Text(AppLocalizations.of(context).inlineText('Cancel')),
           ),
           FilledButton(
             style: FilledButton.styleFrom(
@@ -1828,7 +1814,7 @@ class _FinancePageState extends State<FinancePage> {
               foregroundColor: GreenPlanPopupTheme.error,
             ),
             onPressed: () => Navigator.pop(ctx, true),
-            child: const Text('Clear demo'),
+            child: Text(AppLocalizations.of(context).inlineText('Clear demo')),
           ),
         ],
       ),

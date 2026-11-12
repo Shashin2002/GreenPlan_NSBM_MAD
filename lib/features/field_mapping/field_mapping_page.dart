@@ -384,8 +384,7 @@ class _FieldMappingPageState extends State<FieldMappingPage>
                 ),
                 const SizedBox(height: 4),
                 if (_currentPosition != null)
-                  Text(
-                    '${_currentPosition!.latitude.toStringAsFixed(6)}, ${_currentPosition!.longitude.toStringAsFixed(6)}',
+                  Text(AppLocalizations.of(context).inlineText('${_currentPosition!.latitude.toStringAsFixed(6)}, ${_currentPosition!.longitude.toStringAsFixed(6)}'),
                     style: GoogleFonts.poppins(
                       color: Colors.white,
                       fontSize: 14,

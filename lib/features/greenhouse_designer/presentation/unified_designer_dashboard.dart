@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:smart_gebere/l10n/app_localizations.dart';
 
 class UnifiedDesignerDashboard extends StatelessWidget {
   const UnifiedDesignerDashboard({
@@ -36,7 +37,7 @@ class UnifiedDesignerDashboard extends StatelessWidget {
                         const Icon(Icons.eco_rounded,
                             color: Color(0xFF9AFB00), size: 34),
                         const SizedBox(width: 8),
-                        const Text('GreenPlan',
+                        Text(AppLocalizations.of(context).inlineText('GreenPlan'),
                             style: TextStyle(
                                 color: Colors.white,
                                 fontSize: 22,
@@ -49,14 +50,13 @@ class UnifiedDesignerDashboard extends StatelessWidget {
                             radius: 16, child: Icon(Icons.person, size: 19)),
                       ]),
                       const SizedBox(height: 30),
-                      const Text('Greenhouse Designer',
+                      Text(AppLocalizations.of(context).inlineText('Greenhouse Designer'),
                           style: TextStyle(
                               color: Colors.white,
                               fontSize: 27,
                               fontWeight: FontWeight.w800)),
                       const SizedBox(height: 6),
-                      const Text(
-                          'Plan, design and get a ready-to-use greenhouse plan with layout, plant count and cost estimation.',
+                      Text(AppLocalizations.of(context).inlineText('Plan, design and get a ready-to-use greenhouse plan with layout, plant count and cost estimation.'),
                           style: TextStyle(
                               color: Color(0xFFD9F4DF), height: 1.35)),
                       const Align(

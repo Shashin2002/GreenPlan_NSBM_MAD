@@ -478,8 +478,7 @@ class _SignupPageState extends State<SignupPage> {
                 Row(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    Text(
-                      '${l10n.alreadyHaveAccount} ',
+                    Text(AppLocalizations.of(context).inlineText('${l10n.alreadyHaveAccount} '),
                       style: GoogleFonts.poppins(
                         color: const Color(0xFF66776B),
                         fontSize: 13,

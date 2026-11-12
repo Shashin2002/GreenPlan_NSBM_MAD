@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:smart_gebere/core/services/offline_storage.dart';
 import 'package:smart_gebere/core/services/weather_service.dart';
+import 'package:smart_gebere/l10n/app_localizations.dart';
 
 class CropRecommendationPage extends StatefulWidget {
   const CropRecommendationPage({super.key});
@@ -108,8 +109,7 @@ class _CropRecommendationPageState extends State<CropRecommendationPage> {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Text(
-                              'Best crops for your greenhouse',
+                            Text(AppLocalizations.of(context).inlineText('Best crops for your greenhouse'),
                               style: TextStyle(
                                 fontSize: 19,
                                 fontWeight: FontWeight.w800,
@@ -117,8 +117,7 @@ class _CropRecommendationPageState extends State<CropRecommendationPage> {
                               ),
                             ),
                             SizedBox(height: 4),
-                            Text(
-                              'Based on weather, size & season',
+                            Text(AppLocalizations.of(context).inlineText('Based on weather, size & season'),
                               style: TextStyle(
                                 fontSize: 13,
                                 color: Color(0xFF9CA5B3),
@@ -129,8 +128,7 @@ class _CropRecommendationPageState extends State<CropRecommendationPage> {
                       ),
                       TextButton(
                         onPressed: _showWhy,
-                        child: const Text(
-                          'Why?',
+                        child: Text(AppLocalizations.of(context).inlineText('Why?'),
                           style: TextStyle(
                             color: _green,
                             fontWeight: FontWeight.w800,
@@ -169,16 +167,14 @@ class _CropRecommendationPageState extends State<CropRecommendationPage> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
-                  'Crop Recommendation',
+                Text(AppLocalizations.of(context).inlineText('Crop Recommendation'),
                   style: TextStyle(
                     fontSize: 26,
                     fontWeight: FontWeight.w800,
                     color: Color(0xFF205F2C),
                   ),
                 ),
-                Text(
-                  'Season + climate compatibility',
+                Text(AppLocalizations.of(context).inlineText('Season + climate compatibility'),
                   style: TextStyle(fontSize: 15, color: Color(0xFF70AC7D)),
                 ),
               ],
@@ -188,7 +184,7 @@ class _CropRecommendationPageState extends State<CropRecommendationPage> {
             color: Colors.white,
             borderRadius: BorderRadius.circular(22),
             child: IconButton(
-              tooltip: 'Weather alert details',
+              tooltip: AppLocalizations.of(context).inlineText('Weather alert details'),
               onPressed: _showAlertInfo,
               icon: const Icon(
                 Icons.notifications_none,
@@ -215,8 +211,7 @@ class _CropRecommendationPageState extends State<CropRecommendationPage> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text(
-            'CURRENT WEATHER',
+          Text(AppLocalizations.of(context).inlineText('CURRENT WEATHER'),
             style: TextStyle(
               color: Color(0xFFD5EBD8),
               fontWeight: FontWeight.w800,
@@ -249,8 +244,7 @@ class _CropRecommendationPageState extends State<CropRecommendationPage> {
             ],
           ),
           const SizedBox(height: 6),
-          Text(
-            'Humidity $_humidity% • Wind ${_wind.round()} km/h',
+          Text(AppLocalizations.of(context).inlineText('Humidity $_humidity% • Wind ${_wind.round()} km/h'),
             style: const TextStyle(color: Color(0xFFE1F0E3), fontSize: 14),
           ),
           const SizedBox(height: 28),
@@ -342,8 +336,7 @@ class _CropRecommendationPageState extends State<CropRecommendationPage> {
                             ),
                           ),
                         ),
-                        Text(
-                          '$score%',
+                        Text(AppLocalizations.of(context).inlineText('$score%'),
                           style: const TextStyle(
                             fontSize: 17,
                             fontWeight: FontWeight.w800,
@@ -353,8 +346,7 @@ class _CropRecommendationPageState extends State<CropRecommendationPage> {
                       ],
                     ),
                     const SizedBox(height: 7),
-                    Text(
-                      '$fit • ${crop.rangeLabel}',
+                    Text(AppLocalizations.of(context).inlineText('$fit • ${crop.rangeLabel}'),
                       style: const TextStyle(
                         fontSize: 12,
                         color: Color(0xFF9CA5B3),
@@ -420,8 +412,7 @@ class _CropRecommendationPageState extends State<CropRecommendationPage> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(
-                    'Companion planting warning',
+                  Text(AppLocalizations.of(context).inlineText('Companion planting warning'),
                     style: TextStyle(
                       color: Color(0xFF994500),
                       fontWeight: FontWeight.w800,
@@ -429,8 +420,7 @@ class _CropRecommendationPageState extends State<CropRecommendationPage> {
                     ),
                   ),
                   SizedBox(height: 7),
-                  Text(
-                    'Avoid pairing tomato and fennel in the same bed. Fennel can suppress tomato growth and nutrient uptake.',
+                  Text(AppLocalizations.of(context).inlineText('Avoid pairing tomato and fennel in the same bed. Fennel can suppress tomato growth and nutrient uptake.'),
                     style: TextStyle(
                       color: Color(0xFFB65F10),
                       fontSize: 13,
@@ -472,8 +462,7 @@ class _CropRecommendationPageState extends State<CropRecommendationPage> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Text(
-                  'YOUR LOCATION PROFILE',
+                Text(AppLocalizations.of(context).inlineText('YOUR LOCATION PROFILE'),
                   style: TextStyle(
                     color: Color(0xFF9CA5B3),
                     fontWeight: FontWeight.w800,
@@ -526,14 +515,13 @@ class _CropRecommendationPageState extends State<CropRecommendationPage> {
   void _showWhy() => showDialog<void>(
         context: context,
         builder: (context) => AlertDialog(
-          title: const Text('How crop matches work'),
-          content: const Text(
-            'Scores compare the current local temperature and humidity with each crop’s preferred growing range. They are a quick guide; soil, season, water access and greenhouse conditions also affect results.',
+          title: Text(AppLocalizations.of(context).inlineText('How crop matches work')),
+          content: Text(AppLocalizations.of(context).inlineText('Scores compare the current local temperature and humidity with each crop’s preferred growing range. They are a quick guide; soil, season, water access and greenhouse conditions also affect results.'),
           ),
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(context),
-              child: const Text('Close'),
+              child: Text(AppLocalizations.of(context).inlineText('Close')),
             ),
           ],
         ),
@@ -544,8 +532,7 @@ class _CropRecommendationPageState extends State<CropRecommendationPage> {
         builder: (context) => const SafeArea(
           child: Padding(
             padding: EdgeInsets.all(24),
-            child: Text(
-              'Weather alerts will appear here when the local forecast may affect planting or greenhouse work.',
+            child: Text(AppLocalizations.of(context).inlineText('Weather alerts will appear here when the local forecast may affect planting or greenhouse work.'),
             ),
           ),
         ),
@@ -591,8 +578,7 @@ class _CropRecommendationPageState extends State<CropRecommendationPage> {
                         ),
                       ),
                     ),
-                    Text(
-                      '$score%',
+                    Text(AppLocalizations.of(context).inlineText('$score%'),
                       style: const TextStyle(
                         fontSize: 20,
                         fontWeight: FontWeight.w800,
@@ -602,8 +588,7 @@ class _CropRecommendationPageState extends State<CropRecommendationPage> {
                   ],
                 ),
                 const SizedBox(height: 15),
-                Text(
-                  'Preferred temperature: ${crop.rangeLabel}. Current local temperature: ${_temperature.round()}°C.',
+                Text(AppLocalizations.of(context).inlineText('Preferred temperature: ${crop.rangeLabel}. Current local temperature: ${_temperature.round()}°C.'),
                   style: const TextStyle(
                     fontSize: 14,
                     height: 1.5,
@@ -616,7 +601,7 @@ class _CropRecommendationPageState extends State<CropRecommendationPage> {
                   child: FilledButton(
                     onPressed: () => Navigator.pop(context),
                     style: FilledButton.styleFrom(backgroundColor: _green),
-                    child: const Text('Done'),
+                    child: Text(AppLocalizations.of(context).inlineText('Done')),
                   ),
                 ),
               ],

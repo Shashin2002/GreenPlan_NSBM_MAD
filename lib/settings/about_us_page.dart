@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:smart_gebere/l10n/app_localizations.dart';
 
 class AboutUsPage extends StatelessWidget {
   const AboutUsPage({super.key});
@@ -9,7 +10,7 @@ class AboutUsPage extends StatelessWidget {
   Widget build(BuildContext context) => Scaffold(
         backgroundColor: const Color(0xFFF7FAF7),
         appBar: AppBar(
-          title: const Text('About Us'),
+          title: Text(AppLocalizations.of(context).inlineText('About Us')),
           backgroundColor: Colors.white,
           foregroundColor: _green,
           surfaceTintColor: Colors.transparent,
@@ -35,8 +36,7 @@ class AboutUsPage extends StatelessWidget {
                     ),
                   ),
                   const SizedBox(height: 16),
-                  const Text(
-                    'GreenPlan',
+                  Text(AppLocalizations.of(context).inlineText('GreenPlan'),
                     textAlign: TextAlign.center,
                     style: TextStyle(
                       fontSize: 28,
@@ -45,8 +45,7 @@ class AboutUsPage extends StatelessWidget {
                     ),
                   ),
                   const SizedBox(height: 6),
-                  const Text(
-                    'Plan better. Grow with confidence.',
+                  Text(AppLocalizations.of(context).inlineText('Plan better. Grow with confidence.'),
                     textAlign: TextAlign.center,
                     style: TextStyle(color: Color(0xFF66776B)),
                   ),
@@ -72,8 +71,7 @@ class AboutUsPage extends StatelessWidget {
                       'Created by the GreenPlan development team, with a focus on '
                           'practical tools for farming and greenhouse management.'),
                   const SizedBox(height: 8),
-                  const Text(
-                    'Thank you for growing with GreenPlan.',
+                  Text(AppLocalizations.of(context).inlineText('Thank you for growing with GreenPlan.'),
                     textAlign: TextAlign.center,
                     style: TextStyle(
                       color: _green,

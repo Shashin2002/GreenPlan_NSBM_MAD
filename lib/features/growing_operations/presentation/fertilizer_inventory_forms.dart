@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../../l10n/app_localizations.dart';
 import '../domain/fertilizer_inventory.dart';
 import '../domain/fertilizer_inventory_repository.dart';
+import 'package:smart_gebere/l10n/app_localizations.dart';
 
 class FertilizerInventoryItemDialog extends StatefulWidget {
   const FertilizerInventoryItemDialog({
@@ -464,7 +465,7 @@ class _FertilizerInventoryRestockDialogState
               children: [
                 Align(
                   alignment: Alignment.centerLeft,
-                  child: Text('${widget.item.name} · ${widget.item.unit.name}'),
+                  child: Text(AppLocalizations.of(context).inlineText('${widget.item.name} · ${widget.item.unit.name}')),
                 ),
                 const SizedBox(height: 14),
                 _field(
@@ -633,8 +634,7 @@ class _FertilizerInventoryDeductDialogState
             children: [
               Align(
                 alignment: Alignment.centerLeft,
-                child: Text(
-                  '${widget.item.name} · ${l10n.text('fertilizerInventoryAvailable')}: '
+                child: Text(AppLocalizations.of(context).inlineText('${widget.item.name} · ${l10n.text('fertilizerInventoryAvailable')}: ')
                   '${widget.item.quantity} ${widget.item.unit.name}',
                 ),
               ),

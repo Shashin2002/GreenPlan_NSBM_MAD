@@ -40,7 +40,7 @@ class _PreviewHome extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-        appBar: AppBar(title: const Text('GreenPlan UI Preview')),
+        appBar: AppBar(title: Text(AppLocalizations.of(context).inlineText('GreenPlan UI Preview'))),
         body: Center(
           child: ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 560),
@@ -50,8 +50,7 @@ class _PreviewHome extends StatelessWidget {
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  const Text(
-                    'Preview only — no Firebase, Firestore, Storage, OTP, or network operations are used.',
+                  Text(AppLocalizations.of(context).inlineText('Preview only — no Firebase, Firestore, Storage, OTP, or network operations are used.'),
                   ),
                   const SizedBox(height: 24),
                   ElevatedButton(
@@ -64,7 +63,7 @@ class _PreviewHome extends StatelessWidget {
                         ),
                       ),
                     ),
-                    child: const Text('Preview Signup'),
+                    child: Text(AppLocalizations.of(context).inlineText('Preview Signup')),
                   ),
                   const SizedBox(height: 12),
                   ElevatedButton(
@@ -79,7 +78,7 @@ class _PreviewHome extends StatelessWidget {
                         ),
                       ),
                     ),
-                    child: const Text('Preview Edit Profile'),
+                    child: Text(AppLocalizations.of(context).inlineText('Preview Edit Profile')),
                   ),
                 ],
               ),

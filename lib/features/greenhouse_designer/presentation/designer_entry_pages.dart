@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:smart_gebere/features/greenhouse_designer/domain/greenhouse_plan.dart';
 import 'package:smart_gebere/features/greenhouse_designer/presentation/greenhouse_setup_page.dart';
+import 'package:smart_gebere/l10n/app_localizations.dart';
 
 class DesignerTemplatesPage extends StatelessWidget {
   const DesignerTemplatesPage({super.key});
@@ -10,13 +11,13 @@ class DesignerTemplatesPage extends StatelessWidget {
         appBar: AppBar(
             backgroundColor: const Color(0xFF005C22),
             foregroundColor: Colors.white,
-            title: const Text('Templates')),
+            title: Text(AppLocalizations.of(context).inlineText('Templates'))),
         body: ListView(padding: const EdgeInsets.all(18), children: [
           const Wrap(spacing: 8, children: [
-            Chip(label: Text('All')),
-            Chip(label: Text('Vegetables')),
-            Chip(label: Text('Leafy Greens')),
-            Chip(label: Text('Fruits'))
+            Chip(label: Text(AppLocalizations.of(context).inlineText('All'))),
+            Chip(label: Text(AppLocalizations.of(context).inlineText('Vegetables'))),
+            Chip(label: Text(AppLocalizations.of(context).inlineText('Leafy Greens'))),
+            Chip(label: Text(AppLocalizations.of(context).inlineText('Fruits')))
           ]),
           const SizedBox(height: 14),
           for (final template in _templates) _TemplateCard(template: template),
@@ -57,7 +58,7 @@ class _TemplateCard extends StatelessWidget {
             Text(template.name,
                 style:
                     const TextStyle(fontWeight: FontWeight.w800, fontSize: 18)),
-            Text('${template.dimensions.$1} × ${template.dimensions.$2} m'),
+            Text(AppLocalizations.of(context).inlineText('${template.dimensions.$1} × ${template.dimensions.$2} m')),
             Text(template.description),
             const SizedBox(height: 10),
             OutlinedButton.icon(
@@ -71,7 +72,7 @@ class _TemplateCard extends StatelessWidget {
                         budgetLkr: 0,
                         orientation: GreenhouseOrientation.northSouth)),
                 icon: const Icon(Icons.arrow_forward),
-                label: const Text('Use Template'))
+                label: Text(AppLocalizations.of(context).inlineText('Use Template')))
           ])));
 }
 
@@ -103,12 +104,12 @@ class _MeasurementPlanPageState extends State<MeasurementPlanPage> {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-      appBar: AppBar(title: const Text('Plan from Measurement')),
+      appBar: AppBar(title: Text(AppLocalizations.of(context).inlineText('Plan from Measurement'))),
       body: Form(
           key: _form,
           child: ListView(padding: const EdgeInsets.all(20), children: [
             const Icon(Icons.straighten, size: 90, color: Color(0xFF00941F)),
-            const Text('Enter Measurements',
+            Text(AppLocalizations.of(context).inlineText('Enter Measurements'),
                 style: TextStyle(fontSize: 22, fontWeight: FontWeight.w800)),
             for (final item in [
               (controller: _length, label: 'Length (m)'),
@@ -139,6 +140,6 @@ class _MeasurementPlanPageState extends State<MeasurementPlanPage> {
                           budgetLkr: 0,
                           orientation: GreenhouseOrientation.northSouth));
                 },
-                child: const Text('Generate Editable Plan'))
+                child: Text(AppLocalizations.of(context).inlineText('Generate Editable Plan')))
           ])));
 }

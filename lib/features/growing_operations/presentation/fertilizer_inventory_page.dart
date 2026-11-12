@@ -10,6 +10,7 @@ import '../domain/fertilizer_inventory_repository.dart';
 import 'fertilizer_inventory_forms.dart';
 import 'fertilizer_purchase_history_page.dart';
 import 'fertilizer_ui_components.dart';
+import 'package:smart_gebere/l10n/app_localizations.dart';
 
 class FertilizerInventoryPage extends StatefulWidget {
   const FertilizerInventoryPage({
@@ -448,8 +449,7 @@ class _FertilizerInventoryPageState extends State<FertilizerInventoryPage> {
                           ),
                     ),
                     const SizedBox(height: 3),
-                    Text(
-                      '$count',
+                    Text(AppLocalizations.of(context).inlineText('$count'),
                       style: Theme.of(context).textTheme.headlineSmall?.copyWith(
                             color: FertilizerUiTheme.bodyText,
                             fontWeight: FontWeight.w700,
@@ -571,8 +571,7 @@ class _FertilizerInventoryPageState extends State<FertilizerInventoryPage> {
                       ),
                 ),
               ),
-              Text(
-                '${_quantity(item.quantity)} / ${_quantity(item.maximumQuantity)} ${item.unit.name}',
+              Text(AppLocalizations.of(context).inlineText('${_quantity(item.quantity)} / ${_quantity(item.maximumQuantity)} ${item.unit.name}'),
                 style: Theme.of(context).textTheme.titleSmall?.copyWith(
                       color: FertilizerUiTheme.bodyText,
                       fontWeight: FontWeight.w700,
@@ -592,8 +591,7 @@ class _FertilizerInventoryPageState extends State<FertilizerInventoryPage> {
             ),
           ),
           const SizedBox(height: 8),
-          Text(
-            '${l10n.text('fertilizerInventoryLowThreshold')}: '
+          Text(AppLocalizations.of(context).inlineText('${l10n.text('fertilizerInventoryLowThreshold')}: ')
             '${_quantity(item.lowStockThreshold)} ${item.unit.name}',
             style: Theme.of(context).textTheme.bodySmall?.copyWith(
                   color: FertilizerUiTheme.secondaryText,

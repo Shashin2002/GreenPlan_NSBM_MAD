@@ -10,6 +10,7 @@ import 'harvest_prediction_page.dart';
 import 'harvest_reminders.dart';
 import 'harvest_ui.dart';
 import 'log_harvest_page.dart';
+import 'package:smart_gebere/l10n/app_localizations.dart';
 
 class HarvestCalendarPage extends StatefulWidget {
   const HarvestCalendarPage({super.key});
@@ -198,8 +199,7 @@ class _HarvestCalendarPageState extends State<HarvestCalendarPage> {
                     child: Column(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
-                        Text(
-                          '${date.day}',
+                        Text(AppLocalizations.of(context).inlineText('${date.day}'),
                           style: TextStyle(
                             color: selected
                                 ? Colors.white
@@ -358,8 +358,7 @@ class _HarvestCalendarPageState extends State<HarvestCalendarPage> {
         ),
         if (upcoming.isEmpty)
           const HarvestCard(
-            child: Text(
-              'No upcoming predictions. Record at least two harvests of the '
+            child: Text(AppLocalizations.of(context).inlineText('No upcoming predictions. Record at least two harvests of the ')
               'same crop in one plot to calculate a cycle.',
               style: TextStyle(
                 color: HarvestUi.muted,
@@ -397,8 +396,7 @@ class _HarvestCalendarPageState extends State<HarvestCalendarPage> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(
-                      '${forecast.plotName} • ${forecast.cropType}',
+                    Text(AppLocalizations.of(context).inlineText('${forecast.plotName} • ${forecast.cropType}'),
                       style: const TextStyle(
                         color: HarvestUi.greenDark,
                         fontWeight: FontWeight.w800,
@@ -406,8 +404,7 @@ class _HarvestCalendarPageState extends State<HarvestCalendarPage> {
                       ),
                     ),
                     const SizedBox(height: 4),
-                    Text(
-                      '${forecast.averageYieldKg.toStringAsFixed(1)} kg • '
+                    Text(AppLocalizations.of(context).inlineText('${forecast.averageYieldKg.toStringAsFixed(1)} kg • ')
                       '${forecast.confidence}% confidence',
                       style: const TextStyle(
                         color: HarvestUi.muted,
@@ -503,8 +500,7 @@ class _HarvestCalendarPageState extends State<HarvestCalendarPage> {
                   ],
                 )
               else
-                const Text(
-                  'No harvests or predictions for this month.',
+                Text(AppLocalizations.of(context).inlineText('No harvests or predictions for this month.'),
                   style: TextStyle(color: HarvestUi.muted, fontSize: 11),
                 ),
             ],
@@ -521,7 +517,7 @@ class _HarvestCalendarPageState extends State<HarvestCalendarPage> {
       builder: (context, snapshot) {
         if (snapshot.hasError) {
           return HarvestCard(
-            child: Text('Could not load checklist: ${snapshot.error}'),
+            child: Text(AppLocalizations.of(context).inlineText('Could not load checklist: ${snapshot.error}')),
           );
         }
         final saved = <String, HarvestChecklistItem>{
@@ -540,8 +536,7 @@ class _HarvestCalendarPageState extends State<HarvestCalendarPage> {
                       children: [
                         HarvestSmallCaps("TODAY'S CHECKLIST"),
                         SizedBox(height: 4),
-                        Text(
-                          'Before you start',
+                        Text(AppLocalizations.of(context).inlineText('Before you start'),
                           style: TextStyle(
                             color: HarvestUi.greenDark,
                             fontWeight: FontWeight.w800,
@@ -612,7 +607,7 @@ class _HarvestCalendarPageState extends State<HarvestCalendarPage> {
     } on Object catch (error) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Could not update checklist: $error')),
+          SnackBar(content: Text(AppLocalizations.of(context).inlineText('Could not update checklist: $error'))),
         );
       }
     }
@@ -636,8 +631,7 @@ class _HarvestCalendarPageState extends State<HarvestCalendarPage> {
           child: recent.isEmpty
               ? const Padding(
                   padding: EdgeInsets.symmetric(vertical: 12),
-                  child: Text(
-                    'Your completed harvests will appear here.',
+                  child: Text(AppLocalizations.of(context).inlineText('Your completed harvests will appear here.'),
                     style: TextStyle(color: HarvestUi.muted, fontSize: 12),
                   ),
                 )
@@ -656,8 +650,7 @@ class _HarvestCalendarPageState extends State<HarvestCalendarPage> {
                                 child: Column(
                                   crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
-                                    Text(
-                                      '${recent[index].cropType} • ${recent[index].plotName}',
+                                    Text(AppLocalizations.of(context).inlineText('${recent[index].cropType} • ${recent[index].plotName}'),
                                       style: const TextStyle(
                                         color: HarvestUi.greenDark,
                                         fontWeight: FontWeight.w700,
@@ -665,8 +658,7 @@ class _HarvestCalendarPageState extends State<HarvestCalendarPage> {
                                       ),
                                     ),
                                     const SizedBox(height: 4),
-                                    Text(
-                                      '${DateFormat.MMMd().format(recent[index].dateTime)} • '
+                                    Text(AppLocalizations.of(context).inlineText('${DateFormat.MMMd().format(recent[index].dateTime)} • ')
                                       '${recent[index].weightKg.toStringAsFixed(1)} kg • '
                                       '${recent[index].crates} crates',
                                       style: const TextStyle(
@@ -702,19 +694,17 @@ class _HarvestCalendarPageState extends State<HarvestCalendarPage> {
           child: ListView(
             padding: const EdgeInsets.all(16),
             children: [
-              const Text(
-                'Harvest history',
+              Text(AppLocalizations.of(context).inlineText('Harvest history'),
                 style: TextStyle(fontSize: 20, fontWeight: FontWeight.w800),
               ),
               const SizedBox(height: 12),
               if (history.isEmpty)
-                const Text('No harvest records yet.')
+                Text(AppLocalizations.of(context).inlineText('No harvest records yet.'))
               else
                 for (final harvest in history)
                   ListTile(
-                    title: Text('${harvest.cropType} • ${harvest.plotName}'),
-                    subtitle: Text(
-                      '${DateFormat.yMMMd().format(harvest.dateTime)} • '
+                    title: Text(AppLocalizations.of(context).inlineText('${harvest.cropType} • ${harvest.plotName}')),
+                    subtitle: Text(AppLocalizations.of(context).inlineText('${DateFormat.yMMMd().format(harvest.dateTime)} • ')
                       '${harvest.weightKg.toStringAsFixed(1)} kg',
                     ),
                     onTap: () {
@@ -735,7 +725,7 @@ class _HarvestCalendarPageState extends State<HarvestCalendarPage> {
     } on Object catch (error) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Could not export report: $error')),
+          SnackBar(content: Text(AppLocalizations.of(context).inlineText('Could not export report: $error'))),
         );
       }
     }
@@ -750,7 +740,7 @@ class _HarvestCalendarPageState extends State<HarvestCalendarPage> {
         builder: (context, snapshot) {
           if (snapshot.hasError) {
             return HarvestCard(
-              child: Text('Could not load reminders: ${snapshot.error}'),
+              child: Text(AppLocalizations.of(context).inlineText('Could not load reminders: ${snapshot.error}')),
             );
           }
           final reminders = (snapshot.data ?? [])
@@ -804,7 +794,7 @@ class _HarvestCalendarPageState extends State<HarvestCalendarPage> {
                   ),
                 ),
                 IconButton(
-                  tooltip: 'Manage reminders',
+                  tooltip: AppLocalizations.of(context).inlineText('Manage reminders'),
                   onPressed: () => showHarvestReminders(
                     context,
                     harvest: _matchingHarvest(harvests, forecasts),

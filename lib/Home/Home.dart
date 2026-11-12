@@ -227,14 +227,13 @@ class _Home_ScreenState extends State<Home_Screen>
     await showDialog<void>(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('Notifications unavailable'),
-        content: const Text(
-          'GreenPlan does not currently have a notification inbox or unread-notification service.',
+        title: Text(AppLocalizations.of(context).inlineText('Notifications unavailable')),
+        content: Text(AppLocalizations.of(context).inlineText('GreenPlan does not currently have a notification inbox or unread-notification service.'),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context),
-            child: const Text('Close'),
+            child: Text(AppLocalizations.of(context).inlineText('Close')),
           ),
         ],
       ),
@@ -355,8 +354,7 @@ class _Home_ScreenState extends State<Home_Screen>
     return Scaffold(
       backgroundColor: const Color(0xFFF5F7FA),
       appBar: AppBar(
-        title: Text(
-          'Calendar',
+        title: Text(AppLocalizations.of(context).inlineText('Calendar'),
           style: GoogleFonts.poppins(fontWeight: FontWeight.bold),
         ),
         backgroundColor: const Color(0xFF2E7D32),
@@ -377,16 +375,14 @@ class _Home_ScreenState extends State<Home_Screen>
                   color: Color(0xFF2E7D32),
                 ),
                 const SizedBox(height: 16),
-                Text(
-                  'Crop calendar',
+                Text(AppLocalizations.of(context).inlineText('Crop calendar'),
                   style: GoogleFonts.poppins(
                     fontSize: 20,
                     fontWeight: FontWeight.w700,
                   ),
                 ),
                 const SizedBox(height: 8),
-                Text(
-                  'Create or open a crop plan in Designer to view its existing planting timeline and calendar.',
+                Text(AppLocalizations.of(context).inlineText('Create or open a crop plan in Designer to view its existing planting timeline and calendar.'),
                   textAlign: TextAlign.center,
                   style: GoogleFonts.poppins(color: Colors.grey[700]),
                 ),
@@ -1017,8 +1013,7 @@ class _Home_ScreenState extends State<Home_Screen>
                     strokeWidth: 5,
                   ),
                 ),
-                Text(
-                  '$progress%',
+                Text(AppLocalizations.of(context).inlineText('$progress%'),
                   style: GoogleFonts.poppins(
                     color: Colors.white,
                     fontWeight: FontWeight.bold,

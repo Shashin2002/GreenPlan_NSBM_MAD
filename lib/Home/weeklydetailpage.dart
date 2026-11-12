@@ -409,8 +409,7 @@ class _WeekDetailPageState extends State<WeekDetailPage>
                         Row(
                           mainAxisAlignment: MainAxisAlignment.center,
                           children: [
-                            Text(
-                              '${data['min_temp']}°',
+                            Text(AppLocalizations.of(context).inlineText('${data['min_temp']}°'),
                               style: GoogleFonts.poppins(
                                 fontSize: 12,
                                 color: Colors.blue[700],
@@ -421,8 +420,7 @@ class _WeekDetailPageState extends State<WeekDetailPage>
                               ' / ',
                               style: TextStyle(color: Colors.grey[400]),
                             ),
-                            Text(
-                              '${data['max_temp']}°',
+                            Text(AppLocalizations.of(context).inlineText('${data['max_temp']}°'),
                               style: GoogleFonts.poppins(
                                 fontSize: 12,
                                 color: Colors.orange[700],
@@ -516,8 +514,7 @@ class _WeekDetailPageState extends State<WeekDetailPage>
                       backgroundColor: Colors.grey[200],
                       valueColor: AlwaysStoppedAnimation<Color>(accentColor),
                     ),
-                    Text(
-                      '${(progress * 100).toInt()}%',
+                    Text(AppLocalizations.of(context).inlineText('${(progress * 100).toInt()}%'),
                       style: GoogleFonts.poppins(
                         fontSize: 11,
                         fontWeight: FontWeight.bold,

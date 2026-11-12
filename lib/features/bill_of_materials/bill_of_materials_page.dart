@@ -5,6 +5,7 @@ import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
 import 'package:printing/printing.dart';
 import 'package:share_plus/share_plus.dart';
+import 'package:smart_gebere/l10n/app_localizations.dart';
 
 /// Bill of Materials screen for the greenhouse designer flow.
 ///
@@ -268,15 +269,15 @@ class _BillOfMaterialsPageState extends State<BillOfMaterialsPage> {
     final updatedPrice = await showDialog<double>(
       context: context,
       builder: (dialogContext) => AlertDialog(
-        title: Text('Edit ${item.name} price'),
+        title: Text(AppLocalizations.of(context).inlineText('Edit ${item.name} price')),
         content: Form(
           key: formKey,
           child: TextFormField(
             controller: controller,
             autofocus: true,
             keyboardType: const TextInputType.numberWithOptions(decimal: true),
-            decoration: const InputDecoration(
-              labelText: 'Estimated price',
+            decoration: InputDecoration(
+              labelText: AppLocalizations.of(context).inlineText('Estimated price'),
               prefixText: 'Rs. ',
               border: OutlineInputBorder(),
             ),
@@ -291,7 +292,7 @@ class _BillOfMaterialsPageState extends State<BillOfMaterialsPage> {
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(dialogContext),
-            child: const Text('Cancel'),
+            child: Text(AppLocalizations.of(context).inlineText('Cancel')),
           ),
           FilledButton(
             onPressed: () {
@@ -302,7 +303,7 @@ class _BillOfMaterialsPageState extends State<BillOfMaterialsPage> {
                 );
               }
             },
-            child: const Text('Save price'),
+            child: Text(AppLocalizations.of(context).inlineText('Save price')),
           ),
         ],
       ),
@@ -327,7 +328,7 @@ class _BillOfMaterialsPageState extends State<BillOfMaterialsPage> {
         backgroundColor: const Color(0xFFF7F8F5),
         surfaceTintColor: Colors.transparent,
         leading: IconButton(
-          tooltip: 'Back to design',
+          tooltip: AppLocalizations.of(context).inlineText('Back to design'),
           icon: const Icon(Icons.arrow_back),
           onPressed: () => Navigator.maybePop(context),
         ),
@@ -340,12 +341,10 @@ class _BillOfMaterialsPageState extends State<BillOfMaterialsPage> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(
-                    'Bill of Materials',
+                  Text(AppLocalizations.of(context).inlineText('Bill of Materials'),
                     style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700),
                   ),
-                  Text(
-                    '12 × 6 m tunnel • 90 m²',
+                  Text(AppLocalizations.of(context).inlineText('12 × 6 m tunnel • 90 m²'),
                     style: TextStyle(fontSize: 12, color: Colors.black54),
                   ),
                 ],
@@ -355,7 +354,7 @@ class _BillOfMaterialsPageState extends State<BillOfMaterialsPage> {
         ),
         actions: [
           IconButton(
-            tooltip: 'Export bill of materials',
+            tooltip: AppLocalizations.of(context).inlineText('Export bill of materials'),
             icon: const Icon(Icons.file_download_outlined),
             onPressed: () =>
                 _message('Export is ready to connect to your PDF workflow.'),
@@ -393,8 +392,7 @@ class _BillOfMaterialsPageState extends State<BillOfMaterialsPage> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text(
-            'ESTIMATED TOTAL',
+          Text(AppLocalizations.of(context).inlineText('ESTIMATED TOTAL'),
             style: TextStyle(
               color: Colors.white70,
               fontSize: 11,
@@ -416,8 +414,7 @@ class _BillOfMaterialsPageState extends State<BillOfMaterialsPage> {
             ),
           ),
           const SizedBox(height: 4),
-          const Text(
-            '22 line items • 3 suppliers suggested',
+          Text(AppLocalizations.of(context).inlineText('22 line items • 3 suppliers suggested'),
             style: TextStyle(color: Colors.white70, fontSize: 13),
           ),
           const SizedBox(height: 16),
@@ -563,8 +560,7 @@ class _BillOfMaterialsPageState extends State<BillOfMaterialsPage> {
               Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  const Text(
-                    'Est.',
+                  Text(AppLocalizations.of(context).inlineText('Est.'),
                     style: TextStyle(color: Colors.black45, fontSize: 10),
                   ),
                   Tooltip(
@@ -615,8 +611,7 @@ class _BillOfMaterialsPageState extends State<BillOfMaterialsPage> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(
-                      'Suggested suppliers',
+                    Text(AppLocalizations.of(context).inlineText('Suggested suppliers'),
                       style: TextStyle(
                         color: _ink,
                         fontSize: 14,
@@ -624,8 +619,7 @@ class _BillOfMaterialsPageState extends State<BillOfMaterialsPage> {
                       ),
                     ),
                     SizedBox(height: 5),
-                    Text(
-                      '3 nearby shops can supply these materials within 15 km. Tap to view contact and prices.',
+                    Text(AppLocalizations.of(context).inlineText('3 nearby shops can supply these materials within 15 km. Tap to view contact and prices.'),
                       style: TextStyle(
                         color: Color(0xFF65594B),
                         fontSize: 12,
@@ -658,7 +652,7 @@ class _BillOfMaterialsPageState extends State<BillOfMaterialsPage> {
                 child: OutlinedButton.icon(
                   onPressed: _saveAsPdf,
                   icon: const Icon(Icons.picture_as_pdf_outlined, size: 18),
-                  label: const Text('Save as PDF'),
+                  label: Text(AppLocalizations.of(context).inlineText('Save as PDF')),
                   style: OutlinedButton.styleFrom(
                     foregroundColor: _green,
                     side: const BorderSide(color: _green),
@@ -671,7 +665,7 @@ class _BillOfMaterialsPageState extends State<BillOfMaterialsPage> {
                 child: FilledButton.icon(
                   onPressed: _shareList,
                   icon: const Icon(Icons.share_outlined, size: 18),
-                  label: const Text('Share list'),
+                  label: Text(AppLocalizations.of(context).inlineText('Share list')),
                   style: FilledButton.styleFrom(
                     backgroundColor: _darkGreen,
                     foregroundColor: Colors.white,

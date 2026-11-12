@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:smart_gebere/features/greenhouse_designer/domain/greenhouse_estimates.dart';
 import 'package:smart_gebere/features/greenhouse_designer/domain/greenhouse_plan.dart';
+import 'package:smart_gebere/l10n/app_localizations.dart';
 
 class GreenhouseMaterialsPage extends StatefulWidget {
   const GreenhouseMaterialsPage({
@@ -55,7 +56,7 @@ class _GreenhouseMaterialsPageState extends State<GreenhouseMaterialsPage> {
           double.tryParse(_quantityControllers[material.id]!.text.trim());
       if (quantity == null || !quantity.isFinite || quantity < 0) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Enter a valid non-negative quantity.')),
+          const SnackBar(content: Text(AppLocalizations.of(context).inlineText('Enter a valid non-negative quantity.'))),
         );
         return;
       }
@@ -73,7 +74,7 @@ class _GreenhouseMaterialsPageState extends State<GreenhouseMaterialsPage> {
   Widget build(BuildContext context) => Scaffold(
         backgroundColor: const Color(0xFFF4F8F1),
         appBar: AppBar(
-          title: const Text('Review & cost · 3 of 4'),
+          title: Text(AppLocalizations.of(context).inlineText('Review & cost · 3 of 4')),
           leading: IconButton(
             onPressed: widget.onBack,
             icon: const Icon(Icons.arrow_back),
@@ -95,8 +96,7 @@ class _GreenhouseMaterialsPageState extends State<GreenhouseMaterialsPage> {
                         ),
                   ),
                   const SizedBox(height: 8),
-                  const Text(
-                    'Review the calculated BOM quantities before saving. Supplier unit prices are not configured, so the plan does not invent a monetary BOM cost.',
+                  Text(AppLocalizations.of(context).inlineText('Review the calculated BOM quantities before saving. Supplier unit prices are not configured, so the plan does not invent a monetary BOM cost.'),
                   ),
                   const SizedBox(height: 16),
                   _planSummary(),
@@ -109,7 +109,7 @@ class _GreenhouseMaterialsPageState extends State<GreenhouseMaterialsPage> {
                   FilledButton.icon(
                     onPressed: _save,
                     icon: const Icon(Icons.save_outlined),
-                    label: const Text('Save plan'),
+                    label: Text(AppLocalizations.of(context).inlineText('Save plan')),
                     style: FilledButton.styleFrom(
                       backgroundColor: const Color(0xFF2E7D32),
                       padding: const EdgeInsets.symmetric(vertical: 16),
@@ -128,8 +128,7 @@ class _GreenhouseMaterialsPageState extends State<GreenhouseMaterialsPage> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const Text(
-                'Plan summary',
+              Text(AppLocalizations.of(context).inlineText('Plan summary'),
                 style: TextStyle(fontWeight: FontWeight.w800, fontSize: 17),
               ),
               const SizedBox(height: 10),
@@ -247,8 +246,7 @@ class _GreenhouseMaterialsPageState extends State<GreenhouseMaterialsPage> {
             ),
             const SizedBox(height: 6),
             if (estimate.isQuantified)
-              Text(
-                '${estimate.lateralCount} laterals · ${estimate.lateralLengthMeters!.toStringAsFixed(1)} m · ${estimate.emitterCount} emitters',
+              Text(AppLocalizations.of(context).inlineText('${estimate.lateralCount} laterals · ${estimate.lateralLengthMeters!.toStringAsFixed(1)} m · ${estimate.emitterCount} emitters'),
               ),
             Text(
               estimate.assumptions,

@@ -41,6 +41,589 @@ class AppLocalizations {
   /// catalogs before being used through this method.
   String text(String key) => _fertilizerValues[_lang]?[key] ?? _t(key);
 
+  /// Localizes legacy inline UI copy while keeping its original text in every
+  /// locale except Sinhala. Catalog matches take precedence over the small
+  /// legacy copy table below.
+  String inlineText(String source) {
+    if (_lang != 'si') return source;
+    for (final entry in _values['en']!.entries) {
+      if (entry.value == source) {
+        final translated = _values['si']?[entry.key];
+        if (translated != null) return translated;
+      }
+    }
+    for (final entry in _fertilizerValues['en']!.entries) {
+      if (entry.value == source) {
+        final translated = _fertilizerValues['si']?[entry.key];
+        if (translated != null) return translated;
+      }
+    }
+    final exact = _legacySinhalaUi[source];
+    if (exact != null) return exact;
+    const dynamicPrefixes = <String, String>{
+      'Verify with email at ': 'තහවුරු කිරීමේ ඊමේල් ලිපිනය: ',
+      'Verify with SMS at ': 'තහවුරු කිරීමේ SMS අංකය: ',
+    };
+    for (final entry in dynamicPrefixes.entries) {
+      if (source.startsWith(entry.key)) {
+        return '${entry.value}${source.substring(entry.key.length)}';
+      }
+    }
+    var translated = source;
+    for (final entry in _legacySinhalaFragments.entries) {
+      translated = translated.replaceAll(entry.key, entry.value);
+    }
+    return translated;
+  }
+
+  static const Map<String, String> _legacySinhalaFragments = {
+    'Could not load': 'පූරණය කළ නොහැකි විය',
+    'Crop Library': 'බෝග පුස්තකාලය',
+    'This cannot be undone.': 'මෙය ආපසු හැරවිය නොහැක.',
+    'Delete “': 'මකන්න “',
+    'Record another ': 'තවත් ',
+    ' harvest in this plot ': ' අස්වැන්නක් මෙම බිම් කොටසේ සටහන් කරන්න ',
+    'before a cycle-based prediction is available.':
+        'චක්‍රය පදනම් කරගත් අනාවැකියක් ලබාගැනීමට පෙර.',
+    'Based on ': 'මත පදනම්ව ',
+    ' harvest(s), the next collection is estimated for ':
+        ' ක අස්වැන්න අනුව, ඊළඟ අස්වනු දිනය ',
+    'Enter a valid amount': 'වලංගු මුදලක් ඇතුළත් කරන්න',
+    'Auto-calculated from weight × rate':
+        'බර සහ ඒකක මිල අනුව ස්වයංක්‍රීයව ගණනය වේ',
+    'No crop selected': 'බෝගයක් තෝරා නැත',
+    'completed or replaced cycles': 'අවසන් කළ හෝ ප්‍රතිස්ථාපනය කළ වගා චක්‍ර',
+    'configured positions': 'සැකසූ පැළ ස්ථාන',
+    'positions per row': 'එක් පේළියක ස්ථාන',
+    'plant spacing': 'පැළ අතර පරතරය',
+    'row spacing': 'පේළි අතර පරතරය',
+    'expected harvest': 'අපේක්ෂිත අස්වැන්න',
+    'planned days': 'සැලසුම් කළ දින',
+    'planned ': 'සැලසුම් කළ ',
+    'Budget entered:': 'ඇතුළත් කළ අයවැය:',
+    'Method:': 'ක්‍රමය:',
+    'Climate': 'දේශගුණය',
+    'climate': 'දේශගුණය',
+    ' water': ' ජලය',
+    ' rows': ' පේළි',
+    ' tiers': ' තට්ටු',
+    ' records': ' වාර්තා',
+    ' sales': ' විකුණුම්',
+    ' harvest entries': ' අස්වනු සටහන්',
+    ' days': ' දින',
+    '-day cycle': ' දිනක චක්‍රය',
+    ' match': ' ගැළපීම',
+    ' to grow': ' වගා කිරීමට',
+    ' positions': ' ස්ථාන',
+    ' plants': ' පැළ',
+    ' steps checked': ' පියවර පරීක්ෂා කර ඇත',
+    ' kg available': ' kg ලබාගත හැක',
+    ' additional refills': ' අමතර නැවත පිරවීම්',
+    ' full batches': ' සම්පූර්ණ මිශ්‍රණ',
+    ' laterals': ' පාර්ශ්වික නළ',
+    ' emitters': ' ජල විමෝචක',
+    ' recipe deleted from cloud.': ' වට්ටෝරුව වලාකුළෙන් මකා ඇත.',
+    ' completed': ' අවසන්',
+    ' of ': ' න් ',
+  };
+
+  static const Map<String, String> _legacySinhalaUi = {
+    'About Us': 'අප ගැන',
+    'Add a greenhouse or plot': 'හරිතාගාරයක් හෝ බිම් කොටසක් එක් කරන්න',
+    'Add a harvest entry to record your first sale.':
+        'ඔබේ පළමු විකිණීම සටහන් කිරීමට අස්වනු සටහනක් එක් කරන්න.',
+    'Add buyer': 'ගැනුම්කරුවෙකු එක් කරන්න',
+    'Add custom crop': 'අභිරුචි බෝගයක් එක් කරන්න',
+    'Add harvest entry': 'අස්වනු සටහන එක් කරන්න',
+    'Add harvest records to compare crops.':
+        'බෝග සංසන්දනය කිරීමට අස්වනු සටහන් එක් කරන්න.',
+    'Add reminder': 'මතක් කිරීමක් එක් කරන්න',
+    'All crop plans': 'සියලු බෝග සැලසුම්',
+    'All crops and plots': 'සියලු බෝග සහ බිම් කොටස්',
+    'Annual rainfall: unavailable': 'වාර්ෂික වර්ෂාපතනය: ලබා ගත නොහැක',
+    'Auto-calculated from weight × rate':
+        'බර × අනුපාතය අනුව ස්වයංක්‍රීයව ගණනය වේ',
+    'Avoid pairing tomato and fennel in the same bed. Fennel can suppress tomato growth and nutrient uptake.':
+        'එකම පාත්තියේ තක්කාලි සහ මහදුරු එකට වගා කිරීමෙන් වළකින්න. මහදුරු තක්කාලි වර්ධනයට සහ පෝෂක අවශෝෂණයට බාධා කළ හැක.',
+    'Back to calendar': 'දින දර්ශනයට ආපසු',
+    'Bank transfer': 'බැංකු මාරු කිරීම',
+    'Based on weather, size & season': 'කාලගුණය, ප්‍රමාණය සහ කන්නය අනුව',
+    'Before you start': 'ආරම්භ කිරීමට පෙර',
+    'Best crops for your greenhouse': 'ඔබේ හරිතාගාරයට සුදුසුම බෝග',
+    'Bill of Materials': 'ද්‍රව්‍ය ලැයිස්තුව',
+    'Browse all crops': 'සියලු බෝග පිරික්සන්න',
+    'Buyer rankings appear after your first sale.':
+        'ඔබේ පළමු විකිණීමෙන් පසු ගැනුම්කරුවන්ගේ ශ්‍රේණිගත කිරීම් පෙන්වයි.',
+    'Buyer saved.': 'ගැනුම්කරු සුරැකුණි.',
+    'Buyers': 'ගැනුම්කරුවන්',
+    'Calculating...': 'ගණනය කරමින්...',
+    'Calendar estimate from the grower-entered planting date and duration.':
+        'වගාකරු ඇතුළත් කළ වගා දිනය සහ කාලසීමාව අනුව දින දර්ශන ඇස්තමේන්තුවකි.',
+    'Cancel feeding': 'පෝෂක යෙදීම අවලංගු කරන්න',
+    'Cancel selection': 'තේරීම අවලංගු කරන්න',
+    'Cash': 'මුදල්',
+    'Change Photo': 'ඡායාරූපය වෙනස් කරන්න',
+    'Change was not confirmed. Check your connection and retry.':
+        'වෙනස තහවුරු නොවීය. සම්බන්ධතාව පරීක්ෂා කර නැවත උත්සාහ කරන්න.',
+    'Choose a climate zone and water source. Coordinates can be entered manually; device location is optional.':
+        'දේශගුණික කලාපයක් සහ ජල මූලාශ්‍රයක් තෝරන්න. ඛණ්ඩාංක අතින් ඇතුළත් කළ හැකිය; උපාංගයේ ස්ථානය ලබා දීම විකල්පයකි.',
+    'Choose a contact': 'සම්බන්ධතාවක් තෝරන්න',
+    'Choose a valid exported .vcf contacts file.':
+        'වලංගු ලෙස අපනයනය කළ .vcf සම්බන්ධතා ගොනුවක් තෝරන්න.',
+    'Choose an emoji (optional)': 'ඉමොජියක් තෝරන්න (විකල්ප)',
+    'Choose another filter or add your next feeding.':
+        'වෙනත් පෙරහනක් තෝරන්න හෝ ඊළඟ පෝෂක යෙදීම එක් කරන්න.',
+    'Clear demo': 'නිරූපණ දත්ත මකන්න',
+    'Clear demo ledger?': 'නිරූපණ ගිණුම් සටහන් මකන්නද?',
+    'Coming soon': 'ළඟදීම',
+    'Companion planting warning': 'සහචර වගා අනතුරු ඇඟවීම',
+    'Confirm date and save': 'දිනය තහවුරු කර සුරකින්න',
+    'Confirm scheduled time': 'නියමිත වේලාව තහවුරු කරන්න',
+    'Continue to farm location': 'ගොවිපළ ස්ථානයට ඉදිරියට යන්න',
+    'Continue to greenhouse design': 'හරිතාගාර සැලසුමට ඉදිරියට යන්න',
+    'Coordinate preview · not a live map': 'ඛණ්ඩාංක පෙරදසුන · සජීවී සිතියමක් නොවේ',
+    'Could not delete record.': 'සටහන මකා දැමිය නොහැකි විය.',
+    'Could not load greenhouse plans.': 'හරිතාගාර සැලසුම් පූරණය කළ නොහැකි විය.',
+    'Could not load recipes. Check your connection and try again.':
+        'වට්ටෝරු පූරණය කළ නොහැකි විය. සම්බන්ධතාව පරීක්ෂා කර නැවත උත්සාහ කරන්න.',
+    'Could not load your profile. Check your connection and retry.':
+        'ඔබේ පැතිකඩ පූරණය කළ නොහැකි විය. සම්බන්ධතාව පරීක්ෂා කර නැවත උත්සාහ කරන්න.',
+    'Could not open the image picker.': 'රූප තේරීම විවෘත කළ නොහැකි විය.',
+    'Could not save buyer. Please retry.': 'ගැනුම්කරු සුරැකිය නොහැකි විය. නැවත උත්සාහ කරන්න.',
+    'Could not save the record. Please retry.': 'සටහන සුරැකිය නොහැකි විය. නැවත උත්සාහ කරන්න.',
+    'Could not save. Please retry.': 'සුරැකිය නොහැකි විය. නැවත උත්සාහ කරන්න.',
+    'Could not update tasks. Check your connection and try again.':
+        'කාර්ය යාවත්කාලීන කළ නොහැකි විය. සම්බන්ධතාව පරීක්ෂා කර නැවත උත්සාහ කරන්න.',
+    'Create Another Plan': 'තවත් සැලසුමක් සාදන්න',
+    'Create a greenhouse plan before adding a record.':
+        'සටහනක් එක් කිරීමට පෙර හරිතාගාර සැලසුමක් සාදන්න.',
+    'Create a plan before recording greenhouse activity.':
+        'හරිතාගාර ක්‍රියාකාරකමක් සටහන් කිරීමට පෙර සැලසුමක් සාදන්න.',
+    'Create a plan to configure your farm location, structure and crop layout.':
+        'ගොවිපළ ස්ථානය, ව්‍යුහය සහ බෝග සැකැස්ම සකස් කිරීමට සැලසුමක් සාදන්න.',
+    'Create greenhouse plan': 'හරිතාගාර සැලසුම සාදන්න',
+    'Create or open a crop plan in Designer to view its existing planting timeline and calendar.':
+        'පවතින වගා කාලසටහන සහ දින දර්ශනය බැලීමට සැලසුම්කරු තුළ බෝග සැලසුමක් සාදන්න හෝ විවෘත කරන්න.',
+    'Crop Library': 'බෝග පුස්තකාලය',
+    'Crop Recommendation': 'බෝග නිර්දේශය',
+    'Crop calendar': 'බෝග දින දර්ශනය',
+    'Crop deleted.': 'බෝගය මකා දැමුණි.',
+    'Crop history': 'බෝග ඉතිහාසය',
+    'Current conditions': 'වත්මන් තත්ත්ව',
+    'Current crop cycle': 'වත්මන් බෝග වගා චක්‍රය',
+    'Delete feeding?': 'පෝෂක යෙදීම මකා දමන්නද?',
+    'Delete greenhouse plan?': 'හරිතාගාර සැලසුම මකා දමන්නද?',
+    'Delete harvest': 'අස්වනු මකන්න',
+    'Delete harvest?': 'අස්වනු මකා දමන්නද?',
+    'Delete record?': 'සටහන මකා දමන්නද?',
+    'Delete this recipe? This cannot be undone.':
+        'මෙම වට්ටෝරුව මකා දමන්නද? මෙය ආපසු හැරවිය නොහැක.',
+    'Deletion pending cloud confirmation. ': 'මකා දැමීම වලාකුළෙන් තහවුරු වනතුරු රැඳී ඇත. ',
+    'Deletion was not confirmed. Check your connection and retry.':
+        'මකා දැමීම තහවුරු නොවීය. සම්බන්ධතාව පරීක්ෂා කර නැවත උත්සාහ කරන්න.',
+    'Deletion was not confirmed. Your recipe is still shown; retry when ready.':
+        'මකා දැමීම තහවුරු නොවීය. වට්ටෝරුව තවමත් පෙන්වයි; සූදානම් වූ විට නැවත උත්සාහ කරන්න.',
+    'Demo ledger • sample data': 'නිරූපණ ගිණුම් සටහන් • නියැදි දත්ත',
+    'Device notifications are available on Android and iOS.':
+        'උපාංග දැනුම්දීම් Android සහ iOS සඳහා ලබා ගත හැකිය.',
+    'Discard': 'අත්හරින්න',
+    'Discard changes?': 'වෙනස්කම් අත්හරින්නද?',
+    'ESTIMATED TOTAL': 'ඇස්තමේන්තුගත එකතුව',
+    'Edit Plan': 'සැලසුම සංස්කරණය කරන්න',
+    'Edit farm observations': 'ගොවිපළ නිරීක්ෂණ සංස්කරණය කරන්න',
+    'Edit feeding': 'පෝෂක යෙදීම සංස්කරණය කරන්න',
+    'Edit layout': 'සැකැස්ම සංස්කරණය කරන්න',
+    'Edit location': 'ස්ථානය සංස්කරණය කරන්න',
+    'Edit sale': 'විකිණීම සංස්කරණය කරන්න',
+    'Elevation: unavailable': 'උන්නතාංශය: ලබා ගත නොහැක',
+    'Enter Measurements': 'මිනුම් ඇතුළත් කරන්න',
+    'Enter a valid aisle width and tier count.':
+        'වලංගු මංතීරු පළලක් සහ තට්ටු ගණනක් ඇතුළත් කරන්න.',
+    'Enter a valid non-negative quantity.': 'ශූන්‍ය හෝ ධන ප්‍රමාණයක් ඇතුළත් කරන්න.',
+    'Enter layout counts to preview positions.':
+        'ස්ථාන පෙරදසුන් කිරීමට සැකැස්මේ ගණන් ඇතුළත් කරන්න.',
+    'Enter positive values above to calculate your mix.':
+        'මිශ්‍රණය ගණනය කිරීමට ඉහත ධන අගයන් ඇතුළත් කරන්න.',
+    'Enter your own quantities. No fertilizer dose is recommended here.':
+        'ඔබේ ප්‍රමාණ ඔබම ඇතුළත් කරන්න. මෙහි පොහොර මාත්‍රාවක් නිර්දේශ නොකෙරේ.',
+    'Expected events could not be loaded. Check your connection and try again.':
+        'ඉදිරි සිදුවීම් පූරණය කළ නොහැකි විය. සම්බන්ධතාව පරීක්ෂා කර නැවත උත්සාහ කරන්න.',
+    'Expense': 'වියදම',
+    'Explore demo': 'නිරූපණය බලන්න',
+    'FARM HEALTH SCORE': 'ගොවිපළ සෞඛ්‍ය ලකුණ',
+    'Farm insight': 'ගොවිපළ අවබෝධය',
+    'Farm insights': 'ගොවිපළ අවබෝධ',
+    'Farm location': 'ගොවිපළ ස්ථානය',
+    'Farm location & conditions': 'ගොවිපළ ස්ථානය සහ තත්ත්ව',
+    'Farm plan': 'ගොවිපළ සැලැස්ම',
+    'Feeding deleted.': 'පෝෂක යෙදීම මකා දැමුණි.',
+    'Feeding saved. Showing all statuses for its crop plan.':
+        'පෝෂක යෙදීම සුරැකුණි. එහි බෝග සැලසුමේ සියලු තත්ත්ව පෙන්වයි.',
+    'Fertilizer Schedule': 'පොහොර කාලසටහන',
+    'Fill in the details below to save this collection.':
+        'මෙම අස්වනු එකතුව සුරැකීමට පහත විස්තර පුරවන්න.',
+    'Finish account verification to continue.': 'ඉදිරියට යාමට ගිණුම තහවුරු කරන්න.',
+    'Finish': 'අවසන් කරන්න',
+    'Finishing only closes this preparation checklist. It does ': 'අවසන් කිරීමෙන් සූදානම් වීමේ පිරික්සුම් ලැයිස්තුව පමණක් වසයි. ',
+    'Fruits': 'පලතුරු',
+    'Generate Bill of Materials': 'ද්‍රව්‍ය ලැයිස්තුව සාදන්න',
+    'Generate Editable Plan': 'සංස්කරණය කළ හැකි සැලසුම සාදන්න',
+    'Go back': 'ආපසු යන්න',
+    'Grams, litres & per-plant doses': 'ග්‍රෑම්, ලීටර් සහ එක් පැළයකට මාත්‍රා',
+    'GreenPlan does not currently have a notification inbox or unread-notification service.':
+        'GreenPlan හි දැනට දැනුම්දීම් එන ලිපි හෝ නොකියවූ දැනුම්දීම් සේවාවක් නොමැත.',
+    'Greenhouse Designer': 'හරිතාගාර සැලසුම්කරු',
+    'Greenhouse Plan Created!': 'හරිතාගාර සැලසුම සෑදුවා!',
+    'Greenhouse dashboard': 'හරිතාගාර උපකරණ පුවරුව',
+    'Greenhouse measurements, crop cycles and farm records are kept in a user-scoped plan.':
+        'හරිතාගාර මිනුම්, බෝග චක්‍ර සහ ගොවිපළ සටහන් පරිශීලකයාට අයත් සැලසුමක තබා ඇත.',
+    'Growing guide': 'වගා මාර්ගෝපදේශය',
+    'Harvest history': 'අස්වනු ඉතිහාසය',
+    'Harvest reminders': 'අස්වනු මතක් කිරීම්',
+    'How crop matches work': 'බෝග ගැළපීම් ක්‍රියා කරන ආකාරය',
+    'I verified my email': 'මම මගේ ඊමේල් ලිපිනය තහවුරු කළා',
+    'Import an exported .vcf contacts file.': 'අපනයනය කළ .vcf සම්බන්ධතා ගොනුවක් ආයාත කරන්න.',
+    'Import farm records': 'ගොවිපළ සටහන් ආයාත කරන්න',
+    'Just saved': 'දැන් සුරැකූ',
+    'Just saved is shown first.': 'දැන් සුරැකූ අයිතමය මුලින් පෙන්වයි.',
+    'Keep editing': 'සංස්කරණය කරගෙන යන්න',
+    'Keep your crop feedings in one place. Use quantities from your plan or product label.':
+        'ඔබේ බෝග පෝෂක යෙදීම් එකම තැනක තබා ගන්න. සැලසුමේ හෝ නිෂ්පාදන ලේබලයේ ප්‍රමාණ භාවිත කරන්න.',
+    'Land area': 'ඉඩම් ප්‍රමාණය',
+    'Layout & configuration · 2 of 4': 'සැකැස්ම සහ වින්‍යාසය · 4න් 2',
+    'Layout & irrigation': 'සැකැස්ම සහ ජල සම්පාදනය',
+    'Leafy Greens': 'පලා වර්ග',
+    'Local photo preview unavailable': 'දේශීය ඡායාරූප පෙරදසුන ලබා ගත නොහැක',
+    'Log harvested yield': 'අස්වැන්න සටහන් කරන්න',
+    'Logs and task dates are grower-entered. AI scan output is a screening aid, not a diagnosis.':
+        'සටහන් සහ කාර්ය දින වගාකරු විසින් ඇතුළත් කරයි. AI පරීක්ෂණ ප්‍රතිඵල මූලික පරීක්ෂාවකට පමණි; එය රෝග විනිශ්චයක් නොවේ.',
+    'Manage your personal information and profile photo.':
+        'ඔබේ පුද්ගලික තොරතුරු සහ පැතිකඩ ඡායාරූපය කළමනාකරණය කරන්න.',
+    'Mark completed': 'සම්පූර්ණ කළ ලෙස සලකුණු කරන්න',
+    'Mark paid': 'ගෙවූ ලෙස සලකුණු කරන්න',
+    'Match scores are starter estimates based on crop growing needs. Tap any crop to see its growing guide.':
+        'ගැළපීම් ලකුණු බෝග වගා අවශ්‍යතා අනුව දුන් මූලික ඇස්තමේන්තු වේ. වගා මාර්ගෝපදේශය බැලීමට බෝගයක් තට්ටු කරන්න.',
+    'Materials & irrigation': 'ද්‍රව්‍ය සහ ජල සම්පාදනය',
+    'Mix Calculator': 'මිශ්‍රණ ගණකය',
+    'Mix and time details': 'මිශ්‍රණ සහ වේලා විස්තර',
+    'Mixing checklist': 'මිශ්‍ර කිරීමේ පිරික්සුම් ලැයිස්තුව',
+    'More': 'තවත්',
+    'My Profile': 'මගේ පැතිකඩ',
+    'New Crop Plan': 'නව බෝග සැලසුම',
+    'New greenhouse · 2 of 3': 'නව හරිතාගාරය · 3න් 2',
+    'New greenhouse plan · 4 of 4': 'නව හරිතාගාර සැලසුම · 4න් 4',
+    'New harvest entry': 'නව අස්වනු සටහන',
+    'New photo selected': 'නව ඡායාරූපය තෝරා ඇත',
+    'Next: Review & Cost': 'ඊළඟ: සමාලෝචනය සහ පිරිවැය',
+    'No active crop has been entered.': 'සක්‍රිය බෝගයක් ඇතුළත් කර නැත.',
+    'No buyers yet. Tap + to add one.': 'තවම ගැනුම්කරුවන් නැත. එක් කිරීමට + තට්ටු කරන්න.',
+    'No cloud-saved active crops yet. Save a plan with an active crop in Designer, then return. Device-only plans must finish cloud sync first.':
+        'වලාකුළේ සුරැකූ සක්‍රිය බෝග තවම නැත. සැලසුම්කරු තුළ සක්‍රිය බෝගයක් සහිත සැලසුමක් සුරකින්න, පසුව ආපසු එන්න. උපාංගයේ පමණක් ඇති සැලසුම් පළමුව වලාකුළ සමඟ සමමුහුර්ත විය යුතුය.',
+    'No crops found': 'බෝග හමු නොවීය',
+    'No crops found. Try another search.': 'බෝග හමු නොවීය. වෙනත් සෙවුමක් උත්සාහ කරන්න.',
+    'No feeding entries for this selection.': 'මෙම තේරීම සඳහා පෝෂක සටහන් නැත.',
+    'No greenhouse plans yet': 'තවම හරිතාගාර සැලසුම් නැත',
+    'No harvest records yet.': 'තවම අස්වනු සටහන් නැත.',
+    'No harvests or predictions for this month.': 'මෙම මාසය සඳහා අස්වනු හෝ අනාවැකි නැත.',
+    'No matching greenhouse records.': 'ගැළපෙන හරිතාගාර සටහන් නැත.',
+    'No outstanding payments.': 'හිඟ ගෙවීම් නැත.',
+    'No photos attached to this harvest.': 'මෙම අස්වැන්නට ඡායාරූප අමුණා නැත.',
+    'No previous crop cycles recorded.': 'පෙර බෝග චක්‍ර සටහන් කර නැත.',
+    'No records have been entered.': 'සටහන් ඇතුළත් කර නැත.',
+    'No reminders have been scheduled.': 'මතක් කිරීම් සැලසුම් කර නැත.',
+    'No sales recorded for this harvest.': 'මෙම අස්වැන්න සඳහා විකිණීම් සටහන් කර නැත.',
+    'No saved greenhouse plans yet. Create a plan to see it here.':
+        'සුරැකූ හරිතාගාර සැලසුම් තවම නැත. මෙහි බැලීමට සැලසුමක් සාදන්න.',
+    'No supplier cost or construction suitability has been inferred.':
+        'සැපයුම්කරුගේ පිරිවැයක් හෝ ඉදිකිරීමට සුදුසු බවක් අනුමාන කර නැත.',
+    'No transactions for this month.': 'මෙම මාසය සඳහා ගනුදෙනු නැත.',
+    'Notifications unavailable': 'දැනුම්දීම් ලබා ගත නොහැක',
+    'Observed score • edit in Farm plan. Recorded by you, not an automated diagnosis.':
+        'නිරීක්ෂිත ලකුණ • ගොවිපළ සැලැස්මේ සංස්කරණය කරන්න. මෙය ඔබ සටහන් කළ එකකි; ස්වයංක්‍රීය රෝග විනිශ්චයක් නොවේ.',
+    'One tank fill. No additional refills needed.': 'ටැංකිය එක් වරක් පිරවීම ප්‍රමාණවත්ය. නැවත පිරවීම අවශ්‍ය නැත.',
+    'Open Designer': 'සැලසුම්කරු විවෘත කරන්න',
+    'Open mix calculator': 'මිශ්‍රණ ගණකය විවෘත කරන්න',
+    'Open the verification link in your email, then return here.':
+        'ඔබේ ඊමේල්හි ඇති තහවුරු කිරීමේ සබැඳිය විවෘත කර නැවත මෙතැනට එන්න.',
+    'Open-Meteo current reading at these coordinates; not a climate average.':
+        'මෙම ඛණ්ඩාංක සඳහා Open-Meteo හි වත්මන් කියවීමයි; දේශගුණික සාමාන්‍යයක් නොවේ.',
+    'Other': 'වෙනත්',
+    'Paid': 'ගෙවා ඇත',
+    'Payment reminders': 'ගෙවීම් මතක් කිරීම්',
+    'Pending': 'බලාපොරොත්තුවෙන්',
+    'Pending changes — not yet confirmed by the server.':
+        'වෙනස්කම් තවම සේවාදායකය විසින් තහවුරු කර නැත.',
+    'Personal profile setup is required before editing.':
+        'සංස්කරණය කිරීමට පෙර පුද්ගලික පැතිකඩ සකස් කළ යුතුය.',
+    'Photo removed. Storage cleanup will be retried safely later.':
+        'ඡායාරූපය ඉවත් කළා. ගබඩාව පිරිසිදු කිරීම පසුව ආරක්ෂිතව නැවත උත්සාහ කරනු ඇත.',
+    'Plan a feeding using quantities from your approved plan or product label.':
+        'අනුමත සැලසුමේ හෝ නිෂ්පාදන ලේබලයේ ප්‍රමාණ භාවිත කර පෝෂක යෙදීමක් සැලසුම් කරන්න.',
+    'Plan better. Grow with confidence.': 'වඩා හොඳින් සැලසුම් කර විශ්වාසයෙන් වගා කරන්න.',
+    'Plan from Measurement': 'මිනුම් අනුව සැලසුම් කරන්න',
+    'Plan summary': 'සැලසුම් සාරාංශය',
+    'Plan your greenhouse': 'ඔබේ හරිතාගාරය සැලසුම් කරන්න',
+    'Plan your next feeding': 'ඊළඟ පෝෂක යෙදීම සැලසුම් කරන්න',
+    'Plan, design and track production': 'නිෂ්පාදනය සැලසුම් කර, නිර්මාණය කර, නිරීක්ෂණය කරන්න',
+    'Planning assumptions': 'සැලසුම් උපකල්පන',
+    'Planting layout': 'වගා සැකැස්ම',
+    'Prepare for the next harvest': 'ඊළඟ අස්වැන්නට සූදානම් වන්න',
+    'Prepare your fertilizer mix': 'ඔබේ පොහොර මිශ්‍රණය සකස් කරන්න',
+    'Prices are estimated market averages.': 'මිල ගණන් වෙළඳපොළ සාමාන්‍ය ඇස්තමේන්තු වේ.',
+    'Production actions': 'නිෂ්පාදන ක්‍රියා',
+    'Read full notes': 'සම්පූර්ණ සටහන් කියවන්න',
+    'Recent farm records': 'මෑත ගොවිපළ සටහන්',
+    'Record Details': 'සටහන් විස්තර',
+    'Record date': 'සටහන් දිනය',
+    'Record sale': 'විකිණීම සටහන් කරන්න',
+    'Record saved.': 'සටහන සුරැකුණි.',
+    'Refresh': 'නැවුම් කරන්න',
+    'Reminder lead time': 'මතක් කිරීමට පෙර කාලය',
+    'Remove Photo': 'ඡායාරූපය ඉවත් කරන්න',
+    'Reopen recipe': 'වට්ටෝරුව නැවත විවෘත කරන්න',
+    'Review & cost · 3 of 4': 'සමාලෝචනය සහ පිරිවැය · 4න් 3',
+    'Review the calculated BOM quantities before saving. Supplier unit prices are not configured, so the plan does not invent a monetary BOM cost.':
+        'සුරැකීමට පෙර ගණනය කළ ද්‍රව්‍ය ප්‍රමාණ සමාලෝචනය කරන්න. සැපයුම්කරුවන්ගේ ඒකක මිල සකසා නැති බැවින් සැලැස්ම මුදල් පිරිවැයක් අනුමාන නොකරයි.',
+    'Review your land details and choose a setup that works for your farm.':
+        'ඔබේ ඉඩමේ විස්තර සමාලෝචනය කර ගොවිපළට ගැළපෙන සැකසුමක් තෝරන්න.',
+    'Review your quantities before preparing each batch.': 'එක් එක් කාණ්ඩය සකස් කිරීමට පෙර ප්‍රමාණ සමාලෝචනය කරන්න.',
+    'Save a recipe from the calculator to find it here.':
+        'මෙහි සොයා ගැනීමට ගණකයෙන් වට්ටෝරුවක් සුරකින්න.',
+    'Save as PDF': 'PDF ලෙස සුරකින්න',
+    'Save buyer': 'ගැනුම්කරු සුරකින්න',
+    'Save plan': 'සැලසුම සුරකින්න',
+    'Save plot': 'බිම් කොටස සුරකින්න',
+    'Save price': 'මිල සුරකින්න',
+    'Save sale': 'විකිණීම සුරකින්න',
+    'Saved recipes': 'සුරැකූ වට්ටෝරු',
+    'Schedule greenhouse task': 'හරිතාගාර කාර්යයක් සැලසුම් කරන්න',
+    'Season + climate compatibility': 'කන්නය සහ දේශගුණ ගැළපීම',
+    'Select a crop before saving.': 'සුරැකීමට පෙර බෝගයක් තෝරන්න.',
+    'Select or add a greenhouse or plot.': 'හරිතාගාරයක් හෝ බිම් කොටසක් තෝරන්න හෝ එක් කරන්න.',
+    'Set a reminder for this prediction and choose when to be notified.':
+        'මෙම අනාවැකිය සඳහා මතක් කිරීමක් සකසා දැනුම්දිය යුතු වේලාව තෝරන්න.',
+    'Share list': 'ලැයිස්තුව බෙදාගන්න',
+    'Sign in to manage greenhouse plans.': 'හරිතාගාර සැලසුම් කළමනාකරණයට පුරනය වන්න.',
+    'Start crop': 'බෝගය ආරම්භ කරන්න',
+    'Start mixing': 'මිශ්‍ර කිරීම ආරම්භ කරන්න',
+    'Starter values are placeholders. Review and change every count and spacing value before saving.':
+        'ආරම්භක අගයන් තාවකාලික ඒවාය. සුරැකීමට පෙර සියලු ගණන් සහ පරතර අගයන් සමාලෝචනය කර වෙනස් කරන්න.',
+    'Structure preview': 'ව්‍යුහ පෙරදසුන',
+    'Suggested suppliers': 'යෝජිත සැපයුම්කරුවන්',
+    'Sync': 'සමමුහුර්ත කරන්න',
+    'Templates': 'ආකෘති',
+    'Thank you for growing with GreenPlan.': 'GreenPlan සමඟ වගා කිරීම ගැන ස්තුතියි.',
+    'This also removes its linked sales from harvest analytics.':
+        'මෙය අස්වනු විශ්ලේෂණයෙන් ඒ හා සම්බන්ධ විකිණීම් ද ඉවත් කරයි.',
+    'This removes the demo ledger, including changes made while exploring it.':
+        'මෙය නිරූපණ ගිණුම් සටහන් සහ එය භාවිත කරමින් කළ වෙනස්කම් මකා දමයි.',
+    'Time details': 'වේලා විස්තර',
+    'Times shown in your device’s local time': 'වේලා ඔබේ උපාංගයේ දේශීය වේලාවෙන් පෙන්වයි',
+    'Upcoming tasks': 'ඉදිරි කාර්ය',
+    'Use Template': 'ආකෘතිය භාවිත කරන්න',
+    'Use device location (optional)': 'උපාංගයේ ස්ථානය භාවිත කරන්න (විකල්ප)',
+    'Vegetables': 'එළවළු',
+    'Verify your account': 'ඔබේ ගිණුම තහවුරු කරන්න',
+    'View My Greenhouses': 'මගේ හරිතාගාර බලන්න',
+    'View Plan Details': 'සැලසුම් විස්තර බලන්න',
+    'View batch details': 'කාණ්ඩ විස්තර බලන්න',
+    'Visual preview capped at 20 rows × 20 positions × 5 tiers.':
+        'දෘශ්‍ය පෙරදසුන පේළි 20 × ස්ථාන 20 × තට්ටු 5කට සීමා වේ.',
+    'Weather alerts will appear here when the local forecast may affect planting or greenhouse work.':
+        'දේශීය කාලගුණ අනාවැකිය වගාවට හෝ හරිතාගාර කටයුතුවලට බලපාන විට මෙහි අනතුරු ඇඟවීම් පෙන්වයි.',
+    'Yield prediction update': 'අස්වැන්න අනාවැකි යාවත්කාලීන කිරීම',
+    'You can add up to 3 photos.': 'ඔබට ඡායාරූප 3ක් දක්වා එක් කළ හැකිය.',
+    'Your account changed. Return Home to reopen your schedule.':
+        'ඔබේ ගිණුම වෙනස් වී ඇත. කාලසටහන නැවත විවෘත කිරීමට මුල් පිටුවට යන්න.',
+    'Your account changed. Return to Home and open the calculator again.':
+        'ඔබේ ගිණුම වෙනස් වී ඇත. මුල් පිටුවට ගොස් ගණකය නැවත විවෘත කරන්න.',
+    'Your account must be verified before you can sign in.': 'පුරනය වීමට පෙර ඔබේ ගිණුම තහවුරු කළ යුතුය.',
+    'Your completed harvests will appear here.': 'ඔබ සම්පූර්ණ කළ අස්වනු මෙහි පෙන්වනු ඇත.',
+    'Your farm ledger is ready': 'ඔබේ ගොවිපළ ගිණුම් සටහන් සූදානම්',
+    'Your greenhouse plan has been successfully created and saved.':
+        'ඔබේ හරිතාගාර සැලසුම සාර්ථකව සාදා සුරැකුණි.',
+    'Your greenhouses': 'ඔබේ හරිතාගාර',
+    'Your harvest changes have not been saved.': 'ඔබේ අස්වනු වෙනස්කම් සුරැකී නැත.',
+    '★ Featured': '★ විශේෂාංගිත',
+    'GreenPlan UI Preview': 'GreenPlan අතුරුමුහුණත් පෙරදසුන',
+    'Preview only — no Firebase, Firestore, Storage, OTP, or network operations are used.':
+        'පෙරදසුන පමණි — Firebase, Firestore, Storage, OTP හෝ ජාල මෙහෙයුම් භාවිත නොවේ.',
+    'Preview Signup': 'ලියාපදිංචි වීමේ පෙරදසුන',
+    'Preview Edit Profile': 'පැතිකඩ සංස්කරණ පෙරදසුන',
+    'Calendar': 'දින දර්ශනය',
+    'GreenPlan — Bill of Materials': 'GreenPlan — ද්‍රව්‍ය ලැයිස්තුව',
+    '12 × 6 m tunnel • 90 m²': 'මීටර් 12 × 6 උමං හරිතාගාරය • වර්ග මීටර් 90',
+    '22 line items • 3 suppliers suggested': 'ද්‍රව්‍ය පේළි 22 • සැපයුම්කරුවන් 3ක් යෝජිතයි',
+    'Est.': 'ඇස්තමේන්තුව',
+    '3 nearby shops can supply these materials within 15 km. Tap to view contact and prices.':
+        'කි.මී. 15ක් ඇතුළත ඇති වෙළඳසැල් 3කට මෙම ද්‍රව්‍ය සැපයිය හැකිය. සම්බන්ධතා සහ මිල බැලීමට තට්ටු කරන්න.',
+    'TOP MATCH IN THIS LIST': 'මෙම ලැයිස්තුවේ හොඳම ගැළපීම',
+    'Why?': 'ඒ ඇයි?',
+    'CURRENT WEATHER': 'වත්මන් කාලගුණය',
+    'YOUR LOCATION PROFILE': 'ඔබේ ස්ථාන පැතිකඩ',
+    'Scores compare the current local temperature and humidity with each crop’s preferred growing range. They are a quick guide; soil, season, water access and greenhouse conditions also affect results.':
+        'ලකුණු මඟින් දේශීය වත්මන් උෂ්ණත්වය සහ ආර්ද්‍රතාව එක් එක් බෝගයට සුදුසු පරාසය සමඟ සසඳයි. මෙය ඉක්මන් මඟපෙන්වීමකි; පස, කන්නය, ජලය සහ හරිතාගාර තත්ත්ව ද ප්‍රතිඵලයට බලපායි.',
+    '90 m²': 'වර්ග මීටර් 90',
+    'Auto cal': 'ස්වයංක්‍රීය ගණනය',
+    'AI recommendation': 'AI නිර්දේශය',
+    'A naturally ventilated 12 × 6 m tunnel with drip irrigation is a good fit for this 90 m² area.':
+        'මෙම වර්ග මීටර් 90 ප්‍රදේශයට ස්වභාවික වාතාශ්‍රය සහ බිංදු ජල සම්පාදනය සහිත මීටර් 12 × 6 උමං හරිතාගාරයක් සුදුසු වේ.',
+    '+ Add': '+ එක් කරන්න',
+    'TOTAL AMOUNT': 'මුළු ප්‍රමාණය',
+    '+ Harvest': '+ අස්වනු',
+    'Harvest': 'අස්වනු',
+    'No upcoming predictions. Record at least two harvests of the ': 'ඉදිරි අනාවැකි නැත. අවම වශයෙන් අස්වනු දෙකක් සටහන් කරන්න: ',
+    'kg harvested': 'කිලෝග්‍රෑම් අස්වැන්න',
+    'Record at least two harvests of the same crop in a plot to ': 'අනාවැකියක් සෑදීමට එකම බිම් කොටසේ එකම බෝගයේ අස්වනු දෙකක්වත් සටහන් කරන්න: ',
+    'The estimate uses the recent collection intervals and ': 'ඇස්තමේන්තුව මෑත අස්වනු අතර කාල පරතර සහ ',
+    '+ Add new plot': '+ නව බිම් කොටසක් එක් කරන්න',
+    'The existing international number is preserved. Update it explicitly if it belongs to the new country.':
+        'දැනට ඇති ජාත්‍යන්තර දුරකථන අංකය එලෙසම තබා ඇත. එය නව රටට අයත් නම් පැහැදිලිව යාවත්කාලීන කරන්න.',
+    '°C': '°C',
+    'Saving a recipe or opening the checklist ': 'වට්ටෝරුවක් සුරැකීම හෝ පිරික්සුම් ලැයිස්තුව විවෘත කිරීම ',
+    'g/L': 'ග්‍රෑම්/ලීටර්',
+    '0.5 g/L': 'ග්‍රෑම්/ලීටර් 0.5',
+    '4.0 g/L': 'ග්‍රෑම්/ලීටර් 4.0',
+    'Last batch: ': 'අවසාන කාණ්ඩය: ',
+    'Recipe saving is unavailable until persistent storage ': 'ස්ථිර ගබඩාව සූදානම් වන තෙක් වට්ටෝරු සුරැකීම ලබා ගත නොහැක ',
+    'DEVELOPMENT PREVIEW | no inventory changes': 'සංවර්ධන පෙරදසුන | තොග වෙනස් නොවේ',
+    'Concentration: ': 'සාන්ද්‍රණය: ',
+    'Designer': 'සැලසුම්කරු',
+    'Add feeding': 'පෝෂක යෙදීම එක් කරන්න',
+    'Cached schedule — may not reflect current cloud data. Changes require a connection.':
+        'ගබඩා කළ කාලසටහන — වත්මන් වලාකුළු දත්ත නොපෙන්විය හැකිය. වෙනස්කම් කිරීමට සම්බන්ධතාව අවශ්‍යය.',
+    'A connection is required to confirm changes. Saving does not change inventory or crop task progress.':
+        'වෙනස්කම් තහවුරු කිරීමට සම්බන්ධතාව අවශ්‍යය. සුරැකීමෙන් තොගය හෝ බෝග කාර්ය ප්‍රගතිය වෙනස් නොවේ.',
+    'Schedule': 'කාලසටහන් කරන්න',
+    'Configured layout values; verify actual site and crop spacing.':
+        'සකසා ඇති සැකැස්මේ අගයන්ය; සැබෑ ස්ථානය සහ බෝග අතර පරතර පරීක්ෂා කරන්න.',
+    'Budget is the grower-entered amount; no supplier prices or yield forecasts are inferred.':
+        'අයවැය වගාකරු ඇතුළත් කළ මුදලයි; සැපයුම් මිල හෝ අස්වැන්න අනාවැකි අනුමාන කර නැත.',
+    'Land photo preview\nSaved on this device only; not uploaded to Firestore.':
+        'ඉඩමේ ඡායාරූප පෙරදසුන\nමෙම උපාංගයේ පමණක් සුරකියි; Firestore වෙත උඩුගත නොකරයි.',
+    'Basic setup · 1 of 4': 'මූලික සැකසුම · 4න් 1',
+    'Delete Plan': 'සැලසුම මකන්න',
+    'Plan, design and get a ready-to-use greenhouse plan with layout, plant count and cost estimation.':
+        'සැකැස්ම, පැළ ගණන සහ පිරිවැය ඇස්තමේන්තුව සමඟ භාවිතයට සූදානම් හරිතාගාර සැලසුමක් සැලසුම් කර ලබා ගන්න.',
+    'STEP 2 OF 2 — ACCOUNT VERIFICATION': 'පියවර 2න් 2 — ගිණුම තහවුරු කිරීම',
+    'Meet GreenPlan and our purpose': 'GreenPlan සහ එහි අරමුණ දැනගන්න',
+    'Structure & covering': 'ව්‍යුහය සහ ආවරණය',
+    'Irrigation system': 'ජල සම්පාදන පද්ධතිය',
+    'Growing setup': 'වගා සැකසුම',
+    'Estimated price': 'ඇස්තමේන්තු මිල',
+    'Back to design': 'සැලසුමට ආපසු',
+    'Export bill of materials': 'ද්‍රව්‍ය ලැයිස්තුව අපනයනය කරන්න',
+    'Estimated market average. Tap the price to edit.':
+        'ඇස්තමේන්තුගත වෙළඳපොළ සාමාන්‍යයයි. මිල සංස්කරණයට තට්ටු කරන්න.',
+    'Crop recommendations': 'බෝග නිර්දේශ',
+    'Search crop name...': 'බෝග නම සොයන්න...',
+    'Weather alert details': 'කාලගුණ අනතුරු ඇඟවීමේ විස්තර',
+    'Back': 'ආපසු',
+    'Edit Profile': 'පැතිකඩ සංස්කරණය කරන්න',
+    'Edit record': 'සටහන සංස්කරණය කරන්න',
+    'Delete record': 'සටහන මකන්න',
+    'Greenhouse': 'හරිතාගාරය',
+    'Category': 'වර්ගය',
+    'Title': 'මාතෘකාව',
+    'Description / notes': 'විස්තරය / සටහන්',
+    'Quantity (optional)': 'ප්‍රමාණය (විකල්ප)',
+    'Crop name': 'බෝගයේ නම',
+    'Save buyer details to speed up future sales.':
+        'ඉදිරි විකිණීම් පහසු කිරීමට ගැනුම්කරුගේ විස්තර සුරකින්න.',
+    'Could not save sale. Please retry.': 'විකිණීම සුරැකිය නොහැකි විය. නැවත උත්සාහ කරන්න.',
+    'Record crop sales to track your farm income.':
+        'ගොවිපළ ආදායම නිරීක්ෂණය කිරීමට බෝග විකිණීම් සටහන් කරන්න.',
+    'Export analytics PDF': 'විශ්ලේෂණ PDF අපනයනය කරන්න',
+    'Choose month': 'මාසය තෝරන්න',
+    'Manage reminders': 'මතක් කිරීම් කළමනාකරණය කරන්න',
+    'Harvest Calendar': 'අස්වනු දින දර්ශනය',
+    'Plan your collection windows': 'අස්වනු එකතු කරන කාල සීමා සැලසුම් කරන්න',
+    'Upcoming harvests': 'ඉදිරි අස්වනු',
+    'Calculated from your recent cycles': 'ඔබේ මෑත වගා චක්‍ර අනුව ගණනය කර ඇත',
+    'Monthly yield forecast': 'මාසික අස්වැන්න අනාවැකිය',
+    'Recent collections': 'මෑත අස්වනු එකතු කිරීම්',
+    'Harvest actions': 'අස්වනු ක්‍රියා',
+    'Buyer name': 'ගැනුම්කරුගේ නම',
+    'Location': 'ස්ථානය',
+    'Photos': 'ඡායාරූප',
+    'Compare to recent harvests': 'මෑත අස්වනු සමඟ සසඳන්න',
+    'Sales & payments': 'විකිණීම් සහ ගෙවීම්',
+    'Harvest Detail': 'අස්වනු විස්තර',
+    'Harvest Prediction': 'අස්වනු අනාවැකිය',
+    'Forecast based on your harvest history': 'ඔබේ අස්වනු ඉතිහාසය අනුව අනාවැකිය',
+    'Not enough harvest history yet': 'තවම ප්‍රමාණවත් අස්වනු ඉතිහාසයක් නැත',
+    'Why this date?': 'මෙම දිනය තෝරාගත්තේ ඇයි?',
+    'Prediction timeline': 'අනාවැකි කාලසටහන',
+    'Based on recorded harvest cycles': 'සටහන් කළ අස්වනු චක්‍ර අනුව',
+    'Historical forecast accuracy': 'පෙර අනාවැකිවල නිවැරදිභාවය',
+    'Delete reminder': 'මතක් කිරීම මකන්න',
+    'Plot name': 'බිම් කොටසේ නම',
+    'Add greenhouse or plot': 'හරිතාගාරයක් හෝ බිම් කොටසක් එක් කරන්න',
+    'Add a note about this harvest': 'මෙම අස්වනු ගැන සටහනක් එක් කරන්න',
+    'Search crops': 'බෝග සොයන්න',
+    'Enter a name': 'නමක් ඇතුළත් කරන්න',
+    'Log Harvest': 'අස්වනු සටහන් කරන්න',
+    'Which crop?': 'කුමන බෝගයද?',
+    'Quality & condition': 'ගුණාත්මකභාවය සහ තත්ත්වය',
+    'Add photos': 'ඡායාරූප එක් කරන්න',
+    'Profile photo': 'පැතිකඩ ඡායාරූපය',
+    'Choose a photo that helps people recognise you.':
+        'අන් අයට ඔබව හඳුනාගැනීමට උපකාර වන ඡායාරූපයක් තෝරන්න.',
+    'Personal information': 'පුද්ගලික තොරතුරු',
+    'Keep your account details up to date.': 'ඔබේ ගිණුම් තොරතුරු යාවත්කාලීනව තබා ගන්න.',
+    'Harvest reminder': 'අස්වනු මතක් කිරීම',
+    'Keep or prepare this mix': 'මෙම මිශ්‍රණය සුරකින්න හෝ සකස් කරන්න',
+    'Save your inputs for next time, or open the preparation checklist.':
+        'ඊළඟ වතාවට ඔබ ඇතුළත් කළ අගයන් සුරකින්න, නැතිනම් සූදානම් කිරීමේ පිරික්සුම් ලැයිස්තුව විවෘත කරන්න.',
+    'Your setup': 'ඔබේ සැකසුම',
+    'Enter the values for this mix.': 'මෙම මිශ්‍රණය සඳහා අගයන් ඇතුළත් කරන්න.',
+    'Choose fertilizer': 'පොහොර තෝරන්න',
+    'Select the product you are preparing.': 'ඔබ සකස් කරන නිෂ්පාදනය තෝරන්න.',
+    'Mix rate': 'මිශ්‍රණ අනුපාතය',
+    'Slide to adjust grams per litre.': 'ලීටරයකට ග්‍රෑම් ප්‍රමාණය වෙනස් කිරීමට ස්ලයිඩරය ගෙන යන්න.',
+    'Your mix': 'ඔබේ මිශ්‍රණය',
+    'Results update when all setup values are valid.':
+        'සැකසුමේ සියලු අගයන් වලංගු වූ විට ප්‍රතිඵල යාවත්කාලීන වේ.',
+    'Step-by-step mixing': 'පියවරෙන් පියවර මිශ්‍ර කිරීම',
+    'Review your mix before opening the checklist.':
+        'පිරික්සුම් ලැයිස්තුව විවෘත කිරීමට පෙර මිශ්‍රණය සමාලෝචනය කරන්න.',
+    'Return to Schedule': 'කාලසටහනට ආපසු',
+    'Crop plan': 'බෝග සැලසුම',
+    'Fertilizer product': 'පොහොර නිෂ්පාදනය',
+    'Notes (optional)': 'සටහන් (විකල්ප)',
+    'Notes': 'සටහන්',
+    'Anything you want to remember for this feeding.':
+        'මෙම පෝෂක යෙදීම ගැන මතක තබාගැනීමට අවශ්‍ය දෙයක්.',
+    'Refresh plans and entries': 'සැලසුම් සහ සටහන් නැවුම් කරන්න',
+    'Greenhouse actions': 'හරිතාගාර ක්‍රියා',
+    'Actual harvested weight': 'සැබෑ අස්වනු බර',
+    'Task': 'කාර්යය',
+    'Edit farm location': 'ගොවිපළ ස්ථානය සංස්කරණය කරන්න',
+    'Watering logged': 'ජලය දැමීම සටහන් කළා',
+    'Fertilizer application logged': 'පොහොර යෙදීම සටහන් කළා',
+    'Harvest logged': 'අස්වනු සටහන් කළා',
+    'Planned duration': 'සැලසුම් කළ කාලසීමාව',
+    'Irrigation method': 'ජල සම්පාදන ක්‍රමය',
+    'Growing system': 'වගා පද්ධතිය',
+    'Climate zone (selected by you)': 'දේශගුණික කලාපය (ඔබ තෝරාගත්)',
+    'Water source': 'ජල මූලාශ්‍රය',
+    'Greenhouse name': 'හරිතාගාරයේ නම',
+    'e.g. North field greenhouse': 'උදා: උතුරු බිමේ හරිතාගාරය',
+    'Main crop': 'ප්‍රධාන බෝගය',
+    'Budget is entered in thousands of LKR.': 'අයවැය රුපියල් දහස් ගණනින් ඇතුළත් කරයි.',
+    'Orientation': 'දිශානතිය',
+    'Set up your greenhouse': 'ඔබේ හරිතාගාරය සකසන්න',
+    'Enter your planned dimensions and budget. Estimates are planning aids, not construction specifications.':
+        'සැලසුම් කළ මාන සහ අයවැය ඇතුළත් කරන්න. ඇස්තමේන්තු සැලසුම් සහායක් පමණි; ඉදිකිරීම් පිරිවිතර නොවේ.',
+    'Plan actions': 'සැලසුම් ක්‍රියා',
+    'Phone': 'දුරකථනය',
+    'Buyer': 'ගැනුම්කරු',
+    'Weight (kg)': 'බර (කි.ග්‍රෑ.)',
+    'Price per kg': 'කිලෝග්‍රෑමයක මිල',
+    'Payment status': 'ගෙවීම් තත්ත්වය',
+    'Payment method': 'ගෙවීමේ ක්‍රමය',
+  };
+
   /// Catalog keys used by parity tests and localization tooling.
   static Set<String> keysFor(Locale locale) {
     final values = _values[locale.languageCode] ?? _values['en']!;

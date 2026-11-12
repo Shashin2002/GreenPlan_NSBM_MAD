@@ -7,6 +7,7 @@ import 'data/harvest_repository.dart';
 import 'harvest_reminders.dart';
 import 'harvest_ui.dart';
 import 'log_harvest_page.dart';
+import 'package:smart_gebere/l10n/app_localizations.dart';
 
 class HarvestPredictionPage extends StatefulWidget {
   const HarvestPredictionPage({super.key});
@@ -105,13 +106,12 @@ class _HarvestPredictionPageState extends State<HarvestPredictionPage> {
             items: [
               const DropdownMenuItem<String>(
                 value: _allForecastsKey,
-                child: Text('All crops and plots'),
+                child: Text(AppLocalizations.of(context).inlineText('All crops and plots')),
               ),
               for (final forecast in forecasts)
                 DropdownMenuItem<String>(
                   value: forecast.key,
-                  child: Text(
-                    '${forecast.plotName} • ${forecast.cropType}',
+                  child: Text(AppLocalizations.of(context).inlineText('${forecast.plotName} • ${forecast.cropType}'),
                     overflow: TextOverflow.ellipsis,
                   ),
                 ),
@@ -142,8 +142,7 @@ class _HarvestPredictionPageState extends State<HarvestPredictionPage> {
             const HarvestSectionHeading(
               title: 'Not enough harvest history yet',
             ),
-            const Text(
-              'Record at least two harvests of the same crop in a plot to '
+            Text(AppLocalizations.of(context).inlineText('Record at least two harvests of the same crop in a plot to ')
               'calculate a cycle interval and estimated yield. Predictions '
               'will update as your records change.',
               style: TextStyle(
@@ -195,8 +194,7 @@ class _HarvestPredictionPageState extends State<HarvestPredictionPage> {
             ),
           ),
           const SizedBox(height: 7),
-          Text(
-            'Confidence ${forecast.confidence}% • based on '
+          Text(AppLocalizations.of(context).inlineText('Confidence ${forecast.confidence}% • based on ')
             '${forecast.sampleCount} harvests',
             style: const TextStyle(color: Colors.white, fontSize: 11),
           ),
@@ -225,8 +223,7 @@ class _HarvestPredictionPageState extends State<HarvestPredictionPage> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
-                  'The estimate uses the recent collection intervals and '
+                Text(AppLocalizations.of(context).inlineText('The estimate uses the recent collection intervals and ')
                   'average yield for ${forecast.cropType} in ${forecast.plotName}. '
                   'Confidence reflects the number and consistency of saved '
                   'harvests; new records recalculate the forecast.',
@@ -297,8 +294,7 @@ class _HarvestPredictionPageState extends State<HarvestPredictionPage> {
                             : HarvestUi.greenLight,
                         borderRadius: BorderRadius.circular(12),
                       ),
-                      child: Text(
-                        '${index + 1}',
+                      child: Text(AppLocalizations.of(context).inlineText('${index + 1}'),
                         style: TextStyle(
                           color: index == 0
                               ? Colors.white
@@ -322,8 +318,7 @@ class _HarvestPredictionPageState extends State<HarvestPredictionPage> {
                             ),
                           ),
                           const SizedBox(height: 3),
-                          Text(
-                            '${shown[index].forecast.cropEmoji ?? '🌱'} '
+                          Text(AppLocalizations.of(context).inlineText('${shown[index].forecast.cropEmoji ?? '🌱'} ')
                             '${shown[index].forecast.plotName} • '
                             '${shown[index].forecast.cropType}',
                             style: const TextStyle(
@@ -392,8 +387,7 @@ class _HarvestPredictionPageState extends State<HarvestPredictionPage> {
                 ),
               ),
               if (accuracy != null)
-                Text(
-                  '${accuracy.toStringAsFixed(0)}%',
+                Text(AppLocalizations.of(context).inlineText('${accuracy.toStringAsFixed(0)}%'),
                   style: const TextStyle(
                     color: HarvestUi.greenDark,
                     fontSize: 20,
@@ -430,8 +424,7 @@ class _HarvestPredictionPageState extends State<HarvestPredictionPage> {
                 ),
                 SizedBox(width: 11),
                 Expanded(
-                  child: Text(
-                    'Prepare for the next harvest',
+                  child: Text(AppLocalizations.of(context).inlineText('Prepare for the next harvest'),
                     style: TextStyle(
                       color: Colors.white,
                       fontSize: 14,
@@ -442,8 +435,7 @@ class _HarvestPredictionPageState extends State<HarvestPredictionPage> {
               ],
             ),
             const SizedBox(height: 10),
-            const Text(
-              'Set a reminder for this prediction and choose when to be notified.',
+            Text(AppLocalizations.of(context).inlineText('Set a reminder for this prediction and choose when to be notified.'),
               style: TextStyle(
                 color: Color(0xD9FFFFFF),
                 fontSize: 11,

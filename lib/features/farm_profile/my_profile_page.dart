@@ -225,16 +225,14 @@ class _MyProfilePageState extends State<MyProfilePage> {
       ]),
       const SizedBox(height: 14),
       if (plans.isEmpty)
-        const Text(
-            'No saved greenhouse plans yet. Create a plan to see it here.')
+        Text(AppLocalizations.of(context).inlineText('No saved greenhouse plans yet. Create a plan to see it here.'))
       else
         ...plans.take(3).map((plan) => Card(
               child: ListTile(
                 leading:
                     const CircleAvatar(child: Icon(Icons.warehouse_outlined)),
                 title: Text(plan.name),
-                subtitle: Text(
-                    '${plan.lengthMeters} × ${plan.widthMeters} m • ${plan.activeCrop?.name ?? 'No crop selected'}'),
+                subtitle: Text(AppLocalizations.of(context).inlineText('${plan.lengthMeters} × ${plan.widthMeters} m • ${plan.activeCrop?.name ?? 'No crop selected'}')),
                 trailing: Text(
                     plan.lifecycle == GreenhousePlanLifecycle.completed
                         ? 'Completed'
@@ -245,7 +243,7 @@ class _MyProfilePageState extends State<MyProfilePage> {
       TextButton.icon(
           onPressed: _openGreenhouses,
           icon: const Icon(Icons.arrow_forward),
-          label: const Text('View My Greenhouses')),
+          label: Text(AppLocalizations.of(context).inlineText('View My Greenhouses'))),
     ]);
   }
 
@@ -304,8 +302,8 @@ class _MyProfilePageState extends State<MyProfilePage> {
           trailing: const Icon(Icons.chevron_right),
           onTap: onTap);
   Widget _errorCard(VoidCallback retry) => _section('My Greenhouses', [
-        const Text('Could not load greenhouse plans.'),
-        TextButton(onPressed: retry, child: const Text('Retry'))
+        Text(AppLocalizations.of(context).inlineText('Could not load greenhouse plans.')),
+        TextButton(onPressed: retry, child: Text(AppLocalizations.of(context).inlineText('Retry')))
       ]);
   String _date(DateTime value) => '${value.day}/${value.month}/${value.year}';
 }
@@ -338,7 +336,7 @@ class _Header extends StatelessWidget {
               child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                Text('My Profile',
+                Text(AppLocalizations.of(context).inlineText('My Profile'),
                     style: Theme.of(context)
                         .textTheme
                         .titleMedium
@@ -359,7 +357,7 @@ class _Header extends StatelessWidget {
           IconButton(
               onPressed: onEdit,
               color: Colors.white,
-              tooltip: 'Edit Profile',
+              tooltip: AppLocalizations.of(context).inlineText('Edit Profile'),
               icon: const Icon(Icons.edit_outlined)),
         ]),
       );

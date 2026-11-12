@@ -97,7 +97,7 @@ class _SlideableCreatedTasksState extends State<SlideableCreatedTasks> {
             TextButton.icon(
               onPressed: _fetchCropsData,
               icon: const Icon(Icons.refresh),
-              label: const Text('Retry'),
+              label: Text(AppLocalizations.of(context).inlineText('Retry')),
             ),
           ],
         ),
@@ -214,7 +214,7 @@ class _SlideableCreatedTasksState extends State<SlideableCreatedTasks> {
         }
         if (mounted && (changed ?? false)) {
           ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(content: Text('Crop deleted.')),
+            const SnackBar(content: Text(AppLocalizations.of(context).inlineText('Crop deleted.'))),
           );
         }
       },
@@ -392,8 +392,7 @@ class _SlideableCreatedTasksState extends State<SlideableCreatedTasks> {
                           Column(
                             mainAxisSize: MainAxisSize.min,
                             children: [
-                              Text(
-                                '$progressPercentage%',
+                              Text(AppLocalizations.of(context).inlineText('$progressPercentage%'),
                                 style: GoogleFonts.poppins(
                                   fontSize: 20,
                                   fontWeight: FontWeight.bold,

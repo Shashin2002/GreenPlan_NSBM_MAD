@@ -141,12 +141,16 @@ class _CropDetailPageState extends State<CropDetailPage>
                   onPressed: () {
                     final uid = FirebaseAuth.instance.currentUser?.uid;
                     if (uid == null) return;
-                    Navigator.of(context).push<void>(MaterialPageRoute(
+                    Navigator.of(context).push<void>(
+                      MaterialPageRoute(
                         builder: (_) => FertilizerSchedulePage(
-                              repository: FirestoreFertilizerScheduleRepository(
-                                  ownerUid: uid),
-                              initialCropId: widget.event['id']?.toString(),
-                            )));
+                          repository: FirestoreFertilizerScheduleRepository(
+                            ownerUid: uid,
+                          ),
+                          initialCropId: widget.event['id']?.toString(),
+                        ),
+                      ),
+                    );
                   },
                 ),
                 IconButton(

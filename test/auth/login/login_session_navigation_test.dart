@@ -40,7 +40,7 @@ void main() {
 
     late final _SessionAuthGateway gateway;
     gateway = _SessionAuthGateway(
-      () => authStates.add(UserModel(uid: 'farmer-1')),
+      () => authStates.add(const UserModel(uid: 'farmer-1')),
     );
 
     await tester.pumpWidget(

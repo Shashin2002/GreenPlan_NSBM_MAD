@@ -301,30 +301,34 @@ class _FarmingCalendarPageState extends State<FarmingCalendarPage> {
                   ),
                   const SizedBox(width: 14),
                   Expanded(
-                    child: Column(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          l.text('fcTitle'),
-                          style: const TextStyle(
-                            color: Colors.white,
-                            fontSize: 25,
-                            fontWeight: FontWeight.w800,
+                    child: FittedBox(
+                      alignment: Alignment.centerLeft,
+                      fit: BoxFit.scaleDown,
+                      child: Column(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            l.text('fcTitle'),
+                            style: const TextStyle(
+                              color: Colors.white,
+                              fontSize: 25,
+                              fontWeight: FontWeight.w800,
+                            ),
                           ),
-                        ),
-                        const SizedBox(height: 5),
-                        Text(
-                          l.text('fcSubtitle'),
-                          maxLines: 3,
-                          overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(
-                            color: Colors.white,
-                            fontSize: 12,
-                            height: 1.4,
+                          const SizedBox(height: 5),
+                          Text(
+                            l.text('fcSubtitle'),
+                            maxLines: 3,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(
+                              color: Colors.white,
+                              fontSize: 12,
+                              height: 1.4,
+                            ),
                           ),
-                        ),
-                      ],
+                        ],
+                      ),
                     ),
                   ),
                 ],
@@ -680,27 +684,23 @@ class _FarmingCalendarPageState extends State<FarmingCalendarPage> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Row(
-          children: [
-            const Icon(Icons.event_available_outlined, color: _green, size: 28),
-            const SizedBox(width: 9),
-            Expanded(
-              child: Text(
-                _dayOnly
-                    ? l.text('fcDateActivities').replaceAll(
-                          '{date}',
-                          DateFormat.MMMd(l.locale.languageCode)
-                              .format(_selected),
-                        )
-                    : l.text(_all ? 'fcAllActivities' : 'fcUpcoming'),
-                style: const TextStyle(
-                  fontSize: 19,
-                  fontWeight: FontWeight.w800,
-                  color: Color(0xFF121B2D),
-                ),
+        LayoutBuilder(
+          builder: (context, constraints) {
+            final title = Text(
+              _dayOnly
+                  ? l.text('fcDateActivities').replaceAll(
+                        '{date}',
+                        DateFormat.MMMd(l.locale.languageCode)
+                            .format(_selected),
+                      )
+                  : l.text(_all ? 'fcAllActivities' : 'fcUpcoming'),
+              style: const TextStyle(
+                fontSize: 19,
+                fontWeight: FontWeight.w800,
+                color: Color(0xFF121B2D),
               ),
-            ),
-            TextButton(
+            );
+            final toggle = TextButton(
               key: const Key('calendar-view-all'),
               onPressed: () => setState(() {
                 if (_dayOnly) {
@@ -718,8 +718,36 @@ class _FarmingCalendarPageState extends State<FarmingCalendarPage> {
                   fontWeight: FontWeight.bold,
                 ),
               ),
-            ),
-          ],
+            );
+            if (constraints.maxWidth < 360) {
+              return Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    children: [
+                      const Icon(
+                        Icons.event_available_outlined,
+                        color: _green,
+                        size: 28,
+                      ),
+                      const SizedBox(width: 9),
+                      Expanded(child: title),
+                    ],
+                  ),
+                  Align(alignment: Alignment.centerRight, child: toggle),
+                ],
+              );
+            }
+            return Row(
+              children: [
+                const Icon(Icons.event_available_outlined,
+                    color: _green, size: 28),
+                const SizedBox(width: 9),
+                Expanded(child: title),
+                toggle,
+              ],
+            );
+          },
         ),
         const SizedBox(height: 6),
         if (!data.loading && items.isEmpty)

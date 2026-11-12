@@ -63,7 +63,9 @@ class FirebaseRegistrationService implements RegistrationService {
               'Your account was created, but profile setup could not finish.',
           retry: () async {
             await _ensureProfile(user: user!, profile: profile);
-            _readiness.complete();
+            // Retrying profile persistence must not bypass the verification
+            // challenge required for a newly-created Firebase account.
+            _readiness.requireVerification();
           },
         );
       }

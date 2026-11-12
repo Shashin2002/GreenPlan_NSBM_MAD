@@ -77,6 +77,17 @@ void main() {
     );
   });
 
+  test('English crop planning onboarding subtitle refers to Sri Lanka', () {
+    final subtitle =
+        AppLocalizations(const Locale('en')).text('onboardingCropPlanningDesc');
+
+    expect(
+      subtitle,
+      'Get AI-powered crop recommendations based on your location, soil type, and weather conditions in Sri Lanka.',
+    );
+    expect(subtitle, isNot(contains('Ethiopia')));
+  });
+
   test('settings labels are translated in Sinhala and Tamil', () {
     final english = AppLocalizations(const Locale('en'));
     for (final locale in <Locale>[

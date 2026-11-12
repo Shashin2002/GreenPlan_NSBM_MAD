@@ -344,7 +344,11 @@ class _CheckYourEmailPageState extends State<CheckYourEmailPage> {
   }
 
   void _backToLogin() {
-    Navigator.of(context).popUntil((route) => route.isFirst);
+    // This page replaces ForgotPasswordPage above LoginPage. Popping once
+    // returns to that existing LoginPage while preserving AuthSessionGate
+    // underneath it. Popping to the first route would restart signed-out
+    // Splash routing instead of returning to Login.
+    Navigator.of(context).pop();
   }
 
   @override

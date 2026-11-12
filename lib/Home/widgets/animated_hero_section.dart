@@ -251,6 +251,8 @@ class _AnimatedHeroSectionState extends State<AnimatedHeroSection>
               child: InkWell(
                 customBorder: const CircleBorder(),
                 focusNode: _profileFocusNode,
+                mouseCursor: SystemMouseCursors.click,
+                focusColor: Colors.white24,
                 onTap: widget.onProfileTap,
                 child: AnimatedBuilder(
                   animation: _pulseController,
@@ -259,13 +261,13 @@ class _AnimatedHeroSectionState extends State<AnimatedHeroSection>
                     child: child,
                   ),
                   child: CircleAvatar(
-                    radius: 17,
+                    radius: 28,
                     backgroundColor: Colors.white24,
                     foregroundColor: Colors.white,
                     child: Text(
                       displayName != null && displayName.isNotEmpty
                           ? displayName.substring(0, 1).toUpperCase()
-                          : 'G',
+                          : '🌾',
                       style: const TextStyle(fontWeight: FontWeight.bold),
                     ),
                   ),

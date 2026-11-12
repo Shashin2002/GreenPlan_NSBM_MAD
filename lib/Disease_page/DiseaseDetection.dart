@@ -1421,7 +1421,7 @@ class ImageAnalyzerState extends State<ImageAnalyzer>
                     label: l10n.detectionHistory,
                     icon: Icons.history,
                     isSelected: _selectedTab == 1,
-                    onTap: () => setState(() => _selectedTab = 1),
+                    onTap: _openHistory,
                   ),
                 ),
               ],
@@ -1436,6 +1436,14 @@ class ImageAnalyzerState extends State<ImageAnalyzer>
             : _buildHistoryTab(l10n),
       ),
     );
+  }
+
+  void _openHistory() {
+    setState(() => _selectedTab = 1);
+    // A session change clears in-memory data before the next owner's history
+    // load finishes. Refresh on entry so returning to an account never leaves
+    // its valid, owner-scoped history hidden behind an empty state.
+    unawaited(_loadHistory());
   }
 
   Widget _buildTabButton({

@@ -13,6 +13,7 @@ import 'package:smart_gebere/features/growing_operations/presentation/fertilizer
 import 'package:smart_gebere/features/harvest/harvest_calendar_page.dart';
 import 'package:smart_gebere/features/harvest/log_harvest_page.dart';
 import 'package:smart_gebere/features/knowledge_base/knowledge_base_page.dart';
+import 'package:smart_gebere/features/market_prices/market_prices_page.dart';
 import 'package:smart_gebere/features/weather_advisor/weather_advisor_page.dart';
 import 'package:smart_gebere/features/yield_prediction/yield_prediction_page.dart';
 
@@ -25,7 +26,7 @@ Widget? advisorFeaturePage(AdvisorTool tool, {String? ownerUid}) =>
       AdvisorTool.yieldAdvice => const YieldPredictionPage(),
       AdvisorTool.weather => const WeatherAdvisorPage(),
       AdvisorTool.crops => const CropLibraryPage(),
-      AdvisorTool.prices => null,
+      AdvisorTool.prices => const MarketPricesPage(),
       AdvisorTool.knowledge => const KnowledgeBasePage(),
       AdvisorTool.fieldMap => const FieldMappingPage(),
       AdvisorTool.harvestCalendar => const HarvestCalendarPage(),

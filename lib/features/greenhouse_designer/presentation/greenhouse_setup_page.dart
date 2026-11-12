@@ -210,7 +210,9 @@ class _GreenhouseSetupPageState extends State<GreenhouseSetupPage> {
                       items: const ['Tomato', 'Cucumber', 'Pepper']
                           .map(
                             (crop) => DropdownMenuItem(
-                                value: crop, child: Text(crop)),
+                              value: crop,
+                              child: Text(crop),
+                            ),
                           )
                           .toList(),
                       onChanged: (value) => setState(() => _cropName = value),

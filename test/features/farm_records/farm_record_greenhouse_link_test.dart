@@ -12,10 +12,10 @@ void main() {
       title: 'Morning irrigation',
       type: RecordType.observation,
       cropName: 'Tomato',
-      date: DateTime(2026, 1, 1),
+      date: DateTime(2026, 1),
       description: 'Checked drip lines.',
-      createdAt: DateTime(2026, 1, 1),
-      updatedAt: DateTime(2026, 1, 1),
+      createdAt: DateTime(2026, 1),
+      updatedAt: DateTime(2026, 1),
     );
 
     final decoded = FarmRecord.fromJson(record.toJson());

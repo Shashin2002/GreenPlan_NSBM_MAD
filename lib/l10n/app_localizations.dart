@@ -1357,7 +1357,7 @@ class AppLocalizations {
       'createFirstCropPlan': 'Start by creating your first crop plan',
       'onboardingCropPlanning': 'Smart Crop Planning',
       'onboardingCropPlanningDesc':
-          'Get AI-powered crop recommendations based on your location, soil type, and weather conditions in Ethiopia.',
+          'Get AI-powered crop recommendations based on your location, soil type, and weather conditions in Sri Lanka.',
       'onboardingDiseaseDetection': 'Disease Detection',
       'onboardingDiseaseDetectionDesc':
           'Take a photo of your crops and instantly identify diseases with treatment recommendations.',
@@ -2095,7 +2095,7 @@ class AppLocalizations {
       'createFirstCropPlan': 'ඔබේ පළමු වගා සැලැස්ම සාදමින් ආරම්භ කරන්න',
       'onboardingCropPlanning': 'බුද්ධිමත් බෝග සැලසුම්කරණය',
       'onboardingCropPlanningDesc':
-          'ඔබේ ස්ථානය, පස සහ කාලගුණය අනුව AI මඟින් බෝග නිර්දේශ ලබාගන්න.',
+          'ඔබගේ ස්ථානය, පාංශු වර්ගය සහ කාලගුණ තත්ත්වයන් මත පදනම්ව ශ්‍රී ලංකාවේ AI මඟින් බලගැන්වූ බෝග නිර්දේශ ලබා ගන්න.',
       'onboardingDiseaseDetection': 'රෝග හඳුනාගැනීම',
       'onboardingDiseaseDetectionDesc':
           'ඔබේ බෝගයේ ඡායාරූපයක් ගෙන රෝග සහ ප්‍රතිකාර නිර්දේශ ක්ෂණිකව හඳුනාගන්න.',
@@ -4093,7 +4093,7 @@ class AppLocalizations {
       'createFirstCropPlan': 'Start by creating your first crop plan',
       'onboardingCropPlanning': 'Smart Crop Planning',
       'onboardingCropPlanningDesc':
-          'Get AI-powered crop recommendations based on your location, soil type, and weather conditions in Ethiopia.',
+          'இலங்கையில் உங்கள் இருப்பிடம், மண் வகை மற்றும் வானிலை நிலைமைகளின் அடிப்படையில் AI-ஆற்றலுடன் கூடிய பயிர் பரிந்துரைகளைப் பெறுங்கள்.',
       'onboardingDiseaseDetection': 'Disease Detection',
       'onboardingDiseaseDetectionDesc':
           'Take a photo of your crops and instantly identify diseases with treatment recommendations.',

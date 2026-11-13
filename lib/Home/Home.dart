@@ -318,6 +318,13 @@ class _Home_ScreenState extends State<Home_Screen>
           key:
               ValueKey(_activeUserId ?? FirebaseAuth.instance.currentUser?.uid),
           ownerUid: _activeUserId ?? FirebaseAuth.instance.currentUser?.uid,
+          onBack: () => _selectPrimaryDestination(0),
+          onProfile: () => unawaited(_openProfile()),
+          onNotifications: () => _openNotifications(
+            FirebaseAuth.instance.currentUser?.displayName ?? l10n.farmerName,
+          ),
+          notificationListenable: _inbox,
+          unreadCount: () => _inbox.unreadCount,
         );
       case 2:
         return AICropDoctorPage(

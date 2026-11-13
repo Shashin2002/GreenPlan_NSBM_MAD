@@ -1,9 +1,10 @@
 import 'dart:convert';
 
-enum LandAreaUnit { hectare, acre, perch }
+enum LandAreaUnit { squareMeter, hectare, acre, perch }
 
 extension LandAreaUnitLabel on LandAreaUnit {
   String get label => switch (this) {
+        LandAreaUnit.squareMeter => 'm²',
         LandAreaUnit.hectare => 'hectare',
         LandAreaUnit.acre => 'acre',
         LandAreaUnit.perch => 'perch',
@@ -30,6 +31,7 @@ class LandArea {
   double get squareMeters =>
       value *
       switch (unit) {
+        LandAreaUnit.squareMeter => 1,
         LandAreaUnit.hectare => squareMetersPerHectare,
         LandAreaUnit.acre => squareMetersPerAcre,
         LandAreaUnit.perch => squareMetersPerPerch,
@@ -80,6 +82,14 @@ class YieldPredictionInput {
     required this.growingWeeks,
     this.seedAmount = '',
     this.fertilizer = '',
+    this.greenhousePlanId,
+    this.province = '',
+    this.district = '',
+    this.agroClimateZone = '',
+    this.growingSeason = '',
+    this.growingMedium = '',
+    this.irrigationMethod = '',
+    this.cultivationEnvironment = 'Open field',
   });
 
   final String cropId;
@@ -88,6 +98,14 @@ class YieldPredictionInput {
   final int growingWeeks;
   final String seedAmount;
   final String fertilizer;
+  final String? greenhousePlanId;
+  final String province;
+  final String district;
+  final String agroClimateZone;
+  final String growingSeason;
+  final String growingMedium;
+  final String irrigationMethod;
+  final String cultivationEnvironment;
 }
 
 /// Provisional trusted-backend response contract. It deliberately excludes

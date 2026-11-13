@@ -17,7 +17,7 @@ class ReferenceDashboard extends StatelessWidget {
     required this.onSettings,
     required this.onWeather,
     required this.onCrops,
-    required this.stats,
+    required this.statCards,
     required this.actions,
     required this.createdTasks,
     required this.expectedEvents,
@@ -37,7 +37,8 @@ class ReferenceDashboard extends StatelessWidget {
   final String displayName, greeting, temperature, condition;
   final Map<String, dynamic>? weatherData;
   final VoidCallback onSettings, onWeather, onCrops;
-  final Widget stats, actions, createdTasks, expectedEvents;
+  final List<Widget> statCards;
+  final Widget actions, createdTasks, expectedEvents;
   final Widget? error;
   final VoidCallback? onNotifications;
   final int unreadCount;
@@ -125,13 +126,54 @@ class ReferenceDashboard extends StatelessWidget {
                             ),
                           ),
                           const SizedBox(height: 14),
-                          Row(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Expanded(flex: 2, child: stats),
-                              const SizedBox(width: 10),
-                              Expanded(child: _weatherPanel(context)),
-                            ],
+                          LayoutBuilder(
+                            builder: (context, constraints) {
+                              const cardGap = 10.0;
+
+                              // Three equal cards remain readable from tablet
+                              // widths upwards. On phones, keep the two stats
+                              // together and place Weather below rather than
+                              // forcing all three into narrow columns.
+                              if (constraints.maxWidth < 600) {
+                                return Column(
+                                  crossAxisAlignment:
+                                      CrossAxisAlignment.stretch,
+                                  children: [
+                                    _mobileStatsRow(),
+                                    const SizedBox(height: cardGap),
+                                    _weatherPanel(context),
+                                  ],
+                                );
+                              }
+
+                              final cardWidth =
+                                  (constraints.maxWidth - (cardGap * 2)) / 3;
+
+                              // The stat cards and Weather use the same width
+                              // and stretched parent height.
+                              return IntrinsicHeight(
+                                child: Row(
+                                  crossAxisAlignment:
+                                      CrossAxisAlignment.stretch,
+                                  children: [
+                                    SizedBox(
+                                      width: cardWidth,
+                                      child: statCards[0],
+                                    ),
+                                    const SizedBox(width: cardGap),
+                                    SizedBox(
+                                      width: cardWidth,
+                                      child: statCards[1],
+                                    ),
+                                    const SizedBox(width: cardGap),
+                                    SizedBox(
+                                      width: cardWidth,
+                                      child: _weatherPanel(context),
+                                    ),
+                                  ],
+                                ),
+                              );
+                            },
                           ),
                           if (error != null) ...[
                             const SizedBox(height: 12),
@@ -168,6 +210,14 @@ class ReferenceDashboard extends StatelessWidget {
   }
 
   // The account menu delegates profile and sign-out actions to Home.
+  Widget _mobileStatsRow() => Row(
+        children: [
+          Expanded(child: statCards[0]),
+          const SizedBox(width: 10),
+          Expanded(child: statCards[1]),
+        ],
+      );
+
   Widget _accountMenu(BuildContext context) => PopupMenuButton<String>(
         tooltip: _l(context).profileNav,
         onSelected: (choice) {
@@ -491,6 +541,7 @@ class ReferenceDashboard extends StatelessWidget {
             borderRadius: BorderRadius.circular(14),
             onTap: onWeather,
             child: Container(
+              key: const Key('home-weather-card'),
               constraints: const BoxConstraints(minHeight: 68),
               padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 8),
               decoration: BoxDecoration(

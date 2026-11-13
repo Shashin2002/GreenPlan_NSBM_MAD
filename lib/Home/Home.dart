@@ -402,7 +402,7 @@ class _Home_ScreenState extends State<Home_Screen>
           onLogout: () => unawaited(_confirmLogout(context, l10n)),
           onWeather: () => _openDestination(const WeatherAdvisorPage()),
           onCrops: () => _openDestination(_buildCropsPage(l10n)),
-          stats: _buildStatsRow(l10n),
+          statCards: _buildStatCards(l10n),
           actions: _buildQuickActionsRow(l10n),
           error: _dashboardError == null ? null : _buildDashboardError(l10n),
           createdTasks: SizedBox(
@@ -474,39 +474,30 @@ class _Home_ScreenState extends State<Home_Screen>
         ),
       );
 
-  Widget _buildStatsRow(AppLocalizations l10n) {
-    return Row(
-      children: [
-        Expanded(
-          child: _buildEnhancedStatCard(
-            icon: Icons.grass,
-            label: l10n.activeCrops,
-            value: _isLoading
-                ? '...'
-                : _dashboardError != null
-                    ? '—'
-                    : '$_cropCount',
-            color: const Color(0xFF4CAF50),
-            gradient: [const Color(0xFF65CE00), const Color(0xFF008314)],
-          ),
+  List<Widget> _buildStatCards(AppLocalizations l10n) => [
+        _buildEnhancedStatCard(
+          icon: Icons.grass,
+          label: l10n.activeCrops,
+          value: _isLoading
+              ? '...'
+              : _dashboardError != null
+                  ? '—'
+                  : '$_cropCount',
+          color: const Color(0xFF4CAF50),
+          gradient: [const Color(0xFF65CE00), const Color(0xFF008314)],
         ),
-        const SizedBox(width: 6),
-        Expanded(
-          child: _buildEnhancedStatCard(
-            icon: Icons.task_alt,
-            label: l10n.totalTasks,
-            value: _isLoading
-                ? '...'
-                : _dashboardError != null
-                    ? '—'
-                    : '$_taskCount',
-            color: const Color(0xFF2196F3),
-            gradient: [const Color(0xFF22CDEB), const Color(0xFF0060F4)],
-          ),
+        _buildEnhancedStatCard(
+          icon: Icons.task_alt,
+          label: l10n.totalTasks,
+          value: _isLoading
+              ? '...'
+              : _dashboardError != null
+                  ? '—'
+                  : '$_taskCount',
+          color: const Color(0xFF2196F3),
+          gradient: [const Color(0xFF22CDEB), const Color(0xFF0060F4)],
         ),
-      ],
-    );
-  }
+      ];
 
   Widget _buildDashboardError(AppLocalizations l10n) {
     return Semantics(

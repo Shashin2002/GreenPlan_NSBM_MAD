@@ -82,7 +82,7 @@ class GreenPlanNavigation extends StatelessWidget {
                                 color: currentIndex == i
                                     ? const Color(0xFF064D29)
                                     : const Color(0xFF49454F),
-                                size: 24,
+                                size: 28,
                               ),
                             )
                           : GreenPlanBottomNavigationBar.destinations[i]
@@ -90,7 +90,7 @@ class GreenPlanNavigation extends StatelessWidget {
                               color: currentIndex == i
                                   ? const Color(0xFF064D29)
                                   : const Color(0xFF49454F),
-                              size: 24,
+                              size: 28,
                             ),
                       title: compact
                           ? null

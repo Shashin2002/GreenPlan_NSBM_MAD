@@ -5,8 +5,18 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:smart_gebere/core/widgets/green_plan_bottom_navigation_bar.dart';
 
 void main() {
-  Widget subject({int currentIndex = 0, ValueChanged<int>? onSelected}) {
+  Widget subject({
+    int currentIndex = 0,
+    ValueChanged<int>? onSelected,
+    bool disableAnimations = false,
+  }) {
     return MaterialApp(
+      builder: (context, child) => disableAnimations
+          ? MediaQuery(
+              data: MediaQuery.of(context).copyWith(disableAnimations: true),
+              child: child!,
+            )
+          : child!,
       home: Scaffold(
         bottomNavigationBar: GreenPlanBottomNavigationBar(
           currentIndex: currentIndex,
@@ -81,6 +91,19 @@ void main() {
     final homeCenter = tester.getCenter(
       find.byKey(const Key('greenPlanNavActiveCircle')),
     );
+    expect(
+      tester.getSize(find.byKey(const Key('greenPlanNavActiveCircle'))),
+      const Size(58, 58),
+    );
+    expect(
+      tester.getSize(find.byType(GreenhouseNavigationIcon)),
+      const Size(30, 30),
+    );
+    expect(tester.widget<Icon>(find.byIcon(Icons.home_rounded)).size, 32);
+    expect(
+      tester.widget<Text>(find.text('Home')).style?.fontSize,
+      14,
+    );
 
     await tester.tap(find.byKey(const Key('greenPlanNav4')));
     await tester.pump();
@@ -115,6 +138,29 @@ void main() {
     );
   });
 
+  testWidgets('settles immediately when reduced motion is enabled',
+      (tester) async {
+    var selected = 0;
+    await tester.pumpWidget(
+      StatefulBuilder(
+        builder: (context, setState) => subject(
+          currentIndex: selected,
+          disableAnimations: true,
+          onSelected: (index) => setState(() => selected = index),
+        ),
+      ),
+    );
+
+    await tester.tap(find.byKey(const Key('greenPlanNav4')));
+    await tester.pump();
+    final circle = tester.getRect(
+      find.byKey(const Key('greenPlanNavActiveCircle')),
+    );
+    final tab = tester.getRect(find.byKey(const Key('greenPlanNav4')));
+
+    expect(circle.center.dx, closeTo(tab.center.dx, .01));
+  });
+
   for (final width in [
     320.0,
     360.0,
@@ -138,6 +184,10 @@ void main() {
       final tab = tester.getRect(find.byKey(const Key('greenPlanNav2')));
 
       expect(circle.center.dx, closeTo(tab.center.dx, .01));
+      expect(
+        circle.size,
+        Size(width < 390 ? 54 : 58, width < 390 ? 54 : 58),
+      );
       expect(tester.takeException(), isNull);
     });
   }

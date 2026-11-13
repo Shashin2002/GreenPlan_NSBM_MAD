@@ -64,4 +64,81 @@ void main() {
       Tristate.isTrue,
     );
   });
+
+  testWidgets('uses a greenhouse icon for Designer and slides the indicator',
+      (tester) async {
+    var selected = 0;
+    await tester.pumpWidget(
+      StatefulBuilder(
+        builder: (context, setState) => subject(
+          currentIndex: selected,
+          onSelected: (index) => setState(() => selected = index),
+        ),
+      ),
+    );
+
+    expect(find.byType(GreenhouseNavigationIcon), findsOneWidget);
+    final homeCenter = tester.getCenter(
+      find.byKey(const Key('greenPlanNavActiveCircle')),
+    );
+
+    await tester.tap(find.byKey(const Key('greenPlanNav4')));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 150));
+    final movingCenter = tester.getCenter(
+      find.byKey(const Key('greenPlanNavActiveCircle')),
+    );
+    await tester.pumpAndSettle();
+    final analyticsCenter = tester.getCenter(
+      find.byKey(const Key('greenPlanNavActiveCircle')),
+    );
+
+    expect(movingCenter.dx, greaterThan(homeCenter.dx));
+    expect(analyticsCenter.dx, greaterThan(movingCenter.dx));
+    expect(
+      tester
+          .getSemantics(find.byKey(const Key('greenPlanNav4')))
+          .flagsCollection
+          .isSelected,
+      Tristate.isTrue,
+    );
+
+    await tester.tap(find.byKey(const Key('greenPlanNav1')));
+    await tester.tap(find.byKey(const Key('greenPlanNav3')));
+    await tester.pumpAndSettle();
+    expect(
+      tester
+          .getSemantics(find.byKey(const Key('greenPlanNav3')))
+          .flagsCollection
+          .isSelected,
+      Tristate.isTrue,
+    );
+  });
+
+  for (final width in [
+    320.0,
+    360.0,
+    390.0,
+    430.0,
+    600.0,
+    768.0,
+    1024.0,
+    1440.0,
+  ]) {
+    testWidgets('keeps the indicator aligned at $width pixels', (tester) async {
+      tester.view.physicalSize = Size(width, 800);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+
+      await tester.pumpWidget(subject(currentIndex: 2));
+      final circle = tester.getRect(
+        find.byKey(const Key('greenPlanNavActiveCircle')),
+      );
+      final tab = tester.getRect(find.byKey(const Key('greenPlanNav2')));
+
+      expect(circle.center.dx, closeTo(tab.center.dx, .01));
+      expect(tester.takeException(), isNull);
+    });
+  }
 }

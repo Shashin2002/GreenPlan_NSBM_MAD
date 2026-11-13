@@ -42,6 +42,8 @@ class GreenPlanBottomNavigationBar extends StatelessWidget {
       l.analytics,
     ];
     final reducedMotion = MediaQuery.disableAnimationsOf(context);
+    final compactNavigation = MediaQuery.sizeOf(context).width < 390;
+    final navigationHeight = compactNavigation ? 78.0 : 84.0;
     return Material(
       color: Colors.white,
       elevation: 8,
@@ -50,10 +52,14 @@ class GreenPlanBottomNavigationBar extends StatelessWidget {
       child: SafeArea(
         top: false,
         child: SizedBox(
-          height: 76,
+          height: navigationHeight,
           child: LayoutBuilder(
             builder: (context, constraints) {
-              const indicatorSize = 50.0;
+              final compact = constraints.maxWidth < 390;
+              final indicatorSize = compact ? 54.0 : 58.0;
+              final inactiveIconSize = compact ? 28.0 : 30.0;
+              final activeIconSize = compact ? 30.0 : 32.0;
+              final labelSize = compact ? 12.0 : 14.0;
               final indicatorLeft = constraints.maxWidth *
                       (currentIndex + .5) /
                       destinations.length -
@@ -74,6 +80,8 @@ class GreenPlanBottomNavigationBar extends StatelessWidget {
                     ),
                     child: _ActiveNavigationIndicator(
                       destination: destinations[currentIndex],
+                      size: indicatorSize,
+                      iconSize: activeIconSize,
                     ),
                   ),
                   Row(
@@ -93,13 +101,13 @@ class GreenPlanBottomNavigationBar extends StatelessWidget {
                               mainAxisAlignment: MainAxisAlignment.center,
                               children: [
                                 SizedBox(
-                                  height: 50,
+                                  height: indicatorSize,
                                   child: selected
                                       ? null
                                       : Center(
                                           child: destination.iconWidget(
                                             color: green,
-                                            size: 25,
+                                            size: inactiveIconSize,
                                           ),
                                         ),
                                 ),
@@ -110,7 +118,7 @@ class GreenPlanBottomNavigationBar extends StatelessWidget {
                                   textScaler: TextScaler.noScaling,
                                   style: TextStyle(
                                     color: selected ? green : inactive,
-                                    fontSize: 11,
+                                    fontSize: labelSize,
                                     fontWeight: selected
                                         ? FontWeight.w700
                                         : FontWeight.w500,
@@ -151,15 +159,20 @@ class GreenPlanNavigationDestination {
 }
 
 class _ActiveNavigationIndicator extends StatelessWidget {
-  const _ActiveNavigationIndicator({required this.destination});
+  const _ActiveNavigationIndicator({
+    required this.destination,
+    required this.size,
+    required this.iconSize,
+  });
 
   final GreenPlanNavigationDestination destination;
+  final double size, iconSize;
 
   @override
   Widget build(BuildContext context) => Container(
         key: const Key('greenPlanNavActiveCircle'),
-        width: 50,
-        height: 50,
+        width: size,
+        height: size,
         decoration: const BoxDecoration(
           shape: BoxShape.circle,
           gradient: LinearGradient(
@@ -177,7 +190,7 @@ class _ActiveNavigationIndicator extends StatelessWidget {
           ],
         ),
         child: Center(
-          child: destination.iconWidget(color: Colors.white, size: 27),
+          child: destination.iconWidget(color: Colors.white, size: iconSize),
         ),
       );
 }
@@ -210,7 +223,7 @@ class _GreenhouseNavigationIconPainter extends CustomPainter {
     final paint = Paint()
       ..color = color
       ..style = PaintingStyle.stroke
-      ..strokeWidth = size.width * .085
+      ..strokeWidth = size.width * .1
       ..strokeCap = StrokeCap.round
       ..strokeJoin = StrokeJoin.round;
     final roofPeak = Offset(size.width / 2, size.height * .12);

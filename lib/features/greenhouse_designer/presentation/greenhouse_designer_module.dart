@@ -33,6 +33,14 @@ class GreenhouseDesignerModule extends StatefulWidget {
     this.openCreateFlow = false,
     this.openEditFlow = false,
     this.onPlanSaved,
+    this.onBack,
+    this.onProfile,
+    this.onGreenhouses,
+    this.onOpenSettings,
+    this.onLogout,
+    this.onNotifications,
+    this.notificationListenable,
+    this.unreadCount,
     super.key,
   })  : assert(initialPlanId == null || !openCreateFlow),
         assert(!openCreateFlow || !openEditFlow),
@@ -46,6 +54,12 @@ class GreenhouseDesignerModule extends StatefulWidget {
 
   /// Optional completion hook, called only after an acknowledged cloud save.
   final ValueChanged<GreenhousePlan>? onPlanSaved;
+
+  /// Shell navigation callbacks used when Designer is displayed as a Home tab.
+  final VoidCallback? onBack, onProfile, onNotifications;
+  final VoidCallback? onGreenhouses, onOpenSettings, onLogout;
+  final Listenable? notificationListenable;
+  final int Function()? unreadCount;
 
   @override
   State<GreenhouseDesignerModule> createState() =>
@@ -331,6 +345,14 @@ class _GreenhouseDesignerModuleState extends State<GreenhouseDesignerModule> {
   }
 
   Widget _buildUnifiedOverview() => UnifiedDesignerDashboard(
+        onBack: _leaveDesigner,
+        onProfile: widget.onProfile,
+        onGreenhouses: widget.onGreenhouses,
+        onOpenSettings: widget.onOpenSettings,
+        onLogout: widget.onLogout,
+        onNotifications: widget.onNotifications,
+        notificationListenable: widget.notificationListenable,
+        unreadCount: widget.unreadCount,
         onNewPlan: () => setState(() {
           _setupDraft = null;
           _selectedPlan = null;
@@ -348,6 +370,15 @@ class _GreenhouseDesignerModuleState extends State<GreenhouseDesignerModule> {
         onTemplates: _openTemplates,
         onMeasurement: _openMeasurement,
       );
+
+  void _leaveDesigner() {
+    final onBack = widget.onBack;
+    if (onBack != null) {
+      onBack();
+      return;
+    }
+    Navigator.of(context).maybePop();
+  }
 
   Future<void> _openTemplates() async {
     final draft = await Navigator.of(context).push<GreenhouseSetupDraft>(

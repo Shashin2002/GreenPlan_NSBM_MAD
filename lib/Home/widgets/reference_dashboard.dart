@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:smart_gebere/core/widgets/green_plan_profile_menu.dart';
 import 'package:smart_gebere/features/personal_profile/profile_photo.dart';
 import 'package:smart_gebere/l10n/app_localizations.dart';
 
@@ -218,76 +219,12 @@ class ReferenceDashboard extends StatelessWidget {
         ],
       );
 
-  Widget _accountMenu(BuildContext context) => PopupMenuButton<String>(
-        tooltip: _l(context).profileNav,
-        onSelected: (choice) {
-          if (choice == 'profile') {
-            onSettings();
-          } else if (choice == 'greenhouses') {
-            onGreenhouses?.call();
-          } else if (choice == 'settings') {
-            onOpenSettings?.call();
-          } else if (choice == 'logout') {
-            onLogout?.call();
-          }
-        },
-        itemBuilder: (context) => <PopupMenuEntry<String>>[
-          PopupMenuItem<String>(
-            value: 'profile',
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                const Icon(Icons.person_outline, size: 19),
-                const SizedBox(width: 12),
-                Text(_l(context).profileNav),
-              ],
-            ),
-          ),
-          if (onGreenhouses != null)
-            PopupMenuItem<String>(
-              value: 'greenhouses',
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  const Icon(Icons.warehouse_outlined, size: 19),
-                  const SizedBox(width: 12),
-                  Text(_l(context).myGreenhouses),
-                ],
-              ),
-            ),
-          if (onOpenSettings != null)
-            PopupMenuItem<String>(
-              value: 'settings',
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  const Icon(Icons.settings_outlined, size: 19),
-                  const SizedBox(width: 12),
-                  Text(_l(context).settings),
-                ],
-              ),
-            ),
-          if (onLogout != null)
-            PopupMenuItem<String>(
-              value: 'logout',
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  const Icon(
-                    Icons.logout_rounded,
-                    color: Color(0xFFC62828),
-                    size: 19,
-                  ),
-                  const SizedBox(width: 12),
-                  Text(_l(context).logout),
-                ],
-              ),
-            ),
-        ],
-        child: Padding(
-          padding: const EdgeInsets.all(6),
-          child: _avatar(),
-        ),
+  Widget _accountMenu(BuildContext context) => GreenPlanProfileMenu(
+        onProfile: onSettings,
+        onGreenhouses: onGreenhouses,
+        onOpenSettings: onOpenSettings,
+        onLogout: onLogout,
+        child: _avatar(),
       );
 
   Widget _mobileHeader(BuildContext context) => ColoredBox(

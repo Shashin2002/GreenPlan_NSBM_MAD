@@ -76,13 +76,21 @@ class GreenPlanNavigation extends StatelessWidget {
                                 l.text('dashboardCalendar'),
                                 l.analytics,
                               ][i],
-                              child: Icon(
-                                GreenPlanBottomNavigationBar
-                                    .destinations[i].icon,
+                              child: GreenPlanBottomNavigationBar
+                                  .destinations[i]
+                                  .iconWidget(
+                                color: currentIndex == i
+                                    ? const Color(0xFF064D29)
+                                    : const Color(0xFF49454F),
+                                size: 28,
                               ),
                             )
-                          : Icon(
-                              GreenPlanBottomNavigationBar.destinations[i].icon,
+                          : GreenPlanBottomNavigationBar.destinations[i]
+                              .iconWidget(
+                              color: currentIndex == i
+                                  ? const Color(0xFF064D29)
+                                  : const Color(0xFF49454F),
+                              size: 28,
                             ),
                       title: compact
                           ? null

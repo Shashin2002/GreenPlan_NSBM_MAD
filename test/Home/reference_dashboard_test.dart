@@ -6,7 +6,7 @@ import 'package:smart_gebere/Home/widgets/reference_dashboard.dart';
 import 'package:smart_gebere/l10n/app_localizations.dart';
 
 void main() {
-  for (final width in [320.0, 360.0, 390.0, 768.0, 1024.0, 1440.0]) {
+  for (final width in [320.0, 360.0, 390.0, 430.0, 768.0, 1024.0, 1440.0]) {
     for (final scale in [1.0, 1.6]) {
       testWidgets('reference dashboard fits a $width pixel viewport at $scale',
           (tester) async {

@@ -3,19 +3,30 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:smart_gebere/l10n/app_localizations.dart';
+import 'package:smart_gebere/features/greenhouse_designer/data/greenhouse_plan_repository.dart';
+import 'package:smart_gebere/features/greenhouse_designer/domain/greenhouse_plan.dart';
 
 import 'data/yield_prediction_service.dart';
 import 'domain/yield_prediction_models.dart';
 import 'presentation/yield_prediction_controller.dart';
 
 typedef YieldCropLoader = Future<List<Map<String, dynamic>>> Function();
+typedef YieldGreenhousePlanLoader = Future<List<GreenhousePlan>> Function(
+    String ownerUid);
 
 class YieldPredictionPage extends StatefulWidget {
-  const YieldPredictionPage(
-      {super.key, this.predictionService, this.cropLoader});
+  const YieldPredictionPage({
+    super.key,
+    this.predictionService,
+    this.cropLoader,
+    this.greenhousePlanLoader,
+    this.userId,
+  });
 
   final YieldPredictionService? predictionService;
   final YieldCropLoader? cropLoader;
+  final YieldGreenhousePlanLoader? greenhousePlanLoader;
+  final String? userId;
 
   @override
   State<YieldPredictionPage> createState() => _YieldPredictionPageState();
@@ -30,10 +41,19 @@ class _YieldPredictionPageState extends State<YieldPredictionPage>
   bool _isLoading = true;
   String? _loadError;
   String? _landSizeError;
+  List<GreenhousePlan> _greenhousePlans = [];
+  GreenhousePlan? _selectedGreenhouse;
   final _landSizeController = TextEditingController(text: '1.0');
   LandAreaUnit _landUnit = LandAreaUnit.hectare;
   final _seedAmountController = TextEditingController();
   final _fertilizerController = TextEditingController();
+  final _provinceController = TextEditingController();
+  final _districtController = TextEditingController();
+  String _agroClimateZone = '';
+  String _growingSeason = '';
+  String _growingMedium = '';
+  String _irrigationMethod = '';
+  String _cultivationEnvironment = 'Open field';
 
   @override
   void initState() {
@@ -50,6 +70,7 @@ class _YieldPredictionPageState extends State<YieldPredictionPage>
       controller.addListener(_invalidatePrediction);
     }
     _loadCrops();
+    _loadGreenhousePlans();
   }
 
   @override
@@ -59,7 +80,27 @@ class _YieldPredictionPageState extends State<YieldPredictionPage>
     _landSizeController.dispose();
     _seedAmountController.dispose();
     _fertilizerController.dispose();
+    _provinceController.dispose();
+    _districtController.dispose();
     super.dispose();
+  }
+
+  Future<void> _loadGreenhousePlans() async {
+    try {
+      final ownerUid = widget.userId ?? FirebaseAuth.instance.currentUser?.uid;
+      if (ownerUid == null) return;
+      final plans = await (widget.greenhousePlanLoader ??
+              (ownerUid) async =>
+                  (await GreenhousePlanRepository().loadPlans(ownerUid)).plans)(
+          ownerUid);
+      if (!mounted) return;
+      setState(() {
+        _greenhousePlans =
+            plans.where((plan) => plan.ownerUid == ownerUid).toList();
+      });
+    } on Object {
+      // Manual entry remains available when greenhouse storage is offline.
+    }
   }
 
   Future<List<Map<String, dynamic>>> _defaultCropLoader() async {
@@ -107,6 +148,30 @@ class _YieldPredictionPageState extends State<YieldPredictionPage>
     _invalidatePrediction();
   }
 
+  void _selectGreenhouse(GreenhousePlan? plan) {
+    if (_predictionController.isPredicting) return;
+    setState(() {
+      _selectedGreenhouse = plan;
+      if (plan == null) return;
+      _landSizeController.text = plan.areaSquareMeters.toStringAsFixed(2);
+      _landUnit = LandAreaUnit.squareMeter;
+      _agroClimateZone = plan.location.climateZone.label;
+      _irrigationMethod = plan.irrigationMethod.label;
+      _cultivationEnvironment = 'Greenhouse';
+      final cropName = plan.activeCrop?.name;
+      if (cropName != null) {
+        for (final crop in _crops) {
+          if (crop['name']?.toString().trim().toLowerCase() ==
+              cropName.trim().toLowerCase()) {
+            _selectedCrop = crop;
+            break;
+          }
+        }
+      }
+    });
+    _invalidatePrediction();
+  }
+
   Future<void> _generatePrediction() async {
     final crop = _selectedCrop;
     final cropName = crop?['name']?.toString().trim() ?? '';
@@ -130,6 +195,14 @@ class _YieldPredictionPageState extends State<YieldPredictionPage>
       growingWeeks: weeks is List ? weeks.length : 0,
       seedAmount: _seedAmountController.text.trim(),
       fertilizer: _fertilizerController.text.trim(),
+      greenhousePlanId: _selectedGreenhouse?.id,
+      province: _provinceController.text.trim(),
+      district: _districtController.text.trim(),
+      agroClimateZone: _agroClimateZone,
+      growingSeason: _growingSeason,
+      growingMedium: _growingMedium,
+      irrigationMethod: _irrigationMethod,
+      cultivationEnvironment: _cultivationEnvironment,
     ));
   }
 
@@ -139,7 +212,7 @@ class _YieldPredictionPageState extends State<YieldPredictionPage>
         builder: (context, _) => Scaffold(
           backgroundColor: const Color(0xFFF5F7FA),
           appBar: AppBar(
-            backgroundColor: const Color(0xFF1565C0),
+            backgroundColor: const Color(0xFF164B35),
             foregroundColor: Colors.white,
             title: Text(AppLocalizations.of(context).text('yieldPrediction'),
                 style: GoogleFonts.poppins(fontWeight: FontWeight.bold)),
@@ -167,6 +240,26 @@ class _YieldPredictionPageState extends State<YieldPredictionPage>
     return SingleChildScrollView(
       padding: const EdgeInsets.all(16),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Container(
+          width: double.infinity,
+          margin: const EdgeInsets.only(bottom: 16),
+          padding: const EdgeInsets.all(20),
+          decoration: BoxDecoration(
+            color: const Color(0xFFE8F5E9),
+            borderRadius: BorderRadius.circular(20),
+          ),
+          child:
+              Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Text('Plan with your farm context',
+                style: GoogleFonts.poppins(
+                    fontSize: 18,
+                    fontWeight: FontWeight.bold,
+                    color: const Color(0xFF164B35))),
+            const SizedBox(height: 4),
+            Text('Use saved greenhouse details or enter only what you know.',
+                style: GoogleFonts.poppins(color: Colors.green.shade900)),
+          ]),
+        ),
         if (_loadError != null) _errorCard(_loadError!, () => _loadCrops()),
         _section(
           AppLocalizations.of(context).text('selectCrop'),
@@ -189,6 +282,38 @@ class _YieldPredictionPageState extends State<YieldPredictionPage>
                     );
                   }).toList()),
         ),
+        const SizedBox(height: 16),
+        _section(
+            'Greenhouse plan',
+            Icons.house_outlined,
+            const Color(0xFF164B35),
+            Column(children: [
+              DropdownButtonFormField<GreenhousePlan>(
+                value: _selectedGreenhouse,
+                isExpanded: true,
+                decoration: _input('Saved greenhouse (optional)'),
+                items: [
+                  const DropdownMenuItem<GreenhousePlan>(
+                      value: null, child: Text('Manual entry')),
+                  ..._greenhousePlans.map((plan) => DropdownMenuItem(
+                      value: plan,
+                      child: Text(plan.name, overflow: TextOverflow.ellipsis))),
+                ],
+                onChanged: busy ? null : _selectGreenhouse,
+              ),
+              if (_selectedGreenhouse != null) ...[
+                const SizedBox(height: 12),
+                Text(
+                  '${_selectedGreenhouse!.lengthMeters.toStringAsFixed(1)} × ${_selectedGreenhouse!.widthMeters.toStringAsFixed(1)} m · ${_selectedGreenhouse!.areaSquareMeters.toStringAsFixed(1)} m²',
+                  style: GoogleFonts.poppins(fontWeight: FontWeight.w600),
+                ),
+                Text(
+                  'Crop: ${_selectedGreenhouse!.activeCrop?.name ?? 'Not recorded'} · Zone: ${_selectedGreenhouse!.location.climateZone.label}',
+                  style: GoogleFonts.poppins(
+                      fontSize: 12, color: Colors.grey.shade700),
+                ),
+              ],
+            ])),
         const SizedBox(height: 16),
         _section(
             AppLocalizations.of(context).text('farmDetailsTitle'),
@@ -238,6 +363,53 @@ class _YieldPredictionPageState extends State<YieldPredictionPage>
                   enabled: !busy,
                   decoration: _input(AppLocalizations.of(context)
                       .text('fertilizerUsedOptional'))),
+              const SizedBox(height: 12),
+              TextField(
+                  controller: _provinceController,
+                  enabled: !busy,
+                  decoration: _input('Province (optional)')),
+              const SizedBox(height: 12),
+              TextField(
+                  controller: _districtController,
+                  enabled: !busy,
+                  decoration: _input('District (optional)')),
+              const SizedBox(height: 12),
+              _optionalDropdown(
+                  'Growing season',
+                  _growingSeason,
+                  const ['Maha', 'Yala', 'Year-round'],
+                  (value) => setState(() => _growingSeason = value ?? '')),
+              const SizedBox(height: 12),
+              _optionalDropdown(
+                  'Growing medium',
+                  _growingMedium,
+                  const ['Soil', 'Coco peat', 'Hydroponic', 'Other'],
+                  (value) => setState(() => _growingMedium = value ?? '')),
+              const SizedBox(height: 12),
+              _optionalDropdown(
+                  'Irrigation',
+                  _irrigationMethod,
+                  const [
+                    'Drip irrigation',
+                    'Sprinkler',
+                    'Manual watering',
+                    'Other'
+                  ],
+                  (value) => setState(() => _irrigationMethod = value ?? '')),
+              const SizedBox(height: 12),
+              _optionalDropdown(
+                  'Cultivation environment',
+                  _cultivationEnvironment,
+                  const ['Open field', 'Greenhouse'],
+                  (value) =>
+                      setState(() => _cultivationEnvironment = value ?? '')),
+              if (_agroClimateZone.isNotEmpty)
+                Padding(
+                  padding: const EdgeInsets.only(top: 12),
+                  child: Text('Greenhouse climate zone: $_agroClimateZone',
+                      style: GoogleFonts.poppins(
+                          fontSize: 12, color: Colors.grey.shade700)),
+                ),
             ])),
         const SizedBox(height: 20),
         SizedBox(
@@ -278,6 +450,28 @@ class _YieldPredictionPageState extends State<YieldPredictionPage>
         labelText: label,
         errorText: error,
         border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+      );
+
+  Widget _optionalDropdown(
+    String label,
+    String value,
+    List<String> options,
+    ValueChanged<String?> onChanged,
+  ) =>
+      DropdownButtonFormField<String>(
+        value: value.isEmpty ? null : value,
+        decoration: _input(label),
+        hint: const Text('Optional'),
+        items: options
+            .map((option) =>
+                DropdownMenuItem(value: option, child: Text(option)))
+            .toList(),
+        onChanged: _predictionController.isPredicting
+            ? null
+            : (next) {
+                onChanged(next);
+                _invalidatePrediction();
+              },
       );
 
   Widget _errorCard(String message, VoidCallback retry) => Container(

@@ -35,6 +35,9 @@ class GreenhouseDesignerModule extends StatefulWidget {
     this.onPlanSaved,
     this.onBack,
     this.onProfile,
+    this.onGreenhouses,
+    this.onOpenSettings,
+    this.onLogout,
     this.onNotifications,
     this.notificationListenable,
     this.unreadCount,
@@ -54,6 +57,7 @@ class GreenhouseDesignerModule extends StatefulWidget {
 
   /// Shell navigation callbacks used when Designer is displayed as a Home tab.
   final VoidCallback? onBack, onProfile, onNotifications;
+  final VoidCallback? onGreenhouses, onOpenSettings, onLogout;
   final Listenable? notificationListenable;
   final int Function()? unreadCount;
 
@@ -343,6 +347,9 @@ class _GreenhouseDesignerModuleState extends State<GreenhouseDesignerModule> {
   Widget _buildUnifiedOverview() => UnifiedDesignerDashboard(
         onBack: _leaveDesigner,
         onProfile: widget.onProfile,
+        onGreenhouses: widget.onGreenhouses,
+        onOpenSettings: widget.onOpenSettings,
+        onLogout: widget.onLogout,
         onNotifications: widget.onNotifications,
         notificationListenable: widget.notificationListenable,
         unreadCount: widget.unreadCount,

@@ -320,6 +320,14 @@ class _Home_ScreenState extends State<Home_Screen>
           ownerUid: _activeUserId ?? FirebaseAuth.instance.currentUser?.uid,
           onBack: () => _selectPrimaryDestination(0),
           onProfile: () => unawaited(_openProfile()),
+          onGreenhouses: () => unawaited(_openMyGreenhouses()),
+          onOpenSettings: () => unawaited(
+            _openDestination(
+              const SettingsPage(),
+              refreshDashboardOnReturn: false,
+            ),
+          ),
+          onLogout: () => unawaited(_confirmLogout(context, l10n)),
           onNotifications: () => _openNotifications(
             FirebaseAuth.instance.currentUser?.displayName ?? l10n.farmerName,
           ),

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:smart_gebere/core/widgets/green_plan_profile_menu.dart';
 import 'package:smart_gebere/l10n/app_localizations.dart';
 
 class UnifiedDesignerDashboard extends StatelessWidget {
@@ -9,6 +10,9 @@ class UnifiedDesignerDashboard extends StatelessWidget {
     required this.onMeasurement,
     this.onBack,
     this.onProfile,
+    this.onGreenhouses,
+    this.onOpenSettings,
+    this.onLogout,
     this.onNotifications,
     this.notificationListenable,
     this.unreadCount,
@@ -16,6 +20,7 @@ class UnifiedDesignerDashboard extends StatelessWidget {
   });
 
   final VoidCallback? onBack, onProfile, onNotifications;
+  final VoidCallback? onGreenhouses, onOpenSettings, onLogout;
   final Listenable? notificationListenable;
   final int Function()? unreadCount;
   final VoidCallback onNewPlan;
@@ -137,13 +142,13 @@ class UnifiedDesignerDashboard extends StatelessWidget {
                   ),
                 ),
               ),
-              IconButton(
+              GreenPlanProfileMenu(
                 key: const Key('designer-profile-button'),
-                tooltip: l10n.profileNav,
-                onPressed: onProfile,
-                constraints:
-                    const BoxConstraints.tightFor(width: 44, height: 44),
-                icon: const CircleAvatar(
+                onProfile: onProfile ?? () {},
+                onGreenhouses: onGreenhouses,
+                onOpenSettings: onOpenSettings,
+                onLogout: onLogout,
+                child: const CircleAvatar(
                   radius: 16,
                   child: Icon(Icons.person, size: 19),
                 ),

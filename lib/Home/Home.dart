@@ -21,9 +21,7 @@ import 'package:smart_gebere/features/ai_doctor/ai_crop_doctor_page.dart';
 import 'package:smart_gebere/features/yield_prediction/yield_prediction_page.dart';
 import 'package:smart_gebere/features/field_mapping/field_mapping_page.dart';
 import 'package:smart_gebere/Disease_page/DiseaseDetection.dart' as disease;
-import 'package:smart_gebere/Home/created_task.dart';
 import 'package:smart_gebere/Home/dashboard_summary.dart';
-import 'package:smart_gebere/Home/expected_event.dart';
 import 'package:smart_gebere/Home/widgets/dashboard_stat_card.dart';
 import 'package:smart_gebere/Home/widgets/home_feature_sections.dart';
 import 'package:smart_gebere/Home/widgets/reference_dashboard.dart';
@@ -33,14 +31,10 @@ import 'package:smart_gebere/core/services/offline_storage.dart';
 import 'package:smart_gebere/core/services/weather_service.dart';
 import 'package:smart_gebere/Home/home_dashboard_repository.dart';
 import 'package:smart_gebere/core/widgets/green_plan_bottom_navigation_bar.dart';
-import 'package:smart_gebere/features/ai_doctor/ai_crop_doctor_page.dart';
 import 'package:smart_gebere/features/crop_library/crop_library_page.dart';
 import 'package:smart_gebere/features/crop_recommendation/crop_recommendation_page.dart';
-import 'package:smart_gebere/features/farm_profile/farm_profile_page.dart';
-import 'package:smart_gebere/features/farm_records/farm_records_page.dart';
 import 'package:smart_gebere/features/farming_calendar/farming_agenda_page.dart';
 import 'package:smart_gebere/features/farming_calendar/farming_calendar_page.dart';
-import 'package:smart_gebere/features/field_mapping/field_mapping_page.dart';
 import 'package:smart_gebere/features/finance/finance_page.dart';
 import 'package:smart_gebere/features/growing_operations/data/firestore_fertilizer_inventory_repository.dart';
 import 'package:smart_gebere/features/growing_operations/data/firestore_fertilizer_recipe_repository.dart';
@@ -54,15 +48,10 @@ import 'package:smart_gebere/features/personal_profile/personal_profile.dart';
 import 'package:smart_gebere/features/harvest/data/harvest_repository.dart';
 import 'package:smart_gebere/features/harvest/harvest_calendar_page.dart';
 import 'package:smart_gebere/features/harvest/log_harvest_page.dart';
-import 'package:smart_gebere/features/knowledge_base/knowledge_base_page.dart';
 import 'package:smart_gebere/features/market_prices/market_prices_page.dart';
 import 'package:smart_gebere/features/notifications/notification_inbox.dart';
 import 'package:smart_gebere/features/notifications/notifications_page.dart';
-import 'package:smart_gebere/features/privacy/privacy_page.dart';
-import 'package:smart_gebere/features/weather_advisor/weather_advisor_page.dart';
-import 'package:smart_gebere/features/yield_prediction/yield_prediction_page.dart';
 import 'package:smart_gebere/l10n/app_localizations.dart';
-import 'package:smart_gebere/settings/settings_page.dart';
 import 'package:smart_gebere/task_management/descrition.dart';
 import 'package:smart_gebere/utils/theme/popup_theme.dart';
 
@@ -402,7 +391,7 @@ class _Home_ScreenState extends State<Home_Screen>
           onLogout: () => unawaited(_confirmLogout(context, l10n)),
           onWeather: () => _openDestination(const WeatherAdvisorPage()),
           onCrops: () => _openDestination(_buildCropsPage(l10n)),
-          stats: _buildStatsRow(l10n),
+          statCards: _buildStatCards(l10n),
           actions: _buildQuickActionsRow(l10n),
           error: _dashboardError == null ? null : _buildDashboardError(l10n),
           createdTasks: SizedBox(
@@ -474,39 +463,30 @@ class _Home_ScreenState extends State<Home_Screen>
         ),
       );
 
-  Widget _buildStatsRow(AppLocalizations l10n) {
-    return Row(
-      children: [
-        Expanded(
-          child: _buildEnhancedStatCard(
-            icon: Icons.grass,
-            label: l10n.activeCrops,
-            value: _isLoading
-                ? '...'
-                : _dashboardError != null
-                    ? '—'
-                    : '$_cropCount',
-            color: const Color(0xFF4CAF50),
-            gradient: [const Color(0xFF65CE00), const Color(0xFF008314)],
-          ),
+  List<Widget> _buildStatCards(AppLocalizations l10n) => [
+        _buildEnhancedStatCard(
+          icon: Icons.grass,
+          label: l10n.activeCrops,
+          value: _isLoading
+              ? '...'
+              : _dashboardError != null
+                  ? '—'
+                  : '$_cropCount',
+          color: const Color(0xFF4CAF50),
+          gradient: [const Color(0xFF65CE00), const Color(0xFF008314)],
         ),
-        const SizedBox(width: 6),
-        Expanded(
-          child: _buildEnhancedStatCard(
-            icon: Icons.task_alt,
-            label: l10n.totalTasks,
-            value: _isLoading
-                ? '...'
-                : _dashboardError != null
-                    ? '—'
-                    : '$_taskCount',
-            color: const Color(0xFF2196F3),
-            gradient: [const Color(0xFF22CDEB), const Color(0xFF0060F4)],
-          ),
+        _buildEnhancedStatCard(
+          icon: Icons.task_alt,
+          label: l10n.totalTasks,
+          value: _isLoading
+              ? '...'
+              : _dashboardError != null
+                  ? '—'
+                  : '$_taskCount',
+          color: const Color(0xFF2196F3),
+          gradient: [const Color(0xFF22CDEB), const Color(0xFF0060F4)],
         ),
-      ],
-    );
-  }
+      ];
 
   Widget _buildDashboardError(AppLocalizations l10n) {
     return Semantics(

@@ -289,8 +289,11 @@ class _ScanStatusCard extends StatelessWidget {
           Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              const Icon(Icons.error_rounded,
-                  color: Color(0xFFD92D20), size: 17),
+              const Icon(
+                Icons.error_rounded,
+                color: Color(0xFFD92D20),
+                size: 17,
+              ),
               const SizedBox(width: 5),
               Text(
                 l10n.text('diseaseDetected'),

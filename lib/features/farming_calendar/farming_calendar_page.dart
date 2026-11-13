@@ -1,4 +1,4 @@
-﻿import 'package:flutter/foundation.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import '../../core/widgets/green_plan_header.dart';
@@ -740,8 +740,11 @@ class _FarmingCalendarPageState extends State<FarmingCalendarPage> {
             }
             return Row(
               children: [
-                const Icon(Icons.event_available_outlined,
-                    color: _green, size: 28),
+                const Icon(
+                  Icons.event_available_outlined,
+                  color: _green,
+                  size: 28,
+                ),
                 const SizedBox(width: 9),
                 Expanded(child: title),
                 toggle,

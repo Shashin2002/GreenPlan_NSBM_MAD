@@ -51,9 +51,9 @@ void main() {
     addTearDown(controller.close);
     await tester.pumpWidget(buildGate(controller.stream));
 
-    controller.add(UserModel(uid: 'farmer-1'));
+    controller.add(const UserModel(uid: 'farmer-1'));
     await tester.pump();
-    controller.add(UserModel(uid: 'farmer-1'));
+    controller.add(const UserModel(uid: 'farmer-1'));
     await tester.pump();
 
     expect(find.text('dashboard'), findsOneWidget);
@@ -65,7 +65,7 @@ void main() {
     addTearDown(controller.close);
     await tester.pumpWidget(buildGate(controller.stream));
 
-    controller.add(UserModel(uid: 'farmer-1'));
+    controller.add(const UserModel(uid: 'farmer-1'));
     await tester.pump();
     expect(find.text('dashboard'), findsOneWidget);
 
@@ -83,7 +83,7 @@ void main() {
     await tester.pumpWidget(
       buildGate(
         Stream<UserModel?>.value(
-          UserModel(uid: 'farmer-1', email: 'farmer@example.com'),
+          const UserModel(uid: 'farmer-1', email: 'farmer@example.com'),
         ),
         readiness: readiness,
       ),
@@ -116,7 +116,7 @@ void main() {
     await tester.pumpWidget(
       buildGate(
         Stream<UserModel?>.value(
-          UserModel(uid: 'farmer-1', email: 'farmer@example.com'),
+          const UserModel(uid: 'farmer-1', email: 'farmer@example.com'),
         ),
         readiness: readiness,
       ),
@@ -149,7 +149,7 @@ void main() {
     await tester.pumpWidget(
       buildGate(
         Stream<UserModel?>.value(
-          UserModel(uid: 'farmer-1', email: 'farmer@example.com'),
+          const UserModel(uid: 'farmer-1', email: 'farmer@example.com'),
         ),
         readiness: readiness,
       ),

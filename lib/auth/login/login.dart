@@ -2,6 +2,7 @@
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:provider/provider.dart';
 import 'package:smart_gebere/auth/login/forgot_password_page.dart';
 import 'package:smart_gebere/auth/signup/sign_up.dart';
 import 'package:smart_gebere/core/services/offline_storage.dart';
@@ -9,6 +10,7 @@ import 'package:smart_gebere/features/chamoth/presentation/widgets/green_plan_au
 import 'package:smart_gebere/features/chamoth/presentation/widgets/green_plan_auth_ui.dart';
 import 'package:smart_gebere/features/chamoth/presentation/widgets/green_plan_primary_button.dart';
 import 'package:smart_gebere/l10n/app_localizations.dart';
+import 'package:smart_gebere/settings/app_settings.dart';
 import 'package:smart_gebere/splash/language_selection_page.dart';
 
 abstract interface class LoginAuthGateway {
@@ -221,6 +223,8 @@ class _LoginPageState extends State<LoginPage> {
               textAlign: TextAlign.center,
               style: _mutedStyle,
             ),
+            const SizedBox(height: 18),
+            const _LoginLanguageSelector(),
             const SizedBox(height: 26),
             TextFormField(
               controller: _emailController,
@@ -357,5 +361,47 @@ class _LoginPageState extends State<LoginPage> {
         ),
         contentPadding:
             const EdgeInsets.symmetric(horizontal: 18, vertical: 18),
+      );
+}
+
+class _LoginLanguageSelector extends StatelessWidget {
+  const _LoginLanguageSelector();
+
+  @override
+  Widget build(BuildContext context) {
+    AppSettings? settings;
+    try {
+      settings = context.watch<AppSettings?>();
+    } catch (_) {
+      settings = null;
+    }
+    if (settings == null) {
+      return const SizedBox.shrink();
+    }
+    final selected = settings.locale.languageCode;
+    return Wrap(
+      alignment: WrapAlignment.center,
+      spacing: 8,
+      children: [
+        _chip(context, code: 'en', label: 'EN', selected: selected == 'en'),
+        _chip(context, code: 'si', label: 'සිං', selected: selected == 'si'),
+        _chip(context, code: 'ta', label: 'தமிழ்', selected: selected == 'ta'),
+      ],
+    );
+  }
+
+  Widget _chip(
+    BuildContext context, {
+    required String code,
+    required String label,
+    required bool selected,
+  }) =>
+      ChoiceChip(
+        key: Key('login-language-$code'),
+        label: Text(label),
+        selected: selected,
+        onSelected: (_) => context.read<AppSettings>().setLocale(
+              code == 'si' ? const Locale('si', 'LK') : Locale(code),
+            ),
       );
 }

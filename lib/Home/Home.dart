@@ -890,7 +890,7 @@ class _Home_ScreenState extends State<Home_Screen>
               title: l10n.text('noCropsYet'),
               subtitle: l10n.text('createFirstCropPlan'),
               buttonText: l10n.createTask,
-              onPressed: () => _openDestination(AgriculturePage()),
+              onPressed: () => _openDestination(const AgriculturePage()),
             );
           }
 
@@ -907,7 +907,7 @@ class _Home_ScreenState extends State<Home_Screen>
               title: l10n.text('noCropsYet'),
               subtitle: l10n.text('createFirstCropPlan'),
               buttonText: l10n.createTask,
-              onPressed: () => _openDestination(AgriculturePage()),
+              onPressed: () => _openDestination(const AgriculturePage()),
             );
           }
 

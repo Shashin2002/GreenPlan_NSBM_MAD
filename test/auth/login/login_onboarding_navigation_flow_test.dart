@@ -120,11 +120,15 @@ void main() {
 
       await _startAtOnboarding(tester, session);
       await _tapNext(tester);
-      expect(find.byKey(const ValueKey('onboarding-current-page-1')),
-          findsOneWidget);
+      expect(
+        find.byKey(const ValueKey('onboarding-current-page-1')),
+        findsOneWidget,
+      );
       await _tapNext(tester);
-      expect(find.byKey(const ValueKey('onboarding-current-page-2')),
-          findsOneWidget);
+      expect(
+        find.byKey(const ValueKey('onboarding-current-page-2')),
+        findsOneWidget,
+      );
       await _tapNext(tester);
       expect(find.byType(LanguageSelectionPage), findsOneWidget);
 

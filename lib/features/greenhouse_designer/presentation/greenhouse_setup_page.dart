@@ -224,8 +224,12 @@ class _GreenhouseSetupPageState extends State<GreenhouseSetupPage> {
                               .inlineText('Main crop'),
                           border: OutlineInputBorder()),
                       items: const ['Tomato', 'Cucumber', 'Pepper']
-                          .map((crop) =>
-                              DropdownMenuItem(value: crop, child: Text(crop)))
+                          .map(
+                            (crop) => DropdownMenuItem(
+                              value: crop,
+                              child: Text(crop),
+                            ),
+                          )
                           .toList(),
                       onChanged: (value) => setState(() => _cropName = value),
                     ),

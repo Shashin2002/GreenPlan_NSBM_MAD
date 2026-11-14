@@ -5,7 +5,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:smart_gebere/auth/login/forgot_password_page.dart';
+import 'package:smart_gebere/auth/login/login.dart';
 import 'package:smart_gebere/l10n/app_localizations.dart';
+import 'package:smart_gebere/splash/splash_screen.dart';
+import 'package:smart_gebere/stream/stream_provider.dart';
 
 Widget buildSubject({
   required Future<void> Function(String) sendResetEmail,
@@ -29,6 +32,27 @@ Widget buildSubject({
 }
 
 void main() {
+  Widget buildRecoveryFlow(Stream<UserModel?> authState) => MaterialApp(
+        supportedLocales: AppLocalizations.supportedLocales,
+        localizationsDelegates: const [
+          AppLocalizations.delegate,
+          GlobalMaterialLocalizations.delegate,
+          GlobalWidgetsLocalizations.delegate,
+          GlobalCupertinoLocalizations.delegate,
+        ],
+        home: AuthSessionGate(
+          authState: authState,
+          dashboardBuilder: (_) => const Scaffold(body: Text('Home')),
+          signedOutBuilder: (_) => SplashScreen(
+            readOnboardingComplete: () async => true,
+            returningUserBuilder: (_) => LoginPage(
+              authGateway: _RecoveryAuthGateway(),
+              emailStore: _RecoveryEmailStore(),
+            ),
+          ),
+        ),
+      );
+
   testWidgets('renders the localized recovery form', (tester) async {
     for (final locale in [
       const Locale('en'),
@@ -176,6 +200,39 @@ void main() {
     expect(find.text('Open Login'), findsOneWidget);
   });
 
+  testWidgets(
+    'reset confirmation returns to Login without restarting signed-out Splash',
+    (tester) async {
+      final authStates = StreamController<UserModel?>();
+      addTearDown(authStates.close);
+      await tester.pumpWidget(buildRecoveryFlow(authStates.stream));
+
+      authStates.add(null);
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 900));
+      await tester.pumpAndSettle();
+      expect(find.byType(LoginPage), findsOneWidget);
+
+      await tester.tap(find.text('Forgot password?'));
+      await tester.pumpAndSettle();
+      await tester.enterText(find.byType(TextFormField), 'grower@example.com');
+      await tester.tap(find.text('Send Reset Link'));
+      await tester.pumpAndSettle();
+      expect(find.byType(CheckYourEmailPage), findsOneWidget);
+
+      await tester.tap(find.text('Back to Login'));
+      await tester.pumpAndSettle();
+
+      expect(find.byType(LoginPage), findsOneWidget);
+      expect(find.byType(SplashScreen), findsNothing);
+      expect(find.byType(AuthSessionGate, skipOffstage: false), findsOneWidget);
+
+      await tester.pump(const Duration(seconds: 1));
+      expect(find.byType(LoginPage), findsOneWidget);
+      expect(find.byType(SplashScreen), findsNothing);
+    },
+  );
+
   testWidgets('shows network and rate-limit errors without exposing auth data',
       (tester) async {
     var requestError = FirebaseAuthException(code: 'network-request-failed');
@@ -202,4 +259,23 @@ void main() {
     );
     expect(find.byType(CheckYourEmailPage), findsNothing);
   });
+}
+
+class _RecoveryAuthGateway implements LoginAuthGateway {
+  @override
+  Future<void> sendPasswordResetEmail(String email) async {}
+
+  @override
+  Future<void> signIn({
+    required String email,
+    required String password,
+  }) async {}
+}
+
+class _RecoveryEmailStore implements LoginEmailStore {
+  @override
+  Future<String?> read() async => null;
+
+  @override
+  Future<void> write(String email) async {}
 }

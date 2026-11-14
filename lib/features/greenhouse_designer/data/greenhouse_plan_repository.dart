@@ -140,7 +140,7 @@ class GreenhousePlanRepository {
     await _localStore.save(ownerUid, updatedPlans);
     var syncedPlans = <GreenhousePlan>[];
     try {
-      await _firestore.runTransaction((transaction) async {
+      await _firestore.runTransaction<void>((transaction) async {
         final reference = _firestore.collection(_collection).doc(ownerUid);
         final snapshot = await transaction.get(reference);
         final current = snapshot.data()?[_field];

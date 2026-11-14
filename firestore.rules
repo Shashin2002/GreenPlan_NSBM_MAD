@@ -30,7 +30,10 @@ service cloud.firestore {
           return data.keys().hasAll(['product', 'plantCount', 'waterPerPlantMl',
               'concentrationGramsPerLitre', 'tankCapacityLitres', 'savedAt'])
             && data.keys().hasOnly(['product', 'plantCount', 'waterPerPlantMl',
-              'concentrationGramsPerLitre', 'tankCapacityLitres', 'savedAt'])
+              'concentrationGramsPerLitre', 'tankCapacityLitres', 'savedAt',
+              'customFertilizerId', 'customFertilizerName',
+              'customFertilizerDescription', 'customFertilizerNpkComposition',
+              'customFertilizerForm', 'customFertilizerMixingRateGramsPerLitre'])
             && data.product in ['npk202020', 'calciumNitrate', 'potassiumSulfate']
             && data.plantCount is int && data.plantCount > 0
             && data.waterPerPlantMl is number && data.waterPerPlantMl > 0
@@ -40,12 +43,49 @@ service cloud.firestore {
             && data.concentrationGramsPerLitre <= 4
             && data.tankCapacityLitres is number && data.tankCapacityLitres > 0
             && data.tankCapacityLitres - data.tankCapacityLitres == 0
-            && data.savedAt is timestamp && data.savedAt == request.time;
+            && data.savedAt is timestamp && data.savedAt == request.time
+            && (data.keys().hasAny(['customFertilizerId'])
+              ? data.keys().hasAll(['customFertilizerId', 'customFertilizerName',
+                  'customFertilizerDescription', 'customFertilizerNpkComposition',
+                  'customFertilizerForm', 'customFertilizerMixingRateGramsPerLitre'])
+                && data.customFertilizerId is string
+                && data.customFertilizerName is string
+                && data.customFertilizerDescription is string
+                && data.customFertilizerNpkComposition is string
+                && data.customFertilizerForm is string
+                && data.customFertilizerMixingRateGramsPerLitre is number
+                && data.customFertilizerMixingRateGramsPerLitre >= 0.5
+                && data.customFertilizerMixingRateGramsPerLitre <= 4
+              : true);
         }
         allow read: if isOwner(uid);
         allow create: if isOwner(uid) && validRecipe();
         allow delete: if isOwner(uid);
         allow update: if false;
+      }
+
+      match /custom_fertilizers/{fertilizerId} {
+        function validCustomFertilizer() {
+          let data = request.resource.data;
+          return data.keys().hasAll(['name', 'normalizedName', 'description',
+              'npkComposition', 'form', 'mixingRateGramsPerLitre', 'createdAt', 'updatedAt'])
+            && data.keys().hasOnly(['name', 'normalizedName', 'description',
+              'npkComposition', 'form', 'mixingRateGramsPerLitre', 'createdAt', 'updatedAt'])
+            && data.name is string && data.name.size() > 0
+            && data.normalizedName is string
+            && data.description is string && data.npkComposition is string
+            && data.form is string
+            && data.mixingRateGramsPerLitre is number
+            && data.mixingRateGramsPerLitre >= 0.5
+            && data.mixingRateGramsPerLitre <= 4
+            && data.createdAt is timestamp && data.createdAt == request.time
+            && data.updatedAt is timestamp && data.updatedAt == request.time;
+        }
+        allow read: if isOwner(uid);
+        allow create: if isOwner(uid) && validCustomFertilizer();
+        allow update: if isOwner(uid) && validCustomFertilizer()
+          && request.resource.data.createdAt == resource.data.createdAt;
+        allow delete: if isOwner(uid);
       }
     }
 

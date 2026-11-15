@@ -92,7 +92,7 @@ class UnifiedDesignerDashboard extends StatelessWidget {
 
   Widget _header(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final builder = (BuildContext context, Widget? child) {
+    Column builder(BuildContext context, Widget? child) {
       final unread = unreadCount?.call() ?? 0;
       return Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -179,7 +179,8 @@ class UnifiedDesignerDashboard extends StatelessWidget {
           ),
         ],
       );
-    };
+    }
+
     final listener = notificationListenable;
     return listener == null
         ? builder(context, null)

@@ -1,4 +1,4 @@
-﻿import 'dart:async';
+import 'dart:async';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import '../../core/services/offline_storage.dart';
@@ -11,9 +11,9 @@ abstract interface class FarmingCalendarGateway {
   Future<void> save(String uid, HarvestReminder activity);
   Future<void> setCompleted(
     String uid,
-    FarmingActivity activity,
-    {required bool completed,}
-  );
+    FarmingActivity activity, {
+    required bool completed,
+  });
 }
 
 /// Adapts existing crop/greenhouse documents, farm records, harvests and reminders.
@@ -115,7 +115,7 @@ class FirestoreFarmingCalendarGateway implements FarmingCalendarGateway {
           );
           if (local?['ownerUid'] == uid) {
             localPlans = (local?['plans'] as List? ?? [])
-                .whereType<Map>()
+                .whereType<Map<dynamic, dynamic>>()
                 .map(Map<String, dynamic>.from)
                 .toList();
           }
@@ -128,6 +128,7 @@ class FirestoreFarmingCalendarGateway implements FarmingCalendarGateway {
         for (final subscription in subscriptions) {
           await subscription.cancel();
         }
+        unawaited(controller.close());
       },
     );
     return controller.stream;
@@ -152,9 +153,9 @@ class FirestoreFarmingCalendarGateway implements FarmingCalendarGateway {
   @override
   Future<void> setCompleted(
     String uid,
-    FarmingActivity activity,
-    {required bool completed,}
-  ) async {
+    FarmingActivity activity, {
+    required bool completed,
+  }) async {
     _check(uid);
     if (!activity.canComplete) {
       throw StateError('Open the source feature to edit this activity');

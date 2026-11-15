@@ -172,12 +172,15 @@ void main() {
     expect(selected, 'Is my tomato plant showing a disease?');
   });
 
-  test('each farm tool has an implemented destination or photo action', () {
+  test('farm tools have routes while photo action is handled inline',
+      () {
     for (final tool in AdvisorTool.values) {
       expect(advisorToolLabel(tool), isNotEmpty);
       expect(
         advisorFeaturePage(tool, ownerUid: 'owner'),
-        tool == AdvisorTool.cropHealth ? isNull : isA<Widget>(),
+        tool == AdvisorTool.cropHealth
+            ? isNull
+            : isA<Widget>(),
       );
     }
   });

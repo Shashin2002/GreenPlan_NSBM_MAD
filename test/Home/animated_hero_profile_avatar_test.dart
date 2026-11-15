@@ -42,7 +42,7 @@ Widget _host({
 }
 
 void main() {
-  testWidgets('avatar renders the initial and keeps its existing size',
+  testWidgets('avatar renders initials and the crop fallback',
       (tester) async {
     await tester.pumpWidget(
       _host(

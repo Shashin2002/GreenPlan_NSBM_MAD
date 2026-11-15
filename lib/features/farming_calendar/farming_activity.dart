@@ -1,4 +1,4 @@
-﻿import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:cloud_firestore/cloud_firestore.dart';
 import '../harvest/data/harvest_models.dart';
 
 enum FarmingCategory { growth, watering, fertilizer, harvest, reminder }
@@ -127,7 +127,9 @@ FarmingCalendarData projectFarmingCalendar({
 }) {
   final items = <String, FarmingActivity>{};
   final subjects = <String, FarmingSubject>{};
-  final crops = (farm?['crops'] as List? ?? []).whereType<Map>().toList();
+  final crops = (farm?['crops'] as List? ?? [])
+      .whereType<Map<dynamic, dynamic>>()
+      .toList();
   for (var c = 0; c < crops.length; c++) {
     final crop = crops[c];
     final name = '${crop['name'] ?? ''}';
@@ -150,7 +152,7 @@ FarmingCalendarData projectFarmingCalendar({
     final weeks = crop['weeks'] as List? ?? [];
     for (var w = 0; w < weeks.length; w++) {
       if (weeks[w] is! Map) continue;
-      final week = weeks[w] as Map;
+      final week = weeks[w] as Map<dynamic, dynamic>;
       final dates = week['date_range'] as List? ?? [];
       final start = dates.isEmpty ? null : farmingDate(dates.first);
       final end = dates.isEmpty ? null : farmingDate(dates.last);
@@ -181,9 +183,10 @@ FarmingCalendarData projectFarmingCalendar({
       }
     }
   }
-  final plans = <String, Map>{};
+  final plans = <String, Map<dynamic, dynamic>>{};
   for (final plan in [
-    ...(farm?['greenhousePlans'] as List? ?? []).whereType<Map>(),
+    ...(farm?['greenhousePlans'] as List? ?? [])
+        .whereType<Map<dynamic, dynamic>>(),
     ...localPlans,
   ]) {
     if (plan['ownerUid'] != uid || plan['id'] is! String) continue;
@@ -222,7 +225,8 @@ FarmingCalendarData projectFarmingCalendar({
         );
       }
     }
-    for (final event in (plan['activities'] as List? ?? []).whereType<Map>()) {
+    for (final event in (plan['activities'] as List? ?? [])
+        .whereType<Map<dynamic, dynamic>>()) {
       final date = farmingDate(event['occurredAt']);
       if (date == null || event['id'] is! String) continue;
       final id = 'greenhouse:${entry.key}:${event['id']}';
@@ -239,7 +243,8 @@ FarmingCalendarData projectFarmingCalendar({
       );
     }
   }
-  bool owned(Map row) => row['userId'] == null || row['userId'] == uid;
+  bool owned(Map<dynamic, dynamic> row) =>
+      row['userId'] == null || row['userId'] == uid;
   final harvestIds = harvests.where(owned).map((row) => row['id']).toSet();
   for (final row in [
     ...harvests,
@@ -261,6 +266,7 @@ FarmingCalendarData projectFarmingCalendar({
       completed: ['collected', 'sold', 'completed'].contains(state),
       cancelled: state == 'cancelled',
       sourceId: row['id'] as String,
+      cropId: row['cropId'] as String?,
       notes: '${row['notes'] ?? ''}',
     );
   }
@@ -287,6 +293,7 @@ FarmingCalendarData projectFarmingCalendar({
       date: date,
       completed: true,
       sourceId: row['id'] as String,
+      cropId: row['cropId'] as String?,
       notes: '${row['notes'] ?? ''}',
     );
   }

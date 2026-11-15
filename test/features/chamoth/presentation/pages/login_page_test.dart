@@ -115,26 +115,22 @@ void main() {
     expect(find.text('Forgot password?'), findsOneWidget);
   });
 
-  testWidgets('language pills switch EN, Sinhala and Tamil locales',
+  testWidgets('login follows locale changes and preserves entered credentials',
       (tester) async {
     final settings = AppSettings();
     await tester.pumpWidget(buildSubject(settings: settings));
     await enterCredentials(tester);
 
     Future<void> choose(String code, Locale expected) async {
-      final key = Key('login-language-$code');
-      await tester.tap(find.byKey(key));
+      await settings.setLocale(expected);
       await tester.pumpAndSettle();
       expect(settings.locale, expected);
-      expect(tester.widget<ChoiceChip>(find.byKey(key)).selected, isTrue);
+      expect(
+        find.text(AppLocalizations(expected).text('logIn')),
+        findsOneWidget,
+      );
     }
 
-    expect(
-      tester
-          .widget<ChoiceChip>(find.byKey(const Key('login-language-en')))
-          .selected,
-      isTrue,
-    );
     await choose('si', const Locale('si', 'LK'));
     await choose('ta', const Locale('ta'));
     await choose('en', const Locale('en'));

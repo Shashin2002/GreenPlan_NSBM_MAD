@@ -15,6 +15,8 @@ class RegistrationProfile {
   final String email;
 }
 
+// Injectable contract shared by production implementations and test doubles.
+// ignore: one_member_abstracts
 abstract interface class RegistrationService {
   Future<void> register({
     required RegistrationProfile profile,
@@ -62,6 +64,7 @@ class FirebaseRegistrationService implements RegistrationService {
           message:
               'Your account was created, but profile setup could not finish.',
           retry: () async {
+            await user!.updateDisplayName(profile.fullName);
             await _ensureProfile(user: user!, profile: profile);
             // Retrying profile persistence must not bypass the verification
             // challenge required for a newly-created Firebase account.

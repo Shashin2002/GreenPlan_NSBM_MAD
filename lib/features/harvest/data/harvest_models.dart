@@ -41,6 +41,7 @@ class Harvest {
     this.photoPublicIds = const [],
     this.cropId,
     this.cropEmoji,
+    this.plotId,
   });
 
   factory Harvest.fromMap(String id, Map<String, dynamic> map) => Harvest(
@@ -51,6 +52,7 @@ class Harvest {
         cropId: map['cropId'] as String?,
         cropEmoji: harvestCropEmoji(map['cropEmoji'] ?? map['emoji']),
         plotName: map['plotName'] as String? ?? '',
+        plotId: map['plotId'] as String?,
         dateTime: harvestDate(map['dateTime'] ?? map['date']),
         weightKg: harvestNumber(map['weightKg'] ?? map['harvestQuantity']),
         crates: harvestInt(map['crates']),
@@ -84,7 +86,18 @@ class Harvest {
   String get cropName => cropType;
   String get displayCropEmoji => harvestCropEmoji(cropEmoji);
   String get cropKey => 'name:${cropType.trim().toLowerCase()}';
+  bool sameGrowingSource(Harvest other) {
+    final sameCrop = cropId != null && other.cropId != null
+        ? cropId == other.cropId
+        : cropKey == other.cropKey;
+    final samePlot = plotId != null && other.plotId != null
+        ? plotId == other.plotId
+        : plotName.trim().toLowerCase() == other.plotName.trim().toLowerCase();
+    return sameCrop && samePlot;
+  }
+
   final String plotName;
+  final String? plotId;
   final DateTime dateTime;
   final double weightKg;
   final int crates;
@@ -111,6 +124,7 @@ class Harvest {
         if (cropId != null) 'cropId': cropId,
         'cropEmoji': displayCropEmoji,
         'plotName': plotName,
+        if (plotId != null) 'plotId': plotId,
         'dateTime': Timestamp.fromDate(dateTime),
         'weightKg': weightKg,
         'crates': crates,
@@ -138,6 +152,7 @@ class Harvest {
     String? cropId,
     String? cropEmoji,
     String? plotName,
+    String? plotId,
     DateTime? dateTime,
     double? weightKg,
     int? crates,
@@ -164,6 +179,7 @@ class Harvest {
         cropId: cropId ?? this.cropId,
         cropEmoji: cropEmoji ?? this.cropEmoji,
         plotName: plotName ?? this.plotName,
+        plotId: plotId ?? this.plotId,
         dateTime: dateTime ?? this.dateTime,
         weightKg: weightKg ?? this.weightKg,
         crates: crates ?? this.crates,

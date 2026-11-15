@@ -1,4 +1,4 @@
-﻿import 'package:flutter/foundation.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import '../../core/widgets/green_plan_header.dart';
@@ -8,12 +8,12 @@ import '../greenhouse_designer/presentation/greenhouse_designer_module.dart';
 import '../harvest/data/harvest_models.dart';
 import '../harvest/data/harvest_notification_service.dart';
 import '../harvest/harvest_calendar_page.dart';
+import '../harvest/harvest_detail_page.dart';
 import '../harvest/log_harvest_page.dart';
 import 'add_farming_activity_form.dart';
 import 'farming_activity.dart';
 import 'farming_calendar_gateway.dart';
 
-const _forest = Color(0xFF064D29);
 const _green = Color(0xFF138C36);
 Color farmingColor(FarmingCategory category) => switch (category) {
       FarmingCategory.growth => const Color(0xFF1CA313),
@@ -57,11 +57,12 @@ class FarmingCalendarPage extends StatefulWidget {
 }
 
 class _FarmingCalendarPageState extends State<FarmingCalendarPage> {
-  FarmingCalendarGateway? _gateway;
+  late FarmingCalendarGateway _gateway;
   Stream<FarmingCalendarData>? _stream;
-  FarmingFilter _filter = FarmingFilter.all;
+  late FarmingFilter _filter = FarmingFilter.all;
   late DateTime _month, _selected;
   bool _dayOnly = false, _all = false, _updating = false;
+  int _reminderStatus = 0;
   AppLocalizations get l => AppLocalizations.of(context);
   DateTime get now => (widget.now ?? DateTime.now)().toLocal();
   @override
@@ -78,6 +79,7 @@ class _FarmingCalendarPageState extends State<FarmingCalendarPage> {
     if (oldWidget.ownerUid != widget.ownerUid ||
         oldWidget.gateway != widget.gateway) {
       _filter = FarmingFilter.all;
+      _reminderStatus = 0;
       _dayOnly = false;
       _all = false;
       _connect();
@@ -91,7 +93,7 @@ class _FarmingCalendarPageState extends State<FarmingCalendarPage> {
     }
     try {
       _gateway = widget.gateway ?? FirestoreFarmingCalendarGateway();
-      _stream = _gateway!.watch(widget.ownerUid!);
+      _stream = _gateway.watch(widget.ownerUid!);
     } on Object catch (error) {
       _stream = Stream.error(error);
     }
@@ -151,7 +153,7 @@ class _FarmingCalendarPageState extends State<FarmingCalendarPage> {
                 loading: widget.ownerUid != null && !snapshot.hasError,
               );
           return Scaffold(
-            backgroundColor: const Color(0xFFF5F8FC),
+            backgroundColor: const Color(0xFFF7F9F8),
             floatingActionButton: widget.ownerUid == null
                 ? null
                 : FloatingActionButton.extended(
@@ -184,7 +186,7 @@ class _FarmingCalendarPageState extends State<FarmingCalendarPage> {
                           transform: Matrix4.translationValues(0, -12, 0),
                           padding: const EdgeInsets.fromLTRB(12, 12, 12, 95),
                           decoration: const BoxDecoration(
-                            color: Color(0xFFF5F8FC),
+                            color: Color(0xFFF7F9F8),
                             borderRadius: BorderRadius.vertical(
                               top: Radius.circular(30),
                             ),
@@ -257,28 +259,33 @@ class _FarmingCalendarPageState extends State<FarmingCalendarPage> {
         },
       );
 
-  Widget _hero() => SizedBox(
-        height: MediaQuery.sizeOf(context).width > 700 ? 170 : 135,
+  Widget _hero() => ConstrainedBox(
+        constraints: BoxConstraints(
+          minHeight: MediaQuery.sizeOf(context).width > 700 ? 140 : 100,
+        ),
         child: Stack(
-          fit: StackFit.expand,
           children: [
-            ClipRRect(
-              borderRadius:
-                  const BorderRadius.vertical(bottom: Radius.circular(24)),
-              child: Image.asset(
-                'assets/dashboard_greenhouse.png',
-                fit: BoxFit.cover,
-                alignment: Alignment.centerRight,
+            Positioned.fill(
+              child: ClipRRect(
+                borderRadius:
+                    const BorderRadius.vertical(bottom: Radius.circular(24)),
+                child: Image.asset(
+                  'assets/dashboard_greenhouse.png',
+                  fit: BoxFit.cover,
+                  alignment: Alignment.centerRight,
+                ),
               ),
             ),
-            const DecoratedBox(
-              decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  colors: [
-                    Color(0xEA075825),
-                    Color(0x9A075825),
-                    Color(0x00075825),
-                  ],
+            const Positioned.fill(
+              child: DecoratedBox(
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    colors: [
+                      Color(0xEA075825),
+                      Color(0x9A075825),
+                      Color(0x00075825),
+                    ],
+                  ),
                 ),
               ),
             ),
@@ -305,6 +312,7 @@ class _FarmingCalendarPageState extends State<FarmingCalendarPage> {
                       alignment: Alignment.centerLeft,
                       fit: BoxFit.scaleDown,
                       child: Column(
+                        mainAxisSize: MainAxisSize.min,
                         mainAxisAlignment: MainAxisAlignment.center,
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
@@ -312,7 +320,7 @@ class _FarmingCalendarPageState extends State<FarmingCalendarPage> {
                             l.text('fcTitle'),
                             style: const TextStyle(
                               color: Colors.white,
-                              fontSize: 25,
+                              fontSize: 21,
                               fontWeight: FontWeight.w800,
                             ),
                           ),
@@ -353,7 +361,7 @@ class _FarmingCalendarPageState extends State<FarmingCalendarPage> {
                   side: BorderSide.none,
                   shape: const StadiumBorder(),
                   padding:
-                      const EdgeInsets.symmetric(horizontal: 10, vertical: 12),
+                      const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
                   avatar: Icon(
                     switch (filter) {
                       FarmingFilter.all => Icons.eco,
@@ -680,20 +688,71 @@ class _FarmingCalendarPageState extends State<FarmingCalendarPage> {
               : _all || (!item.completed && !item.cancelled),
         )
         .toList();
-    if (!_dayOnly && !_all) items = items.take(3).toList();
+    final reminders = _filter == FarmingFilter.reminders;
+    if (reminders) {
+      items = data.activities
+          .where(
+            (item) => item.matches(FarmingFilter.reminders) && !item.cancelled,
+          )
+          .where(
+            (item) =>
+                _reminderStatus == 0 ||
+                (_reminderStatus == 2 ? item.completed : !item.completed),
+          )
+          .toList();
+    } else if (!_dayOnly && !_all) {
+      items = items.take(3).toList();
+    }
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
+        if (reminders) ...[
+          Row(
+            children: [
+              for (final (index, label) in [
+                (0, l.text('fcAll')),
+                (1, 'Pending'),
+                (2, 'Completed'),
+              ])
+                Expanded(
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 3),
+                    child: ChoiceChip(
+                      key: Key('calendar-reminder-status-$index'),
+                      label: Center(child: Text(label)),
+                      selected: _reminderStatus == index,
+                      showCheckmark: false,
+                      selectedColor: _green,
+                      backgroundColor: const Color(0xFFEDF1EF),
+                      side: BorderSide.none,
+                      shape: const StadiumBorder(),
+                      labelStyle: TextStyle(
+                        color: _reminderStatus == index
+                            ? Colors.white
+                            : const Color(0xFF26382C),
+                        fontWeight: FontWeight.w700,
+                      ),
+                      onSelected: (_) =>
+                          setState(() => _reminderStatus = index),
+                    ),
+                  ),
+                ),
+            ],
+          ),
+          const SizedBox(height: 12),
+        ],
         LayoutBuilder(
           builder: (context, constraints) {
             final title = Text(
-              _dayOnly
-                  ? l.text('fcDateActivities').replaceAll(
-                        '{date}',
-                        DateFormat.MMMd(l.locale.languageCode)
-                            .format(_selected),
-                      )
-                  : l.text(_all ? 'fcAllActivities' : 'fcUpcoming'),
+              reminders
+                  ? l.text('fcReminders')
+                  : _dayOnly
+                      ? l.text('fcDateActivities').replaceAll(
+                            '{date}',
+                            DateFormat.MMMd(l.locale.languageCode)
+                                .format(_selected),
+                          )
+                      : l.text(_all ? 'fcAllActivities' : 'fcUpcoming'),
               style: const TextStyle(
                 fontSize: 19,
                 fontWeight: FontWeight.w800,
@@ -740,8 +799,11 @@ class _FarmingCalendarPageState extends State<FarmingCalendarPage> {
             }
             return Row(
               children: [
-                const Icon(Icons.event_available_outlined,
-                    color: _green, size: 28),
+                const Icon(
+                  Icons.event_available_outlined,
+                  color: _green,
+                  size: 28,
+                ),
                 const SizedBox(width: 9),
                 Expanded(child: title),
                 toggle,
@@ -787,14 +849,14 @@ class _FarmingCalendarPageState extends State<FarmingCalendarPage> {
     final color = farmingColor(item.category);
     return Material(
       color: Colors.white,
-      borderRadius: BorderRadius.circular(22),
+      borderRadius: BorderRadius.circular(16),
       child: InkWell(
         key: Key('calendar-activity-${item.id}'),
-        borderRadius: BorderRadius.circular(22),
+        borderRadius: BorderRadius.circular(16),
         onTap: () => _details(item),
         child: Container(
           decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(22),
+            borderRadius: BorderRadius.circular(16),
             border: Border(left: BorderSide(color: color, width: 5)),
             boxShadow: const [
               BoxShadow(
@@ -955,7 +1017,7 @@ class _FarmingCalendarPageState extends State<FarmingCalendarPage> {
         subjects: data.subjects,
         initialDate: _selected,
         now: widget.now,
-        onSave: (activity) => _gateway!.save(uid, activity),
+        onSave: (activity) => _gateway.save(uid, activity),
       ),
     );
     if (!mounted || widget.ownerUid != uid || saved == null) return;
@@ -979,7 +1041,7 @@ class _FarmingCalendarPageState extends State<FarmingCalendarPage> {
     if (uid == null || _updating) return;
     setState(() => _updating = true);
     try {
-      await _gateway!.setCompleted(uid, item, completed: !item.completed);
+      await _gateway.setCompleted(uid, item, completed: !item.completed);
       if (item.reminder != null && !item.completed) {
         await HarvestNotificationService.instance.cancel(item.reminder!.id);
       }
@@ -999,7 +1061,14 @@ class _FarmingCalendarPageState extends State<FarmingCalendarPage> {
     if (mounted) _retry();
   }
 
-  Future<void> _details(FarmingActivity item) => showDialog<void>(
+  Future<void> _details(FarmingActivity item) {
+    if (item.origin == FarmingOrigin.harvest && item.sourceId != null) {
+      return _open(HarvestDetailPage(harvestId: item.sourceId));
+    }
+    return _activityDialog(item);
+  }
+
+  Future<void> _activityDialog(FarmingActivity item) => showDialog<void>(
         context: context,
         builder: (dialogContext) => AlertDialog(
           title: Text(l.text('fcDetails')),

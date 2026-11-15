@@ -66,7 +66,7 @@ void main() {
     await tester.tap(find.text('Create greenhouse'));
     await tester.pumpAndSettle();
 
-    expect(find.text('Basic setup · 1 of 4'), findsOneWidget);
+    expect(find.text('Basic Setup'), findsOneWidget);
   });
 
   testWidgets('selecting a plan opens that plan dashboard', (tester) async {

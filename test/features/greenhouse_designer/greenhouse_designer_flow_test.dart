@@ -73,10 +73,42 @@ Future<void> _openPlanSetupIfNeeded(WidgetTester tester) async {
   fail('Designer setup entry not found. Rendered text: $displayedTexts');
 }
 
+Future<void> _revealCropButton(WidgetTester tester) async {
+  final button = find.widgetWithText(TextButton, 'Select crop');
+  for (var i = 0; i < 15 && button.hitTestable().evaluate().isEmpty; i++) {
+    await tester.drag(find.byType(ListView).first, const Offset(0, -200));
+    await tester.pumpAndSettle();
+  }
+  expect(button.hitTestable(), findsOneWidget);
+}
+
+Future<void> _fillSetup(WidgetTester tester) async {
+  for (final item in [
+    ('plan-name', 'North greenhouse'),
+    ('plan-length', '12'),
+    ('plan-width', '6'),
+    ('plan-height', '2'),
+  ]) {
+    final field = find.byKey(Key(item.$1));
+    await tester.scrollUntilVisible(
+      field,
+      100,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.ensureVisible(field);
+    await tester.enterText(field, item.$2);
+  }
+  await tester.ensureVisible(find.text('Additional settings'));
+  await tester.tap(find.text('Additional settings'));
+  await tester.pumpAndSettle();
+  await tester.ensureVisible(find.byKey(const Key('plan-budget')));
+  await tester.enterText(find.byKey(const Key('plan-budget')), '250');
+}
+
 // A button at the bottom of a lazy scrollable may not exist in the widget
 // tree yet, so scrollUntilVisible must run before ensureVisible / tap.
 Future<void> _advanceToFarmLocation(WidgetTester tester) async {
-  final continueButton = find.text('Continue to farm location');
+  final continueButton = find.text('Next');
   if (continueButton.evaluate().isEmpty) {
     await tester.scrollUntilVisible(
       continueButton,
@@ -122,12 +154,15 @@ Future<void> _completeFarmLocation(WidgetTester tester) async {
   );
   await tester.tap(continueButton);
   await tester.pumpAndSettle();
+  await tester.ensureVisible(find.text('Growing details'));
+  await tester.tap(find.text('Growing details'));
+  await tester.pumpAndSettle();
 }
 
 // The current Designer separates review/materials, saving and the success
 // screen. This helper deliberately does not bypass any of those screens.
 Future<void> _reviewMaterialsAndSave(WidgetTester tester) async {
-  final reviewAction = find.text('Next: Review & Cost');
+  final reviewAction = find.text('Next');
   await tester.scrollUntilVisible(
     reviewAction,
     240,
@@ -137,7 +172,7 @@ Future<void> _reviewMaterialsAndSave(WidgetTester tester) async {
   await tester.pumpAndSettle();
   expect(find.byType(GreenhouseMaterialsPage), findsOneWidget);
 
-  final saveAction = find.text('Save plan');
+  final saveAction = find.text('Next: Save');
   await tester.scrollUntilVisible(
     saveAction,
     240,
@@ -219,12 +254,7 @@ void main() {
       expect(find.byType(GreenhouseDesignerModule), findsOneWidget);
 
       await _openPlanSetupIfNeeded(tester);
-      final setupFields = find.byType(TextFormField);
-      await tester.enterText(setupFields.at(0), 'North greenhouse');
-      await tester.enterText(setupFields.at(1), '12');
-      await tester.enterText(setupFields.at(2), '6');
-      await tester.enterText(setupFields.at(3), '2');
-      await tester.enterText(setupFields.at(4), '250');
+      await _fillSetup(tester);
       await _advanceToFarmLocation(tester);
 
       final locationFields = find.byType(TextFormField);
@@ -232,14 +262,15 @@ void main() {
       await tester.enterText(locationFields.at(1), '79.8612');
       await _completeFarmLocation(tester);
 
-      expect(find.text('North greenhouse'), findsOneWidget);
-      expect(find.textContaining('72.0 m²'), findsOneWidget);
+      expect(find.text('Length: 12.0 m'), findsOneWidget);
+      expect(find.text('Growing details'), findsOneWidget);
       if (scenario != 'ineligible') {
         await tester.scrollUntilVisible(
           find.text('Select crop'),
           240,
           scrollable: find.byType(Scrollable).first,
         );
+        await _revealCropButton(tester);
         await tester.tap(find.widgetWithText(TextButton, 'Select crop'));
         await tester.pump();
         await tester.pump(const Duration(milliseconds: 500));
@@ -305,7 +336,7 @@ void main() {
         expect(find.text('Greenhouse dashboard'), findsOneWidget);
         expect(find.textContaining('LKR 250000.00'), findsOneWidget);
         expect(find.text('Plant positions'), findsOneWidget);
-        expect(find.text('1 rows × 1 × 1 tiers'), findsOneWidget);
+        expect(find.text('8 rows × 26 × 2 tiers'), findsOneWidget);
         expect(find.text('Tomato'), findsOneWidget);
       } else {
         expect(find.text('Crop plan saved and selected.'), findsOneWidget);
@@ -351,6 +382,11 @@ void main() {
       final values = ['10', '250', '2', '100'];
       for (var i = 0; i < fields.length; i++) {
         final field = find.widgetWithText(TextFormField, fields[i]);
+        await tester.scrollUntilVisible(
+          field,
+          100,
+          scrollable: find.byType(Scrollable).first,
+        );
         await tester.ensureVisible(field);
         await tester.enterText(field, values[i]);
       }
@@ -458,12 +494,7 @@ void main() {
     );
     await tester.pumpAndSettle();
     await _openPlanSetupIfNeeded(tester);
-    final setupFields = find.byType(TextFormField);
-    await tester.enterText(setupFields.at(0), 'North greenhouse');
-    await tester.enterText(setupFields.at(1), '12');
-    await tester.enterText(setupFields.at(2), '6');
-    await tester.enterText(setupFields.at(3), '2');
-    await tester.enterText(setupFields.at(4), '250');
+    await _fillSetup(tester);
     await _advanceToFarmLocation(tester);
 
     final locationFields = find.byType(TextFormField);
@@ -471,13 +502,14 @@ void main() {
     await tester.enterText(locationFields.at(1), '79.8612');
     await _completeFarmLocation(tester);
 
-    expect(find.text('North greenhouse'), findsOneWidget);
-    expect(find.textContaining('72.0 m²'), findsOneWidget);
+    expect(find.text('Length: 12.0 m'), findsOneWidget);
+    expect(find.text('Growing details'), findsOneWidget);
     await tester.scrollUntilVisible(
       find.text('Select crop'),
       240,
       scrollable: find.byType(Scrollable).first,
     );
+    await _revealCropButton(tester);
     await tester.tap(find.widgetWithText(TextButton, 'Select crop'));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 500));
@@ -496,7 +528,7 @@ void main() {
     expect(find.text('Greenhouse dashboard'), findsOneWidget);
     expect(find.textContaining('LKR 250000.00'), findsOneWidget);
     expect(find.text('Plant positions'), findsOneWidget);
-    expect(find.text('1 rows × 1 × 1 tiers'), findsOneWidget);
+    expect(find.text('8 rows × 26 × 2 tiers'), findsOneWidget);
     expect(find.text('Tomato'), findsOneWidget);
     final stored = await firestore.collection('Farmers').doc('owner-1').get();
     final planData = (stored.data()!['greenhousePlans'] as List).single as Map;

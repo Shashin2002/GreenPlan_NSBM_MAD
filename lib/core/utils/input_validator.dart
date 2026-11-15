@@ -185,7 +185,7 @@ class InputValidator {
     try {
       jsonDecode(str);
       return true;
-    } catch (_) {
+    } on Object catch (_) {
       return false;
     }
   }
@@ -196,7 +196,7 @@ class InputValidator {
       final decoded = jsonDecode(str);
       if (decoded is T) return decoded;
       return null;
-    } catch (_) {
+    } on Object catch (_) {
       return null;
     }
   }

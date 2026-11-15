@@ -21,7 +21,7 @@ void main() {
         WeekEntity(
           weekNumber: 2,
           startDate: now.subtract(const Duration(days: 7)),
-          endDate: now.add(const Duration()),
+          endDate: now.add(Duration.zero),
           stage: 'Planting',
           tasks: const ['Sow seeds', 'Water field', 'Apply fertilizer'],
           completedTasks: const {0}, // 1 complete

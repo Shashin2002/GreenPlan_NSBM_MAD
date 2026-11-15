@@ -3,7 +3,6 @@ import 'package:dartz/dartz.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 
 import '../../../../core/errors/failures.dart';
-import '../../../../core/network/network_info.dart';
 import '../../../../core/services/logger_service.dart';
 import '../../domain/entities/crop_entity.dart';
 import '../../domain/entities/farmer_entity.dart';
@@ -16,15 +15,12 @@ class FarmerRepositoryImpl implements FarmerRepository {
   FarmerRepositoryImpl({
     required FirebaseFirestore firestore,
     required FirebaseAuth auth,
-    required NetworkInfo networkInfo,
     required LoggerService logger,
   })  : _firestore = firestore,
         _auth = auth,
-        _networkInfo = networkInfo,
         _logger = logger;
   final FirebaseFirestore _firestore;
   final FirebaseAuth _auth;
-  final NetworkInfo _networkInfo;
   final LoggerService _logger;
 
   String? get _currentUserId => _auth.currentUser?.uid;
@@ -60,7 +56,7 @@ class FarmerRepositoryImpl implements FarmerRepository {
       final farmer = _mapDocToFarmer(doc);
       _logger.debug('Farmer fetched: ${farmer.name}', tag: 'FARMER');
       return Right(farmer);
-    } catch (e, stack) {
+    } on Object catch (e, stack) {
       _logger.error('Error fetching farmer', error: e, stackTrace: stack);
       return Left(
         DatabaseFailure(
@@ -93,7 +89,7 @@ class FarmerRepositoryImpl implements FarmerRepository {
           );
         }
         return Right<Failure, FarmerEntity>(_mapDocToFarmer(doc));
-      } catch (error) {
+      } on Object catch (error) {
         _logger.error('Error watching farmer', error: error);
         return Left<Failure, FarmerEntity>(
           DatabaseFailure(
@@ -118,7 +114,7 @@ class FarmerRepositoryImpl implements FarmerRepository {
 
       _logger.info('Farmer updated: ${farmer.id}', tag: 'FARMER');
       return Right(farmer);
-    } catch (e, stack) {
+    } on Object catch (e, stack) {
       _logger.error('Error updating farmer', error: e, stackTrace: stack);
       return Left(
         DatabaseFailure(
@@ -160,7 +156,7 @@ class FarmerRepositoryImpl implements FarmerRepository {
 
       _logger.debug('Fetched ${crops.length} crops', tag: 'FARMER');
       return Right(crops);
-    } catch (e, stack) {
+    } on Object catch (e, stack) {
       _logger.error('Error fetching crops', error: e, stackTrace: stack);
       return Left(
         DatabaseFailure(
@@ -194,14 +190,14 @@ class FarmerRepositoryImpl implements FarmerRepository {
         final cropsData = data?['crops'];
         final crops = cropsData is List
             ? cropsData
-                .whereType<Map>()
+                .whereType<Map<dynamic, dynamic>>()
                 .map(
                   (crop) => _mapToCropEntity(Map<String, dynamic>.from(crop)),
                 )
                 .toList()
             : <CropEntity>[];
         return Right<Failure, List<CropEntity>>(crops);
-      } catch (error) {
+      } on Object catch (error) {
         _logger.error('Error watching crops', error: error);
         return Left<Failure, List<CropEntity>>(
           DatabaseFailure(
@@ -249,7 +245,7 @@ class FarmerRepositoryImpl implements FarmerRepository {
 
       _logger.info('Crop saved: ${crop.name}', tag: 'FARMER');
       return Right(crop);
-    } catch (e, stack) {
+    } on Object catch (e, stack) {
       _logger.error('Error saving crop', error: e, stackTrace: stack);
       return Left(
         DatabaseFailure(
@@ -290,7 +286,7 @@ class FarmerRepositoryImpl implements FarmerRepository {
 
       _logger.info('Crop updated: ${crop.name}', tag: 'FARMER');
       return Right(crop);
-    } catch (e, stack) {
+    } on Object catch (e, stack) {
       _logger.error('Error updating crop', error: e, stackTrace: stack);
       return Left(
         DatabaseFailure(
@@ -316,15 +312,14 @@ class FarmerRepositoryImpl implements FarmerRepository {
 
       final doc = await _farmersCollection.doc(id).get();
       final data = doc.data() as Map<String, dynamic>?;
-      final crops = _mapsFromList(data?['crops']);
-
-      crops.removeWhere((c) => c['id'] == cropId);
+      final crops = _mapsFromList(data?['crops'])
+        ..removeWhere((c) => c['id'] == cropId);
 
       await _farmersCollection.doc(id).update({'crops': crops});
 
       _logger.info('Crop deleted: $cropId', tag: 'FARMER');
       return const Right(null);
-    } catch (e, stack) {
+    } on Object catch (e, stack) {
       _logger.error('Error deleting crop', error: e, stackTrace: stack);
       return Left(
         DatabaseFailure(
@@ -374,9 +369,11 @@ class FarmerRepositoryImpl implements FarmerRepository {
 
           // Recalculate progress
           final totalTasks =
-              updatedWeeks.fold(0, (sum, w) => sum + w.tasks.length);
-          final completedTasks =
-              updatedWeeks.fold(0, (sum, w) => sum + w.completedTasks.length);
+              updatedWeeks.fold(0, (total, w) => total + w.tasks.length);
+          final completedTasks = updatedWeeks.fold(
+            0,
+            (total, w) => total + w.completedTasks.length,
+          );
           final progress = totalTasks > 0
               ? ((completedTasks / totalTasks) * 100).round()
               : 0;
@@ -389,7 +386,7 @@ class FarmerRepositoryImpl implements FarmerRepository {
           return updateCrop(updatedCrop);
         },
       );
-    } catch (e, stack) {
+    } on Object catch (e, stack) {
       _logger.error(
         'Error updating task completion',
         error: e,
@@ -436,7 +433,7 @@ class FarmerRepositoryImpl implements FarmerRepository {
           .toList();
 
       return Right(fields);
-    } catch (e, stack) {
+    } on Object catch (e, stack) {
       _logger.error('Error fetching fields', error: e, stackTrace: stack);
       return Left(
         DatabaseFailure(
@@ -468,7 +465,7 @@ class FarmerRepositoryImpl implements FarmerRepository {
 
       _logger.info('Field saved: ${field.name}', tag: 'FARMER');
       return Right(field);
-    } catch (e, stack) {
+    } on Object catch (e, stack) {
       _logger.error('Error saving field', error: e, stackTrace: stack);
       return Left(
         DatabaseFailure(
@@ -494,15 +491,14 @@ class FarmerRepositoryImpl implements FarmerRepository {
 
       final doc = await _farmersCollection.doc(id).get();
       final data = doc.data() as Map<String, dynamic>?;
-      final fields = _mapsFromList(data?['fields']);
-
-      fields.removeWhere((f) => f['id'] == fieldId);
+      final fields = _mapsFromList(data?['fields'])
+        ..removeWhere((f) => f['id'] == fieldId);
 
       await _farmersCollection.doc(id).update({'fields': fields});
 
       _logger.info('Field deleted: $fieldId', tag: 'FARMER');
       return const Right(null);
-    } catch (e, stack) {
+    } on Object catch (e, stack) {
       _logger.error('Error deleting field', error: e, stackTrace: stack);
       return Left(
         DatabaseFailure(
@@ -541,7 +537,10 @@ class FarmerRepositoryImpl implements FarmerRepository {
 
   List<Map<String, dynamic>> _mapsFromList(Object? value) {
     if (value is! List) return <Map<String, dynamic>>[];
-    return value.whereType<Map>().map(Map<String, dynamic>.from).toList();
+    return value
+        .whereType<Map<dynamic, dynamic>>()
+        .map(Map<String, dynamic>.from)
+        .toList();
   }
 
   CropEntity _mapToCropEntity(Map<String, dynamic> data) {

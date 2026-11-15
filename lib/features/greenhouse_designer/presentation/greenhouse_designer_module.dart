@@ -2,6 +2,7 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:smart_gebere/Disease_page/DiseaseDetection.dart' as disease;
 import 'package:smart_gebere/core/models/detection_history.dart';
+import 'package:smart_gebere/core/widgets/green_plan_profile_menu.dart';
 import 'package:smart_gebere/features/greenhouse_designer/data/greenhouse_plan_repository.dart';
 import 'package:smart_gebere/features/greenhouse_designer/domain/greenhouse_plan.dart';
 import 'package:smart_gebere/features/greenhouse_designer/presentation/designer_entry_pages.dart';
@@ -15,6 +16,8 @@ import 'package:smart_gebere/features/greenhouse_designer/presentation/my_greenh
 import 'package:smart_gebere/features/greenhouse_designer/presentation/unified_designer_dashboard.dart';
 import 'package:uuid/uuid.dart';
 import 'package:smart_gebere/l10n/app_localizations.dart';
+
+import 'designer_style.dart';
 
 enum _GreenhouseDesignerView {
   overview,
@@ -34,6 +37,14 @@ class GreenhouseDesignerModule extends StatefulWidget {
     this.openCreateFlow = false,
     this.openEditFlow = false,
     this.onPlanSaved,
+    this.onBack,
+    this.onProfile,
+    this.onGreenhouses,
+    this.onOpenSettings,
+    this.onLogout,
+    this.onNotifications,
+    this.notificationListenable,
+    this.unreadCount,
     super.key,
   })  : assert(initialPlanId == null || !openCreateFlow),
         assert(!openCreateFlow || !openEditFlow),
@@ -47,6 +58,12 @@ class GreenhouseDesignerModule extends StatefulWidget {
 
   /// Optional completion hook, called only after an acknowledged cloud save.
   final ValueChanged<GreenhousePlan>? onPlanSaved;
+
+  /// Shell navigation callbacks used when Designer is displayed as a Home tab.
+  final VoidCallback? onBack, onProfile, onNotifications;
+  final VoidCallback? onGreenhouses, onOpenSettings, onLogout;
+  final Listenable? notificationListenable;
+  final int Function()? unreadCount;
 
   @override
   State<GreenhouseDesignerModule> createState() =>
@@ -177,7 +194,49 @@ class _GreenhouseDesignerModuleState extends State<GreenhouseDesignerModule> {
       mounted && request == _loadRequest && widget.ownerUid != null;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => DesignerTheme(
+        child: DesignerWizardChrome(
+          actions: _wizardActions(),
+          child: Builder(builder: _buildDesigner),
+        ),
+      );
+
+  Widget _wizardActions() {
+    Widget actions(BuildContext context, Widget? child) => Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            IconButton(
+              onPressed: widget.onNotifications,
+              tooltip: 'Notifications',
+              icon: Badge(
+                isLabelVisible: (widget.unreadCount?.call() ?? 0) > 0,
+                child: const Icon(
+                  Icons.notifications_none,
+                  color: Colors.white,
+                  size: 23,
+                ),
+              ),
+            ),
+            GreenPlanProfileMenu(
+              onProfile: widget.onProfile ?? () {},
+              onGreenhouses: widget.onGreenhouses,
+              onOpenSettings: widget.onOpenSettings,
+              onLogout: widget.onLogout,
+              child: const CircleAvatar(
+                radius: 15,
+                backgroundColor: Color(0xFF73A783),
+                child: Icon(Icons.person, size: 19, color: Colors.white),
+              ),
+            ),
+          ],
+        );
+    final listener = widget.notificationListenable;
+    return listener == null
+        ? actions(context, null)
+        : AnimatedBuilder(animation: listener, builder: actions);
+  }
+
+  Widget _buildDesigner(BuildContext context) {
     final ownerUid = widget.ownerUid;
     if (ownerUid == null || ownerUid.isEmpty) {
       return Scaffold(
@@ -266,6 +325,7 @@ class _GreenhouseDesignerModuleState extends State<GreenhouseDesignerModule> {
         if (plan == null) return _buildOverview();
         return GreenhouseMaterialsPage(
           plan: plan,
+          isSaving: _isSaving,
           onBack: () => setState(() => _view = _GreenhouseDesignerView.design),
           onSave: (updated) async {
             if (_isSaving) return;
@@ -335,6 +395,14 @@ class _GreenhouseDesignerModuleState extends State<GreenhouseDesignerModule> {
   }
 
   Widget _buildUnifiedOverview() => UnifiedDesignerDashboard(
+        onBack: _leaveDesigner,
+        onProfile: widget.onProfile,
+        onGreenhouses: widget.onGreenhouses,
+        onOpenSettings: widget.onOpenSettings,
+        onLogout: widget.onLogout,
+        onNotifications: widget.onNotifications,
+        notificationListenable: widget.notificationListenable,
+        unreadCount: widget.unreadCount,
         onNewPlan: () => setState(() {
           _setupDraft = null;
           _selectedPlan = null;
@@ -352,6 +420,15 @@ class _GreenhouseDesignerModuleState extends State<GreenhouseDesignerModule> {
         onTemplates: _openTemplates,
         onMeasurement: _openMeasurement,
       );
+
+  void _leaveDesigner() {
+    final onBack = widget.onBack;
+    if (onBack != null) {
+      onBack();
+      return;
+    }
+    Navigator.of(context).maybePop();
+  }
 
   Future<void> _openTemplates() async {
     final draft = await Navigator.of(context).push<GreenhouseSetupDraft>(
@@ -525,11 +602,13 @@ class _GreenhouseDesignerModuleState extends State<GreenhouseDesignerModule> {
       orientation: setup.orientation,
       irrigationMethod: GreenhouseIrrigationMethod.drip,
       layout: GreenhouseLayout(
-        rows: 1,
-        columns: 1,
+        rows: ((setup.widthMeters - setup.aisleWidthMeters) / .65)
+            .floor()
+            .clamp(1, 1000),
+        columns: (setup.lengthMeters / .45).floor().clamp(1, 1000),
         tiers: setup.tiers,
-        plantSpacingMeters: 0.5,
-        rowSpacingMeters: 0.75,
+        plantSpacingMeters: .45,
+        rowSpacingMeters: .65,
       ),
       location: draft.location,
       createdAt: now,

@@ -3,17 +3,19 @@ import 'package:flutter/material.dart';
 import '../../../l10n/app_localizations.dart';
 import '../domain/fertilizer_inventory.dart';
 import '../domain/fertilizer_inventory_repository.dart';
-import 'package:smart_gebere/l10n/app_localizations.dart';
+import 'inventory_barcode_scanner.dart';
 
 class FertilizerInventoryItemDialog extends StatefulWidget {
   const FertilizerInventoryItemDialog({
     required this.repository,
     this.item,
+    this.initialBarcode,
     super.key,
   });
 
   final FertilizerInventoryRepository repository;
   final FertilizerInventoryItem? item;
+  final String? initialBarcode;
 
   @override
   State<FertilizerInventoryItemDialog> createState() =>
@@ -25,6 +27,7 @@ class _FertilizerInventoryItemDialogState
   final _formKey = GlobalKey<FormState>();
   late final TextEditingController _name;
   late final TextEditingController _description;
+  late final TextEditingController _barcode;
   late final TextEditingController _quantity;
   late final TextEditingController _maximum;
   late final TextEditingController _threshold;
@@ -46,6 +49,9 @@ class _FertilizerInventoryItemDialogState
     final item = widget.item;
     _name = TextEditingController(text: item?.name ?? '');
     _description = TextEditingController(text: item?.description ?? '');
+    _barcode = TextEditingController(
+      text: item?.barcode ?? widget.initialBarcode ?? '',
+    );
     _quantity = TextEditingController(text: item?.quantity.toString() ?? '0');
     _maximum =
         TextEditingController(text: item?.maximumQuantity.toString() ?? '1');
@@ -62,6 +68,7 @@ class _FertilizerInventoryItemDialogState
   void dispose() {
     _name.dispose();
     _description.dispose();
+    _barcode.dispose();
     _quantity.dispose();
     _maximum.dispose();
     _threshold.dispose();
@@ -126,6 +133,9 @@ class _FertilizerInventoryItemDialogState
       id: widget.item?.id ?? (_itemId ??= widget.repository.newId()),
       name: _name.text.trim(),
       description: _description.text.trim(),
+      barcode: _barcode.text.trim().isEmpty
+          ? null
+          : normalizeInventoryBarcode(_barcode.text),
       category: _category,
       quantity: quantity,
       maximumQuantity: _number(_maximum.text)!,
@@ -160,11 +170,15 @@ class _FertilizerInventoryItemDialogState
       }
       if (!mounted) return;
       Navigator.of(context).pop(true);
-    } on Object {
+    } on Object catch (error) {
       if (!mounted) return;
       setState(() {
         _saving = false;
-        _error = l10n.text('fertilizerInventorySaveFailed');
+        _error = l10n.text(
+          error is FertilizerBarcodeInUse
+              ? 'inventoryBarcodeInUse'
+              : 'fertilizerInventorySaveFailed',
+        );
       });
     }
   }
@@ -297,6 +311,42 @@ class _FertilizerInventoryItemDialogState
                     maxLength: 500,
                   ),
                 ],
+                TextFormField(
+                  key: const Key('inventory-item-barcode'),
+                  controller: _barcode,
+                  enabled: !_saving,
+                  autocorrect: false,
+                  enableSuggestions: false,
+                  maxLength: 128,
+                  decoration: InputDecoration(
+                    labelText: l10n.text('inventoryBarcodeLabel'),
+                    border: const OutlineInputBorder(),
+                    suffixIcon: IconButton(
+                      tooltip: l10n.text('inventoryScanTitle'),
+                      icon: const Icon(Icons.qr_code_scanner),
+                      onPressed: _saving
+                          ? null
+                          : () async {
+                              final code =
+                                  await showInventoryBarcodeScanner(context);
+                              if (code == null || !mounted) return;
+                              _barcode.text = code;
+                              _changed();
+                            },
+                    ),
+                  ),
+                  onChanged: (_) => _changed(),
+                  validator: (value) {
+                    if (value == null || value.trim().isEmpty) return null;
+                    try {
+                      normalizeInventoryBarcode(value);
+                      return null;
+                    } on FormatException {
+                      return l10n.text('inventoryBarcodeInvalid');
+                    }
+                  },
+                ),
+                const SizedBox(height: 12),
                 if (_error != null) ...[
                   const SizedBox(height: 12),
                   Text(
@@ -465,8 +515,11 @@ class _FertilizerInventoryRestockDialogState
               children: [
                 Align(
                   alignment: Alignment.centerLeft,
-                  child: Text(AppLocalizations.of(context).inlineText(
-                      '${widget.item.name} · ${widget.item.unit.name}')),
+                  child: Text(
+                    AppLocalizations.of(context).inlineText(
+                      '${widget.item.name} · ${widget.item.unit.name}',
+                    ),
+                  ),
                 ),
                 const SizedBox(height: 14),
                 _field(
@@ -637,8 +690,8 @@ class _FertilizerInventoryDeductDialogState
                 alignment: Alignment.centerLeft,
                 child: Text(
                   AppLocalizations.of(context).inlineText(
-                          '${widget.item.name} · ${l10n.text('fertilizerInventoryAvailable')}: ') +
-                      '${widget.item.quantity} ${widget.item.unit.name}',
+                      '${widget.item.name} · ${l10n.text('fertilizerInventoryAvailable')}: '
+                      '${widget.item.quantity} ${widget.item.unit.name}'),
                 ),
               ),
               const SizedBox(height: 14),

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:smart_gebere/core/widgets/green_plan_profile_menu.dart';
 import 'package:smart_gebere/features/personal_profile/profile_photo.dart';
 import 'package:smart_gebere/l10n/app_localizations.dart';
 
@@ -17,10 +18,7 @@ class ReferenceDashboard extends StatelessWidget {
     required this.onSettings,
     required this.onWeather,
     required this.onCrops,
-    required this.stats,
     required this.actions,
-    required this.createdTasks,
-    required this.expectedEvents,
     super.key,
     this.error,
     this.onNotifications,
@@ -37,7 +35,7 @@ class ReferenceDashboard extends StatelessWidget {
   final String displayName, greeting, temperature, condition;
   final Map<String, dynamic>? weatherData;
   final VoidCallback onSettings, onWeather, onCrops;
-  final Widget stats, actions, createdTasks, expectedEvents;
+  final Widget actions;
   final Widget? error;
   final VoidCallback? onNotifications;
   final int unreadCount;
@@ -68,35 +66,6 @@ class ReferenceDashboard extends StatelessWidget {
                   : contentWidth < 340
                       ? 160.0
                       : 145.0;
-          final tasksSection = Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              _section(
-                l.createdTasks,
-                l.text('trackCropProgress'),
-                Icons.spa_outlined,
-                dashboardGreen,
-                onCrops,
-                l,
-              ),
-              createdTasks,
-            ],
-          );
-          final eventsSection = Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              _section(
-                l.expectedEvents,
-                l.text('dashboardEvents'),
-                Icons.event_available_outlined,
-                const Color(0xFFFF9415),
-                onEvents ?? onCrops,
-                l,
-              ),
-              expectedEvents,
-            ],
-          );
-
           return SingleChildScrollView(
             child: Center(
               child: ConstrainedBox(
@@ -125,35 +94,13 @@ class ReferenceDashboard extends StatelessWidget {
                             ),
                           ),
                           const SizedBox(height: 14),
-                          Row(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Expanded(flex: 2, child: stats),
-                              const SizedBox(width: 10),
-                              Expanded(child: _weatherPanel(context)),
-                            ],
-                          ),
+                          _weatherPanel(context),
                           if (error != null) ...[
                             const SizedBox(height: 12),
                             error!,
                           ],
                           const SizedBox(height: 18),
                           actions,
-                          const SizedBox(height: 18),
-                          if (desktop)
-                            Row(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Expanded(child: tasksSection),
-                                const SizedBox(width: 22),
-                                Expanded(child: eventsSection),
-                              ],
-                            )
-                          else ...[
-                            tasksSection,
-                            const SizedBox(height: 18),
-                            eventsSection,
-                          ],
                         ],
                       ),
                     ),
@@ -168,76 +115,12 @@ class ReferenceDashboard extends StatelessWidget {
   }
 
   // The account menu delegates profile and sign-out actions to Home.
-  Widget _accountMenu(BuildContext context) => PopupMenuButton<String>(
-        tooltip: _l(context).profileNav,
-        onSelected: (choice) {
-          if (choice == 'profile') {
-            onSettings();
-          } else if (choice == 'greenhouses') {
-            onGreenhouses?.call();
-          } else if (choice == 'settings') {
-            onOpenSettings?.call();
-          } else if (choice == 'logout') {
-            onLogout?.call();
-          }
-        },
-        itemBuilder: (context) => <PopupMenuEntry<String>>[
-          PopupMenuItem<String>(
-            value: 'profile',
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                const Icon(Icons.person_outline, size: 19),
-                const SizedBox(width: 12),
-                Text(_l(context).profileNav),
-              ],
-            ),
-          ),
-          if (onGreenhouses != null)
-            PopupMenuItem<String>(
-              value: 'greenhouses',
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  const Icon(Icons.warehouse_outlined, size: 19),
-                  const SizedBox(width: 12),
-                  Text(_l(context).myGreenhouses),
-                ],
-              ),
-            ),
-          if (onOpenSettings != null)
-            PopupMenuItem<String>(
-              value: 'settings',
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  const Icon(Icons.settings_outlined, size: 19),
-                  const SizedBox(width: 12),
-                  Text(_l(context).settings),
-                ],
-              ),
-            ),
-          if (onLogout != null)
-            PopupMenuItem<String>(
-              value: 'logout',
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  const Icon(
-                    Icons.logout_rounded,
-                    color: Color(0xFFC62828),
-                    size: 19,
-                  ),
-                  const SizedBox(width: 12),
-                  Text(_l(context).logout),
-                ],
-              ),
-            ),
-        ],
-        child: Padding(
-          padding: const EdgeInsets.all(6),
-          child: _avatar(),
-        ),
+  Widget _accountMenu(BuildContext context) => GreenPlanProfileMenu(
+        onProfile: onSettings,
+        onGreenhouses: onGreenhouses,
+        onOpenSettings: onOpenSettings,
+        onLogout: onLogout,
+        child: _avatar(),
       );
 
   Widget _mobileHeader(BuildContext context) => ColoredBox(
@@ -294,33 +177,7 @@ class ReferenceDashboard extends StatelessWidget {
                 ),
                 IconButton(
                   tooltip: _l(context).text('notifications'),
-                  onPressed: onNotifications ??
-                      () => showModalBottomSheet<void>(
-                            context: context,
-                            showDragHandle: true,
-                            builder: (context) => SafeArea(
-                              child: Padding(
-                                padding: const EdgeInsets.all(20),
-                                child: Column(
-                                  mainAxisSize: MainAxisSize.min,
-                                  children: [
-                                    Text(
-                                      _l(context).expectedEvents,
-                                      style: const TextStyle(
-                                        fontSize: 18,
-                                        fontWeight: FontWeight.bold,
-                                      ),
-                                    ),
-                                    const SizedBox(height: 16),
-                                    SizedBox(
-                                      height: 130,
-                                      child: expectedEvents,
-                                    ),
-                                  ],
-                                ),
-                              ),
-                            ),
-                          ),
+                  onPressed: onNotifications ?? onEvents,
                   icon: Badge(
                     isLabelVisible: unreadCount > 0,
                     label: unreadCount > 0
@@ -421,66 +278,6 @@ class ReferenceDashboard extends StatelessWidget {
         ],
       );
 
-  Widget _section(
-    String title,
-    String subtitle,
-    IconData icon,
-    Color color,
-    VoidCallback onTap,
-    AppLocalizations l,
-  ) =>
-      Padding(
-        padding: const EdgeInsets.only(bottom: 5),
-        child: Row(
-          children: [
-            Container(
-              width: 32,
-              height: 32,
-              decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  colors: [color, color.withValues(alpha: .75)],
-                ),
-                borderRadius: BorderRadius.circular(9),
-              ),
-              child: Icon(icon, color: Colors.white, size: 23),
-            ),
-            const SizedBox(width: 9),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    title,
-                    style: const TextStyle(
-                      fontSize: 16,
-                      fontWeight: FontWeight.w800,
-                    ),
-                  ),
-                  Text(
-                    subtitle,
-                    style: const TextStyle(
-                      fontSize: 10,
-                      color: Color(0xFF717779),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-            TextButton(
-              onPressed: onTap,
-              child: Text(
-                l.text('dashboardViewAll'),
-                style: const TextStyle(
-                  color: dashboardGreen,
-                  fontSize: 11,
-                  fontWeight: FontWeight.w700,
-                ),
-              ),
-            ),
-          ],
-        ),
-      );
-
   Widget _weatherPanel(BuildContext context) => Semantics(
         button: true,
         label: '${_l(context).currentWeather}, $temperature, $condition',
@@ -491,6 +288,7 @@ class ReferenceDashboard extends StatelessWidget {
             borderRadius: BorderRadius.circular(14),
             onTap: onWeather,
             child: Container(
+              key: const Key('home-weather-card'),
               constraints: const BoxConstraints(minHeight: 68),
               padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 8),
               decoration: BoxDecoration(
@@ -613,8 +411,9 @@ class _AnimatedGreenhousePhotoState extends State<AnimatedGreenhousePhoto>
   void didChangeDependencies() {
     super.didChangeDependencies();
     if (MediaQuery.disableAnimationsOf(context)) {
-      _motion.stop();
-      _motion.value = 0;
+      _motion
+        ..stop()
+        ..value = 0;
     } else if (!_motion.isAnimating) {
       _motion.repeat(reverse: true);
     }

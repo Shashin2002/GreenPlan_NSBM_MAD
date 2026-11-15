@@ -17,10 +17,12 @@ void main() {
 
   FertilizerInventoryItem item({
     String id = 'fertilizer-1',
+    String? barcode,
     double quantity = 0,
   }) =>
       FertilizerInventoryItem(
         id: id,
+        barcode: barcode,
         name: 'NPK 20-20-20',
         description: 'Balanced fertilizer',
         category: FertilizerInventoryCategory.fertilizer,
@@ -48,6 +50,37 @@ void main() {
         totalPriceLkr: 2500,
         notes: '',
       );
+
+  test('barcodes round-trip without losing zeroes and cannot be reused',
+      () async {
+    await repository.createItem(
+      item(barcode: '0012345678905'),
+      operationId: 'barcode-create',
+    );
+    expect(
+      (await repository.watchItems().first).single.barcode,
+      '0012345678905',
+    );
+    await expectLater(
+      repository.createItem(
+        item(id: 'duplicate', barcode: '0012345678905'),
+        operationId: 'barcode-duplicate',
+      ),
+      throwsA(isA<FertilizerBarcodeInUse>()),
+    );
+    await repository.updateItem(item(barcode: 'FERT-NPK-20'));
+    expect((await repository.watchItems().first).single.barcode, 'FERT-NPK-20');
+    await repository.updateItem(item());
+    expect((await repository.watchItems().first).single.barcode, isNull);
+  });
+
+  test('barcode normalization trims scanner terminators and rejects bad input',
+      () {
+    expect(normalizeInventoryBarcode(' 00123\r\n'), '00123');
+    for (final raw in ['', '   ', '12\u000034', 'A' * 129]) {
+      expect(() => normalizeInventoryBarcode(raw), throwsFormatException);
+    }
+  });
 
   setUp(() {
     db = FakeFirebaseFirestore();

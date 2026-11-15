@@ -18,7 +18,7 @@ import 'fertilizer_growth_stage_panel.dart';
 import 'fertilizer_mix_calculator_page.dart';
 import 'fertilizer_schedule_widgets.dart';
 
-const _green = Color(0xFF2E7D32);
+const _green = Color(0xFF07951A);
 
 ThemeData _scheduleTheme(BuildContext context) => Theme.of(context).copyWith(
       colorScheme: Theme.of(context).colorScheme.copyWith(
@@ -348,7 +348,7 @@ class _FertilizerSchedulePageState extends State<FertilizerSchedulePage> {
   Widget build(BuildContext context) => Theme(
         data: _scheduleTheme(context),
         child: Scaffold(
-          backgroundColor: const Color(0xFFF4F7F2),
+          backgroundColor: const Color(0xFFF7F9F8),
           appBar: AppBar(
             title: const Text('Fertilizer Schedule', maxLines: 2),
             toolbarHeight: 56 * MediaQuery.textScalerOf(context).scale(1),
@@ -735,7 +735,7 @@ class _FertilizerSchedulePageState extends State<FertilizerSchedulePage> {
               padding: const EdgeInsets.all(12),
               margin: const EdgeInsets.only(bottom: 12),
               decoration: BoxDecoration(
-                color: const Color(0xFFF4F7F2),
+                color: const Color(0xFFF7F9F8),
                 borderRadius: BorderRadius.circular(12),
               ),
               child: Column(
@@ -1171,7 +1171,7 @@ class _FeedingFormState extends State<_FeedingForm> {
             backgroundColor: _green,
             foregroundColor: Colors.white,
           ),
-          backgroundColor: const Color(0xFFF4F7F2),
+          backgroundColor: const Color(0xFFF7F9F8),
           body: Align(
             alignment: Alignment.topCenter,
             child: ConstrainedBox(

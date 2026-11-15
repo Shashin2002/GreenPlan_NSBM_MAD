@@ -36,10 +36,10 @@ class AiUserData {
     final expenses = rows('expenses');
     final revenue = sales.fold<double>(
       0,
-      (sum, row) => sum + number(row['weight']) * number(row['rate']),
+      (total, row) => total + number(row['weight']) * number(row['rate']),
     );
     final costs =
-        expenses.fold<double>(0, (sum, row) => sum + number(row['amount']));
+        expenses.fold<double>(0, (total, row) => total + number(row['amount']));
     return {
       'status': 'available',
       'source': 'account-scoped device ledger',
@@ -48,8 +48,10 @@ class AiUserData {
       'allTimeRecordedSalesLkr': revenue,
       'allTimeRecordedExpensesLkr': costs,
       'recordedSalesMinusExpensesLkr': revenue - costs,
-      'harvestKg':
-          harvests.fold<double>(0, (sum, row) => sum + number(row['weight'])),
+      'harvestKg': harvests.fold<double>(
+        0,
+        (total, row) => total + number(row['weight']),
+      ),
       'saleCount': sales.length,
       'harvestCount': harvests.length,
       'expenseCount': expenses.length,
@@ -220,8 +222,8 @@ class AiUserData {
                         .whereType<Map<dynamic, dynamic>>()
                         .fold<int>(
                           0,
-                          (sum, week) =>
-                              sum + (week['tasks'] as List? ?? []).length,
+                          (total, week) =>
+                              total + (week['tasks'] as List? ?? []).length,
                         ),
                   },
                 )

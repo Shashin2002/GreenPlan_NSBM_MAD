@@ -31,9 +31,24 @@ void main() {
     expect(find.text('Tomato greenhouse — 12 × 6 m'), findsOneWidget);
     expect(find.text('12.0'), findsOneWidget);
     expect(find.text('6.0'), findsOneWidget);
+    await tester.scrollUntilVisible(
+      find.byKey(const Key('plan-height')),
+      100,
+      scrollable: find.byType(Scrollable).first,
+    );
     expect(find.text('3.4'), findsOneWidget);
     expect(find.text('0.8'), findsOneWidget);
+    await tester.scrollUntilVisible(
+      find.text('Tiers (Levels)'),
+      100,
+      scrollable: find.byType(Scrollable).first,
+    );
     expect(find.text('2'), findsOneWidget);
+    await tester.scrollUntilVisible(
+      find.text('Main Crop *'),
+      -100,
+      scrollable: find.byType(Scrollable).first,
+    );
     expect(find.text('Tomato'), findsOneWidget);
   });
 }

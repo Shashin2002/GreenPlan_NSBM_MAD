@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 
 abstract final class FertilizerUiTheme {
-  static const primary = Color(0xFF2E7D32);
+  static const primary = Color(0xFF07951A);
   static const darkGreen = Color(0xFF1B5E20);
-  static const pageBackground = Color(0xFFF4F7F2);
+  static const pageBackground = Color(0xFFF7F9F8);
   static const surfaceBorder = Color(0xFFDDEBDD);
   static const bodyText = Color(0xFF24352A);
   static const secondaryText = Color(0xFF52665A);
@@ -30,7 +30,8 @@ class FertilizerSurfaceCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Card(
         margin: margin,
-        elevation: 0,
+        elevation: 2,
+        shadowColor: const Color(0x180D3C20),
         color: color,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(borderRadius),

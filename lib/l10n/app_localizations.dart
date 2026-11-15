@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
 import 'farming_calendar_strings.dart';
+import 'inventory_barcode_strings.dart';
 
 /// In-repo localization following the app's existing translation structure.
 /// Supports English, Sinhala (Sri Lanka), and Tamil.
@@ -46,13 +47,18 @@ class AppLocalizations {
   /// Looks up a catalog entry for UI text without adding a one-off widget
   /// translation. New screen strings should be added to all supported locale
   /// catalogs before being used through this method.
-  String text(String key) => _fertilizerValues[_lang]?[key] ?? _t(key);
+  String text(String key) =>
+      inventoryBarcodeStrings[_lang]?[key] ??
+      inventoryBarcodeStrings['en']?[key] ??
+      _fertilizerValues[_lang]?[key] ??
+      _t(key);
 
   /// Catalog keys used by parity tests and localization tooling.
   static Set<String> keysFor(Locale locale) {
     final values = _values[locale.languageCode] ?? _values['en']!;
     return Set.unmodifiable({
       ...values.keys,
+      ...?inventoryBarcodeStrings[locale.languageCode]?.keys,
       ...?_fertilizerValues[locale.languageCode]?.keys,
       ...?farmingCalendarStrings[locale.languageCode]?.keys,
     });

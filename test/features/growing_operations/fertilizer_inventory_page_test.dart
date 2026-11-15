@@ -38,6 +38,7 @@ void main() {
   Future<void> pumpPage(
     WidgetTester tester, {
     Locale locale = const Locale('en'),
+    Future<String?> Function(BuildContext)? scanBarcode,
   }) async {
     await tester.pumpWidget(
       MaterialApp(
@@ -50,7 +51,10 @@ void main() {
           GlobalCupertinoLocalizations.delegate,
         ],
         supportedLocales: AppLocalizations.supportedLocales,
-        home: FertilizerInventoryPage(repository: repository),
+        home: FertilizerInventoryPage(
+          repository: repository,
+          scanBarcode: scanBarcode,
+        ),
       ),
     );
     await tester.pumpAndSettle();
@@ -65,6 +69,83 @@ void main() {
     expect(find.text('Your inventory is empty'), findsOneWidget);
     expect(find.text('Add stock'), findsOneWidget);
     expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('unknown barcode opens add item and retains leading zeroes',
+      (tester) async {
+    await pumpPage(tester, scanBarcode: (_) async => ' 0012345678905\r\n');
+    await tester.tap(find.byTooltip('Scan barcode'));
+    await tester.pumpAndSettle();
+    final field = tester
+        .widget<TextFormField>(find.byKey(const Key('inventory-item-barcode')));
+    expect(field.controller!.text, '0012345678905');
+    expect(find.text('Add inventory item'), findsOneWidget);
+    expect(await repository.watchItems().first, isEmpty);
+  });
+
+  testWidgets('known barcode selects its exact item without changing stock',
+      (tester) async {
+    await repository.createItem(
+      FertilizerInventoryItem(
+        id: 'scan-item',
+        name: 'Scanned NPK',
+        description: '',
+        category: FertilizerInventoryCategory.fertilizer,
+        quantity: 0,
+        maximumQuantity: 10,
+        lowStockThreshold: 1,
+        unit: FertilizerInventoryUnit.kg,
+        createdAt: DateTime.utc(2026),
+        updatedAt: DateTime.utc(2026),
+        barcode: '0012345678905',
+      ),
+      operationId: 'scan-create',
+    );
+    await pumpPage(tester, scanBarcode: (_) async => '0012345678905');
+    await tester.tap(find.byTooltip('Scan barcode'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Scanned NPK'), findsWidgets);
+    expect(find.widgetWithText(FilledButton, 'Restock'), findsOneWidget);
+    expect((await repository.watchItems().first).single.quantity, 0);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('manual scanner validates and returns the entered barcode',
+      (tester) async {
+    await pumpPage(tester);
+    await tester.tap(find.byTooltip('Scan barcode'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Use barcode'));
+    await tester.pumpAndSettle();
+    expect(
+      find.text('Enter a valid barcode up to 128 characters.'),
+      findsOneWidget,
+    );
+    await tester.enterText(
+      find.byKey(const Key('inventory-barcode-input')),
+      '0012345678905',
+    );
+    await tester.tap(find.text('Use barcode'));
+    await tester.pumpAndSettle();
+    expect(
+      tester
+          .widget<TextFormField>(
+            find.byKey(const Key('inventory-item-barcode')),
+          )
+          .controller!
+          .text,
+      '0012345678905',
+    );
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('cancelled barcode scan leaves inventory unchanged',
+      (tester) async {
+    await pumpPage(tester, scanBarcode: (_) async => null);
+    await tester.tap(find.byTooltip('Scan barcode'));
+    await tester.pumpAndSettle();
+    expect(find.byType(AlertDialog), findsNothing);
+    expect(await repository.watchItems().first, isEmpty);
   });
 
   testWidgets('adds, restocks, deducts and opens persisted purchase history',
@@ -160,7 +241,7 @@ void main() {
     await tester.tap(find.widgetWithText(FilledButton, 'Deduct'));
     await tester.pumpAndSettle();
     expect(find.text('Out of stock'), findsOneWidget);
-    expect(find.byTooltip('Barcode scanner unavailable'), findsOneWidget);
+    expect(find.byTooltip('Scan barcode'), findsOneWidget);
     await tester.ensureVisible(find.byIcon(Icons.delete_outline));
     await tester.pumpAndSettle();
     await tester.tap(find.byIcon(Icons.delete_outline));

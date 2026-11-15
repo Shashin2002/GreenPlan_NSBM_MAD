@@ -7,6 +7,7 @@ import 'package:smart_gebere/features/harvest/harvest_calendar_page.dart';
 import 'package:smart_gebere/features/harvest/harvest_detail_page.dart';
 import 'package:smart_gebere/features/harvest/harvest_prediction_page.dart';
 import 'package:smart_gebere/features/harvest/log_harvest_page.dart';
+import 'package:smart_gebere/l10n/app_localizations.dart';
 
 void main() {
   setUp(() async {
@@ -40,11 +41,27 @@ void main() {
 
   testWidgets('calendar renders its required sections and active Calendar tab',
       (tester) async {
+    // Keep the prediction in the future regardless of when this test runs.
+    final today = DateTime.now();
+    for (var index = 0; index < 3; index++) {
+      await HarvestRepository.instance.saveHarvest(
+        _harvest(
+          id: 'harvest-${index + 1}',
+          dateTime: today.subtract(Duration(days: 75 - index * 30)),
+        ),
+      );
+    }
     tester.view.physicalSize = const Size(390, 844);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
-    await tester.pumpWidget(const MaterialApp(home: HarvestCalendarPage()));
+    await tester.pumpWidget(
+      const MaterialApp(
+        localizationsDelegates: [AppLocalizations.delegate],
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: HarvestCalendarPage(),
+      ),
+    );
     await tester.pumpAndSettle();
 
     expect(find.text('Plan your collection windows'), findsOneWidget);
@@ -52,6 +69,9 @@ void main() {
     expect(find.text('Upcoming harvests'), findsOneWidget);
     expect(find.text('Monthly yield forecast'), findsOneWidget);
     expect(find.text('Recent collections'), findsOneWidget);
+    expect(find.textContaining('25.0 kg'), findsWidgets);
+    expect(find.textContaining('confidence'), findsOneWidget);
+    expect(find.textContaining('No upcoming predictions.'), findsNothing);
     expect(find.text('No collection reminders'), findsOneWidget);
     expect(find.byKey(const Key('greenPlanNav3')), findsNothing);
   });
@@ -62,7 +82,13 @@ void main() {
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
-    await tester.pumpWidget(const MaterialApp(home: LogHarvestPage()));
+    await tester.pumpWidget(
+      const MaterialApp(
+        localizationsDelegates: [AppLocalizations.delegate],
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: LogHarvestPage(),
+      ),
+    );
     await tester.pumpAndSettle();
 
     expect(find.text("Record today's collection"), findsOneWidget);
@@ -92,7 +118,13 @@ void main() {
   });
 
   testWidgets('log harvest rejects non-finite weight values', (tester) async {
-    await tester.pumpWidget(const MaterialApp(home: LogHarvestPage()));
+    await tester.pumpWidget(
+      const MaterialApp(
+        localizationsDelegates: [AppLocalizations.delegate],
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: LogHarvestPage(),
+      ),
+    );
     await tester.pumpAndSettle();
     final weight = find.byType(TextFormField).first;
     final form = tester.state<FormState>(find.byType(Form).first);
@@ -121,8 +153,13 @@ void main() {
     addTearDown(tester.view.resetDevicePixelRatio);
     final repository = HarvestRepository.instance;
     final existing = (await repository.loadHarvests()).first;
-    await tester
-        .pumpWidget(MaterialApp(home: LogHarvestPage(harvest: existing)));
+    await tester.pumpWidget(
+      MaterialApp(
+        localizationsDelegates: const [AppLocalizations.delegate],
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: LogHarvestPage(harvest: existing),
+      ),
+    );
     await tester.pumpAndSettle();
     final fields = find.byType(TextFormField);
     await tester.enterText(fields.first, '31.5');
@@ -151,7 +188,13 @@ void main() {
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
-    await tester.pumpWidget(const MaterialApp(home: LogHarvestPage()));
+    await tester.pumpWidget(
+      const MaterialApp(
+        localizationsDelegates: [AppLocalizations.delegate],
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: LogHarvestPage(),
+      ),
+    );
     await tester.pumpAndSettle();
 
     await tester.tap(find.text('More'));
@@ -184,7 +227,13 @@ void main() {
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
-    await tester.pumpWidget(const MaterialApp(home: LogHarvestPage()));
+    await tester.pumpWidget(
+      const MaterialApp(
+        localizationsDelegates: [AppLocalizations.delegate],
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: LogHarvestPage(),
+      ),
+    );
     await tester.pumpAndSettle();
 
     expect(find.text('More'), findsOneWidget);
@@ -217,7 +266,13 @@ void main() {
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
-    await tester.pumpWidget(const MaterialApp(home: HarvestPredictionPage()));
+    await tester.pumpWidget(
+      const MaterialApp(
+        localizationsDelegates: [AppLocalizations.delegate],
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: HarvestPredictionPage(),
+      ),
+    );
     await tester.pumpAndSettle();
 
     expect(
@@ -239,6 +294,8 @@ void main() {
     addTearDown(tester.view.resetDevicePixelRatio);
     await tester.pumpWidget(
       MaterialApp(
+        localizationsDelegates: const [AppLocalizations.delegate],
+        supportedLocales: AppLocalizations.supportedLocales,
         home: HarvestDetailPage(
           harvest: _harvest(
             id: 'detail-harvest',

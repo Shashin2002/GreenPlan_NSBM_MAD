@@ -620,8 +620,7 @@ Keep JSON keys, enum values, units and numeric fields in the specified format.
                           fontSize: 12,
                         ),
                       ),
-                      Text(
-                        '${confidence.toStringAsFixed(0)}%',
+                      Text(AppLocalizations.of(context).inlineText('${confidence.toStringAsFixed(0)}%'),
                         style: GoogleFonts.poppins(
                           color: Colors.white,
                           fontWeight: FontWeight.bold,
@@ -806,8 +805,7 @@ Keep JSON keys, enum values, units and numeric fields in the specified format.
                           shape: BoxShape.circle,
                         ),
                         child: Center(
-                          child: Text(
-                            '${e.key + 1}',
+                          child: Text(AppLocalizations.of(context).inlineText('${e.key + 1}'),
                             style: GoogleFonts.poppins(
                               color: Colors.white,
                               fontSize: 12,
@@ -976,8 +974,7 @@ Keep JSON keys, enum values, units and numeric fields in the specified format.
                           ],
                         ),
                       ),
-                      Text(
-                        '$progress%',
+                      Text(AppLocalizations.of(context).inlineText('$progress%'),
                         style: GoogleFonts.poppins(
                           fontWeight: FontWeight.bold,
                           fontSize: 18,

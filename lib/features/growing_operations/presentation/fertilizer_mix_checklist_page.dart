@@ -1,11 +1,11 @@
-﻿import 'package:flutter/material.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/intl.dart';
 import 'package:smart_gebere/l10n/app_localizations.dart';
 
-import '../domain/fertilizer_mix_calculation.dart';
 import '../domain/custom_fertilizer.dart';
+import '../domain/fertilizer_mix_calculation.dart';
 import '../domain/fertilizer_recipe.dart';
 import 'fertilizer_mixing_timer_page.dart';
 import 'fertilizer_ui_components.dart';
@@ -84,7 +84,9 @@ class _FertilizerMixChecklistPageState
   Widget _mixSummaryCard(FertilizerMixCalculation calculation) => _card([
         _heading(
           'Your Mix',
-          'Review your quantities before preparing each batch.',
+          AppLocalizations.of(context).inlineText(
+            'Review your quantities before preparing each batch.',
+          ),
           Icons.science_outlined,
         ),
         const SizedBox(height: 16),
@@ -103,13 +105,17 @@ class _FertilizerMixChecklistPageState
                   color: _green,
                   borderRadius: BorderRadius.circular(14),
                 ),
-                child: const Icon(Icons.science_outlined,
-                    color: Colors.white, size: 32),
+                child: const Icon(
+                  Icons.science_outlined,
+                  color: Colors.white,
+                  size: 32,
+                ),
               ),
               const SizedBox(width: 14),
               Expanded(
                 child: Text(
-                  'Product: ${widget.productName}',
+                  AppLocalizations.of(context)
+                      .inlineText('Product: ${widget.productName}'),
                   style: GoogleFonts.poppins(
                     color: const Color(0xFF123C20),
                     fontSize: 17,
@@ -129,8 +135,8 @@ class _FertilizerMixChecklistPageState
             border: Border.all(color: const Color(0xFFDDEBDD)),
           ),
           child: Text(
-            'Concentration: '
-            '${_number(calculation.parameters.concentrationGramsPerLitre)} g/L',
+            AppLocalizations.of(context).inlineText('Concentration: '
+                '${_number(calculation.parameters.concentrationGramsPerLitre)} g/L'),
             style: const TextStyle(
               color: _dark,
               fontWeight: FontWeight.w700,
@@ -199,8 +205,12 @@ class _FertilizerMixChecklistPageState
         ),
       ]);
 
-  Widget _checklistStep(int index, String step,
-      {required bool showIcon, required bool isFinal}) {
+  Widget _checklistStep(
+    int index,
+    String step, {
+    required bool showIcon,
+    required bool isFinal,
+  }) {
     final checked = _completedSteps.contains(index);
     final icon = index == 0
         ? Icons.menu_book_outlined
@@ -220,7 +230,8 @@ class _FertilizerMixChecklistPageState
         ),
         child: CheckboxListTile(
           key: Key('checklist-step-$index'),
-          contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+          contentPadding:
+              const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
           value: checked,
           activeColor: _green,
           controlAffinity: ListTileControlAffinity.leading,
@@ -271,10 +282,15 @@ class _FertilizerMixChecklistPageState
     );
   }
 
-  Widget _checklistCard(List<String> steps,
-      {required bool complete, required bool wide}) {
+  Widget _checklistCard(
+    List<String> steps, {
+    required bool complete,
+    required bool wide,
+  }) {
     final fraction = _completedSteps.length / steps.length;
-    final count = '${_completedSteps.length} of ${steps.length} steps checked';
+    final count = AppLocalizations.of(context).inlineText(
+      '${_completedSteps.length} of ${steps.length} steps checked',
+    );
     return _card([
       if (wide)
         Row(
@@ -287,11 +303,13 @@ class _FertilizerMixChecklistPageState
               ),
             ),
             const SizedBox(width: 12),
-            Text(count,
-                style: const TextStyle(
-                  color: _dark,
-                  fontWeight: FontWeight.w700,
-                )),
+            Text(
+              count,
+              style: const TextStyle(
+                color: _dark,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
           ],
         )
       else ...[
@@ -303,11 +321,13 @@ class _FertilizerMixChecklistPageState
         const SizedBox(height: 8),
         Align(
           alignment: Alignment.centerRight,
-          child: Text(count,
-              style: const TextStyle(
-                color: _dark,
-                fontWeight: FontWeight.w700,
-              )),
+          child: Text(
+            count,
+            style: const TextStyle(
+              color: _dark,
+              fontWeight: FontWeight.w700,
+            ),
+          ),
         ),
       ],
       const SizedBox(height: 16),
@@ -327,11 +347,13 @@ class _FertilizerMixChecklistPageState
             ),
           ),
           const SizedBox(width: 12),
-          Text('${(fraction * 100).round()}%',
-              style: const TextStyle(
-                color: Color(0xFF17251B),
-                fontWeight: FontWeight.w700,
-              )),
+          Text(
+            '${(fraction * 100).round()}%',
+            style: const TextStyle(
+              color: Color(0xFF17251B),
+              fontWeight: FontWeight.w700,
+            ),
+          ),
         ],
       ),
       const SizedBox(height: 18),
@@ -348,13 +370,16 @@ class _FertilizerMixChecklistPageState
           color: const Color(0xFFFFF4D8),
           borderRadius: BorderRadius.circular(16),
         ),
-        child: Row(
+        child: const Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Icon(Icons.info_outline_rounded,
-                color: Color(0xFF9B6B00), size: 24),
-            const SizedBox(width: 12),
-            const Expanded(
+            Icon(
+              Icons.info_outline_rounded,
+              color: Color(0xFF9B6B00),
+              size: 24,
+            ),
+            SizedBox(width: 12),
+            Expanded(
               child: Text(
                 'Finishing only closes this preparation checklist. It does not record application, change stock or complete a task. Going back leaves the checklist unfinished.',
                 style: TextStyle(height: 1.45),
@@ -372,10 +397,11 @@ class _FertilizerMixChecklistPageState
           foregroundColor: Colors.white,
           padding: const EdgeInsets.all(16),
           minimumSize: const Size(0, 52),
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+          shape:
+              RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
         ),
         icon: const Icon(Icons.check_rounded),
-        label: const Text('Finish'),
+        label: Text(AppLocalizations.of(context).inlineText('Finish')),
       ),
     ]);
   }
@@ -496,9 +522,11 @@ class _FertilizerMixChecklistPageState
       body: SafeArea(
         child: Column(
           children: [
-            const FertilizerPageBanner(
-              title: 'Mixing checklist',
-              subtitle: 'Review your mix, set a timer, and follow the step-by-step preparation.',
+            FertilizerPageBanner(
+              title:
+                  AppLocalizations.of(context).inlineText('Mixing checklist'),
+              subtitle:
+                  'Review your mix, set a timer, and follow the step-by-step preparation.',
               icon: Icons.checklist_rounded,
             ),
             Expanded(
@@ -516,8 +544,10 @@ class _FertilizerMixChecklistPageState
                             color: const Color(0xFFE9F3FF),
                             borderRadius: BorderRadius.circular(12),
                           ),
-                          child: const Text(
-                            'DEVELOPMENT PREVIEW | no inventory changes',
+                          child: Text(
+                            AppLocalizations.of(context).inlineText(
+                              'DEVELOPMENT PREVIEW | no inventory changes',
+                            ),
                           ),
                         ),
                         const SizedBox(height: 16),

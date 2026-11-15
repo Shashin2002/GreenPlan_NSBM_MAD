@@ -214,6 +214,23 @@ class _Home_ScreenState extends State<Home_Screen>
     return 'Farmer';
   }
 
+  Future<void> _showNotificationsUnavailable() async {
+    await showDialog<void>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: Text(AppLocalizations.of(context).inlineText('Notifications unavailable')),
+        content: Text(AppLocalizations.of(context).inlineText('GreenPlan does not currently have a notification inbox or unread-notification service.'),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context),
+            child: Text(AppLocalizations.of(context).inlineText('Close')),
+          ),
+        ],
+      ),
+    );
+  }
+
   Future<void> _fetchWeatherData() async {
     if (mounted) setState(() => _weatherLoading = true);
     try {
@@ -320,6 +337,59 @@ class _Home_ScreenState extends State<Home_Screen>
     setState(() => _selectedIndex = index);
   }
 
+  /* Widget _buildCalendarPage(AppLocalizations l10n) {
+    return Scaffold(
+      backgroundColor: const Color(0xFFF5F7FA),
+      appBar: AppBar(
+        title: Text(AppLocalizations.of(context).inlineText('Calendar'),
+          style: GoogleFonts.poppins(fontWeight: FontWeight.bold),
+        ),
+        backgroundColor: const Color(0xFF2E7D32),
+        foregroundColor: Colors.white,
+        elevation: 0,
+      ),
+      body: Center(
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 420),
+          child: Padding(
+            padding: const EdgeInsets.all(24),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                const Icon(
+                  Icons.calendar_month_rounded,
+                  size: 64,
+                  color: Color(0xFF2E7D32),
+                ),
+                const SizedBox(height: 16),
+                Text(AppLocalizations.of(context).inlineText('Crop calendar'),
+                  style: GoogleFonts.poppins(
+                    fontSize: 20,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+                const SizedBox(height: 8),
+                Text(AppLocalizations.of(context).inlineText('Create or open a crop plan in Designer to view its existing planting timeline and calendar.'),
+                  textAlign: TextAlign.center,
+                  style: GoogleFonts.poppins(color: Colors.grey[700]),
+                ),
+                const SizedBox(height: 20),
+                ElevatedButton.icon(
+                  onPressed: () => _selectPrimaryDestination(1),
+                  icon: const Icon(Icons.agriculture_rounded),
+                  label: Text(l10n.createTask),
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: const Color(0xFF2E7D32),
+                    foregroundColor: Colors.white,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  } */
   Widget _buildCalendarPage(AppLocalizations l10n) => FarmingCalendarPage(
         ownerUid: _activeUserId,
         displayName:
@@ -329,7 +399,7 @@ class _Home_ScreenState extends State<Home_Screen>
         onNotifications: () => _openNotifications(l10n.farmerName),
         unreadCount: _inbox.unreadCount,
         onDesigner: () => _selectPrimaryDestination(1),
-      );
+  );
 
   // ===================== HOME PAGE =====================
   Widget _buildHomePage(
@@ -722,8 +792,7 @@ class _Home_ScreenState extends State<Home_Screen>
                     strokeWidth: 5,
                   ),
                 ),
-                Text(
-                  '$progress%',
+                Text(AppLocalizations.of(context).inlineText('$progress%'),
                   style: GoogleFonts.poppins(
                     color: Colors.white,
                     fontWeight: FontWeight.bold,

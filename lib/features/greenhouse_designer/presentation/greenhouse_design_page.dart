@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:smart_gebere/features/crop_library/crop_library_page.dart';
 import 'package:smart_gebere/features/greenhouse_designer/domain/greenhouse_estimates.dart';
 import 'package:smart_gebere/features/greenhouse_designer/domain/greenhouse_plan.dart';
+import 'package:smart_gebere/l10n/app_localizations.dart';
 
 import 'designer_style.dart';
 
@@ -85,7 +86,9 @@ class _GreenhouseDesignPageState extends State<GreenhouseDesignPage> {
       context: context,
       builder: (context) => StatefulBuilder(
         builder: (context, setDialogState) => AlertDialog(
-          title: Text('Start $name cycle'),
+          title: Text(
+            AppLocalizations.of(context).inlineText('Start $name cycle'),
+          ),
           content: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -94,8 +97,9 @@ class _GreenhouseDesignPageState extends State<GreenhouseDesignPage> {
                 controller: durationController,
                 keyboardType: TextInputType.number,
                 inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-                decoration: const InputDecoration(
-                  labelText: 'Planned duration',
+                decoration: InputDecoration(
+                  labelText: AppLocalizations.of(context)
+                      .inlineText('Planned duration'),
                   suffixText: 'days',
                 ),
               ),
@@ -114,7 +118,9 @@ class _GreenhouseDesignPageState extends State<GreenhouseDesignPage> {
                 },
                 icon: const Icon(Icons.calendar_today),
                 label: Text(
-                  'Planted: ${MaterialLocalizations.of(context).formatMediumDate(plantedAt)}',
+                  AppLocalizations.of(context).inlineText(
+                    'Planted: ${MaterialLocalizations.of(context).formatMediumDate(plantedAt)}',
+                  ),
                 ),
               ),
             ],
@@ -122,11 +128,12 @@ class _GreenhouseDesignPageState extends State<GreenhouseDesignPage> {
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(context, false),
-              child: const Text('Cancel'),
+              child: Text(AppLocalizations.of(context).inlineText('Cancel')),
             ),
             FilledButton(
               onPressed: () => Navigator.pop(context, true),
-              child: const Text('Start crop'),
+              child:
+                  Text(AppLocalizations.of(context).inlineText('Start crop')),
             ),
           ],
         ),
@@ -349,7 +356,8 @@ class _GreenhouseDesignPageState extends State<GreenhouseDesignPage> {
             LayoutBuilder(
               builder: (context, constraints) {
                 final irrigation = DesignerField(
-                  label: 'Irrigation Method',
+                  label: AppLocalizations.of(context)
+                      .inlineText('Irrigation method'),
                   child: DropdownButtonFormField<GreenhouseIrrigationMethod>(
                     initialValue: _irrigationMethod,
                     isExpanded: true,
@@ -379,7 +387,8 @@ class _GreenhouseDesignPageState extends State<GreenhouseDesignPage> {
                   ),
                 );
                 final system = DesignerField(
-                  label: 'Growing System',
+                  label:
+                      AppLocalizations.of(context).inlineText('Growing system'),
                   child: DropdownButtonFormField<String>(
                     initialValue: _growingSystem,
                     isExpanded: true,
@@ -573,9 +582,10 @@ class _StructureCard extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const Text(
-                'Structure preview',
-                style: TextStyle(fontWeight: FontWeight.w800, fontSize: 17),
+              Text(
+                AppLocalizations.of(context).inlineText('Structure preview'),
+                style:
+                    const TextStyle(fontWeight: FontWeight.w800, fontSize: 17),
               ),
               const SizedBox(height: 10),
               SizedBox(
@@ -584,7 +594,8 @@ class _StructureCard extends StatelessWidget {
                   painter: _GreenhousePreviewPainter(),
                   child: Center(
                     child: Text(
-                      '${plan.lengthMeters} m',
+                      AppLocalizations.of(context)
+                          .inlineText('${plan.lengthMeters} m'),
                       style: const TextStyle(
                         color: Color(0xFF205F2C),
                         fontWeight: FontWeight.w700,
@@ -601,7 +612,10 @@ class _StructureCard extends StatelessWidget {
                   color: Color(0xFF205F2C),
                 ),
               ),
-              Text('Orientation: ${orientation.label}'),
+              Text(
+                AppLocalizations.of(context)
+                    .inlineText('Orientation: ${orientation.label}'),
+              ),
               Text(suggestion.reason),
               const SizedBox(height: 6),
               Text(
@@ -701,9 +715,9 @@ class _EstimateSummary extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text(
-              'Planning assumptions',
-              style: TextStyle(fontWeight: FontWeight.w800, fontSize: 17),
+            Text(
+              AppLocalizations.of(context).inlineText('Planning assumptions'),
+              style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 17),
             ),
             const SizedBox(height: 8),
             Text(
@@ -717,9 +731,11 @@ class _EstimateSummary extends StatelessWidget {
               style: const TextStyle(fontSize: 12, color: Colors.black54),
             ),
             const SizedBox(height: 8),
-            const Text(
-              'Budget is the grower-entered amount; no supplier prices or yield forecasts are inferred.',
-              style: TextStyle(fontSize: 12, color: Colors.black54),
+            Text(
+              AppLocalizations.of(context).inlineText(
+                'Budget is the grower-entered amount; no supplier prices or yield forecasts are inferred.',
+              ),
+              style: const TextStyle(fontSize: 12, color: Colors.black54),
             ),
           ],
         ),

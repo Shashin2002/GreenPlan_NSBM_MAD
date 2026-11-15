@@ -190,7 +190,7 @@ class ImageAnalyzerState extends State<ImageAnalyzer>
       context: context,
       builder: (ctx) => AlertDialog(
         title: Text(l10n.clearHistory),
-        content: Text('${l10n.clearHistory}?'),
+        content: Text(AppLocalizations.of(context).inlineText('${l10n.clearHistory}?')),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx, false),
@@ -553,8 +553,7 @@ class ImageAnalyzerState extends State<ImageAnalyzer>
             ),
           ),
           const SizedBox(height: 8),
-          Text(
-            '${(confidence * 100).toInt()}%',
+          Text(AppLocalizations.of(context).inlineText('${(confidence * 100).toInt()}%'),
             style: GoogleFonts.poppins(
               fontWeight: FontWeight.bold,
               fontSize: 18,
@@ -1240,8 +1239,7 @@ class ImageAnalyzerState extends State<ImageAnalyzer>
                                   .withValues(alpha: 0.1),
                               borderRadius: BorderRadius.circular(8),
                             ),
-                            child: Text(
-                              '${(entry.confidence * 100).toInt()}%',
+                            child: Text(AppLocalizations.of(context).inlineText('${(entry.confidence * 100).toInt()}%'),
                               style: GoogleFonts.poppins(
                                 fontSize: 12,
                                 fontWeight: FontWeight.bold,
@@ -1321,8 +1319,7 @@ class ImageAnalyzerState extends State<ImageAnalyzer>
                               fontWeight: FontWeight.bold,
                             ),
                           ),
-                          Text(
-                            '${entry.timestamp.day}/${entry.timestamp.month}/${entry.timestamp.year}',
+                          Text(AppLocalizations.of(context).inlineText('${entry.timestamp.day}/${entry.timestamp.month}/${entry.timestamp.year}'),
                             style: GoogleFonts.poppins(
                               color: Colors.grey[600],
                             ),

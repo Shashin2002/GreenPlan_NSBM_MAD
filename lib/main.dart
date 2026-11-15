@@ -186,8 +186,7 @@ class _StartupMessagePage extends StatelessWidget {
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(
-                    'GreenPlan',
+                  Text(AppLocalizations.of(context).inlineText('GreenPlan'),
                     style: Theme.of(context).textTheme.headlineMedium,
                   ),
                   const SizedBox(height: 24),

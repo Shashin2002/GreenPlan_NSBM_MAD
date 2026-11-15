@@ -136,7 +136,7 @@ class _CropDetailPageState extends State<CropDetailPage>
               ),
               actions: [
                 IconButton(
-                  tooltip: 'Fertilizer Schedule',
+                  tooltip: AppLocalizations.of(context).inlineText('Fertilizer Schedule'),
                   icon: const Icon(Icons.event_note, color: Colors.white),
                   onPressed: () {
                     final uid = FirebaseAuth.instance.currentUser?.uid;
@@ -421,8 +421,7 @@ class _CropDetailPageState extends State<CropDetailPage>
                     Column(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        Text(
-                          '$progress%',
+                        Text(AppLocalizations.of(context).inlineText('$progress%'),
                           style: GoogleFonts.poppins(
                             fontSize: 24,
                             fontWeight: FontWeight.bold,
@@ -496,8 +495,7 @@ class _CropDetailPageState extends State<CropDetailPage>
       children: [
         Icon(icon, color: Colors.white70, size: 16),
         const SizedBox(width: 8),
-        Text(
-          '$label: ',
+        Text(AppLocalizations.of(context).inlineText('$label: '),
           style: GoogleFonts.poppins(color: Colors.white70, fontSize: 12),
         ),
         Text(
@@ -580,8 +578,7 @@ class _CropDetailPageState extends State<CropDetailPage>
                       ],
                     ),
                     child: Center(
-                      child: Text(
-                        '${index + 1}',
+                      child: Text(AppLocalizations.of(context).inlineText('${index + 1}'),
                         style: GoogleFonts.poppins(
                           color: Colors.white,
                           fontSize: 20,
@@ -760,8 +757,7 @@ class _CropDetailPageState extends State<CropDetailPage>
                                 shape: BoxShape.circle,
                               ),
                               child: Center(
-                                child: Text(
-                                  '${entry.key + 1}',
+                                child: Text(AppLocalizations.of(context).inlineText('${entry.key + 1}'),
                                   style: GoogleFonts.poppins(
                                     fontSize: 11,
                                     fontWeight: FontWeight.bold,

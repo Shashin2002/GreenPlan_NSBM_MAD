@@ -447,8 +447,7 @@ class _QuickActionCard extends StatelessWidget {
                     overflow: TextOverflow.ellipsis,
                   ),
                   if (!enabled)
-                    const Text(
-                      'Coming soon',
+                    Text(AppLocalizations.of(context).inlineText('Coming soon'),
                       style: TextStyle(fontSize: 8, color: Colors.grey),
                       textAlign: TextAlign.center,
                     ),

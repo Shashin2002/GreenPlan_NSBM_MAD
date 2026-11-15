@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:smart_gebere/features/greenhouse_designer/domain/greenhouse_plan.dart';
 import 'package:smart_gebere/features/greenhouse_designer/presentation/greenhouse_setup_page.dart';
+import 'package:smart_gebere/l10n/app_localizations.dart';
 
 import 'designer_style.dart';
 
@@ -20,7 +21,7 @@ class _DesignerTemplatesPageState extends State<DesignerTemplatesPage> {
             appBar: AppBar(
               backgroundColor: const Color(0xFF005C22),
               foregroundColor: Colors.white,
-              title: const Text('Templates'),
+              title: Text(AppLocalizations.of(context).inlineText('Templates')),
             ),
             body: ListView(
               padding: const EdgeInsets.all(18),
@@ -38,7 +39,9 @@ class _DesignerTemplatesPageState extends State<DesignerTemplatesPage> {
                         Padding(
                           padding: const EdgeInsets.only(right: 8),
                           child: ChoiceChip(
-                            label: Text(category),
+                            label: Text(
+                              AppLocalizations.of(context).inlineText(category),
+                            ),
                             selected: _category == category,
                             selectedColor: const Color(0xFFDDF6CE),
                             onSelected: (_) =>
@@ -111,7 +114,11 @@ class _TemplateCard extends StatelessWidget {
                 style:
                     const TextStyle(fontWeight: FontWeight.w800, fontSize: 18),
               ),
-              Text('${template.dimensions.$1} × ${template.dimensions.$2} m'),
+              Text(
+                AppLocalizations.of(context).inlineText(
+                  '${template.dimensions.$1} × ${template.dimensions.$2} m',
+                ),
+              ),
               Text(template.description),
               const SizedBox(height: 10),
               OutlinedButton.icon(
@@ -128,7 +135,9 @@ class _TemplateCard extends StatelessWidget {
                   ),
                 ),
                 icon: const Icon(Icons.arrow_forward),
-                label: const Text('Use Template'),
+                label: Text(
+                  AppLocalizations.of(context).inlineText('Use Template'),
+                ),
               ),
             ],
           ),
@@ -166,7 +175,12 @@ class _MeasurementPlanPageState extends State<MeasurementPlanPage> {
   Widget build(BuildContext context) => DesignerTheme(
         child: Builder(
           builder: (context) => Scaffold(
-            appBar: AppBar(title: const Text('Plan from Measurement')),
+            appBar: AppBar(
+              title: Text(
+                AppLocalizations.of(context)
+                    .inlineText('Plan from Measurement'),
+              ),
+            ),
             body: Form(
               key: _form,
               child: ListView(
@@ -192,9 +206,10 @@ class _MeasurementPlanPageState extends State<MeasurementPlanPage> {
                     'Enter the actual measurements of your land or current greenhouse.',
                   ),
                   const SizedBox(height: 24),
-                  const Text(
-                    'Enter Measurements',
-                    style: TextStyle(
+                  Text(
+                    AppLocalizations.of(context)
+                        .inlineText('Enter Measurements'),
+                    style: const TextStyle(
                       fontSize: 22,
                       fontWeight: FontWeight.w800,
                     ),
@@ -273,7 +288,10 @@ class _MeasurementPlanPageState extends State<MeasurementPlanPage> {
                         ),
                       );
                     },
-                    child: const Text('Generate Editable Plan'),
+                    child: Text(
+                      AppLocalizations.of(context)
+                          .inlineText('Generate Editable Plan'),
+                    ),
                   ),
                 ],
               ),

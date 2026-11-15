@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:smart_gebere/features/greenhouse_designer/domain/greenhouse_plan.dart';
+import 'package:smart_gebere/l10n/app_localizations.dart';
 
 import 'designer_style.dart';
 
@@ -71,16 +72,18 @@ class GreenhousePlanSuccessPage extends StatelessWidget {
               ],
             ),
           ),
-          const Text(
-            'Greenhouse Plan Created!',
+          Text(
+            AppLocalizations.of(context).inlineText('Greenhouse Plan Created!'),
             textAlign: TextAlign.center,
-            style: TextStyle(fontSize: 23, fontWeight: FontWeight.w800),
+            style: const TextStyle(fontSize: 23, fontWeight: FontWeight.w800),
           ),
           const SizedBox(height: 10),
-          const Text(
-            'Your greenhouse plan has been successfully created and saved.',
+          Text(
+            AppLocalizations.of(context).inlineText(
+              'Your greenhouse plan has been successfully created and saved.',
+            ),
             textAlign: TextAlign.center,
-            style: TextStyle(fontSize: 14, height: 1.5),
+            style: const TextStyle(fontSize: 14, height: 1.5),
           ),
           const SizedBox(height: 24),
           Container(
@@ -134,7 +137,10 @@ class GreenhousePlanSuccessPage extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 26),
-          DesignerNextButton(label: 'View Plan Details', onPressed: onDetails),
+          DesignerNextButton(
+            label: AppLocalizations.of(context).inlineText('View Plan Details'),
+            onPressed: onDetails,
+          ),
           const SizedBox(height: 12),
           OutlinedButton.icon(
             onPressed: onAnother,
@@ -142,7 +148,9 @@ class GreenhousePlanSuccessPage extends StatelessWidget {
               minimumSize: const Size(double.infinity, 46),
             ),
             icon: const Icon(Icons.add, size: 19),
-            label: const Text('Create Another Plan'),
+            label: Text(
+              AppLocalizations.of(context).inlineText('Create Another Plan'),
+            ),
           ),
           const SizedBox(height: 16),
         ],

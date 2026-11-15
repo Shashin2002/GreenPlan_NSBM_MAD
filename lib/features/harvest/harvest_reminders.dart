@@ -5,6 +5,7 @@ import 'package:uuid/uuid.dart';
 import 'data/harvest_models.dart';
 import 'data/harvest_notification_service.dart';
 import 'data/harvest_repository.dart';
+import 'package:smart_gebere/l10n/app_localizations.dart';
 
 Future<void> showHarvestReminders(
   BuildContext context, {
@@ -50,7 +51,8 @@ class _HarvestRemindersDialogState extends State<_HarvestRemindersDialog> {
     final leadTime = await showDialog<int>(
       context: context,
       builder: (context) => SimpleDialog(
-        title: const Text('Reminder lead time'),
+        title:
+            Text(AppLocalizations.of(context).inlineText('Reminder lead time')),
         children: [
           for (final days in [0, 1, 2, 3])
             SimpleDialogOption(
@@ -118,14 +120,16 @@ class _HarvestRemindersDialogState extends State<_HarvestRemindersDialog> {
 
   @override
   Widget build(BuildContext context) => AlertDialog(
-        title: const Text('Harvest reminders'),
+        title:
+            Text(AppLocalizations.of(context).inlineText('Harvest reminders')),
         content: SizedBox(
           width: 420,
           child: StreamBuilder<List<HarvestReminder>>(
             stream: _repository.watchReminders(),
             builder: (context, snapshot) {
               if (snapshot.hasError) {
-                return Text('Could not load reminders: ${snapshot.error}');
+                return Text(AppLocalizations.of(context)
+                    .inlineText('Could not load reminders: ${snapshot.error}'));
               }
               if (!snapshot.hasData) {
                 return const Center(child: CircularProgressIndicator());
@@ -136,18 +140,21 @@ class _HarvestRemindersDialogState extends State<_HarvestRemindersDialog> {
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   if (reminders.isEmpty)
-                    const Padding(
+                    Padding(
                       padding: EdgeInsets.symmetric(vertical: 16),
-                      child: Text('No reminders have been scheduled.'),
+                      child: Text(AppLocalizations.of(context)
+                          .inlineText('No reminders have been scheduled.')),
                     ),
                   for (final reminder in reminders)
                     ListTile(
                       contentPadding: EdgeInsets.zero,
                       title: Text(
-                        '${reminder.cropType} • ${reminder.plotName}',
+                        AppLocalizations.of(context).inlineText(
+                            '${reminder.cropType} • ${reminder.plotName}'),
                       ),
                       subtitle: Text(
-                        '${reminder.remindAt.toLocal()}',
+                        AppLocalizations.of(context)
+                            .inlineText('${reminder.remindAt.toLocal()}'),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                       ),
@@ -163,7 +170,8 @@ class _HarvestRemindersDialogState extends State<_HarvestRemindersDialog> {
                                     ),
                           ),
                           IconButton(
-                            tooltip: 'Delete reminder',
+                            tooltip: AppLocalizations.of(context)
+                                .inlineText('Delete reminder'),
                             onPressed: _saving
                                 ? null
                                 : () async {
@@ -200,8 +208,9 @@ class _HarvestRemindersDialogState extends State<_HarvestRemindersDialog> {
                       Theme.of(context).platform == TargetPlatform.linux ||
                       Theme.of(context).platform == TargetPlatform.windows ||
                       Theme.of(context).platform == TargetPlatform.macOS)
-                    const Text(
-                      'Device notifications are available on Android and iOS.',
+                    Text(
+                      AppLocalizations.of(context).inlineText(
+                          'Device notifications are available on Android and iOS.'),
                       style: TextStyle(fontSize: 12),
                     ),
                 ],
@@ -212,12 +221,13 @@ class _HarvestRemindersDialogState extends State<_HarvestRemindersDialog> {
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context),
-            child: const Text('Close'),
+            child: Text(AppLocalizations.of(context).inlineText('Close')),
           ),
           FilledButton.icon(
             onPressed: _saving ? null : _addReminder,
             icon: const Icon(Icons.add_alarm),
-            label: const Text('Add reminder'),
+            label:
+                Text(AppLocalizations.of(context).inlineText('Add reminder')),
           ),
         ],
       );

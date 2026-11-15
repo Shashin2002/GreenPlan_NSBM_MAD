@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:smart_gebere/features/greenhouse_designer/domain/greenhouse_plan.dart';
 import 'package:smart_gebere/features/greenhouse_designer/presentation/greenhouse_setup_page.dart';
+import 'package:smart_gebere/l10n/app_localizations.dart';
 
 void main() {
   testWidgets('retains a template or measurement draft in basic setup',
@@ -20,6 +21,8 @@ void main() {
 
     await tester.pumpWidget(
       MaterialApp(
+        localizationsDelegates: const [AppLocalizations.delegate],
+        supportedLocales: AppLocalizations.supportedLocales,
         home: GreenhouseSetupPage(
           initialDraft: draft,
           onBack: () {},

@@ -214,6 +214,7 @@ void main() {
     }
   });
   testWidgets('buyer requires name and saves selected details', (tester) async {
+    SharedPreferences.setMockInitialValues({});
     final store = FinanceStore('test');
     await store.load();
     await tester.pumpWidget(MaterialApp(home: BuyerForm(store: store)));

@@ -851,9 +851,7 @@ class _HarvestCalendarPageState extends State<HarvestCalendarPage> {
     if (forecast == null) return null;
     return harvests
         .where(
-          (item) =>
-              item.cropType == forecast.cropType &&
-              item.plotName == forecast.plotName,
+          forecast.matches,
         )
         .firstOrNull;
   }
@@ -872,10 +870,7 @@ class _HarvestCalendarPageState extends State<HarvestCalendarPage> {
   ) {
     final matching = harvests
         .where(
-          (harvest) =>
-              harvest.cropKey ==
-                  'name:${forecast.cropType.trim().toLowerCase()}' &&
-              harvest.plotName.toLowerCase() == forecast.plotName.toLowerCase(),
+          (harvest) => forecast.matches(harvest),
         )
         .toList()
       ..sort((first, second) => second.dateTime.compareTo(first.dateTime));

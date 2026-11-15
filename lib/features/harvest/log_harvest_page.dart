@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:smart_gebere/features/harvest/harvest_ui.dart';
+import 'package:uuid/uuid.dart';
 
 import 'data/harvest_models.dart';
 import 'data/harvest_photo_thumbnail_web.dart'
@@ -50,6 +51,8 @@ class _LogHarvestPageState extends State<LogHarvestPage> {
   String? _cropLoadError;
   String? _cropError;
   String _selectedGreenhouse = '';
+  String? _selectedPlotId;
+  late final String _recordId;
   String _quality = 'Excellent';
   bool _isSubmitting = false;
   bool _allowPop = false;
@@ -75,6 +78,8 @@ class _LogHarvestPageState extends State<LogHarvestPage> {
   void initState() {
     super.initState();
     final existing = widget.harvest;
+    _recordId = existing?.id ?? const Uuid().v4();
+    _selectedPlotId = existing?.plotId;
     final initial = existing?.dateTime ?? widget.initialDate ?? DateTime.now();
     _harvestDate = DateTime(initial.year, initial.month, initial.day);
     _harvestTime = TimeOfDay(hour: initial.hour, minute: initial.minute);
@@ -144,6 +149,15 @@ class _LogHarvestPageState extends State<LogHarvestPage> {
           _plots
             ..clear()
             ..addAll(plots);
+          final linked =
+              plots.where((plot) => plot.id == _selectedPlotId).firstOrNull;
+          if (linked != null) _selectedGreenhouse = linked.name;
+          if (_selectedPlotId == null && _selectedGreenhouse.isNotEmpty) {
+            final matches = _availablePlots
+                .where((plot) => plot.name == _selectedGreenhouse)
+                .toList();
+            if (matches.length == 1) _selectedPlotId = matches.single.id;
+          }
           if (_selectedGreenhouse.isEmpty && plots.isNotEmpty) {
             if (_selectedCrop.isEmpty && plots.first.cropType.isNotEmpty) {
               final crop = _crops.where(
@@ -157,6 +171,7 @@ class _LogHarvestPageState extends State<LogHarvestPage> {
             final available = _availablePlots;
             if (available.isNotEmpty) {
               _selectedGreenhouse = available.first.name;
+              _selectedPlotId = available.first.id;
             }
           }
         });
@@ -229,7 +244,12 @@ class _LogHarvestPageState extends State<LogHarvestPage> {
     _selectedCropId = crop.id.isEmpty ? null : crop.id;
     _selectedCropEmoji = crop.emoji.isEmpty ? '🌱' : crop.emoji;
     _cropError = null;
-    if (!_availablePlots.any((plot) => plot.name == _selectedGreenhouse)) {
+    if (!_availablePlots.any(
+      (plot) => _selectedPlotId != null
+          ? plot.id == _selectedPlotId
+          : plot.name == _selectedGreenhouse,
+    )) {
+      _selectedPlotId = null;
       _selectedGreenhouse = '';
     }
   }
@@ -238,7 +258,8 @@ class _LogHarvestPageState extends State<LogHarvestPage> {
       .where(
         (plot) =>
             plot.cropType.isEmpty ||
-            plot.cropType.toLowerCase() == _selectedCrop.toLowerCase(),
+            plot.cropType.trim().toLowerCase() ==
+                _selectedCrop.trim().toLowerCase(),
       )
       .toList();
 
@@ -344,16 +365,22 @@ class _LogHarvestPageState extends State<LogHarvestPage> {
     controller.dispose();
     if (name == null || name.isEmpty) return;
     try {
+      final plotId = const Uuid().v4();
       await _repository.savePlot(
         GreenhousePlot(
-          id: '',
+          id: plotId,
           userId: _repository.userId,
           name: name,
           cropType: _selectedCrop,
           plantCount: 0,
         ),
       );
-      if (mounted) setState(() => _selectedGreenhouse = name);
+      if (mounted) {
+        setState(() {
+          _selectedGreenhouse = name;
+          _selectedPlotId = plotId;
+        });
+      }
     } on Object catch (error) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
@@ -436,6 +463,18 @@ class _LogHarvestPageState extends State<LogHarvestPage> {
       );
       return;
     }
+    FocusScope.of(context).unfocus();
+    final selectedPlot =
+        _availablePlots.where((plot) => plot.id == _selectedPlotId).firstOrNull;
+    if (_selectedPlotId != null && selectedPlot == null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content:
+              Text('This crop or plot has changed. Select a current plot.'),
+        ),
+      );
+      return;
+    }
     setState(() => _isSubmitting = true);
 
     try {
@@ -459,12 +498,13 @@ class _LogHarvestPageState extends State<LogHarvestPage> {
       }
       final record = await _repository.saveHarvest(
         Harvest(
-          id: old?.id ?? '',
+          id: _recordId,
           userId: _repository.userId,
           cropType: _selectedCrop,
           cropId: _selectedCropId,
           cropEmoji: _selectedCropEmoji,
           plotName: _selectedGreenhouse,
+          plotId: _selectedPlotId,
           dateTime: date,
           weightKg: weight,
           crates: crateCount,
@@ -486,11 +526,17 @@ class _LogHarvestPageState extends State<LogHarvestPage> {
           status: old?.status ?? 'Collected',
           buyerId: old?.buyerId,
           pricePerKg: old?.pricePerKg ?? 0,
-          totalValue: old?.totalValue ?? 0,
+          totalValue: old != null && old.pricePerKg > 0
+              ? old.pricePerKg * weight
+              : old?.totalValue ?? 0,
           paymentStatus: old?.paymentStatus ?? 'Pending',
           paymentMethod: old?.paymentMethod ?? '',
           cycleNumber: old?.cycleNumber ?? 0,
-          avgPerPlantGrams: old?.avgPerPlantGrams ?? 0,
+          avgPerPlantGrams: selectedPlot != null && selectedPlot.plantCount > 0
+              ? weight * 1000 / selectedPlot.plantCount
+              : old?.plotId == _selectedPlotId && old?.cropId == _selectedCropId
+                  ? old?.avgPerPlantGrams ?? 0
+                  : 0,
           createdAt: old?.createdAt ?? now,
           updatedAt: now,
         ),
@@ -601,6 +647,7 @@ class _LogHarvestPageState extends State<LogHarvestPage> {
       cropId: _selectedCropId,
       cropEmoji: _selectedCropEmoji,
       plotName: _selectedGreenhouse,
+      plotId: _selectedPlotId,
       dateTime: date,
       weightKg: double.tryParse(_weightController.text) ?? 0,
       crates: int.tryParse(_crateController.text) ?? 0,
@@ -624,9 +671,7 @@ class _LogHarvestPageState extends State<LogHarvestPage> {
       pending,
     ])
         .where(
-          (item) =>
-              item.cropType == pending.cropType &&
-              item.plotName == pending.plotName,
+          (item) => item.matches(pending),
         )
         .firstOrNull;
   }
@@ -707,9 +752,30 @@ class _LogHarvestPageState extends State<LogHarvestPage> {
     );
   }
 
+  List<CropLibraryCrop> get _cropChoices {
+    final choices = [..._crops];
+    for (final plot in _plots) {
+      final name = plot.cropType.trim();
+      if (name.isNotEmpty &&
+          !choices.any(
+            (crop) => crop.name.trim().toLowerCase() == name.toLowerCase(),
+          )) {
+        choices.add(
+          CropLibraryCrop(
+            id: '',
+            userId: _repository.userId,
+            name: name,
+            emoji: '??',
+          ),
+        );
+      }
+    }
+    return choices;
+  }
+
   List<CropLibraryCrop> get _visibleCropCards {
-    final visible = _crops.take(3).toList();
-    var selected = _findSelectedCrop(_crops);
+    final visible = _cropChoices.take(3).toList();
+    var selected = _findSelectedCrop(_cropChoices);
     if (selected == null && _selectedCrop.isNotEmpty) {
       selected = CropLibraryCrop(
         id: _selectedCropId ?? '',
@@ -810,7 +876,7 @@ class _LogHarvestPageState extends State<LogHarvestPage> {
   }
 
   Future<void> _openCropPicker() async {
-    final choices = [..._crops];
+    final choices = [..._cropChoices];
     final selected = _findSelectedCrop(choices);
     if (selected == null && _selectedCrop.isNotEmpty) {
       choices.add(
@@ -875,9 +941,9 @@ class _LogHarvestPageState extends State<LogHarvestPage> {
                   child: DropdownButtonHideUnderline(
                     child: DropdownButton<String>(
                       value: _availablePlots.any(
-                        (plot) => plot.name == _selectedGreenhouse,
+                        (plot) => plot.id == _selectedPlotId,
                       )
-                          ? _selectedGreenhouse
+                          ? _selectedPlotId
                           : null,
                       hint: Text(
                         _selectedGreenhouse.isEmpty
@@ -898,7 +964,7 @@ class _LogHarvestPageState extends State<LogHarvestPage> {
                       items: [
                         ..._availablePlots.map(
                           (plot) => DropdownMenuItem(
-                            value: plot.name,
+                            value: plot.id,
                             child: Text(
                               plot.cropType.isEmpty
                                   ? plot.name
@@ -919,10 +985,11 @@ class _LogHarvestPageState extends State<LogHarvestPage> {
                           return;
                         }
                         final plot = _availablePlots.firstWhere(
-                          (item) => item.name == value,
+                          (item) => item.id == value,
                         );
                         setState(() {
-                          _selectedGreenhouse = value;
+                          _selectedPlotId = plot.id;
+                          _selectedGreenhouse = plot.name;
                           if (plot.cropType.isNotEmpty) {
                             final crop = _crops.where(
                               (item) =>
@@ -1042,7 +1109,9 @@ class _LogHarvestPageState extends State<LogHarvestPage> {
               const SizedBox(height: 16),
               _fieldLabel('Notes (optional)'),
               TextFormField(
+                key: const Key('harvest-notes'),
                 controller: _notesController,
+                enabled: !_isSubmitting,
                 maxLines: 3,
                 style: const TextStyle(
                   color: HarvestUi.greenDark,
@@ -1330,7 +1399,7 @@ class _LogHarvestPageState extends State<LogHarvestPage> {
             const SizedBox(width: 10),
             Expanded(
               child: HarvestPrimaryButton(
-                label: 'Save harvest',
+                label: _isSubmitting ? 'Saving harvest?' : 'Save harvest',
                 onPressed: _isSubmitting ? null : _saveHarvest,
               ),
             ),
@@ -1407,7 +1476,7 @@ class _LogHarvestPageState extends State<LogHarvestPage> {
             final parsed = decimal
                 ? double.tryParse(value ?? '')
                 : int.tryParse(value ?? '');
-            return parsed == null || parsed <= 0
+            return parsed == null || !parsed.isFinite || parsed <= 0
                 ? 'Enter a valid $label.'
                 : null;
           },

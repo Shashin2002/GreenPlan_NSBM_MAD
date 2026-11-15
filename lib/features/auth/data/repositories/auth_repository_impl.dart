@@ -13,7 +13,9 @@ class AuthRepositoryImpl implements AuthRepository {
     required FirebaseAuth firebaseAuth,
     required FirebaseFirestore firestore,
     required LoggerService logger,
-  }) : _firestore = firestore, _firebaseAuth = firebaseAuth, _logger = logger;
+  })  : _firestore = firestore,
+        _firebaseAuth = firebaseAuth,
+        _logger = logger;
   final FirebaseAuth _firebaseAuth;
   final FirebaseFirestore _firestore;
   final LoggerService _logger;
@@ -40,7 +42,7 @@ class AuthRepositoryImpl implements AuthRepository {
         return const Right(null);
       }
       return Right(_mapFirebaseUser(user));
-    } catch (e, stack) {
+    } on Object catch (e, stack) {
       _logger.error('Error getting current user', error: e, stackTrace: stack);
       return Left(
         UnknownFailure(
@@ -81,7 +83,7 @@ class AuthRepositoryImpl implements AuthRepository {
     } on FirebaseAuthException catch (e) {
       _logger.warning('Login failed: ${e.code}', tag: 'AUTH');
       return Left(AuthFailure.fromCode(e.code));
-    } catch (e, stack) {
+    } on Object catch (e, stack) {
       _logger.error('Unexpected login error', error: e, stackTrace: stack);
       return Left(
         UnknownFailure(
@@ -128,7 +130,7 @@ class AuthRepositoryImpl implements AuthRepository {
     } on FirebaseAuthException catch (e) {
       _logger.warning('Signup failed: ${e.code}', tag: 'AUTH');
       return Left(AuthFailure.fromCode(e.code));
-    } catch (e, stack) {
+    } on Object catch (e, stack) {
       _logger.error('Unexpected signup error', error: e, stackTrace: stack);
       return Left(
         UnknownFailure(
@@ -146,7 +148,7 @@ class AuthRepositoryImpl implements AuthRepository {
       await _firebaseAuth.signOut();
       _logger.info('Sign out successful', tag: 'AUTH');
       return const Right(null);
-    } catch (e, stack) {
+    } on Object catch (e, stack) {
       _logger.error('Sign out error', error: e, stackTrace: stack);
       return Left(
         UnknownFailure(
@@ -167,7 +169,7 @@ class AuthRepositoryImpl implements AuthRepository {
     } on FirebaseAuthException catch (e) {
       _logger.warning('Password reset failed: ${e.code}', tag: 'AUTH');
       return Left(AuthFailure.fromCode(e.code));
-    } catch (e, stack) {
+    } on Object catch (e, stack) {
       _logger.error('Password reset error', error: e, stackTrace: stack);
       return Left(
         UnknownFailure(
@@ -215,7 +217,7 @@ class AuthRepositoryImpl implements AuthRepository {
         );
       }
       return Right(_mapFirebaseUser(updatedUser));
-    } catch (e, stack) {
+    } on Object catch (e, stack) {
       _logger.error('Profile update error', error: e, stackTrace: stack);
       return Left(
         UnknownFailure(
@@ -251,7 +253,7 @@ class AuthRepositoryImpl implements AuthRepository {
     } on FirebaseAuthException catch (e) {
       _logger.warning('Account deletion failed: ${e.code}', tag: 'AUTH');
       return Left(AuthFailure.fromCode(e.code));
-    } catch (e, stack) {
+    } on Object catch (e, stack) {
       _logger.error('Account deletion error', error: e, stackTrace: stack);
       return Left(
         UnknownFailure(
@@ -304,7 +306,7 @@ class AuthRepositoryImpl implements AuthRepository {
       await _firestore.collection('users').doc(uid).update({
         'lastLogin': FieldValue.serverTimestamp(),
       });
-    } catch (e) {
+    } on Object catch (e) {
       // Ignore errors - last login update is not critical
       _logger.debug('Failed to update last login: $e', tag: 'AUTH');
     }

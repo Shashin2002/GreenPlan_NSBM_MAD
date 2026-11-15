@@ -263,7 +263,7 @@ class _EditPersonalProfilePageState extends State<EditPersonalProfilePage> {
         country: country.name,
       );
       if (_repository is PersonalProfileRepository) {
-        await (_repository).updateLocation(
+        await _repository.updateLocation(
           province: _province.text,
           district: _district.text,
           city: _city.text,

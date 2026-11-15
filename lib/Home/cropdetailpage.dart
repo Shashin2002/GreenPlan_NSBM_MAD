@@ -788,7 +788,7 @@ class _CropDetailPageState extends State<CropDetailPage>
                         onPressed: () {
                           Navigator.push(
                             context,
-                            MaterialPageRoute(
+                            MaterialPageRoute<void>(
                               builder: (context) => WeekDetailPage(week: week),
                             ),
                           );
@@ -834,6 +834,7 @@ class _CropDetailPageState extends State<CropDetailPage>
       final userDocRef = firestore.collection('Farmers').doc(uid);
 
       final userDoc = await userDocRef.get();
+      if (!context.mounted) return;
       if (!userDoc.exists || !userDoc.data()!.containsKey('crops')) {
         _showSnackbar(
           context,
@@ -844,17 +845,21 @@ class _CropDetailPageState extends State<CropDetailPage>
       }
 
       final storedCrops = userDoc.data()?['crops'];
-      final crops = storedCrops is List ? List<dynamic>.from(storedCrops) : [];
-      crops.removeWhere((crop) => crop['id'] == cropId);
+      final crops = (storedCrops is List
+          ? List<dynamic>.from(storedCrops)
+          : <dynamic>[])
+        ..removeWhere((crop) => crop is Map && crop['id'] == cropId);
 
       await userDocRef.update({'crops': crops});
+      if (!context.mounted) return;
 
       _showSnackbar(context, AppLocalizations.of(context).text('cropDeleted'));
 
-      if (mounted) {
+      if (context.mounted) {
         Navigator.of(context).pop(true);
       }
-    } catch (e) {
+    } on Object catch (e) {
+      if (!context.mounted) return;
       _showSnackbar(
         context,
         AppLocalizations.of(context)
@@ -866,7 +871,7 @@ class _CropDetailPageState extends State<CropDetailPage>
   }
 
   void _showDeleteConfirmation(BuildContext context) {
-    showDialog(
+    showDialog<void>(
       context: context,
       builder: (BuildContext context) {
         return AlertDialog(

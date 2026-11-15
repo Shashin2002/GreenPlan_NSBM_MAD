@@ -1,4 +1,5 @@
 import 'fertilizer_mix_calculation.dart';
+import 'custom_fertilizer.dart';
 
 enum FertilizerProduct {
   npk202020(
@@ -31,6 +32,7 @@ class FertilizerRecipe {
     required this.calculation,
     required this.savedAt,
     this.hasPendingWrites = false,
+    this.customFertilizer,
   });
 
   final String id;
@@ -39,4 +41,11 @@ class FertilizerRecipe {
   final FertilizerMixCalculation calculation;
   final DateTime savedAt;
   final bool hasPendingWrites;
+  final CustomFertilizer? customFertilizer;
+
+  String get displayName => customFertilizer?.name ?? product.displayName;
+  String get displayDescription =>
+      customFertilizer?.description.isNotEmpty == true
+          ? customFertilizer!.description
+          : product.description;
 }

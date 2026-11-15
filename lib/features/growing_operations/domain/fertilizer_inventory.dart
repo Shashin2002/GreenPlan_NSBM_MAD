@@ -1,3 +1,18 @@
+/// Preserve leading zeroes and case; scanner terminators are trimmed.
+String normalizeInventoryBarcode(String value) {
+  final code = value.trim();
+  if (code.isEmpty ||
+      code.length > 128 ||
+      !RegExp(r'^[\x20-\x7E]+$').hasMatch(code)) {
+    throw const FormatException('Invalid barcode');
+  }
+  return code;
+}
+
+class FertilizerBarcodeInUse implements Exception {
+  const FertilizerBarcodeInUse();
+}
+
 enum FertilizerInventoryCategory {
   fertilizer,
   growBags,
@@ -22,11 +37,13 @@ class FertilizerInventoryItem {
     required this.unit,
     required this.createdAt,
     required this.updatedAt,
+    this.barcode,
   });
 
   final String id;
   final String name;
   final String description;
+  final String? barcode;
   final FertilizerInventoryCategory category;
   final double quantity;
   final double maximumQuantity;
@@ -44,11 +61,18 @@ class FertilizerInventoryItem {
   double get progress => (quantity / maximumQuantity).clamp(0, 1).toDouble();
 
   void validate() {
+    if (barcode != null && normalizeInventoryBarcode(barcode!) != barcode) {
+      throw ArgumentError('Barcode must be normalized.');
+    }
     if (id.isEmpty || id.contains('/') || id == '.' || id == '..') {
       throw ArgumentError.value(id, 'id', 'Invalid inventory item ID.');
     }
     if (name.trim().isEmpty || name.trim().length > 120) {
-      throw ArgumentError.value(name, 'name', 'Enter a name up to 120 characters.');
+      throw ArgumentError.value(
+        name,
+        'name',
+        'Enter a name up to 120 characters.',
+      );
     }
     if (description.length > 500) {
       throw ArgumentError.value(
@@ -58,7 +82,11 @@ class FertilizerInventoryItem {
       );
     }
     if (!quantity.isFinite || quantity < 0) {
-      throw ArgumentError.value(quantity, 'quantity', 'Quantity must be zero or more.');
+      throw ArgumentError.value(
+        quantity,
+        'quantity',
+        'Quantity must be zero or more.',
+      );
     }
     if (!maximumQuantity.isFinite || maximumQuantity <= 0) {
       throw ArgumentError.value(
@@ -118,10 +146,18 @@ class FertilizerPurchase {
       throw ArgumentError.value(itemName, 'itemName', 'Invalid item name.');
     }
     if (!quantity.isFinite || quantity <= 0) {
-      throw ArgumentError.value(quantity, 'quantity', 'Purchase quantity must be positive.');
+      throw ArgumentError.value(
+        quantity,
+        'quantity',
+        'Purchase quantity must be positive.',
+      );
     }
     if (!totalPriceLkr.isFinite || totalPriceLkr < 0) {
-      throw ArgumentError.value(totalPriceLkr, 'totalPriceLkr', 'Price must be zero or more.');
+      throw ArgumentError.value(
+        totalPriceLkr,
+        'totalPriceLkr',
+        'Price must be zero or more.',
+      );
     }
     if (supplier.length > 120 || notes.length > 500) {
       throw ArgumentError('Supplier or notes exceed the allowed length.');

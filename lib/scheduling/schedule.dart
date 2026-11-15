@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:cloud_firestore/cloud_firestore.dart';
@@ -161,7 +162,7 @@ class _CropPlantingScreenState extends State<CropPlantingScreen>
       final key = 'crop_progress_${widget.crop}';
       final data = weekTasks.map((w) => w.toMap()).toList();
       await prefs.setString(key, jsonEncode(data));
-    } catch (e) {
+    } on Object catch (e) {
       debugPrint('Error saving progress: $e');
     }
   }
@@ -187,7 +188,7 @@ class _CropPlantingScreenState extends State<CropPlantingScreen>
         }
         if (mounted) setState(() {});
       }
-    } catch (e) {
+    } on Object catch (e) {
       debugPrint('Error loading progress: $e');
     }
   }
@@ -254,7 +255,7 @@ Respond in $language.
       GenerateContentResponse response;
       try {
         response = await model.generateContent(content);
-      } catch (e) {
+      } on Object catch (e) {
         final msg = e.toString();
         if (msg.contains('is not found') || msg.contains('not supported')) {
           debugPrint(
@@ -282,7 +283,7 @@ Respond in $language.
         if (!mounted) return;
         setState(() {
           weekTasks = data
-              .whereType<Map>()
+              .whereType<Map<dynamic, dynamic>>()
               .map((task) => WeekTask.fromJson(Map<String, dynamic>.from(task)))
               .toList();
           isLoading = false;
@@ -292,7 +293,7 @@ Respond in $language.
       } else {
         throw Exception('Empty response from AI model');
       }
-    } catch (e) {
+    } on Object catch (e) {
       if (!mounted) return;
       setState(() {
         errorMessage = 'Error fetching data: $e';
@@ -382,20 +383,22 @@ Respond in $language.
     String cropName,
   ) async {
     final l10n = AppLocalizations.of(context);
-    showDialog(
-      context: context,
-      builder: (context) {
-        return AlertDialog(
-          content: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              const CircularProgressIndicator(),
-              const SizedBox(height: 10),
-              Text(l10n.uploadingPleaseWait),
-            ],
-          ),
-        );
-      },
+    unawaited(
+      showDialog<void>(
+        context: context,
+        builder: (context) {
+          return AlertDialog(
+            content: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                const CircularProgressIndicator(),
+                const SizedBox(height: 10),
+                Text(l10n.uploadingPleaseWait),
+              ],
+            ),
+          );
+        },
+      ),
     );
 
     try {
@@ -442,7 +445,7 @@ Respond in $language.
 
       if (mounted) Navigator.pop(context);
       _showSuccessPopup(l10n.planSaved, l10n.uploadSuccessTitle);
-    } catch (e) {
+    } on Object catch (e) {
       if (mounted) Navigator.pop(context);
       _showSuccessPopup(
         'Failed to store data due to an error. Please try again later.\nError: $e',
@@ -453,7 +456,7 @@ Respond in $language.
 
   void _showSuccessPopup(String message, String title) {
     final l10n = AppLocalizations.of(context);
-    showDialog(
+    showDialog<void>(
       context: context,
       barrierDismissible: false,
       builder: (BuildContext context) {
@@ -469,7 +472,9 @@ Respond in $language.
                 Navigator.pop(context);
                 Navigator.push(
                   context,
-                  MaterialPageRoute(builder: (context) => const Home_Screen()),
+                  MaterialPageRoute<void>(
+                    builder: (context) => const Home_Screen(),
+                  ),
                 );
               },
             ),
@@ -481,7 +486,7 @@ Respond in $language.
 
   void _showConfirmationDialog() {
     final l10n = AppLocalizations.of(context);
-    showDialog(
+    showDialog<void>(
       context: context,
       builder: (context) => AlertDialog(
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
@@ -510,10 +515,11 @@ Respond in $language.
 
   Widget _buildProgressOverview(AppLocalizations l10n) {
     final progress = _overallProgress;
-    final totalTasks = weekTasks.fold<int>(0, (sum, w) => sum + w.tasks.length);
+    final totalTasks =
+        weekTasks.fold<int>(0, (total, w) => total + w.tasks.length);
     final completedTasks = weekTasks.fold<int>(
       0,
-      (sum, w) => sum + w.taskCompletion.where((c) => c).length,
+      (total, w) => total + w.taskCompletion.where((c) => c).length,
     );
     final currentWeek = _currentWeekIndex;
 
@@ -584,7 +590,9 @@ Respond in $language.
                               const AlwaysStoppedAnimation<Color>(Colors.white),
                         ),
                       ),
-                      Text(AppLocalizations.of(context).inlineText('${(progress * 100).toInt()}%'),
+                      Text(
+                        AppLocalizations.of(context)
+                            .inlineText('${(progress * 100).toInt()}%'),
                         style: GoogleFonts.poppins(
                           fontSize: 16,
                           fontWeight: FontWeight.bold,
@@ -707,7 +715,9 @@ Respond in $language.
                 child: Center(
                   child: task.isCompleted
                       ? const Icon(Icons.check, color: Colors.white, size: 20)
-                      : Text(AppLocalizations.of(context).inlineText('${task.week}'),
+                      : Text(
+                          AppLocalizations.of(context)
+                              .inlineText('${task.week}'),
                           style: GoogleFonts.poppins(
                             color: Colors.white,
                             fontWeight: FontWeight.bold,
@@ -778,7 +788,9 @@ Respond in $language.
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                Text(AppLocalizations.of(context).inlineText('${l10n.week} ${task.week}'),
+                                Text(
+                                  AppLocalizations.of(context)
+                                      .inlineText('${l10n.week} ${task.week}'),
                                   style: GoogleFonts.poppins(
                                     fontSize: 12,
                                     color: Colors.grey[600],
@@ -807,7 +819,10 @@ Respond in $language.
                                   : Colors.grey.withValues(alpha: 0.1),
                               borderRadius: BorderRadius.circular(20),
                             ),
-                            child: Text(AppLocalizations.of(context).inlineText('${(task.completionPercentage * 100).toInt()}%'),
+                            child: Text(
+                              AppLocalizations.of(context).inlineText(
+                                '${(task.completionPercentage * 100).toInt()}%',
+                              ),
                               style: GoogleFonts.poppins(
                                 fontSize: 12,
                                 fontWeight: FontWeight.bold,
@@ -993,70 +1008,78 @@ Respond in $language.
                   ),
                 ],
               ),
-              child: ListTile(
-                contentPadding: const EdgeInsets.all(16),
-                leading: Container(
-                  width: 48,
-                  height: 48,
-                  decoration: BoxDecoration(
-                    color: stageColor.withValues(alpha: 0.1),
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                  child: Center(
-                    child: Text(AppLocalizations.of(context).inlineText('W${week.week}'),
-                      style: GoogleFonts.poppins(
-                        fontWeight: FontWeight.bold,
-                        color: stageColor,
+              child: Material(
+                type: MaterialType.transparency,
+                child: ListTile(
+                  contentPadding: const EdgeInsets.all(16),
+                  leading: Container(
+                    width: 48,
+                    height: 48,
+                    decoration: BoxDecoration(
+                      color: stageColor.withValues(alpha: 0.1),
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    child: Center(
+                      child: Text(
+                        AppLocalizations.of(context)
+                            .inlineText('W${week.week}'),
+                        style: GoogleFonts.poppins(
+                          fontWeight: FontWeight.bold,
+                          color: stageColor,
+                        ),
                       ),
                     ),
                   ),
-                ),
-                title: Text(
-                  week.stage,
-                  style: GoogleFonts.poppins(
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
-                subtitle: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    const SizedBox(height: 4),
-                    Text(
-                      week.dateRange.join(' → '),
-                      style: GoogleFonts.poppins(
-                        fontSize: 12,
-                        color: Colors.grey[600],
-                      ),
+                  title: Text(
+                    week.stage,
+                    style: GoogleFonts.poppins(
+                      fontWeight: FontWeight.w600,
                     ),
-                    const SizedBox(height: 8),
-                    Row(
-                      children: [
-                        Expanded(
-                          child: ClipRRect(
-                            borderRadius: BorderRadius.circular(4),
-                            child: LinearProgressIndicator(
-                              value: week.completionPercentage,
-                              backgroundColor: Colors.grey[200],
-                              valueColor:
-                                  AlwaysStoppedAnimation<Color>(stageColor),
-                              minHeight: 4,
+                  ),
+                  subtitle: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      const SizedBox(height: 4),
+                      Text(
+                        week.dateRange.join(' → '),
+                        style: GoogleFonts.poppins(
+                          fontSize: 12,
+                          color: Colors.grey[600],
+                        ),
+                      ),
+                      const SizedBox(height: 8),
+                      Row(
+                        children: [
+                          Expanded(
+                            child: ClipRRect(
+                              borderRadius: BorderRadius.circular(4),
+                              child: LinearProgressIndicator(
+                                value: week.completionPercentage,
+                                backgroundColor: Colors.grey[200],
+                                valueColor:
+                                    AlwaysStoppedAnimation<Color>(stageColor),
+                                minHeight: 4,
+                              ),
                             ),
                           ),
-                        ),
-                        const SizedBox(width: 8),
-                        Text(AppLocalizations.of(context).inlineText('${week.taskCompletion.where((c) => c).length}/${week.tasks.length}'),
-                          style: GoogleFonts.poppins(
-                            fontSize: 12,
-                            color: Colors.grey[600],
+                          const SizedBox(width: 8),
+                          Text(
+                            AppLocalizations.of(context).inlineText(
+                              '${week.taskCompletion.where((c) => c).length}/${week.tasks.length}',
+                            ),
+                            style: GoogleFonts.poppins(
+                              fontSize: 12,
+                              color: Colors.grey[600],
+                            ),
                           ),
-                        ),
-                      ],
-                    ),
-                  ],
+                        ],
+                      ),
+                    ],
+                  ),
+                  trailing: week.isCompleted
+                      ? const Icon(Icons.check_circle, color: Colors.green)
+                      : Icon(Icons.circle_outlined, color: Colors.grey[400]),
                 ),
-                trailing: week.isCompleted
-                    ? const Icon(Icons.check_circle, color: Colors.green)
-                    : Icon(Icons.circle_outlined, color: Colors.grey[400]),
               ),
             );
           }),
@@ -1071,7 +1094,9 @@ Respond in $language.
     return Scaffold(
       backgroundColor: Colors.grey[50],
       appBar: AppBar(
-        title: Text(AppLocalizations.of(context).inlineText('${widget.crop} ${l10n.plantingGuide}'),
+        title: Text(
+          AppLocalizations.of(context)
+              .inlineText('${widget.crop} ${l10n.plantingGuide}'),
           style: GoogleFonts.poppins(
             fontWeight: FontWeight.bold,
             fontSize: 18,

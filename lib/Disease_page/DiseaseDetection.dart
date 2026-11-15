@@ -1,3 +1,6 @@
+// Legacy filename retained for existing imports.
+// ignore_for_file: file_names
+
 import 'dart:async';
 
 import 'package:file_picker/file_picker.dart';
@@ -41,6 +44,7 @@ class ImageAnalyzerState extends State<ImageAnalyzer>
   DiseaseAnalysisService? _analysisService;
   bool _isLoading = false;
   List<DetectionEntry> _history = [];
+  bool _historyLoading = false;
   int _selectedTab = 0;
   late AnimationController _animController;
   late Animation<double> _fadeAnim;
@@ -72,6 +76,7 @@ class ImageAnalyzerState extends State<ImageAnalyzer>
       generatedText = '';
       _isLoading = false;
       _history = [];
+      _historyLoading = false;
       _selectedTab = 0;
     });
     unawaited(_loadHistory());
@@ -123,14 +128,19 @@ class ImageAnalyzerState extends State<ImageAnalyzer>
     final lease = _cacheSession.capture();
     final epoch = _sessionEpoch;
     if (lease == null) return;
+    setState(() => _historyLoading = true);
     try {
       final entries = await _historyRepository.load(lease);
-      if (!_isCurrent(lease, epoch)) return;
+      if (!mounted || !_isCurrent(lease, epoch)) return;
       setState(() => _history = entries);
     } on PrivateCacheSessionChanged {
       // Ignore results from an account that has since changed.
     } on Object catch (e) {
       if (_isCurrent(lease, epoch)) _debugLog('Error loading history: $e');
+    } finally {
+      if (_isCurrent(lease, epoch)) {
+        setState(() => _historyLoading = false);
+      }
     }
   }
 
@@ -196,7 +206,7 @@ class ImageAnalyzerState extends State<ImageAnalyzer>
     if (confirm != true || !_isCurrent(lease, epoch)) return;
     try {
       await _historyRepository.clear(lease);
-      if (!_isCurrent(lease, epoch)) return;
+      if (!mounted || !_isCurrent(lease, epoch)) return;
       setState(() => _history = []);
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text(l10n.historyCleared)),
@@ -227,7 +237,7 @@ class ImageAnalyzerState extends State<ImageAnalyzer>
     } on PrivateCacheSessionChanged {
       // The old account's pending write must not update the new one.
     } on Object catch (e) {
-      if (_isCurrent(lease, epoch)) {
+      if (mounted && _isCurrent(lease, epoch)) {
         _debugLog('Error deleting history entry: $e');
         unawaited(_loadHistory());
       }
@@ -367,14 +377,14 @@ class ImageAnalyzerState extends State<ImageAnalyzer>
       final file = result.files.first;
       final bytes = file.bytes ?? await file.xFile.readAsBytes();
       DiseaseAnalysisService.imageMimeType(bytes);
-      if (!_isCurrent(lease, epoch)) return;
+      if (!mounted || !_isCurrent(lease, epoch)) return;
       setState(() {
         _imageBytes = bytes;
         generatedText = '';
       });
     } on Object catch (e) {
       _debugLog('Error selecting file: $e');
-      if (_isCurrent(lease, epoch)) {
+      if (mounted && _isCurrent(lease, epoch)) {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
             content: Text(
@@ -395,14 +405,14 @@ class ImageAnalyzerState extends State<ImageAnalyzer>
       if (image == null) return;
       final bytes = await image.readAsBytes();
       DiseaseAnalysisService.imageMimeType(bytes);
-      if (!_isCurrent(lease, epoch)) return;
+      if (!mounted || !_isCurrent(lease, epoch)) return;
       setState(() {
         _imageBytes = bytes;
         generatedText = '';
       });
     } on Object catch (error) {
       _debugLog('Camera error: $error');
-      if (!_isCurrent(lease, epoch)) return;
+      if (!mounted || !_isCurrent(lease, epoch)) return;
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
           content: Text(
@@ -447,26 +457,26 @@ class ImageAnalyzerState extends State<ImageAnalyzer>
 
     try {
       final language = await AiLanguage.responseLanguage();
-      if (!_isCurrent(lease, epoch)) return;
+      if (!mounted || !_isCurrent(lease, epoch)) return;
       final imageBytes = _imageBytes;
       if (imageBytes == null) {
         throw StateError('Please select an image before analysis.');
       }
       final result = await _analysisService!.analyze(imageBytes, language);
-      if (!_isCurrent(lease, epoch)) return;
+      if (!mounted || !_isCurrent(lease, epoch)) return;
       _debugPrintAiResponse('DiseaseDetection', result);
 
       // Persist only to the owner captured before the AI call; the result must
       // never reappear after logout or an account switch.
       if (!await _addToHistory(result, imageBytes, lease, epoch)) return;
-      if (!_isCurrent(lease, epoch)) return;
+      if (!mounted || !_isCurrent(lease, epoch)) return;
       setState(() {
         generatedText = result;
         _isLoading = false;
       });
       _showResultSheet();
     } on Object catch (e) {
-      if (!_isCurrent(lease, epoch)) return;
+      if (!mounted || !_isCurrent(lease, epoch)) return;
       _debugLog('AI call failed: $e');
       if (mounted) {
         setState(() {
@@ -1041,6 +1051,9 @@ class ImageAnalyzerState extends State<ImageAnalyzer>
   }
 
   Widget _buildHistoryTab(AppLocalizations l10n) {
+    if (_historyLoading) {
+      return const Center(child: CircularProgressIndicator());
+    }
     if (_history.isEmpty) {
       return Center(
         child: Column(

@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
+import 'package:smart_gebere/l10n/app_localizations.dart';
 import 'package:smart_gebere/utils/theme/popup_theme.dart';
 
 import 'data/harvest_models.dart';
@@ -9,7 +10,6 @@ import 'data/harvest_report_service.dart';
 import 'data/harvest_repository.dart';
 import 'harvest_ui.dart';
 import 'log_harvest_page.dart';
-import 'package:smart_gebere/l10n/app_localizations.dart';
 
 class HarvestDetailPage extends StatelessWidget {
   const HarvestDetailPage({super.key, this.harvest, this.harvestId});
@@ -44,8 +44,10 @@ class HarvestDetailPage extends StatelessWidget {
                     'This harvest is no longer available.',
                     action: TextButton(
                       onPressed: () => Navigator.of(context).maybePop(),
-                      child: Text(AppLocalizations.of(context)
-                          .inlineText('Back to calendar')),
+                      child: Text(
+                        AppLocalizations.of(context)
+                            .inlineText('Back to calendar'),
+                      ),
                     ),
                   );
                 }
@@ -104,7 +106,7 @@ class HarvestDetailPage extends StatelessWidget {
           final related = records
               .where(
                 (item) =>
-                    item.cropKey == record.cropKey && item.id != record.id,
+                    item.sameGrowingSource(record) && item.id != record.id,
               )
               .toList()
             ..sort((a, b) => a.dateTime.compareTo(b.dateTime));
@@ -132,8 +134,10 @@ class HarvestDetailPage extends StatelessWidget {
                       itemBuilder: (_) => [
                         PopupMenuItem(
                           value: 'delete',
-                          child: Text(AppLocalizations.of(context)
-                              .inlineText('Delete harvest')),
+                          child: Text(
+                            AppLocalizations.of(context)
+                                .inlineText('Delete harvest'),
+                          ),
                         ),
                       ],
                     ),
@@ -150,7 +154,7 @@ class HarvestDetailPage extends StatelessWidget {
                     const SizedBox(height: 20),
                     _photosSection(context, record.photoUrls),
                     const SizedBox(height: 20),
-                    _notesSection(record),
+                    _notesSection(context, record),
                     const SizedBox(height: 20),
                     _comparisonSection(context, related, record),
                     const SizedBox(height: 20),
@@ -189,35 +193,39 @@ class HarvestDetailPage extends StatelessWidget {
             color: Colors.white,
           ),
           const SizedBox(height: 12),
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.baseline,
-            textBaseline: TextBaseline.alphabetic,
-            children: [
-              Text(
-                _quantityLabel(record.weightKg),
-                style: const TextStyle(
-                  color: Colors.white,
-                  fontSize: 48,
-                  height: 1,
-                  fontWeight: FontWeight.w800,
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            alignment: Alignment.centerLeft,
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.baseline,
+              textBaseline: TextBaseline.alphabetic,
+              children: [
+                Text(
+                  _quantityLabel(record.weightKg),
+                  style: const TextStyle(
+                    color: Colors.white,
+                    fontSize: 48,
+                    height: 1,
+                    fontWeight: FontWeight.w800,
+                  ),
                 ),
-              ),
-              const SizedBox(width: 8),
-              Text(
-                AppLocalizations.of(context).inlineText('kg harvested'),
-                style: TextStyle(
-                  color: Colors.white,
-                  fontSize: 16,
-                  fontWeight: FontWeight.w800,
+                const SizedBox(width: 8),
+                Text(
+                  AppLocalizations.of(context).inlineText('kg harvested'),
+                  style: const TextStyle(
+                    color: Colors.white,
+                    fontSize: 16,
+                    fontWeight: FontWeight.w800,
+                  ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
           const SizedBox(height: 5),
           Text(
             AppLocalizations.of(context).inlineText(
-                    '${record.crates} ${record.crates == 1 ? 'crate' : 'crates'} • ') +
-                'Grade ${record.grade.isEmpty ? '—' : record.grade}',
+                '${record.crates} ${record.crates == 1 ? 'crate' : 'crates'} • '
+                'Grade ${record.grade.isEmpty ? '—' : record.grade}'),
             style: const TextStyle(color: Colors.white, fontSize: 11),
           ),
           const SizedBox(height: 15),
@@ -309,7 +317,7 @@ class HarvestDetailPage extends StatelessWidget {
               child: Text(
                 AppLocalizations.of(context)
                     .inlineText('No photos attached to this harvest.'),
-                style: TextStyle(color: HarvestUi.muted, fontSize: 12),
+                style: const TextStyle(color: HarvestUi.muted, fontSize: 12),
               ),
             )
           else
@@ -397,21 +405,28 @@ class HarvestDetailPage extends StatelessWidget {
         ),
       );
 
-  Widget _brokenPhoto(BuildContext context,
-          {double? width, bool loading = false}) =>
+  Widget _brokenPhoto(
+    BuildContext context, {
+    double? width,
+    bool loading = false,
+  }) =>
       Container(
         width: width,
         color: HarvestUi.greenLight,
         alignment: Alignment.center,
         child: loading
             ? const CircularProgressIndicator(strokeWidth: 2)
-            : Text(AppLocalizations.of(context).inlineText('📷'),
-                style: TextStyle(fontSize: 28)),
+            : Text(
+                AppLocalizations.of(context).inlineText('📷'),
+                style: const TextStyle(fontSize: 28),
+              ),
       );
 
-  Widget _notesSection(Harvest record) => Column(
+  Widget _notesSection(BuildContext context, Harvest record) => Column(
         children: [
-          const HarvestSectionHeading(title: 'Notes'),
+          HarvestSectionHeading(
+            title: AppLocalizations.of(context).inlineText('Notes'),
+          ),
           HarvestCard(
             child: Text(
               record.notes.isEmpty ? 'No notes added.' : record.notes,
@@ -426,7 +441,10 @@ class HarvestDetailPage extends StatelessWidget {
       );
 
   Widget _comparisonSection(
-      BuildContext context, List<Harvest> related, Harvest record) {
+    BuildContext context,
+    List<Harvest> related,
+    Harvest record,
+  ) {
     final cycles = [...related, record]
       ..sort((a, b) => a.dateTime.compareTo(b.dateTime));
     final visible =
@@ -489,9 +507,9 @@ class HarvestDetailPage extends StatelessWidget {
               Align(
                 alignment: Alignment.centerLeft,
                 child: Text(
-                  AppLocalizations.of(context).inlineText(
-                          'Average ${avg.toStringAsFixed(1)} kg • ') +
-                      'Current ${record.weightKg.toStringAsFixed(1)} kg',
+                  AppLocalizations.of(context)
+                      .inlineText('Average ${avg.toStringAsFixed(1)} kg • '
+                          'Current ${record.weightKg.toStringAsFixed(1)} kg'),
                   style: const TextStyle(
                     color: HarvestUi.muted,
                     fontSize: 10,
@@ -522,11 +540,12 @@ class HarvestDetailPage extends StatelessWidget {
             padding: const EdgeInsets.symmetric(horizontal: 12),
             child: sales.isEmpty
                 ? Padding(
-                    padding: EdgeInsets.symmetric(vertical: 12),
+                    padding: const EdgeInsets.symmetric(vertical: 12),
                     child: Text(
                       AppLocalizations.of(context)
                           .inlineText('No sales recorded for this harvest.'),
-                      style: TextStyle(color: HarvestUi.muted, fontSize: 12),
+                      style:
+                          const TextStyle(color: HarvestUi.muted, fontSize: 12),
                     ),
                   )
                 : Column(
@@ -546,7 +565,10 @@ class HarvestDetailPage extends StatelessWidget {
       );
 
   Widget _saleTile(
-      BuildContext context, HarvestSale sale, List<HarvestBuyer> buyers) {
+    BuildContext context,
+    HarvestSale sale,
+    List<HarvestBuyer> buyers,
+  ) {
     final buyer = buyers.where((item) => item.id == sale.buyerId).firstOrNull;
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 10),
@@ -569,9 +591,9 @@ class HarvestDetailPage extends StatelessWidget {
                 const SizedBox(height: 4),
                 Text(
                   AppLocalizations.of(context).inlineText(
-                          '${DateFormat.MMMd().format(sale.date)} • ') +
+                      '${DateFormat.MMMd().format(sale.date)} • '
                       '${sale.weightKg.toStringAsFixed(1)} kg @ '
-                          '${_money(sale.pricePerKg)}/kg • ${sale.paymentMethod}',
+                      '${_money(sale.pricePerKg)}/kg • ${sale.paymentMethod}'),
                   style: const TextStyle(color: HarvestUi.muted, fontSize: 9),
                 ),
               ],
@@ -608,7 +630,7 @@ class HarvestDetailPage extends StatelessWidget {
         children: [
           Expanded(
             child: HarvestOutlineButton(
-              label: 'Add buyer',
+              label: AppLocalizations.of(context).inlineText('Add buyer'),
               onPressed: () => _addBuyer(context),
             ),
           ),
@@ -637,16 +659,21 @@ class HarvestDetailPage extends StatelessWidget {
       if (context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-              content: Text(
-                  AppLocalizations.of(context).inlineText('Buyer saved.'))),
+            content: Text(
+              AppLocalizations.of(context).inlineText('Buyer saved.'),
+            ),
+          ),
         );
       }
     } on Object catch (error) {
       if (context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-              content: Text(AppLocalizations.of(context)
-                  .inlineText('Could not save buyer: $error'))),
+            content: Text(
+              AppLocalizations.of(context)
+                  .inlineText('Could not save buyer: $error'),
+            ),
+          ),
         );
       }
     }
@@ -662,8 +689,11 @@ class HarvestDetailPage extends StatelessWidget {
       if (context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-              content: Text(AppLocalizations.of(context)
-                  .inlineText('Could not export report: $error'))),
+            content: Text(
+              AppLocalizations.of(context)
+                  .inlineText('Could not export report: $error'),
+            ),
+          ),
         );
       }
     }
@@ -676,7 +706,8 @@ class HarvestDetailPage extends StatelessWidget {
         title: Text(AppLocalizations.of(context).inlineText('Delete harvest?')),
         content: Text(
           AppLocalizations.of(context).inlineText(
-              'This also removes its linked sales from harvest analytics.'),
+            'This also removes its linked sales from harvest analytics.',
+          ),
         ),
         actions: [
           TextButton(
@@ -702,8 +733,11 @@ class HarvestDetailPage extends StatelessWidget {
       if (context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-              content: Text(AppLocalizations.of(context)
-                  .inlineText('Could not delete harvest: $error'))),
+            content: Text(
+              AppLocalizations.of(context)
+                  .inlineText('Could not delete harvest: $error'),
+            ),
+          ),
         );
       }
     }
@@ -731,8 +765,11 @@ class HarvestDetailPage extends StatelessWidget {
       if (context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-              content: Text(AppLocalizations.of(context)
-                  .inlineText('Could not record sale: $error'))),
+            content: Text(
+              AppLocalizations.of(context)
+                  .inlineText('Could not record sale: $error'),
+            ),
+          ),
         );
       }
     }
@@ -778,26 +815,28 @@ class _BuyerDialogState extends State<_BuyerDialog> {
                 controller: _name,
                 onChanged: (_) => setState(() {}),
                 decoration: InputDecoration(
-                    labelText:
-                        AppLocalizations.of(context).inlineText('Buyer name')),
+                  labelText:
+                      AppLocalizations.of(context).inlineText('Buyer name'),
+                ),
               ),
               TextField(
                 controller: _phone,
                 decoration: InputDecoration(
-                    labelText:
-                        AppLocalizations.of(context).inlineText('Phone')),
+                  labelText: AppLocalizations.of(context).inlineText('Phone'),
+                ),
               ),
               TextField(
                 controller: _location,
                 decoration: InputDecoration(
-                    labelText:
-                        AppLocalizations.of(context).inlineText('Location')),
+                  labelText:
+                      AppLocalizations.of(context).inlineText('Location'),
+                ),
               ),
               TextField(
                 controller: _notes,
                 decoration: InputDecoration(
-                    labelText:
-                        AppLocalizations.of(context).inlineText('Notes')),
+                  labelText: AppLocalizations.of(context).inlineText('Notes'),
+                ),
               ),
             ],
           ),
@@ -867,8 +906,8 @@ class _SaleDialogState extends State<_SaleDialog> {
               DropdownButtonFormField<String>(
                 initialValue: _buyerId,
                 decoration: InputDecoration(
-                    labelText:
-                        AppLocalizations.of(context).inlineText('Buyer')),
+                  labelText: AppLocalizations.of(context).inlineText('Buyer'),
+                ),
                 items: widget.buyers
                     .map(
                       (buyer) => DropdownMenuItem(
@@ -885,8 +924,9 @@ class _SaleDialogState extends State<_SaleDialog> {
                   decimal: true,
                 ),
                 decoration: InputDecoration(
-                    labelText:
-                        AppLocalizations.of(context).inlineText('Weight (kg)')),
+                  labelText:
+                      AppLocalizations.of(context).inlineText('Weight (kg)'),
+                ),
               ),
               TextField(
                 controller: _rate,
@@ -894,23 +934,29 @@ class _SaleDialogState extends State<_SaleDialog> {
                   decimal: true,
                 ),
                 decoration: InputDecoration(
-                    labelText: AppLocalizations.of(context)
-                        .inlineText('Price per kg')),
+                  labelText:
+                      AppLocalizations.of(context).inlineText('Price per kg'),
+                ),
               ),
               DropdownButtonFormField<String>(
                 initialValue: _status,
                 decoration: InputDecoration(
-                    labelText: AppLocalizations.of(context)
-                        .inlineText('Payment status')),
+                  labelText:
+                      AppLocalizations.of(context).inlineText('Payment status'),
+                ),
                 items: [
                   DropdownMenuItem(
-                      value: 'Pending',
-                      child: Text(
-                          AppLocalizations.of(context).inlineText('Pending'))),
+                    value: 'Pending',
+                    child: Text(
+                      AppLocalizations.of(context).inlineText('Pending'),
+                    ),
+                  ),
                   DropdownMenuItem(
-                      value: 'Paid now',
-                      child: Text(
-                          AppLocalizations.of(context).inlineText('Paid'))),
+                    value: 'Paid now',
+                    child: Text(
+                      AppLocalizations.of(context).inlineText('Paid'),
+                    ),
+                  ),
                 ],
                 onChanged: (value) =>
                     setState(() => _status = value ?? 'Pending'),
@@ -918,22 +964,28 @@ class _SaleDialogState extends State<_SaleDialog> {
               DropdownButtonFormField<String>(
                 initialValue: _method,
                 decoration: InputDecoration(
-                    labelText: AppLocalizations.of(context)
-                        .inlineText('Payment method')),
+                  labelText:
+                      AppLocalizations.of(context).inlineText('Payment method'),
+                ),
                 items: [
                   DropdownMenuItem(
-                      value: 'Cash',
-                      child: Text(
-                          AppLocalizations.of(context).inlineText('Cash'))),
-                  DropdownMenuItem(
-                    value: 'Bank transfer',
-                    child: Text(AppLocalizations.of(context)
-                        .inlineText('Bank transfer')),
+                    value: 'Cash',
+                    child: Text(
+                      AppLocalizations.of(context).inlineText('Cash'),
+                    ),
                   ),
                   DropdownMenuItem(
-                      value: 'Other',
-                      child: Text(
-                          AppLocalizations.of(context).inlineText('Other'))),
+                    value: 'Bank transfer',
+                    child: Text(
+                      AppLocalizations.of(context).inlineText('Bank transfer'),
+                    ),
+                  ),
+                  DropdownMenuItem(
+                    value: 'Other',
+                    child: Text(
+                      AppLocalizations.of(context).inlineText('Other'),
+                    ),
+                  ),
                 ],
                 onChanged: (value) => setState(() => _method = value ?? 'Cash'),
               ),

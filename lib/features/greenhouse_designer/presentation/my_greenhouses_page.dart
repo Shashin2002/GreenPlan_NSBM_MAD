@@ -9,6 +9,8 @@ import 'package:smart_gebere/features/greenhouse_designer/domain/greenhouse_plan
 import 'package:smart_gebere/features/greenhouse_designer/presentation/greenhouse_designer_module.dart';
 import 'package:smart_gebere/l10n/app_localizations.dart';
 
+import 'designer_style.dart';
+
 class MyGreenhousesPage extends StatefulWidget {
   const MyGreenhousesPage({
     required this.ownerUid,
@@ -265,7 +267,10 @@ class _MyGreenhousesPageState extends State<MyGreenhousesPage> {
   }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) =>
+      DesignerTheme(child: Builder(builder: _buildPage));
+
+  Widget _buildPage(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final searchedPlans = _searchedPlans;
     final counts = {
@@ -279,8 +284,8 @@ class _MyGreenhousesPageState extends State<MyGreenhousesPage> {
     return Scaffold(
       backgroundColor: const Color(0xFFF2F7F1),
       appBar: AppBar(
-        toolbarHeight: 88,
-        backgroundColor: const Color(0xFF205F2C),
+        toolbarHeight: 64,
+        backgroundColor: const Color(0xFF004522),
         foregroundColor: Colors.white,
         leading: IconButton(
           tooltip: l10n.back,
@@ -464,11 +469,11 @@ class _MyGreenhousesPageState extends State<MyGreenhousesPage> {
                     ? const Icon(Icons.check, size: 16, color: Colors.white)
                     : null,
                 label: Text('$label (${counts[filter] ?? 0})'),
-                selectedColor: const Color(0xFF205F2C),
+                selectedColor: const Color(0xFF004522),
                 backgroundColor: Colors.white,
                 side: BorderSide(
                   color: _filter == filter
-                      ? const Color(0xFF205F2C)
+                      ? const Color(0xFF004522)
                       : const Color(0xFFDCE9DC),
                 ),
                 labelStyle: TextStyle(
@@ -506,7 +511,7 @@ class _MyGreenhousesPageState extends State<MyGreenhousesPage> {
               l10n.noGreenhousesYet,
               textAlign: TextAlign.center,
               style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                    color: const Color(0xFF205F2C),
+                    color: const Color(0xFF004522),
                     fontWeight: FontWeight.w800,
                   ),
             ),
@@ -730,7 +735,7 @@ class _GreenhousePlanCard extends StatelessWidget {
                     Text(
                       '${progress.round()}%',
                       style: const TextStyle(
-                        color: Color(0xFF205F2C),
+                        color: Color(0xFF004522),
                         fontWeight: FontWeight.w800,
                       ),
                     ),
@@ -832,18 +837,10 @@ class _GreenhouseThumbnail extends StatelessWidget {
     return _placeholder();
   }
 
-  Widget _placeholder() => Container(
-        width: 58,
-        height: 58,
-        decoration: BoxDecoration(
-          color: const Color(0xFFE5F0E3),
-          borderRadius: BorderRadius.circular(14),
-        ),
-        child: const Icon(
-          Icons.warehouse_outlined,
-          color: Color(0xFF2E7D32),
-          size: 30,
-        ),
+  Widget _placeholder() => const SizedBox(
+        width: 68,
+        height: 62,
+        child: DesignerArtwork(height: 62),
       );
 }
 
@@ -1024,7 +1021,7 @@ class _MessageState extends StatelessWidget {
                 title,
                 textAlign: TextAlign.center,
                 style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                      color: const Color(0xFF205F2C),
+                      color: const Color(0xFF004522),
                       fontWeight: FontWeight.w800,
                     ),
               ),

@@ -1036,7 +1036,9 @@ $languageInstruction
       }
       setState(() => _listening = true);
       await _speech.listen(
-        localeId: {'en': 'en-US', 'si': 'si-LK', 'ta': 'ta-LK'}[_language],
+        listenOptions: SpeechListenOptions(
+          localeId: {'en': 'en-US', 'si': 'si-LK', 'ta': 'ta-LK'}[_language],
+        ),
         onResult: (result) {
           if (!mounted) return;
           _messageController.value = TextEditingValue(

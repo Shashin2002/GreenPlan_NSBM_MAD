@@ -9,6 +9,7 @@ import 'package:hive/hive.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:provider/provider.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:smart_gebere/Disease_page/disease_detection.dart';
 import 'package:smart_gebere/core/services/connectivity_service.dart';
 import 'package:smart_gebere/core/services/disease_analysis_service.dart';
@@ -166,7 +167,10 @@ void main() {
   testWidgets('history detail sheet hides A on switch and A can reopen history',
       (tester) async {
     viewport(tester);
-    final history = DiseaseHistoryRepository();
+    // Resolve plugin initialization outside the widget test's fake clock.
+    final preferences = await SharedPreferences.getInstance();
+    final history =
+        DiseaseHistoryRepository(preferences: () async => preferences);
     await history.save(session.capture()!, [privateTestDetection('a')]);
     await tester.pumpWidget(
       host(
@@ -189,8 +193,18 @@ void main() {
     expect(find.textContaining('a private'), findsNothing);
     expect(find.byType(BottomSheet), findsNothing);
     expect(await history.load(session.capture()!), isEmpty);
-    auth.signIn('a');
+    // Auth listeners were registered in setUp's real async zone. Drain their
+    // history read before advancing the widget test's fake clock.
+    await tester.runAsync(() async {
+      auth.signIn('a');
+      await Future<void>.delayed(Duration.zero);
+    });
     await tester.pumpAndSettle();
+    expect(
+      (await history.load(session.capture()!))
+          .map((entry) => entry.diseaseName),
+      ['a private disease'],
+    );
     await tester.tap(find.text(l.detectionHistory));
     await tester.pumpAndSettle();
     expect(find.text('a private disease'), findsOneWidget);

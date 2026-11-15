@@ -213,3 +213,14 @@ test('deduction rules allow nonnegative stock only and preserve unrelated permis
     unexpected: true,
   }));
 });
+
+
+test('optional barcode persists and rejects invalid types or excessive length', async () => {
+  const db = client('alice');
+  await assertSucceeds(setDoc(itemRef(db), inventoryItem({ barcode: '0012345678905' })));
+  const stored = await assertSucceeds(getDoc(itemRef(db)));
+  if (stored.data().barcode !== '0012345678905') throw Error('Barcode was not preserved');
+  for (const barcode of ['', 12345, 'x'.repeat(129)]) {
+    await assertFails(updateDoc(itemRef(db), { barcode, updatedAt: serverTimestamp() }));
+  }
+});

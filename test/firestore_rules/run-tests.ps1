@@ -34,6 +34,11 @@ try {
     try {
         & node --test --test-concurrency=1 --test-force-exit recipes.test.cjs schedules.test.cjs inventory.test.cjs
         $scheduleTestExit = $LASTEXITCODE
+        if ($scheduleTestExit -eq 0) {
+            # Let gRPC clients close naturally; force-exit crashes Node 24 on Windows.
+            & node --test --test-concurrency=1 harvests.test.cjs
+            $scheduleTestExit = $LASTEXITCODE
+        }
     } finally { Pop-Location }
 } finally {
     if (!$scheduleJava.HasExited) { Stop-Process -Id $scheduleJava.Id }

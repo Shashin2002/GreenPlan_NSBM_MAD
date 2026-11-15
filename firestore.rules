@@ -59,7 +59,9 @@ service cloud.firestore {
               'updatedAt'])
             && d.keys().hasOnly(['name', 'description', 'category', 'quantity',
               'maximumQuantity', 'lowStockThreshold', 'unit', 'createdAt',
-              'updatedAt'])
+              'updatedAt', 'barcode'])
+            && (!('barcode' in d) || (d.barcode is string
+              && d.barcode.size() > 0 && d.barcode.size() <= 128))
             && d.name is string && d.name.size() > 0 && d.name.size() <= 120
             && d.description is string && d.description.size() <= 500
             && d.category in ['fertilizer', 'growBags', 'seeds', 'dripEmitters', 'custom']
@@ -187,6 +189,14 @@ service cloud.firestore {
     }
     match /farmers/{uid} {
       allow read, write: if isOwner(uid);
+
+      // Log Harvest reads crop/plot choices and atomically writes both records.
+      // Parent document permissions do not extend to these subcollections.
+      match /{collection}/{documentId} {
+        allow read, write: if isOwner(uid)
+          && collection in ['harvests', 'records', 'greenhouses', 'cropLibrary',
+            'buyers', 'sales', 'reminders', 'checklist'];
+      }
     }
 
     // Default deny

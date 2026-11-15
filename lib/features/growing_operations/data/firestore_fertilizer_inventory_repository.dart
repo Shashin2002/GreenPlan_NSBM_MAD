@@ -85,6 +85,7 @@ class FirestoreFertilizerInventoryRepository
   }) async {
     _guard();
     item.validate();
+    await _checkBarcode(item);
     _validateOperationId(operationId);
     if (initialPurchase != null) {
       initialPurchase.validate();
@@ -93,7 +94,9 @@ class FirestoreFertilizerInventoryRepository
           initialPurchase.itemName != item.name ||
           initialPurchase.quantity != item.quantity ||
           initialPurchase.unit != item.unit) {
-        throw ArgumentError('Initial purchase does not match the inventory item.');
+        throw ArgumentError(
+          'Initial purchase does not match the inventory item.',
+        );
       }
     } else if (item.quantity > 0) {
       throw ArgumentError('Initial stock must have a purchase history record.');
@@ -106,9 +109,8 @@ class FirestoreFertilizerInventoryRepository
       _guard();
       final itemSnapshot = await transaction.get(itemRef);
       final operationSnapshot = await transaction.get(operationRef);
-      final purchaseSnapshot = initialPurchase == null
-          ? null
-          : await transaction.get(purchaseRef);
+      final purchaseSnapshot =
+          initialPurchase == null ? null : await transaction.get(purchaseRef);
       if (operationSnapshot.exists) {
         _assertSameOperation(
           operationSnapshot.data()!,
@@ -146,18 +148,32 @@ class FirestoreFertilizerInventoryRepository
     _guard();
   }
 
+  Future<void> _checkBarcode(FertilizerInventoryItem item) async {
+    if (item.barcode == null) return;
+    final matches =
+        await _items.where('barcode', isEqualTo: item.barcode).get();
+    _guard();
+    if (matches.docs.any((doc) => doc.id != item.id)) {
+      throw const FertilizerBarcodeInUse();
+    }
+  }
+
   @override
   Future<void> updateItem(FertilizerInventoryItem item) async {
     _guard();
     item.validate();
+    await _checkBarcode(item);
     final reference = _items.doc(item.id);
     await _db.runTransaction((transaction) async {
       _guard();
       final snapshot = await transaction.get(reference);
-      if (!snapshot.exists) throw StateError('This inventory item no longer exists.');
+      if (!snapshot.exists) {
+        throw StateError('This inventory item no longer exists.');
+      }
       transaction.update(reference, {
         'name': item.name.trim(),
         'description': item.description.trim(),
+        'barcode': item.barcode ?? FieldValue.delete(),
         'category': item.category.name,
         'quantity': item.quantity,
         'maximumQuantity': item.maximumQuantity,
@@ -177,7 +193,9 @@ class FirestoreFertilizerInventoryRepository
     await _db.runTransaction((transaction) async {
       _guard();
       final snapshot = await transaction.get(reference);
-      if (!snapshot.exists) throw StateError('This inventory item no longer exists.');
+      if (!snapshot.exists) {
+        throw StateError('This inventory item no longer exists.');
+      }
       transaction.delete(reference);
     });
     _guard();
@@ -220,7 +238,9 @@ class FirestoreFertilizerInventoryRepository
       if (purchaseSnapshot.exists) {
         throw StateError('This purchase has already been recorded.');
       }
-      if (!itemSnapshot.exists) throw StateError('This inventory item no longer exists.');
+      if (!itemSnapshot.exists) {
+        throw StateError('This inventory item no longer exists.');
+      }
       final item = decodeItem(itemId, itemSnapshot.data()!);
       if (item.unit != purchase.unit) {
         throw ArgumentError('Restock units must match the inventory item.');
@@ -253,7 +273,11 @@ class FirestoreFertilizerInventoryRepository
     _validateDocumentId(itemId, 'itemId');
     _validateOperationId(operationId);
     if (!quantity.isFinite || quantity <= 0) {
-      throw ArgumentError.value(quantity, 'quantity', 'Deduction must be positive.');
+      throw ArgumentError.value(
+        quantity,
+        'quantity',
+        'Deduction must be positive.',
+      );
     }
     final itemRef = _items.doc(itemId);
     final operationRef = _operations.doc(operationId);
@@ -275,7 +299,9 @@ class FirestoreFertilizerInventoryRepository
         );
         return;
       }
-      if (!itemSnapshot.exists) throw StateError('This inventory item no longer exists.');
+      if (!itemSnapshot.exists) {
+        throw StateError('This inventory item no longer exists.');
+      }
       final item = decodeItem(itemId, itemSnapshot.data()!);
       if (quantity > item.quantity) {
         throw StateError('Deduction exceeds the available stock.');
@@ -305,6 +331,7 @@ class FirestoreFertilizerInventoryRepository
       {
         'name': item.name.trim(),
         'description': item.description.trim(),
+        if (item.barcode != null) 'barcode': item.barcode,
         'category': item.category.name,
         'quantity': item.quantity,
         'maximumQuantity': item.maximumQuantity,
@@ -348,6 +375,7 @@ class FirestoreFertilizerInventoryRepository
       id: id,
       name: data['name'] as String,
       description: data['description'] as String,
+      barcode: data['barcode'] as String?,
       category: FertilizerInventoryCategory.values.byName(category),
       quantity: (data['quantity'] as num).toDouble(),
       maximumQuantity: (data['maximumQuantity'] as num).toDouble(),
@@ -392,7 +420,9 @@ class FirestoreFertilizerInventoryRepository
         operation['type'] != type ||
         (operation['quantity'] as num?)?.toDouble() != quantity ||
         operation['unit'] != unit) {
-      throw StateError('This operation ID was already used for another change.');
+      throw StateError(
+        'This operation ID was already used for another change.',
+      );
     }
   }
 

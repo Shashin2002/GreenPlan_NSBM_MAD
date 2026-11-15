@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:cloud_firestore/cloud_firestore.dart';
@@ -161,7 +162,7 @@ class _CropPlantingScreenState extends State<CropPlantingScreen>
       final key = 'crop_progress_${widget.crop}';
       final data = weekTasks.map((w) => w.toMap()).toList();
       await prefs.setString(key, jsonEncode(data));
-    } catch (e) {
+    } on Object catch (e) {
       debugPrint('Error saving progress: $e');
     }
   }
@@ -187,7 +188,7 @@ class _CropPlantingScreenState extends State<CropPlantingScreen>
         }
         if (mounted) setState(() {});
       }
-    } catch (e) {
+    } on Object catch (e) {
       debugPrint('Error loading progress: $e');
     }
   }
@@ -254,7 +255,7 @@ Respond in $language.
       GenerateContentResponse response;
       try {
         response = await model.generateContent(content);
-      } catch (e) {
+      } on Object catch (e) {
         final msg = e.toString();
         if (msg.contains('is not found') || msg.contains('not supported')) {
           debugPrint(
@@ -292,7 +293,7 @@ Respond in $language.
       } else {
         throw Exception('Empty response from AI model');
       }
-    } catch (e) {
+    } on Object catch (e) {
       if (!mounted) return;
       setState(() {
         errorMessage = 'Error fetching data: $e';
@@ -382,20 +383,22 @@ Respond in $language.
     String cropName,
   ) async {
     final l10n = AppLocalizations.of(context);
-    showDialog<void>(
-      context: context,
-      builder: (context) {
-        return AlertDialog(
-          content: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              const CircularProgressIndicator(),
-              const SizedBox(height: 10),
-              Text(l10n.uploadingPleaseWait),
-            ],
-          ),
-        );
-      },
+    unawaited(
+      showDialog<void>(
+        context: context,
+        builder: (context) {
+          return AlertDialog(
+            content: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                const CircularProgressIndicator(),
+                const SizedBox(height: 10),
+                Text(l10n.uploadingPleaseWait),
+              ],
+            ),
+          );
+        },
+      ),
     );
 
     try {
@@ -442,7 +445,7 @@ Respond in $language.
 
       if (mounted) Navigator.pop(context);
       _showSuccessPopup(l10n.planSaved, l10n.uploadSuccessTitle);
-    } catch (e) {
+    } on Object catch (e) {
       if (mounted) Navigator.pop(context);
       _showSuccessPopup(
         'Failed to store data due to an error. Please try again later.\nError: $e',
@@ -512,10 +515,11 @@ Respond in $language.
 
   Widget _buildProgressOverview(AppLocalizations l10n) {
     final progress = _overallProgress;
-    final totalTasks = weekTasks.fold<int>(0, (sum, w) => sum + w.tasks.length);
+    final totalTasks =
+        weekTasks.fold<int>(0, (total, w) => total + w.tasks.length);
     final completedTasks = weekTasks.fold<int>(
       0,
-      (sum, w) => sum + w.taskCompletion.where((c) => c).length,
+      (total, w) => total + w.taskCompletion.where((c) => c).length,
     );
     final currentWeek = _currentWeekIndex;
 

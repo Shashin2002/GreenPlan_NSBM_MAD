@@ -102,7 +102,7 @@ class HarvestDetailPage extends StatelessWidget {
           final related = records
               .where(
                 (item) =>
-                    item.cropKey == record.cropKey && item.id != record.id,
+                    item.sameGrowingSource(record) && item.id != record.id,
               )
               .toList()
             ..sort((a, b) => a.dateTime.compareTo(b.dateTime));
@@ -184,29 +184,33 @@ class HarvestDetailPage extends StatelessWidget {
             color: Colors.white,
           ),
           const SizedBox(height: 12),
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.baseline,
-            textBaseline: TextBaseline.alphabetic,
-            children: [
-              Text(
-                _quantityLabel(record.weightKg),
-                style: const TextStyle(
-                  color: Colors.white,
-                  fontSize: 48,
-                  height: 1,
-                  fontWeight: FontWeight.w800,
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            alignment: Alignment.centerLeft,
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.baseline,
+              textBaseline: TextBaseline.alphabetic,
+              children: [
+                Text(
+                  _quantityLabel(record.weightKg),
+                  style: const TextStyle(
+                    color: Colors.white,
+                    fontSize: 48,
+                    height: 1,
+                    fontWeight: FontWeight.w800,
+                  ),
                 ),
-              ),
-              const SizedBox(width: 8),
-              const Text(
-                'kg harvested',
-                style: TextStyle(
-                  color: Colors.white,
-                  fontSize: 16,
-                  fontWeight: FontWeight.w800,
+                const SizedBox(width: 8),
+                const Text(
+                  'kg harvested',
+                  style: TextStyle(
+                    color: Colors.white,
+                    fontSize: 16,
+                    fontWeight: FontWeight.w800,
+                  ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
           const SizedBox(height: 5),
           Text(

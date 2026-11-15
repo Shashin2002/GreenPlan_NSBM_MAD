@@ -1,21 +1,21 @@
 import 'package:flutter/material.dart';
 
 abstract final class HarvestUi {
-  static const backgroundTop = Color(0xFFEEF7EA);
-  static const backgroundBottom = Color(0xFFE3F1DE);
-  static const green = Color(0xFF2E7D32);
-  static const greenDark = Color(0xFF1F5E25);
+  static const backgroundTop = Color(0xFFF7F9F8);
+  static const backgroundBottom = Color(0xFFF4F6F8);
+  static const green = Color(0xFF07951A);
+  static const greenDark = Color(0xFF07551C);
   static const greenMedium = Color(0xFF4CAF50);
-  static const greenHeroEnd = Color(0xFF43A047);
-  static const greenLight = Color(0xFFE8F5E3);
-  static const greenLighter = Color(0xFFDCEFD6);
+  static const greenHeroEnd = Color(0xFF006919);
+  static const greenLight = Color(0xFFEDF7EC);
+  static const greenLighter = Color(0xFFE2F2DF);
   static const muted = Color(0xFF7A9A7C);
   static const amber = Color(0xFFF5A623);
   static const cream = Color(0xFFFFF8E1);
-  static const cardRadius = 22.0;
+  static const cardRadius = 17.0;
   static const cardShadow = BoxShadow(
-    color: Color(0x1A2E7D32),
-    blurRadius: 14,
+    color: Color(0x100E3520),
+    blurRadius: 10,
     offset: Offset(0, 4),
   );
 }
@@ -56,67 +56,56 @@ class HarvestAppHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 10, 16, 18),
+    return Container(
+      margin: const EdgeInsets.only(bottom: 14),
+      padding: const EdgeInsets.fromLTRB(12, 16, 16, 16),
+      decoration: const BoxDecoration(
+        gradient: LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [Color(0xFF004D20), Color(0xFF008725)],
+        ),
+        borderRadius: BorderRadius.vertical(bottom: Radius.circular(24)),
+      ),
       child: Row(
         children: [
-          if (onBack == null)
-            Container(
-              width: 40,
-              height: 40,
-              decoration: BoxDecoration(
-                color: HarvestUi.green,
-                borderRadius: BorderRadius.circular(13),
-              ),
-              child:
-                  const Icon(Icons.eco_rounded, color: Colors.white, size: 23),
+          if (onBack != null)
+            IconButton(
+              onPressed: onBack,
+              tooltip: MaterialLocalizations.of(context).backButtonTooltip,
+              icon: const Icon(Icons.chevron_left_rounded, color: Colors.white),
             )
           else
-            Material(
-              color: Colors.white,
-              shape: const CircleBorder(),
-              child: InkWell(
-                customBorder: const CircleBorder(),
-                onTap: onBack,
-                child: const SizedBox(
-                  width: 40,
-                  height: 40,
-                  child: Icon(Icons.arrow_back_rounded, color: HarvestUi.green),
-                ),
-              ),
+            const Padding(
+              padding: EdgeInsets.all(10),
+              child:
+                  Icon(Icons.eco_rounded, color: Color(0xFF9EEA32), size: 30),
             ),
-          const SizedBox(width: 12),
+          const SizedBox(width: 6),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
                   title,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
                   style: const TextStyle(
-                    color: HarvestUi.greenDark,
+                    color: Colors.white,
                     fontSize: 18,
                     fontWeight: FontWeight.w800,
                   ),
                 ),
-                const SizedBox(height: 2),
+                const SizedBox(height: 3),
                 Text(
                   subtitle,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
                   style: const TextStyle(
-                    color: Color(0xFF5FA063),
-                    fontSize: 12,
+                    color: Color(0xFFD9F2DD),
+                    fontSize: 11,
                   ),
                 ),
               ],
             ),
           ),
-          if (trailing != null) ...[
-            const SizedBox(width: 10),
-            trailing!,
-          ],
+          if (trailing != null) ...[const SizedBox(width: 8), trailing!],
         ],
       ),
     );

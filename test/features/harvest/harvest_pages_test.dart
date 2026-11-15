@@ -91,6 +91,60 @@ void main() {
     expect(find.byKey(const Key('greenPlanNav2')), findsNothing);
   });
 
+  testWidgets('log harvest rejects non-finite weight values', (tester) async {
+    await tester.pumpWidget(const MaterialApp(home: LogHarvestPage()));
+    await tester.pumpAndSettle();
+    final weight = find.byType(TextFormField).first;
+    final form = tester.state<FormState>(find.byType(Form).first);
+    for (final value in ['NaN', 'Infinity', '-Infinity', '0', '-1']) {
+      await tester.enterText(weight, value);
+      form.validate();
+      await tester.pump();
+      expect(
+        tester.state<FormFieldState<String>>(weight).hasError,
+        isTrue,
+        reason: '$value must not be accepted as harvest weight',
+      );
+    }
+    await tester.enterText(weight, '18.5');
+    form.validate();
+    await tester.pump();
+    expect(tester.state<FormFieldState<String>>(weight).hasError, isFalse);
+  });
+
+  testWidgets(
+      'editing a harvest preserves its ID and refreshes detail notes and weight',
+      (tester) async {
+    tester.view.physicalSize = const Size(390, 844);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    final repository = HarvestRepository.instance;
+    final existing = (await repository.loadHarvests()).first;
+    await tester
+        .pumpWidget(MaterialApp(home: LogHarvestPage(harvest: existing)));
+    await tester.pumpAndSettle();
+    final fields = find.byType(TextFormField);
+    await tester.enterText(fields.first, '31.5');
+    final notes = find.byKey(const Key('harvest-notes'));
+    await tester.ensureVisible(notes);
+    await tester.enterText(notes, 'Updated collection notes');
+    tester.testTextInput.hide();
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Save harvest'));
+    await tester.pumpAndSettle();
+    final all = await repository.loadHarvests();
+    expect(all, hasLength(3));
+    final updated = all.singleWhere((record) => record.id == existing.id);
+    expect(updated.notes, 'Updated collection notes');
+    expect(updated.weightKg, 31.5);
+    expect(updated.totalValue, 15750);
+    expect(updated.avgPerPlantGrams, 315);
+    expect(updated.plotId, 'plot-1');
+    expect(find.byType(HarvestDetailPage), findsOneWidget);
+    expect(find.text('Updated collection notes'), findsOneWidget);
+  });
+
   testWidgets('crop picker searches the library and selects a new custom crop',
       (tester) async {
     tester.view.physicalSize = const Size(390, 844);

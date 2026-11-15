@@ -10,14 +10,17 @@ import '../domain/fertilizer_inventory_repository.dart';
 import 'fertilizer_inventory_forms.dart';
 import 'fertilizer_purchase_history_page.dart';
 import 'fertilizer_ui_components.dart';
+import 'inventory_barcode_scanner.dart';
 
 class FertilizerInventoryPage extends StatefulWidget {
   const FertilizerInventoryPage({
     required this.repository,
+    this.scanBarcode,
     super.key,
   });
 
   final FertilizerInventoryRepository repository;
+  final Future<String?> Function(BuildContext)? scanBarcode;
 
   @override
   State<FertilizerInventoryPage> createState() =>
@@ -55,7 +58,10 @@ class _FertilizerInventoryPageState extends State<FertilizerInventoryPage> {
     super.dispose();
   }
 
-  Future<void> _openItemForm({FertilizerInventoryItem? item}) async {
+  Future<void> _openItemForm({
+    FertilizerInventoryItem? item,
+    String? barcode,
+  }) async {
     if (_openingDialog || !_canAct) return;
     setState(() => _openingDialog = true);
     final saved = await showDialog<bool>(
@@ -63,6 +69,7 @@ class _FertilizerInventoryPageState extends State<FertilizerInventoryPage> {
       builder: (_) => FertilizerInventoryItemDialog(
         repository: widget.repository,
         item: item,
+        initialBarcode: barcode,
       ),
     );
     if (!mounted) return;
@@ -177,8 +184,7 @@ class _FertilizerInventoryPageState extends State<FertilizerInventoryPage> {
     }
   }
 
-  bool get _canAct =>
-      mounted && _active && widget.repository.isCurrentOwner;
+  bool get _canAct => mounted && _active && widget.repository.isCurrentOwner;
 
   void _feedback(String message, GreenPlanFeedbackTone tone) {
     GreenPlanPopupTheme.showSnackBar(
@@ -191,11 +197,44 @@ class _FertilizerInventoryPageState extends State<FertilizerInventoryPage> {
     );
   }
 
-  void _showBarcodeUnavailable() {
-    _feedback(
-      AppLocalizations.of(context).text('fertilizerInventoryBarcodeUnavailable'),
-      GreenPlanFeedbackTone.info,
-    );
+  Future<void> _scanBarcode() async {
+    if (!_canAct || _openingDialog) return;
+    setState(() => _openingDialog = true);
+    String? code;
+    var matches = <FertilizerInventoryItem>[];
+    try {
+      final raw =
+          await (widget.scanBarcode ?? showInventoryBarcodeScanner)(context);
+      if (!mounted || !_canAct || raw == null) return;
+      code = normalizeInventoryBarcode(raw);
+      final latest = await widget.repository
+          .watchItems()
+          .first
+          .timeout(const Duration(seconds: 15));
+      if (!mounted || !_canAct) return;
+      matches = latest.where((item) => item.barcode == code).toList();
+    } on Object {
+      if (mounted && _canAct) {
+        _feedback(
+          AppLocalizations.of(context).text('inventoryBarcodeLookupError'),
+          GreenPlanFeedbackTone.info,
+        );
+      }
+      return;
+    } finally {
+      if (mounted) setState(() => _openingDialog = false);
+    }
+    if (!mounted || !_canAct) return;
+    if (matches.length > 1) {
+      _feedback(
+        AppLocalizations.of(context).text('inventoryBarcodeInUse'),
+        GreenPlanFeedbackTone.info,
+      );
+    } else if (matches.length == 1) {
+      await _openRestock(matches.single);
+    } else {
+      await _openItemForm(barcode: code);
+    }
   }
 
   void _openHistory() {
@@ -226,7 +265,7 @@ class _FertilizerInventoryPageState extends State<FertilizerInventoryPage> {
           ),
           IconButton(
             tooltip: l10n.text('fertilizerInventoryBarcodeAction'),
-            onPressed: _showBarcodeUnavailable,
+            onPressed: _canAct && !_openingDialog ? _scanBarcode : null,
             icon: const Icon(Icons.qr_code_scanner),
           ),
           const SizedBox(width: 8),
@@ -283,8 +322,9 @@ class _FertilizerInventoryPageState extends State<FertilizerInventoryPage> {
 
   Widget _inventoryContent(List<FertilizerInventoryItem> items) {
     final l10n = AppLocalizations.of(context);
-    final inStock =
-        items.where((item) => item.status == FertilizerStockStatus.inStock).length;
+    final inStock = items
+        .where((item) => item.status == FertilizerStockStatus.inStock)
+        .length;
     final low =
         items.where((item) => item.status == FertilizerStockStatus.low).length;
     final out =
@@ -294,9 +334,7 @@ class _FertilizerInventoryPageState extends State<FertilizerInventoryPage> {
     return LayoutBuilder(
       builder: (context, constraints) {
         final width = constraints.maxWidth;
-        final itemCardWidth = width < 680
-            ? width
-            : (width - 20) / 2;
+        final itemCardWidth = width < 680 ? width : (width - 20) / 2;
         final summaryCardWidth = width >= 760
             ? (width - 24) / 3
             : width >= 480
@@ -325,16 +363,16 @@ class _FertilizerInventoryPageState extends State<FertilizerInventoryPage> {
                   runSpacing: 8,
                   children: [
                     OutlinedButton.icon(
-                      onPressed: _showBarcodeUnavailable,
+                      onPressed:
+                          _canAct && !_openingDialog ? _scanBarcode : null,
                       icon: const Icon(Icons.qr_code_scanner),
                       label: Text(
-                        l10n.text('fertilizerInventoryBarcodeUnavailableLabel'),
+                        l10n.text('inventoryScanTitle'),
                       ),
                     ),
                     FilledButton.icon(
-                      onPressed: _canAct && !_openingDialog
-                          ? _openItemForm
-                          : null,
+                      onPressed:
+                          _canAct && !_openingDialog ? _openItemForm : null,
                       icon: const Icon(Icons.add),
                       label: Text(l10n.text('fertilizerInventoryAddStock')),
                     ),
@@ -450,10 +488,11 @@ class _FertilizerInventoryPageState extends State<FertilizerInventoryPage> {
                     const SizedBox(height: 3),
                     Text(
                       '$count',
-                      style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-                            color: FertilizerUiTheme.bodyText,
-                            fontWeight: FontWeight.w700,
-                          ),
+                      style:
+                          Theme.of(context).textTheme.headlineSmall?.copyWith(
+                                color: FertilizerUiTheme.bodyText,
+                                fontWeight: FontWeight.w700,
+                              ),
                     ),
                   ],
                 ),
@@ -612,9 +651,8 @@ class _FertilizerInventoryPageState extends State<FertilizerInventoryPage> {
                 label: Text(l10n.text('fertilizerInventoryEdit')),
               ),
               TextButton.icon(
-                onPressed: busy || _openingDialog
-                    ? null
-                    : () => _openRestock(item),
+                onPressed:
+                    busy || _openingDialog ? null : () => _openRestock(item),
                 icon: const Icon(Icons.add_shopping_cart_outlined, size: 18),
                 label: Text(l10n.text('fertilizerInventoryRestock')),
               ),
@@ -734,13 +772,13 @@ class _FertilizerInventoryPageState extends State<FertilizerInventoryPage> {
   String _quantity(double value) =>
       value == value.roundToDouble() ? value.toInt().toString() : '$value';
 
-  String _categoryKey(FertilizerInventoryCategory category) => switch (category) {
+  String _categoryKey(FertilizerInventoryCategory category) =>
+      switch (category) {
         FertilizerInventoryCategory.fertilizer =>
           'fertilizerInventoryCategoryFertilizer',
         FertilizerInventoryCategory.growBags =>
           'fertilizerInventoryCategoryGrowBags',
-        FertilizerInventoryCategory.seeds =>
-          'fertilizerInventoryCategorySeeds',
+        FertilizerInventoryCategory.seeds => 'fertilizerInventoryCategorySeeds',
         FertilizerInventoryCategory.dripEmitters =>
           'fertilizerInventoryCategoryDripEmitters',
         FertilizerInventoryCategory.custom =>

@@ -3,17 +3,21 @@ import 'package:flutter/services.dart';
 import 'package:smart_gebere/features/greenhouse_designer/domain/greenhouse_estimates.dart';
 import 'package:smart_gebere/features/greenhouse_designer/domain/greenhouse_plan.dart';
 
+import 'designer_style.dart';
+
 class GreenhouseMaterialsPage extends StatefulWidget {
   const GreenhouseMaterialsPage({
     required this.plan,
     required this.onSave,
     required this.onBack,
+    this.isSaving = false,
     super.key,
   });
 
   final GreenhousePlan plan;
   final ValueChanged<GreenhousePlan> onSave;
   final VoidCallback onBack;
+  final bool isSaving;
 
   @override
   State<GreenhouseMaterialsPage> createState() =>
@@ -70,108 +74,142 @@ class _GreenhouseMaterialsPageState extends State<GreenhouseMaterialsPage> {
   }
 
   @override
-  Widget build(BuildContext context) => Scaffold(
-        backgroundColor: const Color(0xFFF4F8F1),
-        appBar: AppBar(
-          title: const Text('Review & cost · 3 of 4'),
-          leading: IconButton(
-            onPressed: widget.onBack,
-            icon: const Icon(Icons.arrow_back),
-          ),
+  Widget build(BuildContext context) => DesignerWizardPage(
+        title: 'New Greenhouse Plan',
+        step: 2,
+        onBack: widget.onBack,
+        footer: DesignerActions(
+          onBack: widget.onBack,
+          onNext: widget.isSaving ? null : _save,
+          label: widget.isSaving ? 'Saving...' : 'Next: Save',
         ),
-        body: SafeArea(
-          child: Align(
-            alignment: Alignment.topCenter,
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 850),
-              child: ListView(
-                padding: const EdgeInsets.all(20),
-                children: [
-                  Text(
-                    widget.plan.name,
-                    style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                          color: const Color(0xFF205F2C),
-                          fontWeight: FontWeight.w800,
-                        ),
-                  ),
-                  const SizedBox(height: 8),
-                  const Text(
-                    'Review the calculated BOM quantities before saving. Supplier unit prices are not configured, so the plan does not invent a monetary BOM cost.',
-                  ),
-                  const SizedBox(height: 16),
-                  _planSummary(),
-                  const SizedBox(height: 14),
-                  for (var index = 0; index < _materials.length; index++)
-                    _materialCard(index),
-                  const SizedBox(height: 14),
-                  _irrigationEstimate(),
-                  const SizedBox(height: 22),
-                  FilledButton.icon(
-                    onPressed: _save,
-                    icon: const Icon(Icons.save_outlined),
-                    label: const Text('Save plan'),
-                    style: FilledButton.styleFrom(
-                      backgroundColor: const Color(0xFF2E7D32),
-                      padding: const EdgeInsets.symmetric(vertical: 16),
+        children: [
+          const DesignerHeading(
+            title: 'Review & Cost',
+            subtitle:
+                'Review your greenhouse plan, results and estimated cost (BOM).',
+          ),
+          const DesignerArtwork(height: 135),
+          const SizedBox(height: 14),
+          _summaryRow(
+            Icons.eco_outlined,
+            'Crop',
+            widget.plan.activeCrop?.name ??
+                widget.plan.templateId ??
+                'Not selected',
+          ),
+          _summaryRow(
+            Icons.open_with,
+            'Dimensions',
+            '${widget.plan.lengthMeters.toStringAsFixed(1)} m × ${widget.plan.widthMeters.toStringAsFixed(1)} m × ${widget.plan.heightMeters.toStringAsFixed(1)} m',
+          ),
+          _summaryRow(
+            Icons.grid_view_outlined,
+            'Usable Area',
+            '${(widget.plan.lengthMeters * (widget.plan.widthMeters - widget.plan.aisleWidthMeters)).toStringAsFixed(1)} m²',
+          ),
+          _summaryRow(
+            Icons.layers_outlined,
+            'Tiers',
+            '${widget.plan.layout.tiers}',
+          ),
+          _summaryRow(
+            Icons.grass,
+            'Total Plants',
+            '${widget.plan.layout.plantCount}',
+          ),
+          _summaryRow(Icons.spa_outlined, 'Seed Requirement', 'Not configured'),
+          _summaryRow(
+            Icons.timer_outlined,
+            'Crop Cycle',
+            widget.plan.activeCrop == null
+                ? 'Not started'
+                : '${widget.plan.activeCrop!.durationDays} days',
+          ),
+          const SizedBox(height: 16),
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 16),
+            decoration: BoxDecoration(
+              gradient: const LinearGradient(
+                colors: [Color(0xFFF1FFD8), Color(0xFFDEFFC2)],
+              ),
+              borderRadius: BorderRadius.circular(16),
+            ),
+            child: const Row(
+              children: [
+                Icon(Icons.monetization_on_outlined, color: Color(0xFFE9AD27)),
+                SizedBox(width: 8),
+                Expanded(
+                  child: Text(
+                    'Estimated Cost (BOM)',
+                    style: TextStyle(
+                      fontSize: 12,
+                      fontWeight: FontWeight.w700,
                     ),
                   ),
-                ],
-              ),
+                ),
+                Text(
+                  'Pricing needed',
+                  style: TextStyle(
+                    fontSize: 14,
+                    fontWeight: FontWeight.w800,
+                    color: designerGreen,
+                  ),
+                ),
+              ],
             ),
           ),
-        ),
-      );
-
-  Widget _planSummary() => Card(
-        child: Padding(
-          padding: const EdgeInsets.all(16),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
+          if (widget.plan.budgetLkr > 0)
+            Padding(
+              padding: const EdgeInsets.only(top: 10),
+              child: Text(
+                'Your planning budget: Rs. ${widget.plan.budgetLkr.toStringAsFixed(0)}',
+                style: const TextStyle(fontSize: 12, color: designerGreen),
+              ),
+            ),
+          ExpansionTile(
+            tilePadding: EdgeInsets.zero,
+            title: const Text(
+              'Bill of materials',
+              style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700),
+            ),
+            subtitle: const Text(
+              'Review quantities and irrigation details',
+              style: TextStyle(fontSize: 11),
+            ),
             children: [
-              const Text(
-                'Plan summary',
-                style: TextStyle(fontWeight: FontWeight.w800, fontSize: 17),
+              const Padding(
+                padding: EdgeInsets.only(bottom: 12),
+                child: Text(
+                  'Supplier unit prices are needed to calculate a monetary estimate.',
+                  style: TextStyle(fontSize: 12, color: Colors.black54),
+                ),
               ),
-              const SizedBox(height: 10),
-              _summaryRow(
-                'Crop',
-                widget.plan.activeCrop?.name ??
-                    widget.plan.templateId ??
-                    'Not selected',
-              ),
-              _summaryRow(
-                'Dimensions',
-                '${widget.plan.lengthMeters.toStringAsFixed(1)} × ${widget.plan.widthMeters.toStringAsFixed(1)} × ${widget.plan.heightMeters.toStringAsFixed(1)} m',
-              ),
-              _summaryRow(
-                'Usable area',
-                '${widget.plan.areaSquareMeters.toStringAsFixed(1)} m²',
-              ),
-              _summaryRow('Aisle width', '${widget.plan.aisleWidthMeters} m'),
-              _summaryRow('Tiers', '${widget.plan.layout.tiers}'),
-              _summaryRow(
-                'Planting positions',
-                '${widget.plan.layout.plantCount}',
-              ),
-              _summaryRow(
-                'Planning budget',
-                'Rs. ${widget.plan.budgetLkr.toStringAsFixed(0)} (not BOM cost)',
-              ),
+              for (var index = 0; index < _materials.length; index++)
+                _materialCard(index),
+              _irrigationEstimate(),
             ],
           ),
-        ),
+        ],
       );
 
-  Widget _summaryRow(String label, String value) => Padding(
-        padding: const EdgeInsets.only(bottom: 6),
+  Widget _summaryRow(IconData icon, String label, String value) => Container(
+        padding: const EdgeInsets.symmetric(vertical: 9),
+        decoration: const BoxDecoration(
+          border: Border(bottom: BorderSide(color: Color(0xFFF0F3EF))),
+        ),
         child: Row(
           children: [
-            Expanded(child: Text(label)),
-            Flexible(
+            Icon(icon, size: 19, color: designerGreen),
+            const SizedBox(width: 10),
+            Expanded(child: Text(label, style: const TextStyle(fontSize: 12))),
+            Expanded(
               child: Text(
                 value,
-                textAlign: TextAlign.end,
-                style: const TextStyle(fontWeight: FontWeight.w700),
+                style: const TextStyle(
+                  fontSize: 12,
+                  fontWeight: FontWeight.w800,
+                ),
               ),
             ),
           ],

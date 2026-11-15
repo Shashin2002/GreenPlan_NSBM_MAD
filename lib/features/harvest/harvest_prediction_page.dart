@@ -454,9 +454,7 @@ class _HarvestPredictionPageState extends State<HarvestPredictionPage> {
               foregroundColor: HarvestUi.green,
               onPressed: () {
                 final matching = harvests.where(
-                  (item) =>
-                      item.cropType == forecast.cropType &&
-                      item.plotName == forecast.plotName,
+                  (item) => forecast.matches(item),
                 );
                 showHarvestReminders(
                   context,

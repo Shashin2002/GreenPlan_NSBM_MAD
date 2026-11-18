@@ -3,6 +3,9 @@ import 'package:flutter/services.dart';
 import 'package:smart_gebere/features/crop_library/crop_library_page.dart';
 import 'package:smart_gebere/features/greenhouse_designer/domain/greenhouse_estimates.dart';
 import 'package:smart_gebere/features/greenhouse_designer/domain/greenhouse_plan.dart';
+import 'package:smart_gebere/l10n/app_localizations.dart';
+
+import 'designer_style.dart';
 
 class GreenhouseDesignPage extends StatefulWidget {
   const GreenhouseDesignPage({
@@ -83,7 +86,9 @@ class _GreenhouseDesignPageState extends State<GreenhouseDesignPage> {
       context: context,
       builder: (context) => StatefulBuilder(
         builder: (context, setDialogState) => AlertDialog(
-          title: Text('Start $name cycle'),
+          title: Text(
+            AppLocalizations.of(context).inlineText('Start $name cycle'),
+          ),
           content: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -92,8 +97,9 @@ class _GreenhouseDesignPageState extends State<GreenhouseDesignPage> {
                 controller: durationController,
                 keyboardType: TextInputType.number,
                 inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-                decoration: const InputDecoration(
-                  labelText: 'Planned duration',
+                decoration: InputDecoration(
+                  labelText: AppLocalizations.of(context)
+                      .inlineText('Planned duration'),
                   suffixText: 'days',
                 ),
               ),
@@ -112,7 +118,9 @@ class _GreenhouseDesignPageState extends State<GreenhouseDesignPage> {
                 },
                 icon: const Icon(Icons.calendar_today),
                 label: Text(
-                  'Planted: ${MaterialLocalizations.of(context).formatMediumDate(plantedAt)}',
+                  AppLocalizations.of(context).inlineText(
+                    'Planted: ${MaterialLocalizations.of(context).formatMediumDate(plantedAt)}',
+                  ),
                 ),
               ),
             ],
@@ -120,11 +128,12 @@ class _GreenhouseDesignPageState extends State<GreenhouseDesignPage> {
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(context, false),
-              child: const Text('Cancel'),
+              child: Text(AppLocalizations.of(context).inlineText('Cancel')),
             ),
             FilledButton(
               onPressed: () => Navigator.pop(context, true),
-              child: const Text('Start crop'),
+              child:
+                  Text(AppLocalizations.of(context).inlineText('Start crop')),
             ),
           ],
         ),
@@ -171,12 +180,25 @@ class _GreenhouseDesignPageState extends State<GreenhouseDesignPage> {
 
   void _continue() {
     if (!_formKey.currentState!.validate()) return;
+    final rows = int.tryParse(_rowsController.text.trim());
+    final columns = int.tryParse(_columnsController.text.trim());
+    final tiers = int.tryParse(_tiersController.text.trim());
+    final spacing = double.tryParse(_plantSpacingController.text.trim());
+    final rowSpacing = double.tryParse(_rowSpacingController.text.trim());
+    if (rows == null ||
+        columns == null ||
+        tiers == null ||
+        spacing == null ||
+        rowSpacing == null) {
+      _showMessage('Enter valid layout counts and spacing.');
+      return;
+    }
     final layout = GreenhouseLayout(
-      rows: int.parse(_rowsController.text.trim()),
-      columns: int.parse(_columnsController.text.trim()),
-      tiers: int.parse(_tiersController.text.trim()),
-      plantSpacingMeters: double.parse(_plantSpacingController.text.trim()),
-      rowSpacingMeters: double.parse(_rowSpacingController.text.trim()),
+      rows: rows,
+      columns: columns,
+      tiers: tiers,
+      plantSpacingMeters: spacing,
+      rowSpacingMeters: rowSpacing,
     );
     final error = GreenhousePlanValidator.validateLayout(layout);
     if (error != null) {
@@ -215,65 +237,143 @@ class _GreenhouseDesignPageState extends State<GreenhouseDesignPage> {
   }
 
   @override
-  Widget build(BuildContext context) {
-    final structure =
-        GreenhouseEstimates.structureFor(_plan.location.climateZone);
-    return Scaffold(
-      backgroundColor: const Color(0xFFF4F8F1),
-      appBar: AppBar(
-        title: const Text('Layout & configuration · 2 of 4'),
-        leading: IconButton(
-          onPressed: widget.onBack,
-          icon: const Icon(Icons.arrow_back),
-        ),
-      ),
-      body: SafeArea(
-        child: Align(
-          alignment: Alignment.topCenter,
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 850),
-            child: Form(
-              key: _formKey,
-              child: ListView(
-                padding: const EdgeInsets.all(20),
-                children: [
-                  Text(
-                    _plan.name,
-                    style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-                          color: const Color(0xFF205F2C),
-                          fontWeight: FontWeight.w800,
+  Widget build(BuildContext context) => Form(
+        key: _formKey,
+        child: DesignerWizardPage(
+          title: 'Layout & Configuration',
+          step: 1,
+          onBack: widget.onBack,
+          footer: DesignerActions(onBack: widget.onBack, onNext: _continue),
+          children: [
+            const DesignerHeading(
+              title: 'Layout & Configuration',
+              subtitle: 'Design the planting layout and growing setup.',
+              icon: Icons.dashboard_customize_outlined,
+            ),
+            Text(
+              'Length: ${_plan.lengthMeters.toStringAsFixed(1)} m',
+              textAlign: TextAlign.center,
+              style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700),
+            ),
+            const SizedBox(height: 8),
+            Row(
+              children: [
+                Expanded(
+                  child: Semantics(
+                    label:
+                        'Planting layout: $_plantCount positions across ${_tiersController.text} tiers',
+                    child: SizedBox(
+                      height: 154,
+                      child: CustomPaint(
+                        painter: _DesignerLayoutPainter(
+                          rows: int.tryParse(_rowsController.text) ?? 0,
+                          columns: int.tryParse(_columnsController.text) ?? 0,
+                          aisleFraction:
+                              _plan.aisleWidthMeters / _plan.widthMeters,
                         ),
-                  ),
-                  Text(
-                    '${_plan.lengthMeters} m × ${_plan.widthMeters} m × ${_plan.heightMeters} m · ${_plan.areaSquareMeters.toStringAsFixed(1)} m²',
-                  ),
-                  const SizedBox(height: 16),
-                  _StructureCard(
-                    suggestion: structure,
-                    orientation: _plan.orientation,
-                    plan: _plan,
-                  ),
-                  const SizedBox(height: 14),
-                  _LayoutCard(
-                    rowsController: _rowsController,
-                    columnsController: _columnsController,
-                    tiersController: _tiersController,
-                    plantSpacingController: _plantSpacingController,
-                    rowSpacingController: _rowSpacingController,
-                    plantCount: _plantCount,
-                    onChanged: () => setState(() {}),
-                  ),
-                  const SizedBox(height: 14),
-                  DropdownButtonFormField<GreenhouseIrrigationMethod>(
-                    initialValue: _irrigationMethod,
-                    decoration: const InputDecoration(
-                      labelText: 'Irrigation method',
-                      border: OutlineInputBorder(),
+                      ),
                     ),
+                  ),
+                ),
+                const SizedBox(width: 10),
+                Text(
+                  'Width:\n${_plan.widthMeters.toStringAsFixed(1)} m',
+                  style: const TextStyle(
+                    fontSize: 12,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 12),
+            Wrap(
+              alignment: WrapAlignment.center,
+              spacing: 20,
+              runSpacing: 8,
+              children: [
+                const Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Icon(Icons.circle, size: 13, color: Color(0xFF67BF21)),
+                    SizedBox(width: 5),
+                    Text('Plant position', style: TextStyle(fontSize: 11)),
+                  ],
+                ),
+                Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    const Icon(
+                      Icons.square,
+                      size: 13,
+                      color: Color(0xFFE9ECE8),
+                    ),
+                    const SizedBox(width: 5),
+                    Text(
+                      'Aisle (${_plan.aisleWidthMeters} m)',
+                      style: const TextStyle(fontSize: 11),
+                    ),
+                  ],
+                ),
+              ],
+            ),
+            const SizedBox(height: 20),
+            _pair(
+              DesignerField(
+                label: 'Plant Spacing (m)',
+                child: _compactField(
+                  _plantSpacingController,
+                  'layout-spacing',
+                  integer: false,
+                ),
+              ),
+              DesignerField(
+                label: 'Rows',
+                child: _compactField(
+                  _rowsController,
+                  'layout-rows',
+                  integer: true,
+                ),
+              ),
+            ),
+            _pair(
+              DesignerField(
+                label: 'Columns',
+                child: _compactField(
+                  _columnsController,
+                  'layout-columns',
+                  integer: true,
+                ),
+              ),
+              DesignerField(
+                label: 'Tiers',
+                child: _compactField(
+                  _tiersController,
+                  'layout-tiers',
+                  integer: true,
+                ),
+              ),
+            ),
+            LayoutBuilder(
+              builder: (context, constraints) {
+                final irrigation = DesignerField(
+                  label: AppLocalizations.of(context)
+                      .inlineText('Irrigation method'),
+                  child: DropdownButtonFormField<GreenhouseIrrigationMethod>(
+                    initialValue: _irrigationMethod,
+                    isExpanded: true,
+                    decoration: const InputDecoration(
+                      isDense: true,
+                      prefixIcon: Icon(
+                        Icons.water_drop_outlined,
+                        color: Colors.lightBlue,
+                        size: 18,
+                      ),
+                    ),
+                    style:
+                        const TextStyle(fontSize: 12, color: Color(0xFF17291E)),
                     items: GreenhouseIrrigationMethod.values
                         .map(
-                          (method) =>
-                              DropdownMenuItem<GreenhouseIrrigationMethod>(
+                          (method) => DropdownMenuItem(
                             value: method,
                             child: Text(method.label),
                           ),
@@ -285,13 +385,16 @@ class _GreenhouseDesignPageState extends State<GreenhouseDesignPage> {
                       }
                     },
                   ),
-                  const SizedBox(height: 14),
-                  DropdownButtonFormField<String>(
+                );
+                final system = DesignerField(
+                  label:
+                      AppLocalizations.of(context).inlineText('Growing system'),
+                  child: DropdownButtonFormField<String>(
                     initialValue: _growingSystem,
-                    decoration: const InputDecoration(
-                      labelText: 'Growing system',
-                      border: OutlineInputBorder(),
-                    ),
+                    isExpanded: true,
+                    decoration: const InputDecoration(isDense: true),
+                    style:
+                        const TextStyle(fontSize: 12, color: Color(0xFF17291E)),
                     items: const [
                       'Pots / Grow Bags',
                       'Raised beds',
@@ -308,33 +411,157 @@ class _GreenhouseDesignPageState extends State<GreenhouseDesignPage> {
                       if (value != null) setState(() => _growingSystem = value);
                     },
                   ),
-                  const SizedBox(height: 14),
-                  _CropCycleCard(
-                    crop: _plan.activeCrop,
-                    onSelect: _selectCrop,
-                  ),
-                  const SizedBox(height: 14),
-                  _EstimateSummary(
-                    plan: _plan.copyWith(irrigationMethod: _irrigationMethod),
-                  ),
-                  const SizedBox(height: 22),
-                  FilledButton.icon(
-                    onPressed: _continue,
-                    icon: const Icon(Icons.dashboard_outlined),
-                    label: const Text('Next: Review & Cost'),
-                    style: FilledButton.styleFrom(
-                      backgroundColor: const Color(0xFF2E7D32),
-                      padding: const EdgeInsets.symmetric(vertical: 16),
-                    ),
-                  ),
-                ],
+                );
+                return constraints.maxWidth < 350
+                    ? Column(children: [irrigation, system])
+                    : _pair(irrigation, system);
+              },
+            ),
+            Text(
+              '$_plantCount total plant positions',
+              style: const TextStyle(
+                fontSize: 12,
+                fontWeight: FontWeight.w700,
+                color: designerGreen,
               ),
             ),
-          ),
+            const SizedBox(height: 8),
+            const Text(
+              'Preview shows one tier; large grids are simplified.',
+              style: TextStyle(fontSize: 10, color: Colors.black54),
+            ),
+            ExpansionTile(
+              tilePadding: EdgeInsets.zero,
+              title: const Text(
+                'Growing details',
+                style: TextStyle(fontSize: 13, color: designerGreen),
+              ),
+              children: [
+                DesignerField(
+                  label: 'Row spacing (m)',
+                  child: _compactField(
+                    _rowSpacingController,
+                    'layout-row-spacing',
+                    integer: false,
+                  ),
+                ),
+                _StructureCard(
+                  suggestion: GreenhouseEstimates.structureFor(
+                    _plan.location.climateZone,
+                  ),
+                  orientation: _plan.orientation,
+                  plan: _plan,
+                ),
+                _CropCycleCard(crop: _plan.activeCrop, onSelect: _selectCrop),
+                _EstimateSummary(
+                  plan: _plan.copyWith(irrigationMethod: _irrigationMethod),
+                ),
+              ],
+            ),
+          ],
         ),
-      ),
+      );
+
+  Widget _pair(Widget left, Widget right) => Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Expanded(child: left),
+          const SizedBox(width: 14),
+          Expanded(child: right),
+        ],
+      );
+
+  Widget _compactField(
+    TextEditingController controller,
+    String fieldKey, {
+    required bool integer,
+  }) =>
+      TextFormField(
+        key: Key(fieldKey),
+        controller: controller,
+        keyboardType: TextInputType.numberWithOptions(decimal: !integer),
+        inputFormatters: [
+          if (integer)
+            FilteringTextInputFormatter.digitsOnly
+          else
+            FilteringTextInputFormatter.allow(RegExp(r'^\d*\.?\d{0,3}$')),
+        ],
+        decoration: const InputDecoration(isDense: true),
+        onChanged: (_) => setState(() {}),
+        validator: (value) {
+          final parsed = integer
+              ? int.tryParse(value ?? '')
+              : double.tryParse(value ?? '');
+          return parsed == null || !parsed.isFinite || parsed <= 0
+              ? 'Enter a positive number.'
+              : null;
+        },
+      );
+}
+
+class _DesignerLayoutPainter extends CustomPainter {
+  const _DesignerLayoutPainter({
+    required this.rows,
+    required this.columns,
+    required this.aisleFraction,
+  });
+  final int rows, columns;
+  final double aisleFraction;
+  @override
+  void paint(Canvas canvas, Size size) {
+    final rect = Rect.fromLTWH(2, 6, size.width - 4, size.height - 12);
+    final shape = RRect.fromRectAndRadius(rect, const Radius.circular(4));
+    canvas.drawRRect(shape, Paint()..color = const Color(0xFFF4FFE9));
+    canvas.drawRRect(
+      shape,
+      Paint()
+        ..color = const Color(0xFF568F45)
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 1.5,
     );
+    final aisle =
+        (rect.width * aisleFraction.clamp(0, .8)).clamp(0.0, rect.width - 10);
+    if (aisle > 0) {
+      canvas.drawRect(
+        Rect.fromCenter(
+          center: rect.center,
+          width: aisle,
+          height: rect.height - 2,
+        ),
+        Paint()..color = const Color(0xFFE7EBE5),
+      );
+    }
+    final displayRows = rows.clamp(0, 24),
+        displayColumns = columns.clamp(0, 30);
+    if (displayRows == 0 || displayColumns == 0) return;
+    final growingWidth = rect.width - aisle - 12;
+    for (var row = 0; row < displayRows; row++) {
+      for (var col = 0; col < displayColumns; col++) {
+        var x = rect.left + 6 + (col + .5) * growingWidth / displayColumns;
+        if (col >= (displayColumns / 2).ceil()) x += aisle;
+        final y = rect.top + 5 + (row + .5) * (rect.height - 10) / displayRows;
+        final radius = (growingWidth / displayColumns / 3).clamp(1.5, 5.0);
+        final center = Offset(x, y);
+        canvas.drawCircle(
+          center,
+          radius,
+          Paint()
+            ..shader = const RadialGradient(
+              colors: [
+                Color(0xFF98E439),
+                Color(0xFF3D9D15),
+              ],
+            ).createShader(Rect.fromCircle(center: center, radius: radius)),
+        );
+      }
+    }
   }
+
+  @override
+  bool shouldRepaint(_DesignerLayoutPainter oldDelegate) =>
+      rows != oldDelegate.rows ||
+      columns != oldDelegate.columns ||
+      aisleFraction != oldDelegate.aisleFraction;
 }
 
 class _StructureCard extends StatelessWidget {
@@ -355,9 +582,10 @@ class _StructureCard extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const Text(
-                'Structure preview',
-                style: TextStyle(fontWeight: FontWeight.w800, fontSize: 17),
+              Text(
+                AppLocalizations.of(context).inlineText('Structure preview'),
+                style:
+                    const TextStyle(fontWeight: FontWeight.w800, fontSize: 17),
               ),
               const SizedBox(height: 10),
               SizedBox(
@@ -366,7 +594,8 @@ class _StructureCard extends StatelessWidget {
                   painter: _GreenhousePreviewPainter(),
                   child: Center(
                     child: Text(
-                      '${plan.lengthMeters} m',
+                      AppLocalizations.of(context)
+                          .inlineText('${plan.lengthMeters} m'),
                       style: const TextStyle(
                         color: Color(0xFF205F2C),
                         fontWeight: FontWeight.w700,
@@ -383,7 +612,10 @@ class _StructureCard extends StatelessWidget {
                   color: Color(0xFF205F2C),
                 ),
               ),
-              Text('Orientation: ${orientation.label}'),
+              Text(
+                AppLocalizations.of(context)
+                    .inlineText('Orientation: ${orientation.label}'),
+              ),
               Text(suggestion.reason),
               const SizedBox(height: 6),
               Text(
@@ -439,199 +671,6 @@ class _GreenhousePreviewPainter extends CustomPainter {
   bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
 }
 
-class _LayoutCard extends StatelessWidget {
-  const _LayoutCard({
-    required this.rowsController,
-    required this.columnsController,
-    required this.tiersController,
-    required this.plantSpacingController,
-    required this.rowSpacingController,
-    required this.plantCount,
-    required this.onChanged,
-  });
-
-  final TextEditingController rowsController;
-  final TextEditingController columnsController;
-  final TextEditingController tiersController;
-  final TextEditingController plantSpacingController;
-  final TextEditingController rowSpacingController;
-  final int plantCount;
-  final VoidCallback onChanged;
-
-  @override
-  Widget build(BuildContext context) => Card(
-        child: Padding(
-          padding: const EdgeInsets.all(16),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              const Text(
-                'Planting layout',
-                style: TextStyle(fontWeight: FontWeight.w800, fontSize: 17),
-              ),
-              const SizedBox(height: 4),
-              const Text(
-                'Starter values are placeholders. Review and change every count and spacing value before saving.',
-                style: TextStyle(fontSize: 12, color: Colors.black54),
-              ),
-              const SizedBox(height: 12),
-              Row(
-                children: [
-                  Expanded(
-                    child: _layoutField(
-                      rowsController,
-                      'Rows',
-                      integer: true,
-                      onChanged: onChanged,
-                    ),
-                  ),
-                  const SizedBox(width: 8),
-                  Expanded(
-                    child: _layoutField(
-                      columnsController,
-                      'Plants / row',
-                      integer: true,
-                      onChanged: onChanged,
-                    ),
-                  ),
-                  const SizedBox(width: 8),
-                  Expanded(
-                    child: _layoutField(
-                      tiersController,
-                      'Tiers',
-                      integer: true,
-                      onChanged: onChanged,
-                    ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 12),
-              Row(
-                children: [
-                  Expanded(
-                    child: _layoutField(
-                      plantSpacingController,
-                      'Plant spacing (m)',
-                      integer: false,
-                      onChanged: onChanged,
-                    ),
-                  ),
-                  const SizedBox(width: 8),
-                  Expanded(
-                    child: _layoutField(
-                      rowSpacingController,
-                      'Row spacing (m)',
-                      integer: false,
-                      onChanged: onChanged,
-                    ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 12),
-              Text(
-                'Configured planting positions: $plantCount',
-                style: const TextStyle(
-                  fontWeight: FontWeight.w700,
-                  color: Color(0xFF205F2C),
-                ),
-              ),
-              const SizedBox(height: 12),
-              _PlantingLayoutPreview(
-                rows: int.tryParse(rowsController.text) ?? 0,
-                columns: int.tryParse(columnsController.text) ?? 0,
-                tiers: int.tryParse(tiersController.text) ?? 0,
-              ),
-            ],
-          ),
-        ),
-      );
-
-  Widget _layoutField(
-    TextEditingController controller,
-    String label, {
-    required bool integer,
-    required VoidCallback onChanged,
-  }) =>
-      TextFormField(
-        controller: controller,
-        keyboardType: TextInputType.numberWithOptions(decimal: !integer),
-        inputFormatters: [
-          if (integer)
-            FilteringTextInputFormatter.digitsOnly
-          else
-            FilteringTextInputFormatter.allow(RegExp(r'^\d*\.?\d{0,3}$')),
-        ],
-        onChanged: (_) => onChanged(),
-        decoration: InputDecoration(
-          labelText: label,
-          border: const OutlineInputBorder(),
-          isDense: true,
-        ),
-        validator: (value) {
-          final parsed = integer
-              ? int.tryParse(value ?? '')
-              : double.tryParse(value ?? '');
-          if (parsed == null) return 'Required';
-          if (parsed <= 0) return 'Must be > 0';
-          return null;
-        },
-      );
-}
-
-class _PlantingLayoutPreview extends StatelessWidget {
-  const _PlantingLayoutPreview({
-    required this.rows,
-    required this.columns,
-    required this.tiers,
-  });
-
-  final int rows;
-  final int columns;
-  final int tiers;
-
-  @override
-  Widget build(BuildContext context) {
-    final safeRows = rows.clamp(0, 20);
-    final safeColumns = columns.clamp(0, 20);
-    final safeTiers = tiers.clamp(0, 5);
-    if (safeRows == 0 || safeColumns == 0 || safeTiers == 0) {
-      return const SizedBox(
-        height: 56,
-        child: Center(child: Text('Enter layout counts to preview positions.')),
-      );
-    }
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        for (var tier = 0; tier < safeTiers; tier++)
-          Padding(
-            padding: const EdgeInsets.only(bottom: 6),
-            child: Wrap(
-              spacing: 5,
-              runSpacing: 5,
-              children: [
-                for (var row = 0; row < safeRows; row++)
-                  for (var column = 0; column < safeColumns; column++)
-                    Container(
-                      width: 7,
-                      height: 7,
-                      decoration: const BoxDecoration(
-                        color: Color(0xFF66A867),
-                        shape: BoxShape.circle,
-                      ),
-                    ),
-              ],
-            ),
-          ),
-        const Text(
-          'Visual preview capped at 20 rows × 20 positions × 5 tiers.',
-          style: TextStyle(fontSize: 11, color: Colors.black54),
-        ),
-      ],
-    );
-  }
-}
-
 class _CropCycleCard extends StatelessWidget {
   const _CropCycleCard({
     required this.crop,
@@ -676,9 +715,9 @@ class _EstimateSummary extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text(
-              'Planning assumptions',
-              style: TextStyle(fontWeight: FontWeight.w800, fontSize: 17),
+            Text(
+              AppLocalizations.of(context).inlineText('Planning assumptions'),
+              style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 17),
             ),
             const SizedBox(height: 8),
             Text(
@@ -692,9 +731,11 @@ class _EstimateSummary extends StatelessWidget {
               style: const TextStyle(fontSize: 12, color: Colors.black54),
             ),
             const SizedBox(height: 8),
-            const Text(
-              'Budget is the grower-entered amount; no supplier prices or yield forecasts are inferred.',
-              style: TextStyle(fontSize: 12, color: Colors.black54),
+            Text(
+              AppLocalizations.of(context).inlineText(
+                'Budget is the grower-entered amount; no supplier prices or yield forecasts are inferred.',
+              ),
+              style: const TextStyle(fontSize: 12, color: Colors.black54),
             ),
           ],
         ),

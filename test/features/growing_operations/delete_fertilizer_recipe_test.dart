@@ -7,6 +7,7 @@ import 'package:smart_gebere/features/growing_operations/domain/fertilizer_mix_c
 import 'package:smart_gebere/features/growing_operations/domain/fertilizer_recipe.dart';
 import 'package:smart_gebere/features/growing_operations/domain/fertilizer_recipe_repository.dart';
 import 'package:smart_gebere/features/growing_operations/presentation/saved_fertilizer_recipes_page.dart';
+import 'package:smart_gebere/l10n/app_localizations.dart';
 
 class _Library implements FertilizerRecipeLibrary {
   @override
@@ -80,7 +81,11 @@ void main() {
     List<FertilizerRecipe> recipes,
   ) async {
     await tester.pumpWidget(
-      MaterialApp(home: SavedFertilizerRecipesPage(library: library)),
+      MaterialApp(
+        localizationsDelegates: const [AppLocalizations.delegate],
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: SavedFertilizerRecipesPage(library: library),
+      ),
     );
     library.emit(recipes);
     await tester.pump();
@@ -145,7 +150,7 @@ void main() {
     expect(library.calls, ['first']);
     expect(
       tester
-          .widget<TextButton>(find.byKey(const Key('delete-first')))
+          .widget<OutlinedButton>(find.byKey(const Key('delete-first')))
           .onPressed,
       isNull,
     );
@@ -157,7 +162,7 @@ void main() {
     );
     expect(
       tester
-          .widget<TextButton>(find.byKey(const Key('delete-second')))
+          .widget<OutlinedButton>(find.byKey(const Key('delete-second')))
           .onPressed,
       isNotNull,
     );
@@ -262,6 +267,8 @@ void main() {
       addTearDown(library.close);
       await tester.pumpWidget(
         MaterialApp(
+          localizationsDelegates: const [AppLocalizations.delegate],
+          supportedLocales: AppLocalizations.supportedLocales,
           builder: (context, child) => MediaQuery(
             data: MediaQuery.of(context)
                 .copyWith(textScaler: const TextScaler.linear(2)),
@@ -273,7 +280,16 @@ void main() {
       library.emit([recipe('first')]);
       await tester.pump();
       final delete = find.byKey(const Key('delete-first'));
-      await tester.scrollUntilVisible(delete, 200);
+      await tester.scrollUntilVisible(
+        delete,
+        200,
+        scrollable: find
+            .descendant(
+              of: find.byType(ListView),
+              matching: find.byType(Scrollable),
+            )
+            .first,
+      );
       await tester.ensureVisible(delete);
       await tester.pumpAndSettle();
       expect(

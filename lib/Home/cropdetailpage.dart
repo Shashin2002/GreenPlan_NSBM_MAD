@@ -136,7 +136,7 @@ class _CropDetailPageState extends State<CropDetailPage>
               ),
               actions: [
                 IconButton(
-                  tooltip: 'Fertilizer Schedule',
+                  tooltip: AppLocalizations.of(context).inlineText('Fertilizer Schedule'),
                   icon: const Icon(Icons.event_note, color: Colors.white),
                   onPressed: () {
                     final uid = FirebaseAuth.instance.currentUser?.uid;
@@ -421,8 +421,7 @@ class _CropDetailPageState extends State<CropDetailPage>
                     Column(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        Text(
-                          '$progress%',
+                        Text(AppLocalizations.of(context).inlineText('$progress%'),
                           style: GoogleFonts.poppins(
                             fontSize: 24,
                             fontWeight: FontWeight.bold,
@@ -496,8 +495,7 @@ class _CropDetailPageState extends State<CropDetailPage>
       children: [
         Icon(icon, color: Colors.white70, size: 16),
         const SizedBox(width: 8),
-        Text(
-          '$label: ',
+        Text(AppLocalizations.of(context).inlineText('$label: '),
           style: GoogleFonts.poppins(color: Colors.white70, fontSize: 12),
         ),
         Text(
@@ -580,8 +578,7 @@ class _CropDetailPageState extends State<CropDetailPage>
                       ],
                     ),
                     child: Center(
-                      child: Text(
-                        '${index + 1}',
+                      child: Text(AppLocalizations.of(context).inlineText('${index + 1}'),
                         style: GoogleFonts.poppins(
                           color: Colors.white,
                           fontSize: 20,
@@ -760,8 +757,7 @@ class _CropDetailPageState extends State<CropDetailPage>
                                 shape: BoxShape.circle,
                               ),
                               child: Center(
-                                child: Text(
-                                  '${entry.key + 1}',
+                                child: Text(AppLocalizations.of(context).inlineText('${entry.key + 1}'),
                                   style: GoogleFonts.poppins(
                                     fontSize: 11,
                                     fontWeight: FontWeight.bold,
@@ -792,7 +788,7 @@ class _CropDetailPageState extends State<CropDetailPage>
                         onPressed: () {
                           Navigator.push(
                             context,
-                            MaterialPageRoute(
+                            MaterialPageRoute<void>(
                               builder: (context) => WeekDetailPage(week: week),
                             ),
                           );
@@ -838,6 +834,7 @@ class _CropDetailPageState extends State<CropDetailPage>
       final userDocRef = firestore.collection('Farmers').doc(uid);
 
       final userDoc = await userDocRef.get();
+      if (!context.mounted) return;
       if (!userDoc.exists || !userDoc.data()!.containsKey('crops')) {
         _showSnackbar(
           context,
@@ -848,17 +845,21 @@ class _CropDetailPageState extends State<CropDetailPage>
       }
 
       final storedCrops = userDoc.data()?['crops'];
-      final crops = storedCrops is List ? List<dynamic>.from(storedCrops) : [];
-      crops.removeWhere((crop) => crop['id'] == cropId);
+      final crops = (storedCrops is List
+          ? List<dynamic>.from(storedCrops)
+          : <dynamic>[])
+        ..removeWhere((crop) => crop is Map && crop['id'] == cropId);
 
       await userDocRef.update({'crops': crops});
+      if (!context.mounted) return;
 
       _showSnackbar(context, AppLocalizations.of(context).text('cropDeleted'));
 
-      if (mounted) {
+      if (context.mounted) {
         Navigator.of(context).pop(true);
       }
-    } catch (e) {
+    } on Object catch (e) {
+      if (!context.mounted) return;
       _showSnackbar(
         context,
         AppLocalizations.of(context)
@@ -870,7 +871,7 @@ class _CropDetailPageState extends State<CropDetailPage>
   }
 
   void _showDeleteConfirmation(BuildContext context) {
-    showDialog(
+    showDialog<void>(
       context: context,
       builder: (BuildContext context) {
         return AlertDialog(

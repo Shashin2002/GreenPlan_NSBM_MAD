@@ -9,6 +9,7 @@ class HarvestForecast {
     required this.averageYieldKg,
     required this.confidence,
     required this.sampleCount,
+    this.plotId,
     this.cropId,
     this.cropEmoji,
   });
@@ -17,6 +18,7 @@ class HarvestForecast {
   final String? cropId;
   final String? cropEmoji;
   final String plotName;
+  final String? plotId;
   final DateTime nextDate;
   final int intervalDays;
   final double averageYieldKg;
@@ -24,7 +26,17 @@ class HarvestForecast {
   final int sampleCount;
 
   String get key =>
-      '${cropId?.isNotEmpty ?? false ? 'id:$cropId' : cropType.toLowerCase()}\u0000$plotName';
+      '${cropId?.isNotEmpty ?? false ? 'id:$cropId' : cropType.toLowerCase()}\u0000${plotId ?? plotName.trim().toLowerCase()}';
+
+  bool matches(Harvest harvest) =>
+      (cropId != null && harvest.cropId != null
+          ? cropId == harvest.cropId
+          : cropType.trim().toLowerCase() ==
+              harvest.cropType.trim().toLowerCase()) &&
+      (plotId != null && harvest.plotId != null
+          ? plotId == harvest.plotId
+          : plotName.trim().toLowerCase() ==
+              harvest.plotName.trim().toLowerCase());
 
   List<DateTime> get nextFourDates => [
         for (var index = 0; index < 4; index++)
@@ -33,12 +45,47 @@ class HarvestForecast {
 }
 
 class HarvestPredictionEngine {
-  static List<HarvestForecast> forecast(List<Harvest> harvests) {
-    final grouped = <String, List<Harvest>>{};
-    for (final harvest in harvests) {
-      final key = '${harvest.cropKey}\u0000${harvest.plotName}';
-      grouped.putIfAbsent(key, () => []).add(harvest);
+  // Resolve unlinked legacy names only when they identify one known source.
+  // This keeps old records usable without merging identically named plots.
+  static Map<String, List<Harvest>> _historyGroups(List<Harvest> harvests) {
+    final cropAliases = <String, Set<String>>{};
+    final plotAliases = <String, Set<String>>{};
+    for (final item in harvests) {
+      if (item.cropId != null) {
+        cropAliases.putIfAbsent(item.cropKey, () => {}).add(item.cropId!);
+      }
+      if (item.plotId != null) {
+        plotAliases
+            .putIfAbsent(item.plotName.trim().toLowerCase(), () => {})
+            .add(item.plotId!);
+      }
     }
+    String identity(String? id, String name, Map<String, Set<String>> aliases) {
+      if (id != null) return 'id:$id';
+      final matches = aliases[name];
+      return matches?.length == 1 ? 'id:${matches!.single}' : 'name:$name';
+    }
+
+    final grouped = <String, List<Harvest>>{};
+    for (final item in harvests) {
+      if (item.status.toLowerCase() == 'cancelled' ||
+          !item.weightKg.isFinite ||
+          item.weightKg <= 0) {
+        continue;
+      }
+      final crop = identity(item.cropId, item.cropKey, cropAliases);
+      final plot = identity(
+        item.plotId,
+        item.plotName.trim().toLowerCase(),
+        plotAliases,
+      );
+      grouped.putIfAbsent('$crop\u0000$plot', () => []).add(item);
+    }
+    return grouped;
+  }
+
+  static List<HarvestForecast> forecast(List<Harvest> harvests) {
+    final grouped = _historyGroups(harvests);
 
     final forecasts = <HarvestForecast>[];
     for (final group in grouped.values) {
@@ -73,6 +120,7 @@ class HarvestPredictionEngine {
           cropId: last.cropId,
           cropEmoji: last.displayCropEmoji,
           plotName: last.plotName,
+          plotId: last.plotId,
           nextDate: last.dateTime.add(Duration(days: intervalDays)),
           intervalDays: intervalDays,
           averageYieldKg: meanYield,
@@ -86,11 +134,7 @@ class HarvestPredictionEngine {
   }
 
   static double? historicalAccuracy(List<Harvest> harvests) {
-    final grouped = <String, List<Harvest>>{};
-    for (final harvest in harvests) {
-      final key = '${harvest.cropKey}\u0000${harvest.plotName}';
-      grouped.putIfAbsent(key, () => []).add(harvest);
-    }
+    final grouped = _historyGroups(harvests);
     final scores = <double>[];
     for (final group in grouped.values) {
       group.sort((a, b) => a.dateTime.compareTo(b.dateTime));

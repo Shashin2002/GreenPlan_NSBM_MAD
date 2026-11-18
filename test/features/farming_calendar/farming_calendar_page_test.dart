@@ -201,6 +201,34 @@ void main() {
     );
     expect(tester.takeException(), isNull);
   });
+  testWidgets('category tiles keep the activity selector in sync',
+      (tester) async {
+    tester.view.physicalSize = const Size(390, 1200);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    await tester.pumpWidget(calendarHost(TestCalendarGateway()));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('calendar-add-activity')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('calendar-category-tile-watering')));
+    await tester.pumpAndSettle();
+    final field = tester.state<FormFieldState<FarmingCategory>>(
+      find.byKey(const Key('calendar-activity-type')),
+    );
+    expect(field.value, FarmingCategory.watering);
+    await tester.tap(find.byKey(const Key('calendar-category-tile-harvest')));
+    await tester.pumpAndSettle();
+    expect(
+      tester
+          .state<FormFieldState<FarmingCategory>>(
+            find.byKey(const Key('calendar-activity-type')),
+          )
+          .value,
+      FarmingCategory.harvest,
+    );
+    expect(tester.takeException(), isNull);
+  });
   testWidgets(
       'Add Activity validates, saves once and appears on the selected day',
       (tester) async {

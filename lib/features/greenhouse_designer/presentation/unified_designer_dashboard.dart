@@ -92,7 +92,7 @@ class UnifiedDesignerDashboard extends StatelessWidget {
 
   Widget _header(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final builder = (BuildContext context, Widget? child) {
+    Column builder(BuildContext context, Widget? child) {
       final unread = unreadCount?.call() ?? 0;
       return Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -113,13 +113,13 @@ class UnifiedDesignerDashboard extends StatelessWidget {
                 size: 30,
               ),
               const SizedBox(width: 6),
-              const Expanded(
+              Expanded(
                 child: FittedBox(
                   fit: BoxFit.scaleDown,
                   alignment: Alignment.centerLeft,
                   child: Text(
-                    'GreenPlan',
-                    style: TextStyle(
+                    AppLocalizations.of(context).inlineText('GreenPlan'),
+                    style: const TextStyle(
                       color: Colors.white,
                       fontSize: 22,
                       fontWeight: FontWeight.w800,
@@ -156,18 +156,20 @@ class UnifiedDesignerDashboard extends StatelessWidget {
             ],
           ),
           const SizedBox(height: 30),
-          const Text(
-            'Greenhouse Designer',
-            style: TextStyle(
+          Text(
+            AppLocalizations.of(context).inlineText('Greenhouse Designer'),
+            style: const TextStyle(
               color: Colors.white,
               fontSize: 27,
               fontWeight: FontWeight.w800,
             ),
           ),
           const SizedBox(height: 6),
-          const Text(
-            'Plan, design and get a ready-to-use greenhouse plan with layout, plant count and cost estimation.',
-            style: TextStyle(color: Color(0xFFD9F4DF), height: 1.35),
+          Text(
+            AppLocalizations.of(context).inlineText(
+              'Plan, design and get a ready-to-use greenhouse plan with layout, plant count and cost estimation.',
+            ),
+            style: const TextStyle(color: Color(0xFFD9F4DF), height: 1.35),
           ),
           const Align(
             alignment: Alignment.centerRight,
@@ -179,7 +181,8 @@ class UnifiedDesignerDashboard extends StatelessWidget {
           ),
         ],
       );
-    };
+    }
+
     final listener = notificationListenable;
     return listener == null
         ? builder(context, null)

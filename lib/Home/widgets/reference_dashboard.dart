@@ -18,10 +18,7 @@ class ReferenceDashboard extends StatelessWidget {
     required this.onSettings,
     required this.onWeather,
     required this.onCrops,
-    required this.statCards,
     required this.actions,
-    required this.createdTasks,
-    required this.expectedEvents,
     super.key,
     this.error,
     this.onNotifications,
@@ -38,8 +35,7 @@ class ReferenceDashboard extends StatelessWidget {
   final String displayName, greeting, temperature, condition;
   final Map<String, dynamic>? weatherData;
   final VoidCallback onSettings, onWeather, onCrops;
-  final List<Widget> statCards;
-  final Widget actions, createdTasks, expectedEvents;
+  final Widget actions;
   final Widget? error;
   final VoidCallback? onNotifications;
   final int unreadCount;
@@ -70,35 +66,6 @@ class ReferenceDashboard extends StatelessWidget {
                   : contentWidth < 340
                       ? 160.0
                       : 145.0;
-          final tasksSection = Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              _section(
-                l.createdTasks,
-                l.text('trackCropProgress'),
-                Icons.spa_outlined,
-                dashboardGreen,
-                onCrops,
-                l,
-              ),
-              createdTasks,
-            ],
-          );
-          final eventsSection = Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              _section(
-                l.expectedEvents,
-                l.text('dashboardEvents'),
-                Icons.event_available_outlined,
-                const Color(0xFFFF9415),
-                onEvents ?? onCrops,
-                l,
-              ),
-              expectedEvents,
-            ],
-          );
-
           return SingleChildScrollView(
             child: Center(
               child: ConstrainedBox(
@@ -127,76 +94,13 @@ class ReferenceDashboard extends StatelessWidget {
                             ),
                           ),
                           const SizedBox(height: 14),
-                          LayoutBuilder(
-                            builder: (context, constraints) {
-                              const cardGap = 10.0;
-
-                              // Three equal cards remain readable from tablet
-                              // widths upwards. On phones, keep the two stats
-                              // together and place Weather below rather than
-                              // forcing all three into narrow columns.
-                              if (constraints.maxWidth < 600) {
-                                return Column(
-                                  crossAxisAlignment:
-                                      CrossAxisAlignment.stretch,
-                                  children: [
-                                    _mobileStatsRow(),
-                                    const SizedBox(height: cardGap),
-                                    _weatherPanel(context),
-                                  ],
-                                );
-                              }
-
-                              final cardWidth =
-                                  (constraints.maxWidth - (cardGap * 2)) / 3;
-
-                              // The stat cards and Weather use the same width
-                              // and stretched parent height.
-                              return IntrinsicHeight(
-                                child: Row(
-                                  crossAxisAlignment:
-                                      CrossAxisAlignment.stretch,
-                                  children: [
-                                    SizedBox(
-                                      width: cardWidth,
-                                      child: statCards[0],
-                                    ),
-                                    const SizedBox(width: cardGap),
-                                    SizedBox(
-                                      width: cardWidth,
-                                      child: statCards[1],
-                                    ),
-                                    const SizedBox(width: cardGap),
-                                    SizedBox(
-                                      width: cardWidth,
-                                      child: _weatherPanel(context),
-                                    ),
-                                  ],
-                                ),
-                              );
-                            },
-                          ),
+                          _weatherPanel(context),
                           if (error != null) ...[
                             const SizedBox(height: 12),
                             error!,
                           ],
                           const SizedBox(height: 18),
                           actions,
-                          const SizedBox(height: 18),
-                          if (desktop)
-                            Row(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Expanded(child: tasksSection),
-                                const SizedBox(width: 22),
-                                Expanded(child: eventsSection),
-                              ],
-                            )
-                          else ...[
-                            tasksSection,
-                            const SizedBox(height: 18),
-                            eventsSection,
-                          ],
                         ],
                       ),
                     ),
@@ -211,14 +115,6 @@ class ReferenceDashboard extends StatelessWidget {
   }
 
   // The account menu delegates profile and sign-out actions to Home.
-  Widget _mobileStatsRow() => Row(
-        children: [
-          Expanded(child: statCards[0]),
-          const SizedBox(width: 10),
-          Expanded(child: statCards[1]),
-        ],
-      );
-
   Widget _accountMenu(BuildContext context) => GreenPlanProfileMenu(
         onProfile: onSettings,
         onGreenhouses: onGreenhouses,
@@ -281,33 +177,7 @@ class ReferenceDashboard extends StatelessWidget {
                 ),
                 IconButton(
                   tooltip: _l(context).text('notifications'),
-                  onPressed: onNotifications ??
-                      () => showModalBottomSheet<void>(
-                            context: context,
-                            showDragHandle: true,
-                            builder: (context) => SafeArea(
-                              child: Padding(
-                                padding: const EdgeInsets.all(20),
-                                child: Column(
-                                  mainAxisSize: MainAxisSize.min,
-                                  children: [
-                                    Text(
-                                      _l(context).expectedEvents,
-                                      style: const TextStyle(
-                                        fontSize: 18,
-                                        fontWeight: FontWeight.bold,
-                                      ),
-                                    ),
-                                    const SizedBox(height: 16),
-                                    SizedBox(
-                                      height: 130,
-                                      child: expectedEvents,
-                                    ),
-                                  ],
-                                ),
-                              ),
-                            ),
-                          ),
+                  onPressed: onNotifications ?? onEvents,
                   icon: Badge(
                     isLabelVisible: unreadCount > 0,
                     label: unreadCount > 0
@@ -406,66 +276,6 @@ class ReferenceDashboard extends StatelessWidget {
             ),
           ),
         ],
-      );
-
-  Widget _section(
-    String title,
-    String subtitle,
-    IconData icon,
-    Color color,
-    VoidCallback onTap,
-    AppLocalizations l,
-  ) =>
-      Padding(
-        padding: const EdgeInsets.only(bottom: 5),
-        child: Row(
-          children: [
-            Container(
-              width: 32,
-              height: 32,
-              decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  colors: [color, color.withValues(alpha: .75)],
-                ),
-                borderRadius: BorderRadius.circular(9),
-              ),
-              child: Icon(icon, color: Colors.white, size: 23),
-            ),
-            const SizedBox(width: 9),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    title,
-                    style: const TextStyle(
-                      fontSize: 16,
-                      fontWeight: FontWeight.w800,
-                    ),
-                  ),
-                  Text(
-                    subtitle,
-                    style: const TextStyle(
-                      fontSize: 10,
-                      color: Color(0xFF717779),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-            TextButton(
-              onPressed: onTap,
-              child: Text(
-                l.text('dashboardViewAll'),
-                style: const TextStyle(
-                  color: dashboardGreen,
-                  fontSize: 11,
-                  fontWeight: FontWeight.w700,
-                ),
-              ),
-            ),
-          ],
-        ),
       );
 
   Widget _weatherPanel(BuildContext context) => Semantics(
@@ -601,8 +411,9 @@ class _AnimatedGreenhousePhotoState extends State<AnimatedGreenhousePhoto>
   void didChangeDependencies() {
     super.didChangeDependencies();
     if (MediaQuery.disableAnimationsOf(context)) {
-      _motion.stop();
-      _motion.value = 0;
+      _motion
+        ..stop()
+        ..value = 0;
     } else if (!_motion.isAnimating) {
       _motion.repeat(reverse: true);
     }

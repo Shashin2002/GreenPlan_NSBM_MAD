@@ -2,6 +2,7 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:smart_gebere/Disease_page/DiseaseDetection.dart' as disease;
 import 'package:smart_gebere/core/models/detection_history.dart';
+import 'package:smart_gebere/core/widgets/green_plan_profile_menu.dart';
 import 'package:smart_gebere/features/greenhouse_designer/data/greenhouse_plan_repository.dart';
 import 'package:smart_gebere/features/greenhouse_designer/domain/greenhouse_plan.dart';
 import 'package:smart_gebere/features/greenhouse_designer/presentation/designer_entry_pages.dart';
@@ -14,6 +15,9 @@ import 'package:smart_gebere/features/greenhouse_designer/presentation/greenhous
 import 'package:smart_gebere/features/greenhouse_designer/presentation/my_greenhouses_page.dart';
 import 'package:smart_gebere/features/greenhouse_designer/presentation/unified_designer_dashboard.dart';
 import 'package:uuid/uuid.dart';
+import 'package:smart_gebere/l10n/app_localizations.dart';
+
+import 'designer_style.dart';
 
 enum _GreenhouseDesignerView {
   overview,
@@ -190,11 +194,55 @@ class _GreenhouseDesignerModuleState extends State<GreenhouseDesignerModule> {
       mounted && request == _loadRequest && widget.ownerUid != null;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => DesignerTheme(
+        child: DesignerWizardChrome(
+          actions: _wizardActions(),
+          child: Builder(builder: _buildDesigner),
+        ),
+      );
+
+  Widget _wizardActions() {
+    Widget actions(BuildContext context, Widget? child) => Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            IconButton(
+              onPressed: widget.onNotifications,
+              tooltip: 'Notifications',
+              icon: Badge(
+                isLabelVisible: (widget.unreadCount?.call() ?? 0) > 0,
+                child: const Icon(
+                  Icons.notifications_none,
+                  color: Colors.white,
+                  size: 23,
+                ),
+              ),
+            ),
+            GreenPlanProfileMenu(
+              onProfile: widget.onProfile ?? () {},
+              onGreenhouses: widget.onGreenhouses,
+              onOpenSettings: widget.onOpenSettings,
+              onLogout: widget.onLogout,
+              child: const CircleAvatar(
+                radius: 15,
+                backgroundColor: Color(0xFF73A783),
+                child: Icon(Icons.person, size: 19, color: Colors.white),
+              ),
+            ),
+          ],
+        );
+    final listener = widget.notificationListenable;
+    return listener == null
+        ? actions(context, null)
+        : AnimatedBuilder(animation: listener, builder: actions);
+  }
+
+  Widget _buildDesigner(BuildContext context) {
     final ownerUid = widget.ownerUid;
     if (ownerUid == null || ownerUid.isEmpty) {
-      return const Scaffold(
-        body: Center(child: Text('Sign in to manage greenhouse plans.')),
+      return Scaffold(
+        body: Center(
+            child: Text(AppLocalizations.of(context)
+                .inlineText('Sign in to manage greenhouse plans.'))),
       );
     }
     if (_isLoading) {
@@ -207,7 +255,8 @@ class _GreenhouseDesignerModuleState extends State<GreenhouseDesignerModule> {
       return Scaffold(
         backgroundColor: const Color(0xFFF4F8F1),
         appBar: AppBar(
-          title: const Text('Greenhouse Designer'),
+          title: Text(
+              AppLocalizations.of(context).inlineText('Greenhouse Designer')),
         ),
         body: Center(
           child: Padding(
@@ -221,7 +270,7 @@ class _GreenhouseDesignerModuleState extends State<GreenhouseDesignerModule> {
                 const SizedBox(height: 12),
                 FilledButton(
                   onPressed: _loadPlans,
-                  child: const Text('Retry'),
+                  child: Text(AppLocalizations.of(context).inlineText('Retry')),
                 ),
               ],
             ),
@@ -276,6 +325,7 @@ class _GreenhouseDesignerModuleState extends State<GreenhouseDesignerModule> {
         if (plan == null) return _buildOverview();
         return GreenhouseMaterialsPage(
           plan: plan,
+          isSaving: _isSaving,
           onBack: () => setState(() => _view = _GreenhouseDesignerView.design),
           onSave: (updated) async {
             if (_isSaving) return;
@@ -410,7 +460,9 @@ class _GreenhouseDesignerModuleState extends State<GreenhouseDesignerModule> {
 
   Widget _buildOverview() => Scaffold(
         backgroundColor: const Color(0xFFF4F8F1),
-        appBar: AppBar(title: const Text('Greenhouse Designer')),
+        appBar: AppBar(
+            title: Text(AppLocalizations.of(context)
+                .inlineText('Greenhouse Designer'))),
         body: SafeArea(
           child: Align(
             alignment: Alignment.topCenter,
@@ -420,15 +472,17 @@ class _GreenhouseDesignerModuleState extends State<GreenhouseDesignerModule> {
                 padding: const EdgeInsets.all(20),
                 children: [
                   Text(
-                    'Plan, design and track production',
+                    AppLocalizations.of(context)
+                        .inlineText('Plan, design and track production'),
                     style: Theme.of(context).textTheme.headlineSmall?.copyWith(
                           color: const Color(0xFF205F2C),
                           fontWeight: FontWeight.w800,
                         ),
                   ),
                   const SizedBox(height: 6),
-                  const Text(
-                    'Greenhouse measurements, crop cycles and farm records are kept in a user-scoped plan.',
+                  Text(
+                    AppLocalizations.of(context).inlineText(
+                        'Greenhouse measurements, crop cycles and farm records are kept in a user-scoped plan.'),
                   ),
                   if (_syncStatus != null) ...[
                     const SizedBox(height: 12),
@@ -445,7 +499,8 @@ class _GreenhouseDesignerModuleState extends State<GreenhouseDesignerModule> {
                       _view = _GreenhouseDesignerView.setup;
                     }),
                     icon: const Icon(Icons.add),
-                    label: const Text('Create greenhouse plan'),
+                    label: Text(AppLocalizations.of(context)
+                        .inlineText('Create greenhouse plan')),
                     style: FilledButton.styleFrom(
                       backgroundColor: const Color(0xFF2E7D32),
                       padding: const EdgeInsets.symmetric(vertical: 16),
@@ -456,7 +511,8 @@ class _GreenhouseDesignerModuleState extends State<GreenhouseDesignerModule> {
                     const _EmptyPlans()
                   else ...[
                     Text(
-                      'Your greenhouses',
+                      AppLocalizations.of(context)
+                          .inlineText('Your greenhouses'),
                       style: Theme.of(context).textTheme.titleLarge?.copyWith(
                             fontWeight: FontWeight.w800,
                           ),
@@ -474,7 +530,8 @@ class _GreenhouseDesignerModuleState extends State<GreenhouseDesignerModule> {
                           ),
                           title: Text(plan.name),
                           subtitle: Text(
-                            '${plan.areaSquareMeters.toStringAsFixed(1)} m² · ${plan.layout.plantCount} configured positions · ${plan.location.climateZone.label}',
+                            AppLocalizations.of(context).inlineText(
+                                '${plan.areaSquareMeters.toStringAsFixed(1)} m² · ${plan.layout.plantCount} configured positions · ${plan.location.climateZone.label}'),
                           ),
                           trailing: const Icon(Icons.chevron_right),
                           onTap: () => setState(() {
@@ -545,11 +602,13 @@ class _GreenhouseDesignerModuleState extends State<GreenhouseDesignerModule> {
       orientation: setup.orientation,
       irrigationMethod: GreenhouseIrrigationMethod.drip,
       layout: GreenhouseLayout(
-        rows: 1,
-        columns: 1,
+        rows: ((setup.widthMeters - setup.aisleWidthMeters) / .65)
+            .floor()
+            .clamp(1, 1000),
+        columns: (setup.lengthMeters / .45).floor().clamp(1, 1000),
         tiers: setup.tiers,
-        plantSpacingMeters: 0.5,
-        rowSpacingMeters: 0.75,
+        plantSpacingMeters: .45,
+        rowSpacingMeters: .65,
       ),
       location: draft.location,
       createdAt: now,
@@ -706,14 +765,16 @@ class _EmptyPlans extends StatelessWidget {
               ),
               const SizedBox(height: 12),
               Text(
-                'No greenhouse plans yet',
+                AppLocalizations.of(context)
+                    .inlineText('No greenhouse plans yet'),
                 style: Theme.of(context).textTheme.titleMedium?.copyWith(
                       fontWeight: FontWeight.w700,
                     ),
               ),
               const SizedBox(height: 4),
-              const Text(
-                'Create a plan to configure your farm location, structure and crop layout.',
+              Text(
+                AppLocalizations.of(context).inlineText(
+                    'Create a plan to configure your farm location, structure and crop layout.'),
                 textAlign: TextAlign.center,
               ),
             ],
@@ -741,7 +802,9 @@ class _OverviewWarning extends StatelessWidget {
         child: Row(
           children: [
             Expanded(child: Text(message)),
-            TextButton(onPressed: onRetry, child: const Text('Sync')),
+            TextButton(
+                onPressed: onRetry,
+                child: Text(AppLocalizations.of(context).inlineText('Sync'))),
           ],
         ),
       );

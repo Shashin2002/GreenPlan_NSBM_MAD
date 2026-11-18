@@ -46,14 +46,16 @@ enum HomePrimaryDestination {
 List<HomeQuickAction> homePrimaryActions({
   required AppLocalizations l10n,
   required ValueChanged<HomePrimaryDestination> onOpen,
+  bool includeCreateTask = true,
 }) {
   return [
-    HomeQuickAction(
-      label: l10n.createTask,
-      icon: Icons.add_circle_outline,
-      color: const Color(0xFF4CAF50),
-      onTap: () => onOpen(HomePrimaryDestination.createTask),
-    ),
+    if (includeCreateTask)
+      HomeQuickAction(
+        label: l10n.createTask,
+        icon: Icons.add_circle_outline,
+        color: const Color(0xFF4CAF50),
+        onTap: () => onOpen(HomePrimaryDestination.createTask),
+      ),
     HomeQuickAction(
       label: l10n.scanDisease,
       icon: Icons.document_scanner,
@@ -229,21 +231,8 @@ class _HomeQuickActionsState extends State<HomeQuickActions> {
         AppLocalizations(const Locale('en'));
     final available = homeFeatureEntries.where((entry) => entry.isEnabled);
     final unavailable = homeFeatureEntries.where((entry) => !entry.isEnabled);
-    const referenceDestinations = <HomeFeatureDestination>{
-      HomeFeatureDestination.myGreenhouses,
-      HomeFeatureDestination.cropAdvisor,
-      HomeFeatureDestination.cropLibrary,
-      HomeFeatureDestination.mixCalculator,
-      HomeFeatureDestination.harvestCalendar,
-      HomeFeatureDestination.logHarvest,
-      HomeFeatureDestination.incomeTracker,
-      HomeFeatureDestination.costAnalysis,
-    };
     final visibleEntries = widget.referenceLayout
-        ? available.where(
-            (entry) =>
-                _showAll || referenceDestinations.contains(entry.destination),
-          )
+        ? available
         : available.where(
             (entry) =>
                 _showAll ||
@@ -252,37 +241,40 @@ class _HomeQuickActionsState extends State<HomeQuickActions> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Row(
-          children: [
-            Expanded(
-              child: Text(
-                l.quickActions,
-                style:
-                    const TextStyle(fontSize: 18, fontWeight: FontWeight.w800),
-              ),
-            ),
-            TextButton.icon(
-              key: const Key('quick-actions-toggle'),
-              onPressed: () => setState(() => _showAll = !_showAll),
-              icon: Icon(
-                _showAll ? Icons.expand_less : Icons.arrow_forward,
-                size: 16,
-              ),
-              label: Text(
-                _showAll
-                    ? l.text('dashboardShowLess')
-                    : l.text('dashboardViewAll'),
-              ),
-              style: TextButton.styleFrom(
-                foregroundColor: const Color(0xFF17831E),
-                textStyle: const TextStyle(
-                  fontSize: 11,
-                  fontWeight: FontWeight.bold,
+        if (!widget.referenceLayout)
+          Row(
+            children: [
+              Expanded(
+                child: Text(
+                  l.quickActions,
+                  style: const TextStyle(
+                    fontSize: 18,
+                    fontWeight: FontWeight.w800,
+                  ),
                 ),
               ),
-            ),
-          ],
-        ),
+              TextButton.icon(
+                key: const Key('quick-actions-toggle'),
+                onPressed: () => setState(() => _showAll = !_showAll),
+                icon: Icon(
+                  _showAll ? Icons.expand_less : Icons.arrow_forward,
+                  size: 16,
+                ),
+                label: Text(
+                  _showAll
+                      ? l.text('dashboardShowLess')
+                      : l.text('dashboardViewAll'),
+                ),
+                style: TextButton.styleFrom(
+                  foregroundColor: const Color(0xFF17831E),
+                  textStyle: const TextStyle(
+                    fontSize: 11,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+              ),
+            ],
+          ),
         LayoutBuilder(
           builder: (context, constraints) {
             final columns =
@@ -299,8 +291,9 @@ class _HomeQuickActionsState extends State<HomeQuickActions> {
               for (final action in widget.existingActions)
                 SizedBox(
                   width: cardWidth,
-                  height: (82.0 + (_showAll ? 36 : 10)) *
-                      MediaQuery.textScalerOf(context).scale(1),
+                  height:
+                      (82.0 + (widget.referenceLayout || _showAll ? 36 : 10)) *
+                          MediaQuery.textScalerOf(context).scale(1),
                   child: _QuickActionCard(
                     label: action.label,
                     icon: action.icon,
@@ -311,8 +304,9 @@ class _HomeQuickActionsState extends State<HomeQuickActions> {
               for (final entry in visibleEntries)
                 SizedBox(
                   width: cardWidth,
-                  height: (82.0 + (_showAll ? 36 : 10)) *
-                      MediaQuery.textScalerOf(context).scale(1),
+                  height:
+                      (82.0 + (widget.referenceLayout || _showAll ? 36 : 10)) *
+                          MediaQuery.textScalerOf(context).scale(1),
                   child: _QuickActionCard(
                     label: _featureLabel(
                       l,
@@ -343,7 +337,8 @@ class _HomeQuickActionsState extends State<HomeQuickActions> {
                 for (final entry in unavailable)
                   SizedBox(
                     width: cardWidth,
-                    height: (82.0 + (_showAll ? 36 : 10)) *
+                    height: (82.0 +
+                            (widget.referenceLayout || _showAll ? 36 : 10)) *
                         MediaQuery.textScalerOf(context).scale(1),
                     child: _QuickActionCard(
                       label: _featureLabel(
@@ -452,8 +447,7 @@ class _QuickActionCard extends StatelessWidget {
                     overflow: TextOverflow.ellipsis,
                   ),
                   if (!enabled)
-                    const Text(
-                      'Coming soon',
+                    Text(AppLocalizations.of(context).inlineText('Coming soon'),
                       style: TextStyle(fontSize: 8, color: Colors.grey),
                       textAlign: TextAlign.center,
                     ),

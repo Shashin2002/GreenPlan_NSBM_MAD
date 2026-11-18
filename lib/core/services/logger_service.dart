@@ -152,21 +152,21 @@ extension LoggerExtension on Object {
   LoggerService get logger => LoggerService();
 
   void logDebug(String message, {dynamic data}) {
-    logger.debug(message, tag: runtimeType.toString(), data: data);
+    logger.debug(message, tag: objectRuntimeType(this, 'Object'), data: data);
   }
 
   void logInfo(String message, {dynamic data}) {
-    logger.info(message, tag: runtimeType.toString(), data: data);
+    logger.info(message, tag: objectRuntimeType(this, 'Object'), data: data);
   }
 
   void logWarning(String message, {dynamic data}) {
-    logger.warning(message, tag: runtimeType.toString(), data: data);
+    logger.warning(message, tag: objectRuntimeType(this, 'Object'), data: data);
   }
 
   void logError(String message, {dynamic error, StackTrace? stackTrace}) {
     logger.error(
       message,
-      tag: runtimeType.toString(),
+      tag: objectRuntimeType(this, 'Object'),
       error: error,
       stackTrace: stackTrace,
     );

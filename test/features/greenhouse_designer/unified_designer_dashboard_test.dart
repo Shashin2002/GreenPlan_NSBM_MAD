@@ -7,12 +7,12 @@ void main() {
   Widget buildDashboard({
     required VoidCallback onBack,
     required VoidCallback onProfile,
-    VoidCallback? onGreenhouses,
-    VoidCallback? onOpenSettings,
-    VoidCallback? onLogout,
     required VoidCallback onNotifications,
     required VoidCallback onNewPlan,
     required ValueNotifier<int> unread,
+    VoidCallback? onGreenhouses,
+    VoidCallback? onOpenSettings,
+    VoidCallback? onLogout,
   }) =>
       MaterialApp(
         localizationsDelegates: const [AppLocalizations.delegate],

@@ -84,7 +84,7 @@ void main() {
   });
 
   testWidgets(
-      'reference layout keeps screenshot actions first and reveals extras on demand',
+      'reference layout displays all available actions without a heading or toggle',
       (tester) async {
     tester.view.physicalSize = const Size(390, 1200);
     tester.view.devicePixelRatio = 1;
@@ -114,11 +114,11 @@ void main() {
     expect(find.text('Coming soon'), findsNothing);
     expect(find.text('Harvest Calendar'), findsOneWidget);
     expect(find.text('Log Harvest'), findsOneWidget);
-    expect(find.text('Reminders'), findsNothing);
-    await tester.tap(find.byKey(const Key('quick-actions-toggle')));
-    await tester.pumpAndSettle();
     expect(find.text('Reminders'), findsOneWidget);
-    expect(find.byType(InkWell), findsNWidgets(21));
+    expect(find.text('Quick Actions'), findsNothing);
+    expect(find.text('View All'), findsNothing);
+    expect(find.byKey(const Key('quick-actions-toggle')), findsNothing);
+    expect(find.byType(InkWell), findsNWidgets(20));
     expect(tester.takeException(), isNull);
   });
 
@@ -202,7 +202,7 @@ void main() {
                 .first,
           )
           .height,
-      lessThanOrEqualTo(92),
+      lessThanOrEqualTo(118),
     );
     expect(tester.takeException(), isNull);
   });

@@ -41,9 +41,16 @@ class HarvestPhotoUploadResult {
 }
 
 class HarvestRepository {
-  HarvestRepository._();
+  HarvestRepository({
+    FirebaseFirestore? firestore,
+    String Function()? currentUserId,
+  })  : _firestore = firestore,
+        _currentUserId = currentUserId;
+  final FirebaseFirestore? _firestore;
+  final String Function()? _currentUserId;
+  FirebaseFirestore get _db => _firestore ?? FirebaseFirestore.instance;
 
-  static final HarvestRepository instance = HarvestRepository._();
+  static final HarvestRepository instance = HarvestRepository();
   static const Uuid _uuid = Uuid();
   final HarvestPhotoUploadService _photoUploadService =
       HarvestPhotoUploadService();
@@ -51,13 +58,15 @@ class HarvestRepository {
       StreamController<void>.broadcast();
 
   String get userId {
+    if (_currentUserId != null) return _currentUserId();
     if (Firebase.apps.isNotEmpty) {
       return FirebaseAuth.instance.currentUser?.uid ?? 'local';
     }
     return 'local';
   }
 
-  bool get _useCloud => userId != 'local' && Firebase.apps.isNotEmpty;
+  bool get _useCloud =>
+      userId != 'local' && (_firestore != null || Firebase.apps.isNotEmpty);
 
   String _localKey(String collection) =>
       'greenplan.harvest.v1.$userId.$collection';
@@ -165,10 +174,7 @@ class HarvestRepository {
   }
 
   CollectionReference<Map<String, dynamic>> _cloudCollection(String name) =>
-      FirebaseFirestore.instance
-          .collection('farmers')
-          .doc(userId)
-          .collection(name);
+      _db.collection('farmers').doc(userId).collection(name);
 
   Stream<List<Harvest>> watchHarvests() {
     if (!_useCloud) return _watch('harvests', Harvest.fromMap);
@@ -212,8 +218,87 @@ class HarvestRepository {
     });
   }
 
-  Stream<List<GreenhousePlot>> watchPlots() =>
-      _watch('greenhouses', GreenhousePlot.fromMap);
+  Stream<List<GreenhousePlot>> watchPlots() {
+    if (!_useCloud) return _watch('greenhouses', GreenhousePlot.fromMap);
+    final owner = userId;
+    return Stream<List<GreenhousePlot>>.multi((controller) {
+      var manual = <GreenhousePlot>[];
+      var designed = <GreenhousePlot>[];
+      void emit() {
+        if (userId == owner) controller.add([...manual, ...designed]);
+      }
+
+      final plots = _watch('greenhouses', GreenhousePlot.fromMap).listen(
+        (items) {
+          manual = items;
+          emit();
+        },
+        onError: controller.addError,
+      );
+      final farm = _db.collection('Farmers').doc(owner).snapshots().listen(
+        (doc) {
+          designed = designerHarvestPlots(owner, doc.data());
+          emit();
+        },
+        onError: controller.addError,
+      );
+      controller.onCancel = () async {
+        await plots.cancel();
+        await farm.cancel();
+      };
+    });
+  }
+
+  /// Read the existing active greenhouse crops without duplicating their plans.
+  static List<GreenhousePlot> designerHarvestPlots(
+    String owner,
+    Map<String, dynamic>? farm,
+  ) {
+    final result = <GreenhousePlot>[];
+    for (final raw in farm?['greenhousePlans'] as List? ?? []) {
+      if (raw is! Map || raw['ownerUid'] != owner || raw['id'] is! String) {
+        continue;
+      }
+      final crop = raw['activeCrop'];
+      if (crop is! Map ||
+          crop['endedAt'] != null ||
+          '${crop['name'] ?? ''}'.trim().isEmpty) {
+        continue;
+      }
+      final layout = raw['layout'];
+      final count = layout is Map
+          ? harvestInt(layout['rows']) *
+              harvestInt(layout['columns']) *
+              harvestInt(layout['tiers'])
+          : 0;
+      result.add(
+        GreenhousePlot(
+          id: 'designer:${raw['id']}',
+          userId: owner,
+          name: '${raw['name'] ?? ''}',
+          cropType: '${crop['name']}',
+          plantCount: count,
+        ),
+      );
+    }
+    for (final raw in farm?['crops'] as List? ?? []) {
+      if (raw is! Map || raw['id'] is! String || '${raw['id']}'.isEmpty) {
+        continue;
+      }
+      final name = '${raw['name'] ?? ''}'.trim();
+      if (name.isEmpty) continue;
+      result.add(
+        GreenhousePlot(
+          id: 'crop:${raw['id']}',
+          userId: owner,
+          name: '${raw['plotName'] ?? raw['greenhouseName'] ?? name}',
+          cropType: name,
+          plantCount: harvestInt(raw['plantCount']),
+        ),
+      );
+    }
+    return result;
+  }
 
   static const List<CropLibraryCrop> _defaultCrops = [
     CropLibraryCrop(
@@ -454,6 +539,12 @@ class HarvestRepository {
         'cropName': harvest.cropType,
         'cropId': harvest.cropId,
         'cropEmoji': harvest.displayCropEmoji,
+        'plotName': harvest.plotName,
+        if (harvest.plotId != null) 'plotId': harvest.plotId,
+        'crates': harvest.crates,
+        'quality': harvest.quality,
+        'grade': harvest.grade,
+        'status': harvest.status,
         'date': harvest.dateTime.toIso8601String(),
         'description':
             '${harvest.plotName} • ${harvest.crates} crates • ${harvest.quality} quality',
@@ -507,7 +598,7 @@ class HarvestRepository {
     final id = saved.id.isEmpty ? _uuid.v4() : saved.id;
     final record = saved.copyWith(id: id);
     if (_useCloud) {
-      final firestore = FirebaseFirestore.instance;
+      final firestore = _db;
       final batch = firestore.batch()
         ..set(_cloudCollection('harvests').doc(id), record.toMap())
         ..set(_cloudCollection('records').doc(id), _legacyRecord(record));
@@ -529,7 +620,7 @@ class HarvestRepository {
 
   Future<void> deleteHarvest(Harvest harvest) async {
     if (_useCloud) {
-      final firestore = FirebaseFirestore.instance;
+      final firestore = _db;
       final batch = firestore.batch()
         ..delete(_cloudCollection('harvests').doc(harvest.id))
         ..delete(_cloudCollection('records').doc(harvest.id));

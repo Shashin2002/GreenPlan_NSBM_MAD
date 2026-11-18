@@ -4,6 +4,7 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/intl.dart';
 import 'package:smart_gebere/l10n/app_localizations.dart';
 
+import '../domain/custom_fertilizer.dart';
 import '../domain/fertilizer_mix_calculation.dart';
 import '../domain/fertilizer_recipe.dart';
 import 'fertilizer_mixing_timer_page.dart';
@@ -14,12 +15,15 @@ class FertilizerMixChecklistPage extends StatefulWidget {
   const FertilizerMixChecklistPage({
     required this.product,
     required this.calculation,
+    this.customFertilizer,
     this.isDevelopmentPreview = false,
     super.key,
   });
 
   final FertilizerProduct product;
   final FertilizerMixCalculation calculation;
+  final CustomFertilizer? customFertilizer;
+  String get productName => customFertilizer?.name ?? product.displayName;
   final bool isDevelopmentPreview;
 
   @override
@@ -50,6 +54,7 @@ class _FertilizerMixChecklistPageState
       MaterialPageRoute<void>(
         builder: (_) => FertilizerMixingTimerPage(
           product: widget.product,
+          customFertilizer: widget.customFertilizer,
           calculation: widget.calculation,
           secondsPerBatch: seconds,
         ),
@@ -58,23 +63,385 @@ class _FertilizerMixChecklistPageState
     if (!mounted) return;
   }
 
-  Widget _card(List<Widget> children) => FertilizerSurfaceCard(
-        padding: const EdgeInsets.all(20),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: children,
+  Widget _card(List<Widget> children) => Card(
+        elevation: 2,
+        shadowColor: const Color(0x1B1B5E20),
+        margin: EdgeInsets.zero,
+        color: Colors.white,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(22),
+          side: const BorderSide(color: Color(0xFFDDEBDD)),
         ),
-      );
-  Widget _heading(String text) => Padding(
-        padding: const EdgeInsets.only(bottom: 12),
-        child: Text(
-          text,
-          style: GoogleFonts.poppins(
-            color: _dark,
-            fontSize: 16,
-            fontWeight: FontWeight.w600,
+        child: Padding(
+          padding: const EdgeInsets.all(20),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: children,
           ),
         ),
+      );
+
+  Widget _mixSummaryCard(FertilizerMixCalculation calculation) => _card([
+        _heading(
+          'Your Mix',
+          AppLocalizations.of(context).inlineText(
+            'Review your quantities before preparing each batch.',
+          ),
+          Icons.science_outlined,
+        ),
+        const SizedBox(height: 16),
+        Container(
+          padding: const EdgeInsets.all(16),
+          decoration: BoxDecoration(
+            color: const Color(0xFFEAF8E8),
+            borderRadius: BorderRadius.circular(18),
+          ),
+          child: Row(
+            children: [
+              Container(
+                width: 56,
+                height: 56,
+                decoration: BoxDecoration(
+                  color: _green,
+                  borderRadius: BorderRadius.circular(14),
+                ),
+                child: const Icon(
+                  Icons.science_outlined,
+                  color: Colors.white,
+                  size: 32,
+                ),
+              ),
+              const SizedBox(width: 14),
+              Expanded(
+                child: Text(
+                  AppLocalizations.of(context)
+                      .inlineText('Product: ${widget.productName}'),
+                  style: GoogleFonts.poppins(
+                    color: const Color(0xFF123C20),
+                    fontSize: 17,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(height: 12),
+        Container(
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
+          decoration: BoxDecoration(
+            color: const Color(0xFFF7FBF5),
+            borderRadius: BorderRadius.circular(14),
+            border: Border.all(color: const Color(0xFFDDEBDD)),
+          ),
+          child: Text(
+            AppLocalizations.of(context).inlineText('Concentration: '
+                '${_number(calculation.parameters.concentrationGramsPerLitre)} g/L'),
+            style: const TextStyle(
+              color: _dark,
+              fontWeight: FontWeight.w700,
+            ),
+          ),
+        ),
+        const SizedBox(height: 12),
+        _summaryFacts([
+          'Total water: ${_number(calculation.waterLitres)} L',
+          'Total fertilizer: ${_number(calculation.fertilizerGrams)} g',
+          'Total batches: ${calculation.totalBatches}',
+          'Additional refills: ${calculation.additionalRefills}',
+        ]),
+      ]);
+
+  Widget _timerCard(AppLocalizations l10n) => _card([
+        _heading(
+          'Preparation Timer',
+          'Set a per-batch timer using the product label, or check each step manually.',
+          Icons.timer_outlined,
+        ),
+        const SizedBox(height: 18),
+        Form(
+          key: _timerFormKey,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              TextFormField(
+                key: const Key('mixing-timer-duration-input'),
+                controller: _timerDurationController,
+                keyboardType: TextInputType.number,
+                inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+                decoration: InputDecoration(
+                  labelText: l10n.text('fertilizerTimerDurationLabel'),
+                  helperText: l10n.text('fertilizerTimerDurationHelp'),
+                  prefixIcon: const Icon(Icons.access_time_rounded),
+                  filled: true,
+                  fillColor: const Color(0xFFFBFDFC),
+                  border: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(15),
+                  ),
+                ),
+                validator: (value) {
+                  final seconds = int.tryParse(value?.trim() ?? '');
+                  if (seconds == null || seconds < 1 || seconds > 86400) {
+                    return l10n.text('fertilizerTimerInvalidDuration');
+                  }
+                  return null;
+                },
+              ),
+              const SizedBox(height: 14),
+              OutlinedButton.icon(
+                key: const Key('open-guided-mixing-timer'),
+                onPressed: _openGuidedTimer,
+                icon: const Icon(Icons.timer_outlined),
+                label: Text(l10n.text('fertilizerMixingTimer')),
+                style: OutlinedButton.styleFrom(
+                  foregroundColor: _dark,
+                  side: const BorderSide(color: _green),
+                  minimumSize: const Size(0, 52),
+                  shape: const StadiumBorder(),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ]);
+
+  Widget _checklistStep(
+    int index,
+    String step, {
+    required bool showIcon,
+    required bool isFinal,
+  }) {
+    final checked = _completedSteps.contains(index);
+    final icon = index == 0
+        ? Icons.menu_book_outlined
+        : isFinal
+            ? Icons.blender_outlined
+            : Icons.science_outlined;
+
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 12),
+      child: Material(
+        color: checked ? const Color(0xFFEAF8E8) : const Color(0xFFFAFCFA),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(16),
+          side: BorderSide(
+            color: checked ? _green : const Color(0xFFDCEEE0),
+          ),
+        ),
+        child: CheckboxListTile(
+          key: Key('checklist-step-$index'),
+          contentPadding:
+              const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+          value: checked,
+          activeColor: _green,
+          controlAffinity: ListTileControlAffinity.leading,
+          title: Row(
+            children: [
+              Container(
+                width: 38,
+                height: 38,
+                decoration: const BoxDecoration(
+                  color: Color(0xFFBDF4B1),
+                  shape: BoxShape.circle,
+                ),
+                alignment: Alignment.center,
+                child: Text(
+                  '${index + 1}',
+                  style: const TextStyle(
+                    color: Color(0xFF075C20),
+                    fontWeight: FontWeight.w800,
+                    fontSize: 16,
+                  ),
+                ),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Text(
+                  step,
+                  style: const TextStyle(
+                    color: Color(0xFF17251B),
+                    height: 1.45,
+                  ),
+                ),
+              ),
+              if (showIcon) ...[
+                const SizedBox(width: 10),
+                Icon(icon, color: const Color(0xFF168A26), size: 28),
+              ],
+            ],
+          ),
+          onChanged: (value) => setState(() {
+            if (value ?? false) {
+              _completedSteps.add(index);
+            } else {
+              _completedSteps.remove(index);
+            }
+          }),
+        ),
+      ),
+    );
+  }
+
+  Widget _checklistCard(
+    List<String> steps, {
+    required bool complete,
+    required bool wide,
+  }) {
+    final fraction = _completedSteps.length / steps.length;
+    final count = AppLocalizations.of(context).inlineText(
+      '${_completedSteps.length} of ${steps.length} steps checked',
+    );
+    return _card([
+      if (wide)
+        Row(
+          children: [
+            Expanded(
+              child: _heading(
+                'Preparation Checklist',
+                'Follow the steps below to prepare your fertilizer mix.',
+                Icons.checklist_rounded,
+              ),
+            ),
+            const SizedBox(width: 12),
+            Text(
+              count,
+              style: const TextStyle(
+                color: _dark,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+          ],
+        )
+      else ...[
+        _heading(
+          'Preparation Checklist',
+          'Follow the steps below to prepare your fertilizer mix.',
+          Icons.checklist_rounded,
+        ),
+        const SizedBox(height: 8),
+        Align(
+          alignment: Alignment.centerRight,
+          child: Text(
+            count,
+            style: const TextStyle(
+              color: _dark,
+              fontWeight: FontWeight.w700,
+            ),
+          ),
+        ),
+      ],
+      const SizedBox(height: 16),
+      Row(
+        children: [
+          Expanded(
+            child: Semantics(
+              label: 'Preparation progress',
+              value: '${(fraction * 100).round()}%',
+              child: LinearProgressIndicator(
+                minHeight: 10,
+                borderRadius: BorderRadius.circular(10),
+                value: fraction,
+                color: const Color(0xFF20B700),
+                backgroundColor: const Color(0xFFDDF2E0),
+              ),
+            ),
+          ),
+          const SizedBox(width: 12),
+          Text(
+            '${(fraction * 100).round()}%',
+            style: const TextStyle(
+              color: Color(0xFF17251B),
+              fontWeight: FontWeight.w700,
+            ),
+          ),
+        ],
+      ),
+      const SizedBox(height: 18),
+      for (var index = 0; index < steps.length; index++)
+        _checklistStep(
+          index,
+          steps[index],
+          showIcon: wide,
+          isFinal: index == steps.length - 1,
+        ),
+      Container(
+        padding: const EdgeInsets.all(16),
+        decoration: BoxDecoration(
+          color: const Color(0xFFFFF4D8),
+          borderRadius: BorderRadius.circular(16),
+        ),
+        child: const Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Icon(
+              Icons.info_outline_rounded,
+              color: Color(0xFF9B6B00),
+              size: 24,
+            ),
+            SizedBox(width: 12),
+            Expanded(
+              child: Text(
+                'Finishing only closes this preparation checklist. It does not record application, change stock or complete a task. Going back leaves the checklist unfinished.',
+                style: TextStyle(height: 1.45),
+              ),
+            ),
+          ],
+        ),
+      ),
+      const SizedBox(height: 16),
+      FilledButton.icon(
+        key: const Key('finish-mixing-button'),
+        onPressed: complete ? () => Navigator.of(context).pop() : null,
+        style: FilledButton.styleFrom(
+          backgroundColor: _green,
+          foregroundColor: Colors.white,
+          padding: const EdgeInsets.all(16),
+          minimumSize: const Size(0, 52),
+          shape:
+              RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+        ),
+        icon: const Icon(Icons.check_rounded),
+        label: Text(AppLocalizations.of(context).inlineText('Finish')),
+      ),
+    ]);
+  }
+
+  Widget _heading(String text, String subtitle, IconData icon) => Row(
+        children: [
+          Container(
+            width: 52,
+            height: 52,
+            decoration: BoxDecoration(
+              color: const Color(0xFF39D21B),
+              borderRadius: BorderRadius.circular(15),
+            ),
+            child: Icon(icon, color: Colors.white, size: 29),
+          ),
+          const SizedBox(width: 14),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  text,
+                  style: GoogleFonts.poppins(
+                    color: const Color(0xFF111C15),
+                    fontSize: 20,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  subtitle,
+                  style: const TextStyle(
+                    color: Color(0xFF52665A),
+                    height: 1.35,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
       );
 
   Widget _summaryFacts(List<String> facts) => LayoutBuilder(
@@ -83,25 +450,48 @@ class _FertilizerMixChecklistPageState
               MediaQuery.textScalerOf(context).scale(16) <= 22;
           final width =
               columns ? (constraints.maxWidth - 12) / 2 : constraints.maxWidth;
+          const icons = [
+            Icons.water_drop_outlined,
+            Icons.layers_outlined,
+            Icons.science_outlined,
+            Icons.autorenew_rounded,
+          ];
           return Wrap(
             spacing: 12,
             runSpacing: 12,
             children: [
-              for (final fact in facts)
+              for (var index = 0; index < facts.length; index++)
                 Container(
                   width: width,
-                  padding: const EdgeInsets.all(16),
+                  padding: const EdgeInsets.all(14),
                   decoration: BoxDecoration(
-                    color: const Color(0xFFE8F5E9),
-                    borderRadius: BorderRadius.circular(12),
+                    color: const Color(0xFFF0FAF0),
+                    border: Border.all(color: const Color(0xFFDCEFE0)),
+                    borderRadius: BorderRadius.circular(16),
                   ),
-                  child: Text(
-                    fact,
-                    style: const TextStyle(
-                      color: _dark,
-                      fontWeight: FontWeight.w600,
-                      height: 1.5,
-                    ),
+                  child: Row(
+                    children: [
+                      Container(
+                        width: 48,
+                        height: 48,
+                        decoration: const BoxDecoration(
+                          color: Color(0xFFE1F6E0),
+                          shape: BoxShape.circle,
+                        ),
+                        child: Icon(icons[index], color: _green, size: 27),
+                      ),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: Text(
+                          facts[index],
+                          style: const TextStyle(
+                            color: _dark,
+                            fontWeight: FontWeight.w700,
+                            height: 1.5,
+                          ),
+                        ),
+                      ),
+                    ],
                   ),
                 ),
             ],
@@ -114,7 +504,7 @@ class _FertilizerMixChecklistPageState
     final calculation = widget.calculation;
     final l10n = AppLocalizations.of(context);
     final steps = [
-      'Read the ${widget.product.displayName} product label and confirm the '
+      'Read the ${widget.productName} product label and confirm the '
           'entered concentration of '
           '${_number(calculation.parameters.concentrationGramsPerLitre)} g/L '
           'is suitable for your crop and setup.',
@@ -122,190 +512,89 @@ class _FertilizerMixChecklistPageState
         'Batch ${index + 1}: measure '
             '${_number(calculation.batches[index].waterLitres)} L of water and '
             '${_number(calculation.batches[index].fertilizerGrams)} g of '
-            '${widget.product.displayName}.',
+            '${widget.productName}.',
       'Follow the product label for handling and preparing each batch.',
     ];
     final complete = _completedSteps.length == steps.length;
 
     return Scaffold(
       backgroundColor: const Color(0xFFF1F8E9),
-      appBar: AppBar(
-        title: Text(
-          'Mixing checklist',
-          style: GoogleFonts.poppins(fontSize: 20, fontWeight: FontWeight.w600),
-        ),
-        backgroundColor: _dark,
-        foregroundColor: Colors.white,
-        toolbarHeight:
-            MediaQuery.textScalerOf(context).scale(16) > 22 ? 128 : 76,
-      ),
       body: SafeArea(
-        child: Center(
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 760),
-            child: ListView(
-              padding: const EdgeInsets.all(20),
-              children: [
-                if (widget.isDevelopmentPreview)
-                  const Padding(
-                    padding: EdgeInsets.only(bottom: 16),
-                    child: Text('DEVELOPMENT PREVIEW | no inventory changes'),
-                  ),
-                _card([
-                  _heading('Your mix'),
-                  const Text(
-                    'Review your quantities before preparing each batch.',
-                    style: TextStyle(color: Color(0xFF52665A), height: 1.5),
-                  ),
-                  const SizedBox(height: 16),
-                  Text('Product: ${widget.product.displayName}'),
-                  const SizedBox(height: 8),
-                  Text('Concentration: '
-                      '${_number(calculation.parameters.concentrationGramsPerLitre)} g/L'),
-                  const SizedBox(height: 16),
-                  _summaryFacts([
-                    'Total water: ${_number(calculation.waterLitres)} L',
-                    'Total fertilizer: ${_number(calculation.fertilizerGrams)} g',
-                    'Total batches: ${calculation.totalBatches}',
-                    'Additional refills: ${calculation.additionalRefills}',
-                  ]),
-                ]),
-                const SizedBox(height: 20),
-                _card([
-                  _heading('Preparation checklist'),
-                  Text(l10n.text('fertilizerChecklistTimerDescription')),
-                  const SizedBox(height: 16),
-                  Form(
-                    key: _timerFormKey,
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        TextFormField(
-                          key: const Key('mixing-timer-duration-input'),
-                          controller: _timerDurationController,
-                          keyboardType: TextInputType.number,
-                          inputFormatters: [
-                            FilteringTextInputFormatter.digitsOnly,
-                          ],
-                          decoration: InputDecoration(
-                            labelText:
-                                l10n.text('fertilizerTimerDurationLabel'),
-                            helperText:
-                                l10n.text('fertilizerTimerDurationHelp'),
-                            border: const OutlineInputBorder(),
+        child: Column(
+          children: [
+            FertilizerPageBanner(
+              title:
+                  AppLocalizations.of(context).inlineText('Mixing checklist'),
+              subtitle:
+                  'Review your mix, set a timer, and follow the step-by-step preparation.',
+              icon: Icons.checklist_rounded,
+            ),
+            Expanded(
+              child: LayoutBuilder(
+                builder: (context, constraints) {
+                  final wide = constraints.maxWidth >= 1000 &&
+                      MediaQuery.textScalerOf(context).scale(16) <= 22;
+                  final leftColumn = Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      if (widget.isDevelopmentPreview) ...[
+                        Container(
+                          padding: const EdgeInsets.all(12),
+                          decoration: BoxDecoration(
+                            color: const Color(0xFFE9F3FF),
+                            borderRadius: BorderRadius.circular(12),
                           ),
-                          validator: (value) {
-                            final seconds = int.tryParse(value?.trim() ?? '');
-                            if (seconds == null ||
-                                seconds < 1 ||
-                                seconds > 86400) {
-                              return l10n
-                                  .text('fertilizerTimerInvalidDuration');
-                            }
-                            return null;
-                          },
-                        ),
-                        const SizedBox(height: 12),
-                        OutlinedButton.icon(
-                          key: const Key('open-guided-mixing-timer'),
-                          onPressed: _openGuidedTimer,
-                          icon: const Icon(Icons.timer_outlined),
-                          label: Text(l10n.text('fertilizerMixingTimer')),
-                        ),
-                      ],
-                    ),
-                  ),
-                  const SizedBox(height: 16),
-                  Semantics(
-                    liveRegion: true,
-                    child: Text(
-                      '${_completedSteps.length} of ${steps.length} steps checked',
-                      key: const Key('checklist-progress'),
-                      style: const TextStyle(
-                        color: _dark,
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                  ),
-                  const SizedBox(height: 8),
-                  LinearProgressIndicator(
-                    minHeight: 8,
-                    borderRadius: BorderRadius.circular(8),
-                    value: _completedSteps.length / steps.length,
-                    color: _green,
-                    backgroundColor: const Color(0xFFE8F5E9),
-                    semanticsLabel: 'Preparation progress',
-                  ),
-                  const SizedBox(height: 12),
-                  for (var index = 0; index < steps.length; index++)
-                    Padding(
-                      padding: const EdgeInsets.only(bottom: 12),
-                      child: Material(
-                        color: _completedSteps.contains(index)
-                            ? const Color(0xFFE8F5E9)
-                            : const Color(0xFFF7FAF6),
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(12),
-                          side: BorderSide(
-                            color: _completedSteps.contains(index)
-                                ? _green
-                                : const Color(0xFFDDEBDD),
-                          ),
-                        ),
-                        child: CheckboxListTile(
-                          key: Key('checklist-step-$index'),
-                          contentPadding: const EdgeInsets.symmetric(
-                            horizontal: 12,
-                            vertical: 8,
-                          ),
-                          value: _completedSteps.contains(index),
-                          activeColor: _green,
-                          controlAffinity: ListTileControlAffinity.leading,
-                          title: Text(
-                            steps[index],
-                            style: const TextStyle(
-                              color: Color(0xFF24352A),
-                              height: 1.5,
+                          child: Text(
+                            AppLocalizations.of(context).inlineText(
+                              'DEVELOPMENT PREVIEW | no inventory changes',
                             ),
                           ),
-                          onChanged: (checked) => setState(() {
-                            if (checked ?? false) {
-                              _completedSteps.add(index);
-                            } else {
-                              _completedSteps.remove(index);
-                            }
-                          }),
                         ),
+                        const SizedBox(height: 16),
+                      ],
+                      _mixSummaryCard(calculation),
+                      const SizedBox(height: 20),
+                      _timerCard(l10n),
+                    ],
+                  );
+                  final checklist = _checklistCard(
+                    steps,
+                    complete: complete,
+                    wide: wide,
+                  );
+                  final content = wide
+                      ? Row(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Expanded(flex: 45, child: leftColumn),
+                            const SizedBox(width: 20),
+                            Expanded(flex: 55, child: checklist),
+                          ],
+                        )
+                      : Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            leftColumn,
+                            const SizedBox(height: 20),
+                            checklist,
+                          ],
+                        );
+
+                  return SingleChildScrollView(
+                    keyboardDismissBehavior:
+                        ScrollViewKeyboardDismissBehavior.onDrag,
+                    padding: const EdgeInsets.all(20),
+                    child: Center(
+                      child: ConstrainedBox(
+                        constraints: const BoxConstraints(maxWidth: 1440),
+                        child: content,
                       ),
                     ),
-                ]),
-                const SizedBox(height: 20),
-                const Text(
-                  'Finishing only closes this preparation checklist. It does '
-                  'not record application, change stock or complete a schedule. '
-                  'Going back leaves the checklist unfinished.',
-                  style: TextStyle(color: Color(0xFF24352A), height: 1.5),
-                ),
-                const SizedBox(height: 16),
-                FilledButton.icon(
-                  key: const Key('finish-mixing-button'),
-                  onPressed:
-                      complete ? () => Navigator.of(context).pop() : null,
-                  style: FilledButton.styleFrom(
-                    backgroundColor: _green,
-                    foregroundColor: Colors.white,
-                    padding: const EdgeInsets.all(16),
-                    minimumSize: const Size(0, 52),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(12),
-                    ),
-                  ),
-                  icon: const Icon(Icons.check_rounded),
-                  label: const Text('Finish'),
-                ),
-              ],
+                  );
+                },
+              ),
             ),
-          ),
+          ],
         ),
       ),
     );

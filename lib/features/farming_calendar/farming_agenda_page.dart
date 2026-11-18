@@ -581,7 +581,6 @@ class _AgendaContentState extends State<_AgendaContent> {
     final isStage = item.origin == FarmingOrigin.cropTask;
     return HarvestCard(
       key: Key('agenda-activity-${item.id}'),
-      radius: 17,
       padding: const EdgeInsets.all(12),
       child: InkWell(
         onTap: () => _open(item, data),
@@ -828,7 +827,6 @@ class _AgendaContentState extends State<_AgendaContent> {
       );
 
   Widget _emptyState() => HarvestCard(
-        radius: 17,
         child: Column(
           children: [
             Icon(

@@ -28,7 +28,7 @@ class ContentService {
         _appConfig = doc.data()!;
         debugPrint('[ContentService] App config loaded: ${_appConfig.keys}');
       }
-    } catch (e) {
+    } on Object catch (e) {
       debugPrint('[ContentService] Error fetching app config: $e');
     }
   }
@@ -47,8 +47,9 @@ class ContentService {
   String get aiModelName => getConfig('aiModel', 'gemini-1.5-flash');
 
   /// Get supported languages
-  List<String> get supportedLanguages =>
-      List<String>.from(getConfig('supportedLanguages', ['en', 'am', 'om', 'ta']));
+  List<String> get supportedLanguages => List<String>.from(
+        getConfig('supportedLanguages', ['en', 'am', 'om', 'ta']),
+      );
 
   /// Get minimum app version for force update
   String get minAppVersion => getConfig('minAppVersion', '1.0.0');
@@ -100,7 +101,7 @@ class ContentService {
       }
 
       return articles;
-    } catch (e) {
+    } on Object catch (e) {
       debugPrint('[ContentService] Error fetching articles: $e');
       // Return cached articles if available
       return KnowledgeBaseCatalog.merge(
@@ -126,7 +127,7 @@ class ContentService {
           }
         }
       }
-    } catch (e) {
+    } on Object catch (e) {
       debugPrint('[ContentService] Error fetching article $id: $e');
     }
     return null;
@@ -149,7 +150,7 @@ class ContentService {
           .get();
 
       return snapshot.docs.map((doc) => {...doc.data(), 'id': doc.id}).toList();
-    } catch (e) {
+    } on Object catch (e) {
       debugPrint('[ContentService] Error fetching announcements: $e');
       return [];
     }
@@ -168,7 +169,7 @@ class ContentService {
           .get();
 
       return snapshot.docs.map((doc) => doc.data()).toList();
-    } catch (e) {
+    } on Object catch (e) {
       debugPrint('[ContentService] Error fetching crop templates: $e');
       return [];
     }
@@ -185,7 +186,7 @@ class ContentService {
       if (doc.exists && doc.data() != null) {
         return Map<String, String>.from(doc.data()!);
       }
-    } catch (e) {
+    } on Object catch (e) {
       debugPrint('[ContentService] Error fetching AI prompts: $e');
     }
     return {};

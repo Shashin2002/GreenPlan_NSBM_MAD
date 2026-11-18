@@ -9,6 +9,8 @@ import 'package:smart_gebere/features/greenhouse_designer/domain/greenhouse_plan
 import 'package:smart_gebere/features/greenhouse_designer/presentation/greenhouse_designer_module.dart';
 import 'package:smart_gebere/l10n/app_localizations.dart';
 
+import 'designer_style.dart';
+
 class MyGreenhousesPage extends StatefulWidget {
   const MyGreenhousesPage({
     required this.ownerUid,
@@ -203,17 +205,22 @@ class _MyGreenhousesPageState extends State<MyGreenhousesPage> {
     final approved = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('Delete greenhouse plan?'),
-        content: Text('Delete “${plan.name}”? This cannot be undone.'),
+        title: Text(
+          AppLocalizations.of(context).inlineText('Delete greenhouse plan?'),
+        ),
+        content: Text(
+          AppLocalizations.of(context)
+              .inlineText('Delete “${plan.name}”? This cannot be undone.'),
+        ),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(context).pop(false),
-            child: const Text('Cancel'),
+            child: Text(AppLocalizations.of(context).inlineText('Cancel')),
           ),
           FilledButton(
             onPressed: () => Navigator.of(context).pop(true),
             style: FilledButton.styleFrom(backgroundColor: Colors.red.shade700),
-            child: const Text('Delete'),
+            child: Text(AppLocalizations.of(context).inlineText('Delete')),
           ),
         ],
       ),
@@ -227,19 +234,31 @@ class _MyGreenhousesPageState extends State<MyGreenhousesPage> {
         _pendingSyncPlanIds = _pendingSyncPlanIds.difference({plan.id});
       });
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Deleted ${plan.name}.')),
+        SnackBar(
+          content: Text(
+            AppLocalizations.of(context).inlineText('Deleted ${plan.name}.'),
+          ),
+        ),
       );
     } on FirebaseException catch (error) {
       if (!mounted || widget.ownerUid != ownerUid) return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text('Could not delete ${plan.name} (${error.code}).'),
+          content: Text(
+            AppLocalizations.of(context)
+                .inlineText('Could not delete ${plan.name} (${error.code}).'),
+          ),
         ),
       );
     } on Object {
       if (!mounted || widget.ownerUid != ownerUid) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Could not delete ${plan.name}.')),
+        SnackBar(
+          content: Text(
+            AppLocalizations.of(context)
+                .inlineText('Could not delete ${plan.name}.'),
+          ),
+        ),
       );
     }
   }
@@ -265,7 +284,10 @@ class _MyGreenhousesPageState extends State<MyGreenhousesPage> {
   }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) =>
+      DesignerTheme(child: Builder(builder: _buildPage));
+
+  Widget _buildPage(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final searchedPlans = _searchedPlans;
     final counts = {
@@ -279,8 +301,8 @@ class _MyGreenhousesPageState extends State<MyGreenhousesPage> {
     return Scaffold(
       backgroundColor: const Color(0xFFF2F7F1),
       appBar: AppBar(
-        toolbarHeight: 88,
-        backgroundColor: const Color(0xFF205F2C),
+        toolbarHeight: 64,
+        backgroundColor: const Color(0xFF004522),
         foregroundColor: Colors.white,
         leading: IconButton(
           tooltip: l10n.back,
@@ -463,12 +485,15 @@ class _MyGreenhousesPageState extends State<MyGreenhousesPage> {
                 avatar: _filter == filter
                     ? const Icon(Icons.check, size: 16, color: Colors.white)
                     : null,
-                label: Text('$label (${counts[filter] ?? 0})'),
-                selectedColor: const Color(0xFF205F2C),
+                label: Text(
+                  AppLocalizations.of(context)
+                      .inlineText('$label (${counts[filter] ?? 0})'),
+                ),
+                selectedColor: const Color(0xFF004522),
                 backgroundColor: Colors.white,
                 side: BorderSide(
                   color: _filter == filter
-                      ? const Color(0xFF205F2C)
+                      ? const Color(0xFF004522)
                       : const Color(0xFFDCE9DC),
                 ),
                 labelStyle: TextStyle(
@@ -506,7 +531,7 @@ class _MyGreenhousesPageState extends State<MyGreenhousesPage> {
               l10n.noGreenhousesYet,
               textAlign: TextAlign.center,
               style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                    color: const Color(0xFF205F2C),
+                    color: const Color(0xFF004522),
                     fontWeight: FontWeight.w800,
                   ),
             ),
@@ -601,8 +626,9 @@ class _GreenhousePlanCard extends StatelessWidget {
                         ),
                         const SizedBox(height: 4),
                         Text(
-                          '${_dimension(plan.lengthMeters)} × '
-                          '${_dimension(plan.widthMeters)} m',
+                          AppLocalizations.of(context)
+                              .inlineText('${_dimension(plan.lengthMeters)} × '
+                                  '${_dimension(plan.widthMeters)} m'),
                           style: const TextStyle(
                             color: Color(0xFF546858),
                             fontWeight: FontWeight.w600,
@@ -610,7 +636,9 @@ class _GreenhousePlanCard extends StatelessWidget {
                         ),
                         const SizedBox(height: 5),
                         Text(
-                          '${l10n.structureIdea}: ${structure.name}',
+                          AppLocalizations.of(context).inlineText(
+                            '${l10n.structureIdea}: ${structure.name}',
+                          ),
                           maxLines: 2,
                           overflow: TextOverflow.ellipsis,
                           style: const TextStyle(
@@ -620,10 +648,11 @@ class _GreenhousePlanCard extends StatelessWidget {
                         ),
                         const SizedBox(height: 3),
                         Text(
-                          '${_irrigationLabel(plan, l10n)} · '
-                          '${plan.location.climateZone.label} · '
-                          '${plan.location.latitude.toStringAsFixed(3)}, '
-                          '${plan.location.longitude.toStringAsFixed(3)}',
+                          AppLocalizations.of(context).inlineText(
+                              '${_irrigationLabel(plan, l10n)} · '
+                              '${plan.location.climateZone.label} · '
+                              '${plan.location.latitude.toStringAsFixed(3)}, '
+                              '${plan.location.longitude.toStringAsFixed(3)}'),
                           maxLines: 2,
                           overflow: TextOverflow.ellipsis,
                           style: const TextStyle(
@@ -652,25 +681,35 @@ class _GreenhousePlanCard extends StatelessWidget {
                         _PendingSyncBadge(label: l10n.pendingSync),
                       ],
                       PopupMenuButton<String>(
-                        tooltip: 'Plan actions',
+                        tooltip: AppLocalizations.of(context)
+                            .inlineText('Plan actions'),
                         onSelected: (action) => switch (action) {
                           'view' => onTap(),
                           'edit' => onEdit(),
                           'delete' => onDelete(),
                           _ => null,
                         },
-                        itemBuilder: (context) => const [
+                        itemBuilder: (context) => [
                           PopupMenuItem(
                             value: 'view',
-                            child: Text('View Plan Details'),
+                            child: Text(
+                              AppLocalizations.of(context)
+                                  .inlineText('View Plan Details'),
+                            ),
                           ),
                           PopupMenuItem(
                             value: 'edit',
-                            child: Text('Edit Plan'),
+                            child: Text(
+                              AppLocalizations.of(context)
+                                  .inlineText('Edit Plan'),
+                            ),
                           ),
                           PopupMenuItem(
                             value: 'delete',
-                            child: Text('Delete Plan'),
+                            child: Text(
+                              AppLocalizations.of(context)
+                                  .inlineText('Delete Plan'),
+                            ),
                           ),
                         ],
                         icon: const Icon(
@@ -696,7 +735,9 @@ class _GreenhousePlanCard extends StatelessWidget {
                     const SizedBox(width: 8),
                     Expanded(
                       child: Text(
-                        '${l10n.noActiveCrop} · ${l10n.addCropToTrack}',
+                        AppLocalizations.of(context).inlineText(
+                          '${l10n.noActiveCrop} · ${l10n.addCropToTrack}',
+                        ),
                         maxLines: 2,
                         overflow: TextOverflow.ellipsis,
                         style: const TextStyle(
@@ -728,9 +769,10 @@ class _GreenhousePlanCard extends StatelessWidget {
                       ),
                     ),
                     Text(
-                      '${progress.round()}%',
+                      AppLocalizations.of(context)
+                          .inlineText('${progress.round()}%'),
                       style: const TextStyle(
-                        color: Color(0xFF205F2C),
+                        color: Color(0xFF004522),
                         fontWeight: FontWeight.w800,
                       ),
                     ),
@@ -832,18 +874,10 @@ class _GreenhouseThumbnail extends StatelessWidget {
     return _placeholder();
   }
 
-  Widget _placeholder() => Container(
-        width: 58,
-        height: 58,
-        decoration: BoxDecoration(
-          color: const Color(0xFFE5F0E3),
-          borderRadius: BorderRadius.circular(14),
-        ),
-        child: const Icon(
-          Icons.warehouse_outlined,
-          color: Color(0xFF2E7D32),
-          size: 30,
-        ),
+  Widget _placeholder() => const SizedBox(
+        width: 68,
+        height: 62,
+        child: DesignerArtwork(height: 62),
       );
 }
 
@@ -1024,7 +1058,7 @@ class _MessageState extends StatelessWidget {
                 title,
                 textAlign: TextAlign.center,
                 style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                      color: const Color(0xFF205F2C),
+                      color: const Color(0xFF004522),
                       fontWeight: FontWeight.w800,
                     ),
               ),

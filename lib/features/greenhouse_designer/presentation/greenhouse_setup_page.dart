@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:smart_gebere/features/greenhouse_designer/domain/greenhouse_plan.dart';
+import 'package:smart_gebere/l10n/app_localizations.dart';
+
+import 'designer_style.dart';
 
 class GreenhouseSetupDraft {
   const GreenhouseSetupDraft({
@@ -48,7 +51,7 @@ class _GreenhouseSetupPageState extends State<GreenhouseSetupPage> {
   final _lengthController = TextEditingController();
   final _widthController = TextEditingController();
   final _heightController = TextEditingController();
-  final _budgetController = TextEditingController();
+  final _budgetController = TextEditingController(text: '0');
   final _aisleController = TextEditingController(text: '0.8');
   final _tiersController = TextEditingController(text: '1');
   String? _cropName;
@@ -58,7 +61,15 @@ class _GreenhouseSetupPageState extends State<GreenhouseSetupPage> {
   void initState() {
     super.initState();
     final draft = widget.initialDraft;
-    if (draft == null) return;
+    if (draft == null) {
+      _nameController.text = 'Tomato Greenhouse - 12 \u00d7 6 m';
+      _lengthController.text = '12.0';
+      _widthController.text = '6.0';
+      _heightController.text = '3.4';
+      _tiersController.text = '2';
+      _cropName = 'Tomato';
+      return;
+    }
     _nameController.text = draft.name;
     _lengthController.text = draft.lengthMeters.toString();
     _widthController.text = draft.widthMeters.toString();
@@ -84,12 +95,26 @@ class _GreenhouseSetupPageState extends State<GreenhouseSetupPage> {
 
   void _continue() {
     if (!_formKey.currentState!.validate()) return;
-    final length = double.parse(_lengthController.text.trim());
-    final width = double.parse(_widthController.text.trim());
-    final height = double.parse(_heightController.text.trim());
-    final budgetThousands = double.parse(_budgetController.text.trim());
+    final length = double.tryParse(_lengthController.text.trim());
+    final width = double.tryParse(_widthController.text.trim());
+    final height = double.tryParse(_heightController.text.trim());
+    final budgetThousands = double.tryParse(_budgetController.text.trim());
     final aisle = double.tryParse(_aisleController.text.trim());
     final tiers = int.tryParse(_tiersController.text.trim());
+    if (length == null ||
+        width == null ||
+        height == null ||
+        budgetThousands == null ||
+        _cropName == null ||
+        _nameController.text.trim().isEmpty ||
+        _nameController.text.trim().length > 80) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Enter a valid plan name, crop and measurements.'),
+        ),
+      );
+      return;
+    }
     final error = GreenhousePlanValidator.validateDimensions(
       lengthMeters: length,
       widthMeters: width,
@@ -108,8 +133,11 @@ class _GreenhouseSetupPageState extends State<GreenhouseSetupPage> {
         tiers < 1 ||
         tiers > 20) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Enter a valid aisle width and tier count.'),
+        SnackBar(
+          content: Text(
+            AppLocalizations.of(context)
+                .inlineText('Enter a valid aisle width and tier count.'),
+          ),
         ),
       );
       return;
@@ -130,223 +158,194 @@ class _GreenhouseSetupPageState extends State<GreenhouseSetupPage> {
   }
 
   @override
-  Widget build(BuildContext context) => Scaffold(
-        backgroundColor: const Color(0xFFF4F8F1),
-        appBar: AppBar(
-          title: const Text('Basic setup · 1 of 4'),
-          leading: IconButton(
-            onPressed: widget.onBack,
-            icon: const Icon(Icons.arrow_back),
-          ),
-        ),
-        body: SafeArea(
-          child: Align(
-            alignment: Alignment.topCenter,
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 720),
-              child: Form(
-                key: _formKey,
-                child: ListView(
-                  padding: const EdgeInsets.all(20),
-                  children: [
-                    const _StepHeading(
+  Widget build(BuildContext context) => Form(
+        key: _formKey,
+        child: DesignerWizardPage(
+          title: 'New Greenhouse Plan',
+          step: 0,
+          onBack: widget.onBack,
+          footer: DesignerActions(onBack: widget.onBack, onNext: _continue),
+          children: [
+            const DesignerHeading(
+              title: 'Basic Setup',
+              subtitle:
+                  'Enter the key details of your greenhouse plan and crop.',
+            ),
+            DesignerField(
+              label: '${_localizedLabel('Plan Name', 'Greenhouse name')} *',
+              child: TextFormField(
+                key: const Key('plan-name'),
+                controller: _nameController,
+                textCapitalization: TextCapitalization.words,
+                decoration: const InputDecoration(
+                  prefixIcon: Icon(Icons.eco_outlined, color: designerGreen),
+                  isDense: true,
+                ),
+                validator: (value) => value == null || value.trim().isEmpty
+                    ? 'Enter a name for this greenhouse.'
+                    : value.trim().length > 80
+                        ? 'Use 80 characters or fewer.'
+                        : null,
+              ),
+            ),
+            DesignerField(
+              label: '${_localizedLabel('Main Crop', 'Main crop')} *',
+              child: DropdownButtonFormField<String>(
+                initialValue: _cropName,
+                decoration: const InputDecoration(
+                  prefixIcon: Icon(Icons.local_florist, color: designerGreen),
+                  isDense: true,
+                ),
+                items: const ['Tomato', 'Cucumber', 'Pepper']
+                    .map(
+                      (crop) =>
+                          DropdownMenuItem(value: crop, child: Text(crop)),
+                    )
+                    .toList(),
+                validator: (value) => value == null ? 'Select a crop.' : null,
+                onChanged: (value) => setState(() => _cropName = value),
+              ),
+            ),
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Expanded(
+                  child: DesignerField(
+                    label: 'Length (m) *',
+                    child: _numberField(
+                      controller: _lengthController,
+                      fieldKey: 'plan-length',
                       icon: Icons.straighten,
-                      title: 'Set up your greenhouse',
-                      subtitle:
-                          'Enter your planned dimensions and budget. Estimates are planning aids, not construction specifications.',
                     ),
-                    const SizedBox(height: 22),
-                    TextFormField(
-                      controller: _nameController,
-                      textCapitalization: TextCapitalization.words,
-                      decoration: const InputDecoration(
-                        labelText: 'Greenhouse name',
-                        hintText: 'e.g. North field greenhouse',
-                        border: OutlineInputBorder(),
-                      ),
-                      validator: (value) {
-                        if (value == null || value.trim().isEmpty) {
-                          return 'Enter a name for this greenhouse.';
-                        }
-                        if (value.trim().length > 80) {
-                          return 'Use 80 characters or fewer.';
-                        }
-                        return null;
-                      },
+                  ),
+                ),
+                const SizedBox(width: 14),
+                Expanded(
+                  child: DesignerField(
+                    label: 'Width (m) *',
+                    child: _numberField(
+                      controller: _widthController,
+                      fieldKey: 'plan-width',
+                      icon: Icons.straighten,
                     ),
-                    const SizedBox(height: 14),
-                    Row(
-                      children: [
-                        Expanded(
-                          child: _numberField(
-                            controller: _lengthController,
-                            label: 'Length',
-                            suffix: 'm',
-                          ),
-                        ),
-                        const SizedBox(width: 12),
-                        Expanded(
-                          child: _numberField(
-                            controller: _widthController,
-                            label: 'Width',
-                            suffix: 'm',
-                          ),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 14),
-                    _numberField(
+                  ),
+                ),
+              ],
+            ),
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Expanded(
+                  child: DesignerField(
+                    label: 'Height (m) *',
+                    child: _numberField(
                       controller: _heightController,
-                      label: 'Overall height',
-                      suffix: 'm',
+                      fieldKey: 'plan-height',
+                      icon: Icons.height,
                     ),
-                    const SizedBox(height: 14),
-                    DropdownButtonFormField<String>(
-                      initialValue: _cropName,
-                      decoration: const InputDecoration(
-                        labelText: 'Main crop',
-                        border: OutlineInputBorder(),
-                      ),
-                      items: const ['Tomato', 'Cucumber', 'Pepper']
-                          .map(
-                            (crop) => DropdownMenuItem(
-                              value: crop,
-                              child: Text(crop),
-                            ),
-                          )
-                          .toList(),
-                      onChanged: (value) => setState(() => _cropName = value),
+                  ),
+                ),
+                const SizedBox(width: 14),
+                Expanded(
+                  child: DesignerField(
+                    label: 'Aisle Width (m)',
+                    child: _numberField(
+                      controller: _aisleController,
+                      fieldKey: 'plan-aisle',
+                      icon: Icons.add_road,
                     ),
-                    const SizedBox(height: 14),
-                    _numberField(
-                      controller: _budgetController,
-                      label: 'Budget',
-                      suffix: 'k Rs',
-                      helperText: 'Budget is entered in thousands of LKR.',
+                  ),
+                ),
+              ],
+            ),
+            FractionallySizedBox(
+              widthFactor: .5,
+              alignment: Alignment.centerLeft,
+              child: DesignerField(
+                label: 'Tiers (Levels)',
+                child: DropdownButtonFormField<int>(
+                  initialValue: int.tryParse(_tiersController.text) ?? 1,
+                  decoration: const InputDecoration(
+                    prefixIcon:
+                        Icon(Icons.layers_outlined, color: designerGreen),
+                    isDense: true,
+                  ),
+                  items: List.generate(
+                    20,
+                    (i) => DropdownMenuItem(
+                      value: i + 1,
+                      child: Text('${i + 1}'),
                     ),
-                    const SizedBox(height: 14),
-                    Row(
-                      children: [
-                        Expanded(
-                          child: _numberField(
-                            controller: _aisleController,
-                            label: 'Aisle width',
-                            suffix: 'm',
-                          ),
-                        ),
-                        const SizedBox(width: 12),
-                        Expanded(
-                          child: _numberField(
-                            controller: _tiersController,
-                            label: 'Tiers',
-                            suffix: 'levels',
-                          ),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 18),
-                    DropdownButtonFormField<GreenhouseOrientation>(
-                      initialValue: _orientation,
-                      decoration: const InputDecoration(
-                        labelText: 'Orientation',
-                        border: OutlineInputBorder(),
-                      ),
-                      items: GreenhouseOrientation.values
-                          .map(
-                            (orientation) =>
-                                DropdownMenuItem<GreenhouseOrientation>(
-                              value: orientation,
-                              child: Text(orientation.label),
-                            ),
-                          )
-                          .toList(),
-                      onChanged: (value) {
-                        if (value != null) {
-                          setState(() => _orientation = value);
-                        }
-                      },
-                    ),
-                    const SizedBox(height: 26),
-                    FilledButton.icon(
-                      onPressed: _continue,
-                      icon: const Icon(Icons.arrow_forward),
-                      label: const Text('Continue to farm location'),
-                      style: FilledButton.styleFrom(
-                        backgroundColor: const Color(0xFF2E7D32),
-                        padding: const EdgeInsets.symmetric(vertical: 16),
-                      ),
-                    ),
-                  ],
+                  ),
+                  onChanged: (value) =>
+                      setState(() => _tiersController.text = '$value'),
                 ),
               ),
             ),
-          ),
+            ExpansionTile(
+              tilePadding: EdgeInsets.zero,
+              title: const Text(
+                'Additional settings',
+                style: TextStyle(fontSize: 13, color: designerGreen),
+              ),
+              children: [
+                DesignerField(
+                  label: 'Planning budget (thousands of LKR)',
+                  child: _numberField(
+                    controller: _budgetController,
+                    fieldKey: 'plan-budget',
+                    icon: Icons.payments_outlined,
+                  ),
+                ),
+                DesignerField(
+                  label: AppLocalizations.of(context).inlineText('Orientation'),
+                  child: DropdownButtonFormField<GreenhouseOrientation>(
+                    initialValue: _orientation,
+                    items: GreenhouseOrientation.values
+                        .map(
+                          (value) => DropdownMenuItem(
+                            value: value,
+                            child: Text(value.label),
+                          ),
+                        )
+                        .toList(),
+                    onChanged: (value) {
+                      if (value != null) {
+                        setState(() => _orientation = value);
+                      }
+                    },
+                  ),
+                ),
+              ],
+            ),
+          ],
         ),
       );
 
+  String _localizedLabel(String label, String legacyLabel) {
+    final translated = AppLocalizations.of(context).inlineText(legacyLabel);
+    return translated == legacyLabel ? label : translated;
+  }
+
   Widget _numberField({
     required TextEditingController controller,
-    required String label,
-    required String suffix,
-    String? helperText,
+    required String fieldKey,
+    required IconData icon,
   }) =>
       TextFormField(
+        key: Key(fieldKey),
         controller: controller,
         keyboardType: const TextInputType.numberWithOptions(decimal: true),
         inputFormatters: [
           FilteringTextInputFormatter.allow(RegExp(r'^\d*\.?\d{0,3}')),
         ],
         decoration: InputDecoration(
-          labelText: label,
-          suffixText: suffix,
-          helperText: helperText,
-          border: const OutlineInputBorder(),
+          prefixIcon: Icon(icon, color: designerGreen, size: 21),
+          isDense: true,
         ),
         validator: (value) {
           final parsed = double.tryParse(value?.trim() ?? '');
-          if (parsed == null || !parsed.isFinite) return 'Enter a number.';
-          return null;
+          return parsed == null || !parsed.isFinite ? 'Enter a number.' : null;
         },
-      );
-}
-
-class _StepHeading extends StatelessWidget {
-  const _StepHeading({
-    required this.icon,
-    required this.title,
-    required this.subtitle,
-  });
-
-  final IconData icon;
-  final String title;
-  final String subtitle;
-
-  @override
-  Widget build(BuildContext context) => Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          CircleAvatar(
-            backgroundColor: const Color(0xFFDCEED8),
-            foregroundColor: const Color(0xFF205F2C),
-            child: Icon(icon),
-          ),
-          const SizedBox(width: 14),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  title,
-                  style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                        fontWeight: FontWeight.w800,
-                        color: const Color(0xFF205F2C),
-                      ),
-                ),
-                const SizedBox(height: 5),
-                Text(subtitle),
-              ],
-            ),
-          ),
-        ],
       );
 }

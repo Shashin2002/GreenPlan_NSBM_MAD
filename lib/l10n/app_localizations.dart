@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 
 import 'farming_calendar_strings.dart';
 import 'inventory_barcode_strings.dart';
+import 'crop_library_strings.dart';
 
 /// In-repo localization following the app's existing translation structure.
 /// Supports English, Sinhala (Sri Lanka), Tamil, Amharic, and Afaan Oromo.
@@ -32,14 +33,15 @@ class AppLocalizations {
   String get _lang => locale.languageCode;
 
   String _t(String key) {
-    // Prefer any translation in the requested language over English fallback.
-    // This also keeps both feature catalogs available after merging.
-    final value = farmingCalendarStrings[_lang]?[key] ??
+    final value = cropLibraryStrings[_lang]?[key] ??
+        farmingCalendarStrings[_lang]?[key] ??
         _values[_lang]?[key] ??
         _fertilizerValues[_lang]?[key] ??
+        cropLibraryStrings['en']?[key] ??
         farmingCalendarStrings['en']?[key] ??
         _values['en']?[key] ??
         _fertilizerValues['en']?[key];
+
     if (value == null) {
       throw StateError('Missing localization key "$key" for locale $_lang.');
     }
@@ -50,8 +52,8 @@ class AppLocalizations {
   /// translation. New screen strings should be added to all supported locale
   /// catalogs before being used through this method.
   String text(String key) =>
+      cropLibraryStrings[_lang]?[key] ??
       inventoryBarcodeStrings[_lang]?[key] ??
-      inventoryBarcodeStrings['en']?[key] ??
       _fertilizerValues[_lang]?[key] ??
       _t(key);
 
@@ -59,34 +61,93 @@ class AppLocalizations {
   /// locale except Sinhala. Catalog matches take precedence over the small
   /// legacy copy table below.
   String inlineText(String source) {
+    // Tamil translations
+    if (_lang == 'ta') {
+      final exact = _legacyTamilUi[source];
+      if (exact != null) return exact;
+
+      // Dynamic humidity and wind information
+      final weatherMatch = RegExp(
+        r'^Humidity (.+?)% • Wind (.+?) km/h$',
+      ).firstMatch(source);
+
+      if (weatherMatch != null) {
+        return 'ஈரப்பதம் ${weatherMatch.group(1)}% • '
+            'காற்றின் வேகம் ${weatherMatch.group(2)} கி.மீ/மணி';
+      }
+
+      // Dynamic crop fit information
+      const fitLabels = {
+        'Excellent fit': 'மிகச் சிறந்த பொருத்தம்',
+        'Strong fit': 'நல்ல பொருத்தம்',
+        'Good fit': 'பொருத்தமானது',
+      };
+
+      for (final entry in fitLabels.entries) {
+        final prefix = '${entry.key} • ';
+        if (source.startsWith(prefix)) {
+          return '${entry.value} • ${source.substring(prefix.length)}';
+        }
+      }
+
+      // Dynamic crop temperature information
+      final temperatureMatch = RegExp(
+        r'^Preferred temperature: (.+)\. Current local temperature: (.+)°C\.$',
+      ).firstMatch(source);
+
+      if (temperatureMatch != null) {
+        return 'ஏற்ற வெப்பநிலை: ${temperatureMatch.group(1)}. '
+            'தற்போதைய உள்ளூர் வெப்பநிலை: ${temperatureMatch.group(2)}°C.';
+      }
+
+      // Dynamic ideal crop temperature range
+      final rangeMatch = RegExp(
+        r'^ideal\s+(\d+)-(\d+)\s+C$',
+      ).firstMatch(source);
+
+      if (rangeMatch != null) {
+        return 'உகந்த வெப்பநிலை '
+            '${rangeMatch.group(1)}-${rangeMatch.group(2)}°C';
+      }
+      return source;
+    }
+
+    // Keep the existing Sinhala translations
     if (_lang != 'si') return source;
+
     for (final entry in _values['en']!.entries) {
       if (entry.value == source) {
         final translated = _values['si']?[entry.key];
         if (translated != null) return translated;
       }
     }
+
     for (final entry in _fertilizerValues['en']!.entries) {
       if (entry.value == source) {
         final translated = _fertilizerValues['si']?[entry.key];
         if (translated != null) return translated;
       }
     }
+
     final exact = _legacySinhalaUi[source];
     if (exact != null) return exact;
+
     const dynamicPrefixes = <String, String>{
       'Verify with email at ': 'තහවුරු කිරීමේ ඊමේල් ලිපිනය: ',
       'Verify with SMS at ': 'තහවුරු කිරීමේ SMS අංකය: ',
     };
+
     for (final entry in dynamicPrefixes.entries) {
       if (source.startsWith(entry.key)) {
         return '${entry.value}${source.substring(entry.key.length)}';
       }
     }
+
     var translated = source;
     for (final entry in _legacySinhalaFragments.entries) {
       translated = translated.replaceAll(entry.key, entry.value);
     }
+
     return translated;
   }
 
@@ -195,7 +256,8 @@ class AppLocalizations {
     'Confirm scheduled time': 'නියමිත වේලාව තහවුරු කරන්න',
     'Continue to farm location': 'ගොවිපළ ස්ථානයට ඉදිරියට යන්න',
     'Continue to greenhouse design': 'හරිතාගාර සැලසුමට ඉදිරියට යන්න',
-    'Coordinate preview · not a live map': 'ඛණ්ඩාංක පෙරදසුන · සජීවී සිතියමක් නොවේ',
+    'Coordinate preview · not a live map':
+        'ඛණ්ඩාංක පෙරදසුන · සජීවී සිතියමක් නොවේ',
     'Could not delete record.': 'සටහන මකා දැමිය නොහැකි විය.',
     'Could not load greenhouse plans.': 'හරිතාගාර සැලසුම් පූරණය කළ නොහැකි විය.',
     'Could not load recipes. Check your connection and try again.':
@@ -203,8 +265,10 @@ class AppLocalizations {
     'Could not load your profile. Check your connection and retry.':
         'ඔබේ පැතිකඩ පූරණය කළ නොහැකි විය. සම්බන්ධතාව පරීක්ෂා කර නැවත උත්සාහ කරන්න.',
     'Could not open the image picker.': 'රූප තේරීම විවෘත කළ නොහැකි විය.',
-    'Could not save buyer. Please retry.': 'ගැනුම්කරු සුරැකිය නොහැකි විය. නැවත උත්සාහ කරන්න.',
-    'Could not save the record. Please retry.': 'සටහන සුරැකිය නොහැකි විය. නැවත උත්සාහ කරන්න.',
+    'Could not save buyer. Please retry.':
+        'ගැනුම්කරු සුරැකිය නොහැකි විය. නැවත උත්සාහ කරන්න.',
+    'Could not save the record. Please retry.':
+        'සටහන සුරැකිය නොහැකි විය. නැවත උත්සාහ කරන්න.',
     'Could not save. Please retry.': 'සුරැකිය නොහැකි විය. නැවත උත්සාහ කරන්න.',
     'Could not update tasks. Check your connection and try again.':
         'කාර්ය යාවත්කාලීන කළ නොහැකි විය. සම්බන්ධතාව පරීක්ෂා කර නැවත උත්සාහ කරන්න.',
@@ -232,7 +296,8 @@ class AppLocalizations {
     'Delete record?': 'සටහන මකා දමන්නද?',
     'Delete this recipe? This cannot be undone.':
         'මෙම වට්ටෝරුව මකා දමන්නද? මෙය ආපසු හැරවිය නොහැක.',
-    'Deletion pending cloud confirmation. ': 'මකා දැමීම වලාකුළෙන් තහවුරු වනතුරු රැඳී ඇත. ',
+    'Deletion pending cloud confirmation. ':
+        'මකා දැමීම වලාකුළෙන් තහවුරු වනතුරු රැඳී ඇත. ',
     'Deletion was not confirmed. Check your connection and retry.':
         'මකා දැමීම තහවුරු නොවීය. සම්බන්ධතාව පරීක්ෂා කර නැවත උත්සාහ කරන්න.',
     'Deletion was not confirmed. Your recipe is still shown; retry when ready.':
@@ -253,7 +318,8 @@ class AppLocalizations {
     'Enter Measurements': 'මිනුම් ඇතුළත් කරන්න',
     'Enter a valid aisle width and tier count.':
         'වලංගු මංතීරු පළලක් සහ තට්ටු ගණනක් ඇතුළත් කරන්න.',
-    'Enter a valid non-negative quantity.': 'ශූන්‍ය හෝ ධන ප්‍රමාණයක් ඇතුළත් කරන්න.',
+    'Enter a valid non-negative quantity.':
+        'ශූන්‍ය හෝ ධන ප්‍රමාණයක් ඇතුළත් කරන්න.',
     'Enter layout counts to preview positions.':
         'ස්ථාන පෙරදසුන් කිරීමට සැකැස්මේ ගණන් ඇතුළත් කරන්න.',
     'Enter positive values above to calculate your mix.':
@@ -276,9 +342,11 @@ class AppLocalizations {
     'Fertilizer Schedule': 'පොහොර කාලසටහන',
     'Fill in the details below to save this collection.':
         'මෙම අස්වනු එකතුව සුරැකීමට පහත විස්තර පුරවන්න.',
-    'Finish account verification to continue.': 'ඉදිරියට යාමට ගිණුම තහවුරු කරන්න.',
+    'Finish account verification to continue.':
+        'ඉදිරියට යාමට ගිණුම තහවුරු කරන්න.',
     'Finish': 'අවසන් කරන්න',
-    'Finishing only closes this preparation checklist. It does ': 'අවසන් කිරීමෙන් සූදානම් වීමේ පිරික්සුම් ලැයිස්තුව පමණක් වසයි. ',
+    'Finishing only closes this preparation checklist. It does ':
+        'අවසන් කිරීමෙන් සූදානම් වීමේ පිරික්සුම් ලැයිස්තුව පමණක් වසයි. ',
     'Fruits': 'පලතුරු',
     'Generate Bill of Materials': 'ද්‍රව්‍ය ලැයිස්තුව සාදන්න',
     'Generate Editable Plan': 'සංස්කරණය කළ හැකි සැලසුම සාදන්න',
@@ -296,7 +364,8 @@ class AppLocalizations {
     'Harvest reminders': 'අස්වනු මතක් කිරීම්',
     'How crop matches work': 'බෝග ගැළපීම් ක්‍රියා කරන ආකාරය',
     'I verified my email': 'මම මගේ ඊමේල් ලිපිනය තහවුරු කළා',
-    'Import an exported .vcf contacts file.': 'අපනයනය කළ .vcf සම්බන්ධතා ගොනුවක් ආයාත කරන්න.',
+    'Import an exported .vcf contacts file.':
+        'අපනයනය කළ .vcf සම්බන්ධතා ගොනුවක් ආයාත කරන්න.',
     'Import farm records': 'ගොවිපළ සටහන් ආයාත කරන්න',
     'Just saved': 'දැන් සුරැකූ',
     'Just saved is shown first.': 'දැන් සුරැකූ අයිතමය මුලින් පෙන්වයි.',
@@ -330,22 +399,26 @@ class AppLocalizations {
     'New photo selected': 'නව ඡායාරූපය තෝරා ඇත',
     'Next: Review & Cost': 'ඊළඟ: සමාලෝචනය සහ පිරිවැය',
     'No active crop has been entered.': 'සක්‍රිය බෝගයක් ඇතුළත් කර නැත.',
-    'No buyers yet. Tap + to add one.': 'තවම ගැනුම්කරුවන් නැත. එක් කිරීමට + තට්ටු කරන්න.',
+    'No buyers yet. Tap + to add one.':
+        'තවම ගැනුම්කරුවන් නැත. එක් කිරීමට + තට්ටු කරන්න.',
     'No cloud-saved active crops yet. Save a plan with an active crop in Designer, then return. Device-only plans must finish cloud sync first.':
         'වලාකුළේ සුරැකූ සක්‍රිය බෝග තවම නැත. සැලසුම්කරු තුළ සක්‍රිය බෝගයක් සහිත සැලසුමක් සුරකින්න, පසුව ආපසු එන්න. උපාංගයේ පමණක් ඇති සැලසුම් පළමුව වලාකුළ සමඟ සමමුහුර්ත විය යුතුය.',
     'No crops found': 'බෝග හමු නොවීය',
-    'No crops found. Try another search.': 'බෝග හමු නොවීය. වෙනත් සෙවුමක් උත්සාහ කරන්න.',
+    'No crops found. Try another search.':
+        'බෝග හමු නොවීය. වෙනත් සෙවුමක් උත්සාහ කරන්න.',
     'No feeding entries for this selection.': 'මෙම තේරීම සඳහා පෝෂක සටහන් නැත.',
     'No greenhouse plans yet': 'තවම හරිතාගාර සැලසුම් නැත',
     'No harvest records yet.': 'තවම අස්වනු සටහන් නැත.',
-    'No harvests or predictions for this month.': 'මෙම මාසය සඳහා අස්වනු හෝ අනාවැකි නැත.',
+    'No harvests or predictions for this month.':
+        'මෙම මාසය සඳහා අස්වනු හෝ අනාවැකි නැත.',
     'No matching greenhouse records.': 'ගැළපෙන හරිතාගාර සටහන් නැත.',
     'No outstanding payments.': 'හිඟ ගෙවීම් නැත.',
     'No photos attached to this harvest.': 'මෙම අස්වැන්නට ඡායාරූප අමුණා නැත.',
     'No previous crop cycles recorded.': 'පෙර බෝග චක්‍ර සටහන් කර නැත.',
     'No records have been entered.': 'සටහන් ඇතුළත් කර නැත.',
     'No reminders have been scheduled.': 'මතක් කිරීම් සැලසුම් කර නැත.',
-    'No sales recorded for this harvest.': 'මෙම අස්වැන්න සඳහා විකිණීම් සටහන් කර නැත.',
+    'No sales recorded for this harvest.':
+        'මෙම අස්වැන්න සඳහා විකිණීම් සටහන් කර නැත.',
     'No saved greenhouse plans yet. Create a plan to see it here.':
         'සුරැකූ හරිතාගාර සැලසුම් තවම නැත. මෙහි බැලීමට සැලසුමක් සාදන්න.',
     'No supplier cost or construction suitability has been inferred.':
@@ -354,7 +427,8 @@ class AppLocalizations {
     'Notifications unavailable': 'දැනුම්දීම් ලබා ගත නොහැක',
     'Observed score • edit in Farm plan. Recorded by you, not an automated diagnosis.':
         'නිරීක්ෂිත ලකුණ • ගොවිපළ සැලැස්මේ සංස්කරණය කරන්න. මෙය ඔබ සටහන් කළ එකකි; ස්වයංක්‍රීය රෝග විනිශ්චයක් නොවේ.',
-    'One tank fill. No additional refills needed.': 'ටැංකිය එක් වරක් පිරවීම ප්‍රමාණවත්ය. නැවත පිරවීම අවශ්‍ය නැත.',
+    'One tank fill. No additional refills needed.':
+        'ටැංකිය එක් වරක් පිරවීම ප්‍රමාණවත්ය. නැවත පිරවීම අවශ්‍ය නැත.',
     'Open Designer': 'සැලසුම්කරු විවෘත කරන්න',
     'Open mix calculator': 'මිශ්‍රණ ගණකය විවෘත කරන්න',
     'Open the verification link in your email, then return here.':
@@ -373,17 +447,20 @@ class AppLocalizations {
         'ඡායාරූපය ඉවත් කළා. ගබඩාව පිරිසිදු කිරීම පසුව ආරක්ෂිතව නැවත උත්සාහ කරනු ඇත.',
     'Plan a feeding using quantities from your approved plan or product label.':
         'අනුමත සැලසුමේ හෝ නිෂ්පාදන ලේබලයේ ප්‍රමාණ භාවිත කර පෝෂක යෙදීමක් සැලසුම් කරන්න.',
-    'Plan better. Grow with confidence.': 'වඩා හොඳින් සැලසුම් කර විශ්වාසයෙන් වගා කරන්න.',
+    'Plan better. Grow with confidence.':
+        'වඩා හොඳින් සැලසුම් කර විශ්වාසයෙන් වගා කරන්න.',
     'Plan from Measurement': 'මිනුම් අනුව සැලසුම් කරන්න',
     'Plan summary': 'සැලසුම් සාරාංශය',
     'Plan your greenhouse': 'ඔබේ හරිතාගාරය සැලසුම් කරන්න',
     'Plan your next feeding': 'ඊළඟ පෝෂක යෙදීම සැලසුම් කරන්න',
-    'Plan, design and track production': 'නිෂ්පාදනය සැලසුම් කර, නිර්මාණය කර, නිරීක්ෂණය කරන්න',
+    'Plan, design and track production':
+        'නිෂ්පාදනය සැලසුම් කර, නිර්මාණය කර, නිරීක්ෂණය කරන්න',
     'Planning assumptions': 'සැලසුම් උපකල්පන',
     'Planting layout': 'වගා සැකැස්ම',
     'Prepare for the next harvest': 'ඊළඟ අස්වැන්නට සූදානම් වන්න',
     'Prepare your fertilizer mix': 'ඔබේ පොහොර මිශ්‍රණය සකස් කරන්න',
-    'Prices are estimated market averages.': 'මිල ගණන් වෙළඳපොළ සාමාන්‍ය ඇස්තමේන්තු වේ.',
+    'Prices are estimated market averages.':
+        'මිල ගණන් වෙළඳපොළ සාමාන්‍ය ඇස්තමේන්තු වේ.',
     'Production actions': 'නිෂ්පාදන ක්‍රියා',
     'Read full notes': 'සම්පූර්ණ සටහන් කියවන්න',
     'Recent farm records': 'මෑත ගොවිපළ සටහන්',
@@ -400,7 +477,8 @@ class AppLocalizations {
         'සුරැකීමට පෙර ගණනය කළ ද්‍රව්‍ය ප්‍රමාණ සමාලෝචනය කරන්න. සැපයුම්කරුවන්ගේ ඒකක මිල සකසා නැති බැවින් සැලැස්ම මුදල් පිරිවැයක් අනුමාන නොකරයි.',
     'Review your land details and choose a setup that works for your farm.':
         'ඔබේ ඉඩමේ විස්තර සමාලෝචනය කර ගොවිපළට ගැළපෙන සැකසුමක් තෝරන්න.',
-    'Review your quantities before preparing each batch.': 'එක් එක් කාණ්ඩය සකස් කිරීමට පෙර ප්‍රමාණ සමාලෝචනය කරන්න.',
+    'Review your quantities before preparing each batch.':
+        'එක් එක් කාණ්ඩය සකස් කිරීමට පෙර ප්‍රමාණ සමාලෝචනය කරන්න.',
     'Save a recipe from the calculator to find it here.':
         'මෙහි සොයා ගැනීමට ගණකයෙන් වට්ටෝරුවක් සුරකින්න.',
     'Save as PDF': 'PDF ලෙස සුරකින්න',
@@ -413,11 +491,13 @@ class AppLocalizations {
     'Schedule greenhouse task': 'හරිතාගාර කාර්යයක් සැලසුම් කරන්න',
     'Season + climate compatibility': 'කන්නය සහ දේශගුණ ගැළපීම',
     'Select a crop before saving.': 'සුරැකීමට පෙර බෝගයක් තෝරන්න.',
-    'Select or add a greenhouse or plot.': 'හරිතාගාරයක් හෝ බිම් කොටසක් තෝරන්න හෝ එක් කරන්න.',
+    'Select or add a greenhouse or plot.':
+        'හරිතාගාරයක් හෝ බිම් කොටසක් තෝරන්න හෝ එක් කරන්න.',
     'Set a reminder for this prediction and choose when to be notified.':
         'මෙම අනාවැකිය සඳහා මතක් කිරීමක් සකසා දැනුම්දිය යුතු වේලාව තෝරන්න.',
     'Share list': 'ලැයිස්තුව බෙදාගන්න',
-    'Sign in to manage greenhouse plans.': 'හරිතාගාර සැලසුම් කළමනාකරණයට පුරනය වන්න.',
+    'Sign in to manage greenhouse plans.':
+        'හරිතාගාර සැලසුම් කළමනාකරණයට පුරනය වන්න.',
     'Start crop': 'බෝගය ආරම්භ කරන්න',
     'Start mixing': 'මිශ්‍ර කිරීම ආරම්භ කරන්න',
     'Starter values are placeholders. Review and change every count and spacing value before saving.':
@@ -426,13 +506,15 @@ class AppLocalizations {
     'Suggested suppliers': 'යෝජිත සැපයුම්කරුවන්',
     'Sync': 'සමමුහුර්ත කරන්න',
     'Templates': 'ආකෘති',
-    'Thank you for growing with GreenPlan.': 'GreenPlan සමඟ වගා කිරීම ගැන ස්තුතියි.',
+    'Thank you for growing with GreenPlan.':
+        'GreenPlan සමඟ වගා කිරීම ගැන ස්තුතියි.',
     'This also removes its linked sales from harvest analytics.':
         'මෙය අස්වනු විශ්ලේෂණයෙන් ඒ හා සම්බන්ධ විකිණීම් ද ඉවත් කරයි.',
     'This removes the demo ledger, including changes made while exploring it.':
         'මෙය නිරූපණ ගිණුම් සටහන් සහ එය භාවිත කරමින් කළ වෙනස්කම් මකා දමයි.',
     'Time details': 'වේලා විස්තර',
-    'Times shown in your device’s local time': 'වේලා ඔබේ උපාංගයේ දේශීය වේලාවෙන් පෙන්වයි',
+    'Times shown in your device’s local time':
+        'වේලා ඔබේ උපාංගයේ දේශීය වේලාවෙන් පෙන්වයි',
     'Upcoming tasks': 'ඉදිරි කාර්ය',
     'Use Template': 'ආකෘතිය භාවිත කරන්න',
     'Use device location (optional)': 'උපාංගයේ ස්ථානය භාවිත කරන්න (විකල්ප)',
@@ -451,13 +533,16 @@ class AppLocalizations {
         'ඔබේ ගිණුම වෙනස් වී ඇත. කාලසටහන නැවත විවෘත කිරීමට මුල් පිටුවට යන්න.',
     'Your account changed. Return to Home and open the calculator again.':
         'ඔබේ ගිණුම වෙනස් වී ඇත. මුල් පිටුවට ගොස් ගණකය නැවත විවෘත කරන්න.',
-    'Your account must be verified before you can sign in.': 'පුරනය වීමට පෙර ඔබේ ගිණුම තහවුරු කළ යුතුය.',
-    'Your completed harvests will appear here.': 'ඔබ සම්පූර්ණ කළ අස්වනු මෙහි පෙන්වනු ඇත.',
+    'Your account must be verified before you can sign in.':
+        'පුරනය වීමට පෙර ඔබේ ගිණුම තහවුරු කළ යුතුය.',
+    'Your completed harvests will appear here.':
+        'ඔබ සම්පූර්ණ කළ අස්වනු මෙහි පෙන්වනු ඇත.',
     'Your farm ledger is ready': 'ඔබේ ගොවිපළ ගිණුම් සටහන් සූදානම්',
     'Your greenhouse plan has been successfully created and saved.':
         'ඔබේ හරිතාගාර සැලසුම සාර්ථකව සාදා සුරැකුණි.',
     'Your greenhouses': 'ඔබේ හරිතාගාර',
-    'Your harvest changes have not been saved.': 'ඔබේ අස්වනු වෙනස්කම් සුරැකී නැත.',
+    'Your harvest changes have not been saved.':
+        'ඔබේ අස්වනු වෙනස්කම් සුරැකී නැත.',
     '★ Featured': '★ විශේෂාංගිත',
     'GreenPlan UI Preview': 'GreenPlan අතුරුමුහුණත් පෙරදසුන',
     'Preview only — no Firebase, Firestore, Storage, OTP, or network operations are used.':
@@ -467,7 +552,8 @@ class AppLocalizations {
     'Calendar': 'දින දර්ශනය',
     'GreenPlan — Bill of Materials': 'GreenPlan — ද්‍රව්‍ය ලැයිස්තුව',
     '12 × 6 m tunnel • 90 m²': 'මීටර් 12 × 6 උමං හරිතාගාරය • වර්ග මීටර් 90',
-    '22 line items • 3 suppliers suggested': 'ද්‍රව්‍ය පේළි 22 • සැපයුම්කරුවන් 3ක් යෝජිතයි',
+    '22 line items • 3 suppliers suggested':
+        'ද්‍රව්‍ය පේළි 22 • සැපයුම්කරුවන් 3ක් යෝජිතයි',
     'Est.': 'ඇස්තමේන්තුව',
     '3 nearby shops can supply these materials within 15 km. Tap to view contact and prices.':
         'කි.මී. 15ක් ඇතුළත ඇති වෙළඳසැල් 3කට මෙම ද්‍රව්‍ය සැපයිය හැකිය. සම්බන්ධතා සහ මිල බැලීමට තට්ටු කරන්න.',
@@ -486,21 +572,27 @@ class AppLocalizations {
     'TOTAL AMOUNT': 'මුළු ප්‍රමාණය',
     '+ Harvest': '+ අස්වනු',
     'Harvest': 'අස්වනු',
-    'No upcoming predictions. Record at least two harvests of the ': 'ඉදිරි අනාවැකි නැත. අවම වශයෙන් අස්වනු දෙකක් සටහන් කරන්න: ',
+    'No upcoming predictions. Record at least two harvests of the ':
+        'ඉදිරි අනාවැකි නැත. අවම වශයෙන් අස්වනු දෙකක් සටහන් කරන්න: ',
     'kg harvested': 'කිලෝග්‍රෑම් අස්වැන්න',
-    'Record at least two harvests of the same crop in a plot to ': 'අනාවැකියක් සෑදීමට එකම බිම් කොටසේ එකම බෝගයේ අස්වනු දෙකක්වත් සටහන් කරන්න: ',
-    'The estimate uses the recent collection intervals and ': 'ඇස්තමේන්තුව මෑත අස්වනු අතර කාල පරතර සහ ',
+    'Record at least two harvests of the same crop in a plot to ':
+        'අනාවැකියක් සෑදීමට එකම බිම් කොටසේ එකම බෝගයේ අස්වනු දෙකක්වත් සටහන් කරන්න: ',
+    'The estimate uses the recent collection intervals and ':
+        'ඇස්තමේන්තුව මෑත අස්වනු අතර කාල පරතර සහ ',
     '+ Add new plot': '+ නව බිම් කොටසක් එක් කරන්න',
     'The existing international number is preserved. Update it explicitly if it belongs to the new country.':
         'දැනට ඇති ජාත්‍යන්තර දුරකථන අංකය එලෙසම තබා ඇත. එය නව රටට අයත් නම් පැහැදිලිව යාවත්කාලීන කරන්න.',
     '°C': '°C',
-    'Saving a recipe or opening the checklist ': 'වට්ටෝරුවක් සුරැකීම හෝ පිරික්සුම් ලැයිස්තුව විවෘත කිරීම ',
+    'Saving a recipe or opening the checklist ':
+        'වට්ටෝරුවක් සුරැකීම හෝ පිරික්සුම් ලැයිස්තුව විවෘත කිරීම ',
     'g/L': 'ග්‍රෑම්/ලීටර්',
     '0.5 g/L': 'ග්‍රෑම්/ලීටර් 0.5',
     '4.0 g/L': 'ග්‍රෑම්/ලීටර් 4.0',
     'Last batch: ': 'අවසාන කාණ්ඩය: ',
-    'Recipe saving is unavailable until persistent storage ': 'ස්ථිර ගබඩාව සූදානම් වන තෙක් වට්ටෝරු සුරැකීම ලබා ගත නොහැක ',
-    'DEVELOPMENT PREVIEW | no inventory changes': 'සංවර්ධන පෙරදසුන | තොග වෙනස් නොවේ',
+    'Recipe saving is unavailable until persistent storage ':
+        'ස්ථිර ගබඩාව සූදානම් වන තෙක් වට්ටෝරු සුරැකීම ලබා ගත නොහැක ',
+    'DEVELOPMENT PREVIEW | no inventory changes':
+        'සංවර්ධන පෙරදසුන | තොග වෙනස් නොවේ',
     'Concentration: ': 'සාන්ද්‍රණය: ',
     'Designer': 'සැලසුම්කරු',
     'Add feeding': 'පෝෂක යෙදීම එක් කරන්න',
@@ -544,7 +636,8 @@ class AppLocalizations {
     'Crop name': 'බෝගයේ නම',
     'Save buyer details to speed up future sales.':
         'ඉදිරි විකිණීම් පහසු කිරීමට ගැනුම්කරුගේ විස්තර සුරකින්න.',
-    'Could not save sale. Please retry.': 'විකිණීම සුරැකිය නොහැකි විය. නැවත උත්සාහ කරන්න.',
+    'Could not save sale. Please retry.':
+        'විකිණීම සුරැකිය නොහැකි විය. නැවත උත්සාහ කරන්න.',
     'Record crop sales to track your farm income.':
         'ගොවිපළ ආදායම නිරීක්ෂණය කිරීමට බෝග විකිණීම් සටහන් කරන්න.',
     'Export analytics PDF': 'විශ්ලේෂණ PDF අපනයනය කරන්න',
@@ -564,7 +657,8 @@ class AppLocalizations {
     'Sales & payments': 'විකිණීම් සහ ගෙවීම්',
     'Harvest Detail': 'අස්වනු විස්තර',
     'Harvest Prediction': 'අස්වනු අනාවැකිය',
-    'Forecast based on your harvest history': 'ඔබේ අස්වනු ඉතිහාසය අනුව අනාවැකිය',
+    'Forecast based on your harvest history':
+        'ඔබේ අස්වනු ඉතිහාසය අනුව අනාවැකිය',
     'Not enough harvest history yet': 'තවම ප්‍රමාණවත් අස්වනු ඉතිහාසයක් නැත',
     'Why this date?': 'මෙම දිනය තෝරාගත්තේ ඇයි?',
     'Prediction timeline': 'අනාවැකි කාලසටහන',
@@ -584,7 +678,8 @@ class AppLocalizations {
     'Choose a photo that helps people recognise you.':
         'අන් අයට ඔබව හඳුනාගැනීමට උපකාර වන ඡායාරූපයක් තෝරන්න.',
     'Personal information': 'පුද්ගලික තොරතුරු',
-    'Keep your account details up to date.': 'ඔබේ ගිණුම් තොරතුරු යාවත්කාලීනව තබා ගන්න.',
+    'Keep your account details up to date.':
+        'ඔබේ ගිණුම් තොරතුරු යාවත්කාලීනව තබා ගන්න.',
     'Harvest reminder': 'අස්වනු මතක් කිරීම',
     'Keep or prepare this mix': 'මෙම මිශ්‍රණය සුරකින්න හෝ සකස් කරන්න',
     'Save your inputs for next time, or open the preparation checklist.':
@@ -594,7 +689,8 @@ class AppLocalizations {
     'Choose fertilizer': 'පොහොර තෝරන්න',
     'Select the product you are preparing.': 'ඔබ සකස් කරන නිෂ්පාදනය තෝරන්න.',
     'Mix rate': 'මිශ්‍රණ අනුපාතය',
-    'Slide to adjust grams per litre.': 'ලීටරයකට ග්‍රෑම් ප්‍රමාණය වෙනස් කිරීමට ස්ලයිඩරය ගෙන යන්න.',
+    'Slide to adjust grams per litre.':
+        'ලීටරයකට ග්‍රෑම් ප්‍රමාණය වෙනස් කිරීමට ස්ලයිඩරය ගෙන යන්න.',
     'Your mix': 'ඔබේ මිශ්‍රණය',
     'Results update when all setup values are valid.':
         'සැකසුමේ සියලු අගයන් වලංගු වූ විට ප්‍රතිඵල යාවත්කාලීන වේ.',
@@ -624,7 +720,8 @@ class AppLocalizations {
     'Greenhouse name': 'හරිතාගාරයේ නම',
     'e.g. North field greenhouse': 'උදා: උතුරු බිමේ හරිතාගාරය',
     'Main crop': 'ප්‍රධාන බෝගය',
-    'Budget is entered in thousands of LKR.': 'අයවැය රුපියල් දහස් ගණනින් ඇතුළත් කරයි.',
+    'Budget is entered in thousands of LKR.':
+        'අයවැය රුපියල් දහස් ගණනින් ඇතුළත් කරයි.',
     'Orientation': 'දිශානතිය',
     'Set up your greenhouse': 'ඔබේ හරිතාගාරය සකසන්න',
     'Enter your planned dimensions and budget. Estimates are planning aids, not construction specifications.':
@@ -646,8 +743,56 @@ class AppLocalizations {
       ...?inventoryBarcodeStrings[locale.languageCode]?.keys,
       ...?_fertilizerValues[locale.languageCode]?.keys,
       ...?farmingCalendarStrings[locale.languageCode]?.keys,
+      ...?cropLibraryStrings[locale.languageCode]?.keys,
     });
   }
+
+  static const Map<String, String> _legacyTamilUi = {
+    'Best crops for your greenhouse':
+        'உங்கள் பசுமைக்குடிலுக்கு ஏற்ற சிறந்த பயிர்கள்',
+    'Based on weather, size & season':
+        'வானிலை, அளவு மற்றும் பருவத்தின் அடிப்படையில்',
+    'Why?': 'ஏன்?',
+    'Crop Recommendation': 'பயிர் பரிந்துரை',
+    'Season + climate compatibility': 'பருவம் மற்றும் காலநிலை பொருத்தம்',
+    'Weather alert details': 'வானிலை எச்சரிக்கை விவரங்கள்',
+    'CURRENT WEATHER': 'தற்போதைய வானிலை',
+    'Companion planting warning': 'துணைப் பயிரிடல் எச்சரிக்கை',
+    'Avoid pairing tomato and fennel in the same bed. Fennel can suppress tomato growth and nutrient uptake.':
+        'ஒரே பாத்தியில் தக்காளி மற்றும் பெருஞ்சீரகத்தை ஒன்றாகப் பயிரிடுவதைத் தவிர்க்கவும். பெருஞ்சீரகம் தக்காளியின் வளர்ச்சியையும் ஊட்டச்சத்து உறிஞ்சுதலையும் பாதிக்கலாம்.',
+    'YOUR LOCATION PROFILE': 'உங்கள் இட விவரக்குறிப்பு',
+    'Set up your farm profile for better matches':
+        'சிறந்த பொருத்தங்களைப் பெற உங்கள் பண்ணை விவரங்களை அமைக்கவும்',
+    'How crop matches work': 'பயிர் பொருத்தம் எவ்வாறு கணக்கிடப்படுகிறது',
+    'Scores compare the current local temperature and humidity with each crop’s preferred growing range. They are a quick guide; soil, season, water access and greenhouse conditions also affect results.':
+        'ஒவ்வொரு பயிருக்கும் ஏற்ற வளர்ப்பு வெப்பநிலை வரம்புடன் தற்போதைய உள்ளூர் வெப்பநிலை மற்றும் ஈரப்பதத்தை ஒப்பிட்டு மதிப்பெண்கள் கணக்கிடப்படுகின்றன. இது ஒரு வழிகாட்டி மட்டுமே. மண், பருவம், நீர் வசதி மற்றும் பசுமைக்குடில் நிலைகளும் முடிவுகளைப் பாதிக்கும்.',
+    'Close': 'மூடு',
+    'Weather alerts will appear here when the local forecast may affect planting or greenhouse work.':
+        'உள்ளூர் வானிலை முன்னறிவிப்பு பயிரிடுதலையோ பசுமைக்குடில் பணிகளையோ பாதிக்கக்கூடும் போது எச்சரிக்கைகள் இங்கே காட்டப்படும்.',
+    'Done': 'முடிந்தது',
+
+    // Weather conditions
+    'Sunny': 'வெயில்',
+    'Partly cloudy': 'ஓரளவு மேகமூட்டம்',
+    'Overcast': 'மேகமூட்டம்',
+    'Foggy': 'மூடுபனி',
+    'Rain': 'மழை',
+    'Thunderstorms': 'இடியுடன் கூடிய மழை',
+    'Variable': 'மாறுபடும் வானிலை',
+
+    // Forecast weekdays
+    'MON': 'திங்கள்',
+    'TUE': 'செவ்வாய்',
+    'WED': 'புதன்',
+    'THU': 'வியாழன்',
+    'FRI': 'வெள்ளி',
+    'SAT': 'சனி',
+    'SUN': 'ஞாயிறு',
+    'Tomato': 'தக்காளி',
+    'Cucumber': 'வெள்ளரிக்காய்',
+    'Bell Pepper': 'குடைமிளகாய்',
+    'Lettuce': 'லெட்டூஸ்',
+  };
 
   static const Map<String, Map<String, String>> _fertilizerValues = {
     'en': {

@@ -256,7 +256,9 @@ class _CropRecommendationPageState extends State<CropRecommendationPage> {
               const SizedBox(width: 12),
               Expanded(
                 child: Text(
-                  _condition(_weatherCode),
+                  AppLocalizations.of(context).inlineText(
+                    _condition(_weatherCode),
+                  ),
                   style: const TextStyle(color: Colors.white, fontSize: 16),
                 ),
               ),
@@ -353,7 +355,7 @@ class _CropRecommendationPageState extends State<CropRecommendationPage> {
                       children: [
                         Expanded(
                           child: Text(
-                            crop.name,
+                            AppLocalizations.of(context).inlineText(crop.name),
                             style: const TextStyle(
                               fontSize: 17,
                               fontWeight: FontWeight.w800,
@@ -373,8 +375,9 @@ class _CropRecommendationPageState extends State<CropRecommendationPage> {
                     ),
                     const SizedBox(height: 7),
                     Text(
-                      AppLocalizations.of(context)
-                          .inlineText('$fit • ${crop.rangeLabel}'),
+                      AppLocalizations.of(context).inlineText(
+                        '$fit • ${crop.rangeLabel}',
+                      ),
                       style: const TextStyle(
                         fontSize: 12,
                         color: Color(0xFF9CA5B3),

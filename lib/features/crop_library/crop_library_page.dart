@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:smart_gebere/features/crop_recommendation/crop_recommendation_page.dart';
 import 'package:smart_gebere/features/harvest/data/harvest_models.dart';
 import 'package:smart_gebere/features/harvest/data/harvest_repository.dart';
-import 'package:smart_gebere/features/crop_recommendation/crop_recommendation_page.dart';
 import 'package:smart_gebere/l10n/app_localizations.dart';
 
 class CropLibraryPage extends StatefulWidget {
@@ -233,16 +232,15 @@ class _CropLibraryPageState extends State<CropLibraryPage> {
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    Text(AppLocalizations.of(context).inlineText(
-                        'Could not load Crop Library: ${snapshot.error}')),
+                    Text(
+                        '${_localized('cropLibraryLoadError')}: ${snapshot.error}'),
                     const SizedBox(height: 8),
                     FilledButton(
                       onPressed: () => setState(() {
                         _cropStream =
                             HarvestRepository.instance.watchCropLibrary();
                       }),
-                      child: Text(
-                          AppLocalizations.of(context).inlineText('Retry')),
+                      child: Text(_localized('cropLibraryRetry')),
                     ),
                   ],
                 ),
@@ -292,7 +290,7 @@ class _CropLibraryPageState extends State<CropLibraryPage> {
                           ],
                           if (recommendations.isNotEmpty) ...[
                             const SizedBox(height: 26),
-                            _sectionTitle('Recommended for you'),
+                            _sectionTitle(_localized('cropLibraryRecommended')),
                             const SizedBox(height: 12),
                             GridView.builder(
                               shrinkWrap: true,
@@ -317,7 +315,7 @@ class _CropLibraryPageState extends State<CropLibraryPage> {
                           ],
                           if (more.isNotEmpty) ...[
                             const SizedBox(height: 26),
-                            _sectionTitle('More crops'),
+                            _sectionTitle(_localized('cropLibraryMore')),
                             const SizedBox(height: 12),
                             _moreCrops(more),
                           ],
@@ -325,9 +323,7 @@ class _CropLibraryPageState extends State<CropLibraryPage> {
                             Padding(
                               padding: EdgeInsets.symmetric(vertical: 60),
                               child: Center(
-                                child: Text(AppLocalizations.of(context)
-                                    .inlineText(
-                                        'No crops found. Try another search.')),
+                                child: Text(_localized('cropLibraryNoResults')),
                               ),
                             ),
                           const SizedBox(height: 16),
@@ -362,7 +358,7 @@ class _CropLibraryPageState extends State<CropLibraryPage> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  AppLocalizations.of(context).inlineText('Crop Library'),
+                  _localized('cropLibraryTitle'),
                   style: TextStyle(
                     fontSize: 26,
                     fontWeight: FontWeight.w800,
@@ -370,8 +366,7 @@ class _CropLibraryPageState extends State<CropLibraryPage> {
                   ),
                 ),
                 Text(
-                  AppLocalizations.of(context)
-                      .inlineText('$count crops to explore'),
+                  _localized('cropLibraryCount', {'count': count.toString()}),
                   style:
                       const TextStyle(fontSize: 15, color: Color(0xFF70AC7D)),
                 ),
@@ -382,8 +377,7 @@ class _CropLibraryPageState extends State<CropLibraryPage> {
             color: Colors.white,
             borderRadius: BorderRadius.circular(20),
             child: IconButton(
-              tooltip: AppLocalizations.of(context)
-                  .inlineText('Crop recommendations'),
+              tooltip: _localized('cropLibraryRecommendations'),
               onPressed: () => Navigator.push(
                 context,
                 MaterialPageRoute<void>(
@@ -400,8 +394,7 @@ class _CropLibraryPageState extends State<CropLibraryPage> {
         controller: _searchController,
         onChanged: (value) => setState(() => _query = value),
         decoration: InputDecoration(
-          hintText:
-              AppLocalizations.of(context).inlineText('Search crop name...'),
+          hintText: _localized('cropLibrarySearch'),
           hintStyle: const TextStyle(
             color: Color(0xFF9CA5B3),
             fontWeight: FontWeight.w600,
@@ -461,18 +454,102 @@ class _CropLibraryPageState extends State<CropLibraryPage> {
   String _categoryLabel(String category) {
     switch (category) {
       case 'Fruits':
-        return '🍅 Fruits';
+        return '🍅 ${_localized('cropLibraryFruits')}';
       case 'Leafy':
-        return '🥬 Leafy';
+        return '🥬 ${_localized('cropLibraryLeafy')}';
       case 'Herbs':
-        return '🌿 Herbs';
+        return '🌿 ${_localized('cropLibraryHerbs')}';
       case 'Spices':
-        return '🌶️ Spices';
+        return '🌶️ ${_localized('cropLibrarySpices')}';
       case 'Other':
-        return 'Other';
+        return _localized('cropLibraryOther');
       default:
-        return 'All';
+        return _localized('cropLibraryAll');
     }
+  }
+
+  String _localized(
+    String key, [
+    Map<String, String> values = const {},
+  ]) {
+    var result = AppLocalizations.of(context).text(key);
+
+    for (final entry in values.entries) {
+      result = result.replaceAll('{${entry.key}}', entry.value);
+    }
+
+    return result;
+  }
+
+  String _noteLabel(String note) {
+    if (note == 'Custom crop') {
+      return _localized('cropLibraryCustom');
+    }
+    const noteKeys = {
+      'High yield': 'cropLibraryHighYield',
+      'Climbing': 'cropLibraryClimbing',
+      'Premium': 'cropLibraryPremium',
+      'Fast': 'cropLibraryFast',
+      'Warm season': 'cropLibraryWarmSeason',
+      'Heat tolerant': 'cropLibraryHeatTolerant',
+      'Cool season': 'cropLibraryCoolSeason',
+    };
+    final key = noteKeys[note];
+    if (key != null) return _localized(key);
+
+    final language = AppLocalizations.of(context).locale.languageCode;
+    const extraNotes = {
+      'Aromatic': {
+        'ta': 'மணமிக்கது',
+        'si': 'සුවඳැති',
+      },
+      'Perennial': {
+        'ta': 'பல ஆண்டுகள் வாழும்',
+        'si': 'බහු වාර්ෂික',
+      },
+      'Quick growing': {
+        'ta': 'விரைவாக வளரும்',
+        'si': 'ඉක්මනින් වර්ධනය වන',
+      },
+      'Shade tolerant': {
+        'ta': 'நிழலைத் தாங்கும்',
+        'si': 'සෙවණට ඔරොත්තු දෙන',
+      },
+    };
+    return extraNotes[note]?[language] ?? note;
+  }
+
+  String _difficultyLabel(String difficulty) {
+    switch (difficulty) {
+      case 'Easy':
+        return _localized('cropLibraryEasy');
+      case 'Medium':
+        return _localized('cropLibraryMedium');
+      default:
+        return difficulty;
+    }
+  }
+
+  String _guideFor(_CropItem crop) {
+    if (crop.guide == 'This crop was added to your personal Crop Library.') {
+      return _localized('cropLibraryCustomNote');
+    }
+    const guideKeys = {
+      'Tomato': 'cropGuideTomato',
+      'Cucumber': 'cropGuideCucumber',
+      'Bell Pepper': 'cropGuideBellPepper',
+      'Lettuce': 'cropGuideLettuce',
+      'Green Chili': 'cropGuideGreenChili',
+      'Brinjal': 'cropGuideBrinjal',
+      'Kale': 'cropGuideKale',
+      'Basil': 'cropGuideBasil',
+      'Strawberry': 'cropGuideStrawberry',
+      'Spinach': 'cropGuideSpinach',
+      'Coriander': 'cropGuideCoriander',
+      'Ginger': 'cropGuideGinger',
+    };
+    final key = guideKeys[crop.name];
+    return key == null ? crop.guide : _localized(key);
   }
 
   Widget _topPick(_CropItem crop) => InkWell(
@@ -489,8 +566,7 @@ class _CropLibraryPageState extends State<CropLibraryPage> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                AppLocalizations.of(context)
-                    .inlineText('TOP MATCH IN THIS LIST'),
+                _localized('cropLibraryTopMatch'),
                 style: TextStyle(
                   color: Color(0xFFD6EBD8),
                   fontSize: 12,
@@ -507,8 +583,7 @@ class _CropLibraryPageState extends State<CropLibraryPage> {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          AppLocalizations.of(context)
-                              .inlineText('${crop.name} — ${crop.variety}'),
+                          '${crop.name} — ${crop.variety}',
                           style: const TextStyle(
                             color: Colors.white,
                             fontSize: 17,
@@ -516,8 +591,11 @@ class _CropLibraryPageState extends State<CropLibraryPage> {
                           ),
                         ),
                         Text(
-                          AppLocalizations.of(context).inlineText(
-                              '${crop.match}% match • ${crop.days}-day cycle'),
+                          '${_localized('cropLibraryMatch', {
+                                'match': crop.match.toString()
+                              })} • ${_localized('cropLibraryCycle', {
+                                'days': crop.days.toString()
+                              })}',
                           style: const TextStyle(
                             color: Color(0xFFC5E1C8),
                             fontSize: 13,
@@ -579,8 +657,9 @@ class _CropLibraryPageState extends State<CropLibraryPage> {
                 ),
                 const SizedBox(height: 3),
                 Text(
-                  AppLocalizations.of(context)
-                      .inlineText('${crop.days} days • ${crop.note}'),
+                  '${_localized('cropLibraryDays', {
+                        'days': crop.days.toString()
+                      })} • ${_noteLabel(crop.note)}',
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: const TextStyle(
@@ -594,7 +673,7 @@ class _CropLibraryPageState extends State<CropLibraryPage> {
                   children: [
                     _matchBadge(crop.match),
                     Text(
-                      crop.difficulty,
+                      _difficultyLabel(crop.difficulty),
                       style: const TextStyle(
                         fontSize: 11,
                         color: Color(0xFF9CA5B3),
@@ -615,7 +694,7 @@ class _CropLibraryPageState extends State<CropLibraryPage> {
           borderRadius: BorderRadius.circular(20),
         ),
         child: Text(
-          AppLocalizations.of(context).inlineText('$match%'),
+          _localized('cropLibraryMatch', {'match': match.toString()}),
           style: const TextStyle(
             color: _green,
             fontWeight: FontWeight.w800,
@@ -674,8 +753,10 @@ class _CropLibraryPageState extends State<CropLibraryPage> {
                                 ),
                               ),
                               Text(
-                                AppLocalizations.of(context).inlineText(
-                                    '${crops[i].days} days • ${crops[i].match}% match'),
+                                _localized('cropLibraryDaysMatch', {
+                                  'days': crops[i].days.toString(),
+                                  'match': crops[i].match.toString(),
+                                }),
                                 style: const TextStyle(
                                   fontSize: 12,
                                   color: Color(0xFF9CA5B3),
@@ -707,13 +788,11 @@ class _CropLibraryPageState extends State<CropLibraryPage> {
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(AppLocalizations.of(context).inlineText('💡'),
-                style: TextStyle(fontSize: 21)),
+            Text('💡', style: TextStyle(fontSize: 21)),
             SizedBox(width: 12),
             Expanded(
               child: Text(
-                AppLocalizations.of(context).inlineText(
-                    'Match scores are starter estimates based on crop growing needs. Tap any crop to see its growing guide.'),
+                _localized('cropLibraryInfoNote'),
                 style: TextStyle(
                   color: Color(0xFFB65F10),
                   fontSize: 12,
@@ -774,8 +853,9 @@ class _CropLibraryPageState extends State<CropLibraryPage> {
                           ),
                         ),
                         Text(
-                          AppLocalizations.of(context).inlineText(
-                              '${crop.variety} · ${crop.days}-day cycle'),
+                          '${crop.variety} · ${_localized('cropLibraryCycle', {
+                                'days': crop.days.toString()
+                              })}',
                           style: const TextStyle(color: Color(0xFF8A978D)),
                         ),
                       ],
@@ -789,8 +869,9 @@ class _CropLibraryPageState extends State<CropLibraryPage> {
                   _matchBadge(crop.match),
                   const SizedBox(width: 8),
                   Text(
-                    AppLocalizations.of(context).inlineText(
-                        'climate match · ${crop.difficulty} to grow'),
+                    '${_localized('cropLibraryClimateMatch')} · ${_localized('cropLibraryGrowDifficulty', {
+                          'difficulty': _difficultyLabel(crop.difficulty)
+                        })}',
                     style:
                         const TextStyle(color: Color(0xFF77827A), fontSize: 12),
                   ),
@@ -798,7 +879,7 @@ class _CropLibraryPageState extends State<CropLibraryPage> {
               ),
               const SizedBox(height: 20),
               Text(
-                AppLocalizations.of(context).inlineText('Growing guide'),
+                _localized('cropLibraryGrowingGuide'),
                 style: TextStyle(
                   fontSize: 17,
                   fontWeight: FontWeight.w800,
@@ -807,7 +888,7 @@ class _CropLibraryPageState extends State<CropLibraryPage> {
               ),
               const SizedBox(height: 8),
               Text(
-                crop.guide,
+                _guideFor(crop),
                 style: const TextStyle(
                   fontSize: 14,
                   height: 1.55,
@@ -832,8 +913,8 @@ class _CropLibraryPageState extends State<CropLibraryPage> {
                   ),
                   label: Text(
                     widget.onCropSelected == null
-                        ? 'Got it'
-                        : 'Use crop in this greenhouse',
+                        ? _localized('cropLibraryGotIt')
+                        : _localized('cropLibraryUseCrop'),
                   ),
                   style: FilledButton.styleFrom(
                     backgroundColor: _green,

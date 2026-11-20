@@ -316,8 +316,10 @@ class _SettingsPageState extends State<SettingsPage>
                         ],
                         onChanged: (value) async {
                           if (value == null) return;
-                          setState(() => _measurementUnit =
-                              MeasurementUnit.fromStorage(value));
+                          setState(
+                            () => _measurementUnit =
+                                MeasurementUnit.fromStorage(value),
+                          );
                           await _saveSetting('measurement_unit', value);
                         },
                       ),

@@ -413,7 +413,7 @@ class _FertilizerMixingTimerPageState extends State<FertilizerMixingTimerPage> {
       LayoutBuilder(
         builder: (context, constraints) {
           final diameter =
-              (constraints.maxWidth * 0.9).clamp(100.0, maxDiameter).toDouble();
+              (constraints.maxWidth * 0.9).clamp(100.0, maxDiameter);
           final stateLabel = complete
               ? l10n.text('fertilizerTimerFinishTitle')
               : running
@@ -730,17 +730,15 @@ class _FertilizerMixingTimerPageState extends State<FertilizerMixingTimerPage> {
                       final currentStep = _timer.currentStep;
                       final complete = _timer.isComplete;
                       final batchIndex =
-                          currentStep.clamp(0, _timer.stepCount - 1).toInt();
+                          currentStep.clamp(0, _timer.stepCount - 1);
                       final batchProgress =
                           (_timer.completedSteps / _timer.stepCount)
-                              .clamp(0.0, 1.0)
-                              .toDouble();
+                              .clamp(0.0, 1.0);
                       final remainingFraction = _timer.isComplete
                           ? 0.0
                           : (_timer.remaining.inMilliseconds /
                                   _timer.stepDuration.inMilliseconds)
-                              .clamp(0.0, 1.0)
-                              .toDouble();
+                              .clamp(0.0, 1.0);
                       final leftColumn = Column(
                         crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: [

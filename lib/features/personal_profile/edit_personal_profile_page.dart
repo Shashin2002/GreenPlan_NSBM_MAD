@@ -292,7 +292,8 @@ class _EditPersonalProfilePageState extends State<EditPersonalProfilePage> {
             SnackBar(
               content: Text(
                 AppLocalizations.of(context).inlineText(
-                    'Photo removed. Storage cleanup will be retried safely later.'),
+                  'Photo removed. Storage cleanup will be retried safely later.',
+                ),
               ),
             ),
           );
@@ -344,7 +345,8 @@ class _EditPersonalProfilePageState extends State<EditPersonalProfilePage> {
                     children: [
                       Text(
                         AppLocalizations.of(context).inlineText(
-                            'Could not load your profile. Check your connection and retry.'),
+                          'Could not load your profile. Check your connection and retry.',
+                        ),
                         textAlign: TextAlign.center,
                       ),
                       const SizedBox(height: 12),
@@ -352,7 +354,8 @@ class _EditPersonalProfilePageState extends State<EditPersonalProfilePage> {
                         key: const Key('retry-profile-load'),
                         onPressed: _retryProfileLoad,
                         child: Text(
-                            AppLocalizations.of(context).inlineText('Retry')),
+                          AppLocalizations.of(context).inlineText('Retry'),
+                        ),
                       ),
                     ],
                   ),
@@ -366,10 +369,11 @@ class _EditPersonalProfilePageState extends State<EditPersonalProfilePage> {
             if (profile == null) {
               return Center(
                 child: Padding(
-                  padding: EdgeInsets.all(24),
+                  padding: const EdgeInsets.all(24),
                   child: Text(
                     AppLocalizations.of(context).inlineText(
-                        'Personal profile setup is required before editing.'),
+                      'Personal profile setup is required before editing.',
+                    ),
                   ),
                 ),
               );
@@ -529,10 +533,11 @@ class _EditPersonalProfilePageState extends State<EditPersonalProfilePage> {
                           !_phoneChanged &&
                           (_originalPhone?.startsWith('+') ?? false))
                         Padding(
-                          padding: EdgeInsets.only(top: 8),
+                          padding: const EdgeInsets.only(top: 8),
                           child: Text(
                             AppLocalizations.of(context).inlineText(
-                                'The existing international number is preserved. Update it explicitly if it belongs to the new country.'),
+                              'The existing international number is preserved. Update it explicitly if it belongs to the new country.',
+                            ),
                           ),
                         ),
                       if (_error != null) ...[
@@ -623,7 +628,8 @@ class _EditPersonalProfilePageState extends State<EditPersonalProfilePage> {
         const SizedBox(height: 6),
         Text(
           AppLocalizations.of(context).inlineText(
-              'Manage your personal information and profile photo.'),
+            'Manage your personal information and profile photo.',
+          ),
           style: GoogleFonts.poppins(
             color: const Color(0xFF66776B),
             fontSize: 14,
@@ -849,8 +855,9 @@ class _EditPersonalProfilePageState extends State<EditPersonalProfilePage> {
                           _selectedPhotoBytes = null;
                           _selectedPhotoType = null;
                         }),
-                child: Text(AppLocalizations.of(context)
-                    .inlineText('Cancel selection')),
+                child: Text(
+                  AppLocalizations.of(context).inlineText('Cancel selection'),
+                ),
               ),
             if (stored)
               TextButton.icon(
@@ -864,7 +871,8 @@ class _EditPersonalProfilePageState extends State<EditPersonalProfilePage> {
                         }),
                 icon: const Icon(Icons.delete_outline),
                 label: Text(
-                    AppLocalizations.of(context).inlineText('Remove Photo')),
+                  AppLocalizations.of(context).inlineText('Remove Photo'),
+                ),
               ),
           ],
         ),

@@ -21,8 +21,10 @@ void main() {
 
     test('converts areas back to hectares without changing their meaning', () {
       final area = LandArea.parse('4', LandAreaUnit.perch);
-      expect(area.hectares * LandArea.squareMetersPerHectare,
-          closeTo(area.squareMeters, 0.000001));
+      expect(
+        area.hectares * LandArea.squareMetersPerHectare,
+        closeTo(area.squareMeters, 0.000001),
+      );
     });
 
     for (final value in ['', '0', '-1', 'not a number', 'NaN', 'Infinity']) {
@@ -36,15 +38,19 @@ void main() {
 
     test('uses an explicit configurable maximum', () {
       expect(
-        () => LandArea.parse('2', LandAreaUnit.hectare,
-            limits: const LandAreaLimits(maximumSquareMeters: 10000)),
+        () => LandArea.parse(
+          '2',
+          LandAreaUnit.hectare,
+          limits: const LandAreaLimits(maximumSquareMeters: 10000),
+        ),
         throwsA(isA<LandAreaValidationException>()),
       );
     });
   });
 
   group('YieldPredictionResult JSON contract', () {
-    const validJson = '''{
+    const validJson = '''
+{
       "estimated_yield_min_kg": 10,
       "estimated_yield_max_kg": 20,
       "yield_per_hectare_kg": 1000,
@@ -67,7 +73,8 @@ void main() {
       );
       expect(
         () => YieldPredictionResult.fromJsonString(
-            '{"estimated_yield_min_kg": 10}'),
+          '{"estimated_yield_min_kg": 10}',
+        ),
         throwsA(isA<YieldPredictionResponseException>()),
       );
     });

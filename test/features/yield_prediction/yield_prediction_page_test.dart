@@ -7,7 +7,7 @@ import 'package:smart_gebere/l10n/app_localizations.dart';
 import 'package:smart_gebere/features/greenhouse_designer/domain/greenhouse_plan.dart';
 
 class _CountingService implements YieldPredictionService {
-  var calls = 0;
+  int calls = 0;
 
   @override
   Future<YieldPredictionResult> predict(YieldPredictionInput input) async {
@@ -16,8 +16,10 @@ class _CountingService implements YieldPredictionService {
   }
 }
 
-Widget _app(YieldPredictionService service,
-        {List<GreenhousePlan> plans = const []}) =>
+Widget _app(
+  YieldPredictionService service, {
+  List<GreenhousePlan> plans = const [],
+}) =>
     MaterialApp(
       localizationsDelegates: const [AppLocalizations.delegate],
       supportedLocales: AppLocalizations.supportedLocales,
@@ -59,8 +61,10 @@ void main() {
     await tester.tap(find.text('Analytics'));
     await tester.pumpAndSettle();
 
-    expect(find.text('Growth progress is not available for this crop.'),
-        findsNWidgets(2));
+    expect(
+      find.text('Growth progress is not available for this crop.'),
+      findsNWidgets(2),
+    );
     expect(find.text('50%'), findsNothing);
   });
 
@@ -93,16 +97,18 @@ GreenhousePlan _plan(String id, String ownerUid, String name) => GreenhousePlan(
       orientation: GreenhouseOrientation.northSouth,
       irrigationMethod: GreenhouseIrrigationMethod.drip,
       layout: const GreenhouseLayout(
-          rows: 1,
-          columns: 1,
-          tiers: 1,
-          plantSpacingMeters: 1,
-          rowSpacingMeters: 1),
+        rows: 1,
+        columns: 1,
+        tiers: 1,
+        plantSpacingMeters: 1,
+        rowSpacingMeters: 1,
+      ),
       location: const GreenhouseFarmLocation(
-          latitude: 7,
-          longitude: 80,
-          climateZone: GreenhouseClimateZone.tropical,
-          waterSource: GreenhouseWaterSource.well),
+        latitude: 7,
+        longitude: 80,
+        climateZone: GreenhouseClimateZone.tropical,
+        waterSource: GreenhouseWaterSource.well,
+      ),
       createdAt: DateTime(2026),
       updatedAt: DateTime(2026),
     );

@@ -128,8 +128,10 @@ class _HarvestRemindersDialogState extends State<_HarvestRemindersDialog> {
             stream: _repository.watchReminders(),
             builder: (context, snapshot) {
               if (snapshot.hasError) {
-                return Text(AppLocalizations.of(context)
-                    .inlineText('Could not load reminders: ${snapshot.error}'));
+                return Text(
+                  AppLocalizations.of(context).inlineText(
+                      'Could not load reminders: ${snapshot.error}'),
+                );
               }
               if (!snapshot.hasData) {
                 return const Center(child: CircularProgressIndicator());
@@ -141,16 +143,19 @@ class _HarvestRemindersDialogState extends State<_HarvestRemindersDialog> {
                 children: [
                   if (reminders.isEmpty)
                     Padding(
-                      padding: EdgeInsets.symmetric(vertical: 16),
-                      child: Text(AppLocalizations.of(context)
-                          .inlineText('No reminders have been scheduled.')),
+                      padding: const EdgeInsets.symmetric(vertical: 16),
+                      child: Text(
+                        AppLocalizations.of(context)
+                            .inlineText('No reminders have been scheduled.'),
+                      ),
                     ),
                   for (final reminder in reminders)
                     ListTile(
                       contentPadding: EdgeInsets.zero,
                       title: Text(
                         AppLocalizations.of(context).inlineText(
-                            '${reminder.cropType} • ${reminder.plotName}'),
+                          '${reminder.cropType} • ${reminder.plotName}',
+                        ),
                       ),
                       subtitle: Text(
                         AppLocalizations.of(context)
@@ -210,8 +215,9 @@ class _HarvestRemindersDialogState extends State<_HarvestRemindersDialog> {
                       Theme.of(context).platform == TargetPlatform.macOS)
                     Text(
                       AppLocalizations.of(context).inlineText(
-                          'Device notifications are available on Android and iOS.'),
-                      style: TextStyle(fontSize: 12),
+                        'Device notifications are available on Android and iOS.',
+                      ),
+                      style: const TextStyle(fontSize: 12),
                     ),
                 ],
               );

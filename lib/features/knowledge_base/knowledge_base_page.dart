@@ -294,8 +294,9 @@ class _KnowledgeBasePageState extends State<KnowledgeBasePage> {
                         color: Colors.amber,
                         borderRadius: BorderRadius.circular(10),
                       ),
-                      child: Text(AppLocalizations.of(context).inlineText('★ Featured'),
-                        style: TextStyle(
+                      child: Text(
+                        AppLocalizations.of(context).inlineText('★ Featured'),
+                        style: const TextStyle(
                           fontSize: 10,
                           fontWeight: FontWeight.bold,
                         ),
@@ -346,7 +347,9 @@ class _KnowledgeBasePageState extends State<KnowledgeBasePage> {
                       const Spacer(),
                       Icon(Icons.visibility, size: 16, color: Colors.grey[400]),
                       const SizedBox(width: 4),
-                      Text(AppLocalizations.of(context).inlineText('${article.viewCount}'),
+                      Text(
+                        AppLocalizations.of(context)
+                            .inlineText('${article.viewCount}'),
                         style: TextStyle(color: Colors.grey[400], fontSize: 12),
                       ),
                     ],
@@ -367,7 +370,8 @@ class _KnowledgeBasePageState extends State<KnowledgeBasePage> {
                           color: Colors.grey[200],
                           borderRadius: BorderRadius.circular(10),
                         ),
-                        child: Text(AppLocalizations.of(context).inlineText('#$tag'),
+                        child: Text(
+                          AppLocalizations.of(context).inlineText('#$tag'),
                           style:
                               TextStyle(fontSize: 10, color: Colors.grey[600]),
                         ),
@@ -526,7 +530,8 @@ class ArticleDetailPage extends StatelessWidget {
                           color: Colors.grey[200],
                           borderRadius: BorderRadius.circular(20),
                         ),
-                        child: Text(AppLocalizations.of(context).inlineText('#$tag'),
+                        child: Text(
+                          AppLocalizations.of(context).inlineText('#$tag'),
                           style: TextStyle(color: Colors.grey[700]),
                         ),
                       );

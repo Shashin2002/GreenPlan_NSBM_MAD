@@ -51,11 +51,13 @@ class LandArea {
     final value = double.tryParse(trimmed);
     if (value == null || !value.isFinite) {
       throw const LandAreaValidationException(
-          'Enter a finite numeric land size.');
+        'Enter a finite numeric land size.',
+      );
     }
     if (value <= 0) {
       throw const LandAreaValidationException(
-          'Land size must be greater than zero.');
+        'Land size must be greater than zero.',
+      );
     }
     final area = LandArea._(value: value, unit: unit);
     if (area.squareMeters > limits.maximumSquareMeters) {
@@ -111,24 +113,6 @@ class YieldPredictionInput {
 /// Provisional trusted-backend response contract. It deliberately excludes
 /// uncalibrated confidence and market-price claims.
 class YieldPredictionResult {
-  const YieldPredictionResult({
-    required this.estimatedYieldMinKg,
-    required this.estimatedYieldMaxKg,
-    required this.yieldPerHectareKg,
-    required this.factors,
-    required this.recommendations,
-    required this.harvestQuality,
-    required this.optimalHarvestTiming,
-  });
-
-  final double estimatedYieldMinKg;
-  final double estimatedYieldMaxKg;
-  final double yieldPerHectareKg;
-  final List<String> factors;
-  final List<String> recommendations;
-  final String harvestQuality;
-  final String optimalHarvestTiming;
-
   factory YieldPredictionResult.fromJsonString(String source) {
     final decoded = jsonDecode(source);
     if (decoded is! Map<String, dynamic>) {
@@ -181,6 +165,23 @@ class YieldPredictionResult {
       optimalHarvestTiming: requiredString('optimal_harvest_timing'),
     );
   }
+  const YieldPredictionResult({
+    required this.estimatedYieldMinKg,
+    required this.estimatedYieldMaxKg,
+    required this.yieldPerHectareKg,
+    required this.factors,
+    required this.recommendations,
+    required this.harvestQuality,
+    required this.optimalHarvestTiming,
+  });
+
+  final double estimatedYieldMinKg;
+  final double estimatedYieldMaxKg;
+  final double yieldPerHectareKg;
+  final List<String> factors;
+  final List<String> recommendations;
+  final String harvestQuality;
+  final String optimalHarvestTiming;
 }
 
 class YieldPredictionResponseException implements Exception {

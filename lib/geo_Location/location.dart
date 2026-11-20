@@ -110,7 +110,8 @@ class LocationService {
 
   void initializeModel() {
     final apiKey = dotenv.env['API_KEY'] ?? '';
-    final preferredModel = dotenv.env['GEMINI_MODEL'] ?? 'gemini-2.5-flash';
+    final preferredModel =
+        dotenv.env['GEMINI_MODEL'] ?? 'gemini-3.5-flash-lite';
 
     if (apiKey.isEmpty) {
       throw Exception('API Key is missing. Please set it in the .env file.');
@@ -222,7 +223,7 @@ ${'Respond in $language.'}
           );
           final apiKey = dotenv.env['API_KEY'] ?? '';
           _model = GenerativeModel(
-            model: 'gemini-2.5-flash',
+            model: 'gemini-3.5-flash-lite',
             apiKey: apiKey,
             safetySettings: [
               SafetySetting(HarmCategory.harassment, HarmBlockThreshold.high),

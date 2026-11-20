@@ -238,7 +238,14 @@ void main() {
     library.listings
         .add(FertilizerRecipeListing(recipes: [fixture()], isFromCache: false));
     await tester.pump();
-    await tester.ensureVisible(find.byKey(const Key('reopen-saved')));
+    await tester.scrollUntilVisible(
+      find.byKey(const Key('reopen-saved')),
+      200,
+      scrollable: find
+          .descendant(
+              of: find.byType(ListView), matching: find.byType(Scrollable))
+          .first,
+    );
     await tester.pump();
     await tester.sendKeyEvent(LogicalKeyboardKey.tab);
     expect(FocusManager.instance.primaryFocus, isNotNull);

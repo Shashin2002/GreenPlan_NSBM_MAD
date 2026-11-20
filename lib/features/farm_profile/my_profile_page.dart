@@ -99,10 +99,11 @@ class _MyProfilePageState extends State<MyProfilePage> {
           stream: _profiles.watchCurrent(),
           builder: (context, profileSnapshot) {
             final profile = profileSnapshot.data;
-            final displayName = profile?.displayName ??
-                user.displayName ??
-                user.email ??
-                'GreenPlan user';
+            final displayName = profile?.displayName?.trim().isNotEmpty == true
+                ? profile!.displayName!.trim()
+                : user.displayName?.trim().isNotEmpty == true
+                    ? user.displayName!.trim()
+                    : 'Farmer';
             return RefreshIndicator(
               onRefresh: () async => setState(_reloadPlans),
               child: ListView(
@@ -126,27 +127,22 @@ class _MyProfilePageState extends State<MyProfilePage> {
                       [
                         _detail(Icons.person_outline, 'Full name', displayName),
                         _detail(Icons.email_outlined, 'Email address',
-                            user.email ?? 'Unavailable'),
-                        if (profile?.phone?.isNotEmpty == true)
-                          _detail(Icons.phone_outlined, 'Phone number',
-                              profile!.phone!),
-                        if (profile?.country?.isNotEmpty == true)
-                          _detail(
-                              Icons.public_outlined,
-                              'Preferred language / country',
-                              profile!.country!),
-                        if (profile?.province?.isNotEmpty == true)
-                          _detail(Icons.map_outlined, 'Province',
-                              profile!.province!),
-                        if (profile?.district?.isNotEmpty == true)
-                          _detail(Icons.location_city_outlined, 'District',
-                              profile!.district!),
-                        if (profile?.city?.isNotEmpty == true)
-                          _detail(Icons.location_on_outlined, 'City or town',
-                              profile!.city!),
-                        if (profile?.address?.isNotEmpty == true)
-                          _detail(Icons.home_outlined, 'Address',
-                              profile!.address!),
+                            user.email ?? 'Not provided'),
+                        _detail(
+                            Icons.phone_outlined,
+                            'Phone number',
+                            profile?.phone?.isNotEmpty == true
+                                ? profile!.phone!
+                                : user.phoneNumber?.isNotEmpty == true
+                                    ? user.phoneNumber!
+                                    : 'Not provided'),
+                        _detail(Icons.badge_outlined, 'Account type', 'Farmer'),
+                        _detail(
+                            Icons.verified_outlined,
+                            'Verification',
+                            user.emailVerified
+                                ? 'Email verified'
+                                : 'Email not verified'),
                         if (user.metadata.creationTime != null)
                           _detail(
                               Icons.calendar_today_outlined,
@@ -210,29 +206,27 @@ class _MyProfilePageState extends State<MyProfilePage> {
   }
 
   Widget _greenhouseSection(List<GreenhousePlan> plans) {
-    final drafts = plans
-        .where((plan) => plan.lifecycle == GreenhousePlanLifecycle.draft)
-        .length;
-    final completed = plans.length - drafts;
-    final positions =
-        plans.fold<int>(0, (sum, plan) => sum + plan.layout.plantCount);
+    final area =
+        plans.fold<double>(0, (sum, plan) => sum + plan.areaSquareMeters);
+    final active = plans.where((plan) => plan.activeCrop != null).length;
     return _section('My Greenhouses', [
       Wrap(spacing: 10, runSpacing: 10, children: [
         _metric('Total', '${plans.length}'),
-        _metric('Drafts', '$drafts'),
-        _metric('Completed', '$completed'),
-        _metric('Plant positions', '$positions'),
+        _metric('Area', '${area.toStringAsFixed(1)} m²'),
+        _metric('Active crops', '$active'),
       ]),
       const SizedBox(height: 14),
       if (plans.isEmpty)
-        Text(AppLocalizations.of(context).inlineText('No saved greenhouse plans yet. Create a plan to see it here.'))
+        Text(AppLocalizations.of(context).inlineText(
+            'No saved greenhouse plans yet. Create a plan to see it here.'))
       else
         ...plans.take(3).map((plan) => Card(
               child: ListTile(
                 leading:
                     const CircleAvatar(child: Icon(Icons.warehouse_outlined)),
                 title: Text(plan.name),
-                subtitle: Text(AppLocalizations.of(context).inlineText('${plan.lengthMeters} × ${plan.widthMeters} m • ${plan.activeCrop?.name ?? 'No crop selected'}')),
+                subtitle: Text(AppLocalizations.of(context).inlineText(
+                    '${plan.lengthMeters} × ${plan.widthMeters} m • ${plan.activeCrop?.name ?? 'No crop selected'}')),
                 trailing: Text(
                     plan.lifecycle == GreenhousePlanLifecycle.completed
                         ? 'Completed'
@@ -243,7 +237,8 @@ class _MyProfilePageState extends State<MyProfilePage> {
       TextButton.icon(
           onPressed: _openGreenhouses,
           icon: const Icon(Icons.arrow_forward),
-          label: Text(AppLocalizations.of(context).inlineText('View My Greenhouses'))),
+          label: Text(
+              AppLocalizations.of(context).inlineText('View My Greenhouses'))),
     ]);
   }
 
@@ -302,8 +297,11 @@ class _MyProfilePageState extends State<MyProfilePage> {
           trailing: const Icon(Icons.chevron_right),
           onTap: onTap);
   Widget _errorCard(VoidCallback retry) => _section('My Greenhouses', [
-        Text(AppLocalizations.of(context).inlineText('Could not load greenhouse plans.')),
-        TextButton(onPressed: retry, child: Text(AppLocalizations.of(context).inlineText('Retry')))
+        Text(AppLocalizations.of(context)
+            .inlineText('Could not load greenhouse plans.')),
+        TextButton(
+            onPressed: retry,
+            child: Text(AppLocalizations.of(context).inlineText('Retry')))
       ]);
   String _date(DateTime value) => '${value.day}/${value.month}/${value.year}';
 }

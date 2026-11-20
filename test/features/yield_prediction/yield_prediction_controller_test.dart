@@ -9,12 +9,23 @@ class _FakeService implements YieldPredictionService {
   _FakeService(this.completer);
 
   final Completer<YieldPredictionResult> completer;
-  var calls = 0;
+  int calls = 0;
 
   @override
   Future<YieldPredictionResult> predict(YieldPredictionInput input) {
     calls++;
     return completer.future;
+  }
+}
+
+class _RejectedService implements YieldPredictionService {
+  const _RejectedService(this.error);
+
+  final YieldPredictionServiceException error;
+
+  @override
+  Future<YieldPredictionResult> predict(YieldPredictionInput input) async {
+    throw error;
   }
 }
 
@@ -82,6 +93,19 @@ void main() {
     expect(controller.result, isNull);
     expect(controller.errorMessage, contains('temporarily unavailable'));
     expect(controller.isPredicting, isFalse);
+    controller.dispose();
+  });
+
+  test('preserves a safe callable error message', () async {
+    final controller = YieldPredictionController(
+      const _RejectedService(
+        YieldPredictionServiceException(
+            'Sign in before requesting a prediction.'),
+      ),
+    );
+
+    expect(await controller.submit(_input), isFalse);
+    expect(controller.errorMessage, 'Sign in before requesting a prediction.');
     controller.dispose();
   });
 }

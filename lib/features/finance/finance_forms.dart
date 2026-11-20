@@ -60,8 +60,11 @@ class _BuyerFormState extends State<BuyerForm> {
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
-                content: Text(AppLocalizations.of(context)
-                    .inlineText('Could not load crops: $error'))),
+              content: Text(
+                AppLocalizations.of(context)
+                    .inlineText('Could not load crops: $error'),
+              ),
+            ),
           );
         }
       },
@@ -95,7 +98,8 @@ class _BuyerFormState extends State<BuyerForm> {
           autofocus: true,
           maxLength: 30,
           decoration: InputDecoration(
-              labelText: AppLocalizations.of(context).inlineText('Crop name')),
+            labelText: AppLocalizations.of(context).inlineText('Crop name'),
+          ),
         ),
         actions: [
           TextButton(
@@ -126,8 +130,11 @@ class _BuyerFormState extends State<BuyerForm> {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-              content: Text(AppLocalizations.of(context)
-                  .inlineText('Could not add crop: $error'))),
+            content: Text(
+              AppLocalizations.of(context)
+                  .inlineText('Could not add crop: $error'),
+            ),
+          ),
         );
       }
     }
@@ -169,8 +176,10 @@ class _BuyerFormState extends State<BuyerForm> {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text(AppLocalizations.of(context)
-                .inlineText('Could not save buyer. Please retry.')),
+            content: Text(
+              AppLocalizations.of(context)
+                  .inlineText('Could not save buyer. Please retry.'),
+            ),
           ),
         );
       }
@@ -213,8 +222,10 @@ class _BuyerFormState extends State<BuyerForm> {
               .map(
                 (c) => SimpleDialogOption(
                   onPressed: () => Navigator.pop(ctx, c),
-                  child: Text(AppLocalizations.of(context)
-                      .inlineText('${c['name']}  ${c['phone']}')),
+                  child: Text(
+                    AppLocalizations.of(context)
+                        .inlineText('${c['name']}  ${c['phone']}'),
+                  ),
                 ),
               )
               .toList(),
@@ -228,8 +239,10 @@ class _BuyerFormState extends State<BuyerForm> {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text(AppLocalizations.of(context)
-                .inlineText('Choose a valid exported .vcf contacts file.')),
+            content: Text(
+              AppLocalizations.of(context)
+                  .inlineText('Choose a valid exported .vcf contacts file.'),
+            ),
           ),
         );
       }
@@ -299,8 +312,10 @@ class _BuyerFormState extends State<BuyerForm> {
             children: [
               ...crops.map(
                 (c) => FilterChip(
-                  label: Text(AppLocalizations.of(context)
-                      .inlineText('${_cropEmoji(c)} $c')),
+                  label: Text(
+                    AppLocalizations.of(context)
+                        .inlineText('${_cropEmoji(c)} $c'),
+                  ),
                   selected: selected.contains(c),
                   selectedColor: financeGreen,
                   labelStyle: TextStyle(
@@ -377,11 +392,11 @@ class _BuyerFormState extends State<BuyerForm> {
             outlined: true,
           ),
           Padding(
-            padding: EdgeInsets.only(top: 8),
+            padding: const EdgeInsets.only(top: 8),
             child: Text(
               AppLocalizations.of(context)
                   .inlineText('Import an exported .vcf contacts file.'),
-              style: TextStyle(color: financeMuted, fontSize: 11),
+              style: const TextStyle(color: financeMuted, fontSize: 11),
             ),
           ),
         ],
@@ -533,7 +548,7 @@ class _SaleFormState extends State<SaleForm> {
               children: [
                 Text(
                   AppLocalizations.of(context).inlineText('TOTAL AMOUNT'),
-                  style: TextStyle(
+                  style: const TextStyle(
                     color: Colors.white,
                     fontWeight: FontWeight.bold,
                     fontSize: 11,
@@ -565,8 +580,8 @@ class _SaleFormState extends State<SaleForm> {
                 Text(
                   AppLocalizations.of(context)
                       .inlineText('Auto-calculated from weight × rate'),
-                  style: TextStyle(
-                    color: Color(0xFFCEEDD1),
+                  style: const TextStyle(
+                    color: const Color(0xFFCEEDD1),
                     fontSize: 12,
                   ),
                 ),
@@ -598,7 +613,8 @@ class _SaleFormState extends State<SaleForm> {
                             value: h['id'] as String,
                             child: Text(
                               AppLocalizations.of(context).inlineText(
-                                  '${cropEmoji((h['cropEmoji'] as String?)?.isNotEmpty ?? false ? h['cropEmoji'] as String : h['crop'] as String)} ${h['crop']} • ${NumberFormat('0.##').format(widget.store.available(h, excluding: widget.sale?['id'] as String?))} kg available • ${DateFormat('MMM d').format(DateTime.parse(h['date'] as String))}'),
+                                '${cropEmoji((h['cropEmoji'] as String?)?.isNotEmpty ?? false ? h['cropEmoji'] as String : h['crop'] as String)} ${h['crop']} • ${NumberFormat('0.##').format(widget.store.available(h, excluding: widget.sale?['id'] as String?))} kg available • ${DateFormat('MMM d').format(DateTime.parse(h['date'] as String))}',
+                              ),
                               overflow: TextOverflow.ellipsis,
                               style: const TextStyle(
                                 fontSize: 13,
@@ -614,18 +630,21 @@ class _SaleFormState extends State<SaleForm> {
                   ),
                   if (widget.store.harvests.isEmpty)
                     Padding(
-                      padding: EdgeInsets.only(top: 8),
+                      padding: const EdgeInsets.only(top: 8),
                       child: Text(
                         AppLocalizations.of(context).inlineText(
-                            'Add a harvest entry to record your first sale.'),
+                          'Add a harvest entry to record your first sale.',
+                        ),
                       ),
                     ),
                   if (widget.store.harvests.isEmpty)
                     TextButton.icon(
                       onPressed: saving ? null : addHarvest,
                       icon: const Icon(Icons.add, color: financeGreen),
-                      label: Text(AppLocalizations.of(context)
-                          .inlineText('Add harvest entry')),
+                      label: Text(
+                        AppLocalizations.of(context)
+                            .inlineText('Add harvest entry'),
+                      ),
                     ),
                   const SizedBox(height: 18),
                   Row(
@@ -740,7 +759,8 @@ class _SaleFormState extends State<SaleForm> {
                       onPressed: saving ? null : addBuyer,
                       icon: const Icon(Icons.add, size: 16),
                       label: Text(
-                          AppLocalizations.of(context).inlineText('Add buyer')),
+                        AppLocalizations.of(context).inlineText('Add buyer'),
+                      ),
                     ),
                   const SizedBox(height: 16),
                   Row(
@@ -906,15 +926,16 @@ class _SaleFormState extends State<SaleForm> {
             color: const Color(0xFFE6F5E8),
             child: Row(
               children: [
-                Text(AppLocalizations.of(context).inlineText('📊'),
-                    style: TextStyle(fontSize: 22)),
+                Text(
+                  AppLocalizations.of(context).inlineText('📊'),
+                  style: const TextStyle(fontSize: 22),
+                ),
                 const SizedBox(width: 14),
                 Expanded(
                   child: Text(
-                    AppLocalizations.of(context).inlineText(
-                          'This sale will add ${money(total.isFinite ? total : 0)} to your ${DateFormat('MMMM').format(date)} ',
-                        ) +
-                        '${status == 'Paid now' ? 'paid income' : 'receivables'} and update your analytics dashboard. Drafts are excluded.',
+                    '${AppLocalizations.of(context).inlineText(
+                      'This sale will add ${money(total.isFinite ? total : 0)} to your ${DateFormat('MMMM').format(date)} ',
+                    )}${status == 'Paid now' ? 'paid income' : 'receivables'} and update your analytics dashboard. Drafts are excluded.',
                     style: const TextStyle(
                       color: financeInk,
                       fontSize: 12,

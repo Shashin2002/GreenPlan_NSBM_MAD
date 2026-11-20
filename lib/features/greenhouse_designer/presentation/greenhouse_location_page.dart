@@ -191,8 +191,9 @@ class _GreenhouseLocationPageState extends State<GreenhouseLocationPage> {
   Widget build(BuildContext context) => Scaffold(
         backgroundColor: const Color(0xFFF4F8F1),
         appBar: AppBar(
-          title: Text(AppLocalizations.of(context)
-              .inlineText('New greenhouse · 2 of 3')),
+          title: Text(
+            AppLocalizations.of(context).inlineText('New greenhouse · 2 of 3'),
+          ),
           leading: IconButton(
             onPressed: widget.onBack,
             icon: const Icon(Icons.arrow_back),
@@ -219,7 +220,8 @@ class _GreenhouseLocationPageState extends State<GreenhouseLocationPage> {
                     const SizedBox(height: 6),
                     Text(
                       AppLocalizations.of(context).inlineText(
-                          'Choose a climate zone and water source. Coordinates can be entered manually; device location is optional.'),
+                        'Choose a climate zone and water source. Coordinates can be entered manually; device location is optional.',
+                      ),
                     ),
                     const SizedBox(height: 18),
                     _coordinatePreview(),
@@ -233,8 +235,10 @@ class _GreenhouseLocationPageState extends State<GreenhouseLocationPage> {
                               child: CircularProgressIndicator(strokeWidth: 2),
                             )
                           : const Icon(Icons.my_location),
-                      label: Text(AppLocalizations.of(context)
-                          .inlineText('Use device location (optional)')),
+                      label: Text(
+                        AppLocalizations.of(context)
+                            .inlineText('Use device location (optional)'),
+                      ),
                     ),
                     const SizedBox(height: 14),
                     Row(
@@ -264,7 +268,7 @@ class _GreenhouseLocationPageState extends State<GreenhouseLocationPage> {
                       decoration: InputDecoration(
                         labelText: AppLocalizations.of(context)
                             .inlineText('Climate zone (selected by you)'),
-                        border: OutlineInputBorder(),
+                        border: const OutlineInputBorder(),
                       ),
                       validator: (value) =>
                           value == null ? 'Select a climate zone.' : null,
@@ -286,7 +290,7 @@ class _GreenhouseLocationPageState extends State<GreenhouseLocationPage> {
                       decoration: InputDecoration(
                         labelText: AppLocalizations.of(context)
                             .inlineText('Water source'),
-                        border: OutlineInputBorder(),
+                        border: const OutlineInputBorder(),
                       ),
                       validator: (value) =>
                           value == null ? 'Select a water source.' : null,
@@ -310,8 +314,10 @@ class _GreenhouseLocationPageState extends State<GreenhouseLocationPage> {
                     FilledButton.icon(
                       onPressed: _continue,
                       icon: const Icon(Icons.arrow_forward),
-                      label: Text(AppLocalizations.of(context)
-                          .inlineText('Continue to greenhouse design')),
+                      label: Text(
+                        AppLocalizations.of(context)
+                            .inlineText('Continue to greenhouse design'),
+                      ),
                       style: FilledButton.styleFrom(
                         backgroundColor: const Color(0xFF2E7D32),
                         padding: const EdgeInsets.symmetric(vertical: 16),
@@ -336,12 +342,13 @@ class _GreenhouseLocationPageState extends State<GreenhouseLocationPage> {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Icon(Icons.place_outlined, size: 38, color: Color(0xFF2E7D32)),
-              SizedBox(height: 6),
+              const Icon(Icons.place_outlined,
+                  size: 38, color: const Color(0xFF2E7D32)),
+              const SizedBox(height: 6),
               Text(
                 AppLocalizations.of(context)
                     .inlineText('Coordinate preview · not a live map'),
-                style: TextStyle(color: Color(0xFF526B54)),
+                style: const TextStyle(color: const Color(0xFF526B54)),
               ),
             ],
           ),
@@ -392,7 +399,7 @@ class _GreenhouseLocationPageState extends State<GreenhouseLocationPage> {
                   child: Text(
                     AppLocalizations.of(context)
                         .inlineText('Current conditions'),
-                    style: TextStyle(fontWeight: FontWeight.w700),
+                    style: const TextStyle(fontWeight: FontWeight.w700),
                   ),
                 ),
                 TextButton(
@@ -404,7 +411,8 @@ class _GreenhouseLocationPageState extends State<GreenhouseLocationPage> {
                           child: CircularProgressIndicator(strokeWidth: 2),
                         )
                       : Text(
-                          AppLocalizations.of(context).inlineText('Refresh')),
+                          AppLocalizations.of(context).inlineText('Refresh'),
+                        ),
                 ),
               ],
             ),
@@ -415,17 +423,22 @@ class _GreenhouseLocationPageState extends State<GreenhouseLocationPage> {
             ),
             Text(
               AppLocalizations.of(context).inlineText(
-                  'Open-Meteo current reading at these coordinates; not a climate average.'),
-              style: TextStyle(fontSize: 12, color: Colors.black54),
+                'Open-Meteo current reading at these coordinates; not a climate average.',
+              ),
+              style: const TextStyle(fontSize: 12, color: Colors.black54),
             ),
             const SizedBox(height: 8),
             Wrap(
               spacing: 16,
               children: [
-                Text(AppLocalizations.of(context)
-                    .inlineText('Annual rainfall: unavailable')),
-                Text(AppLocalizations.of(context)
-                    .inlineText('Elevation: unavailable')),
+                Text(
+                  AppLocalizations.of(context)
+                      .inlineText('Annual rainfall: unavailable'),
+                ),
+                Text(
+                  AppLocalizations.of(context)
+                      .inlineText('Elevation: unavailable'),
+                ),
               ],
             ),
           ],
@@ -455,7 +468,8 @@ class _GreenhouseLocationPageState extends State<GreenhouseLocationPage> {
               Expanded(
                 child: Text(
                   AppLocalizations.of(context).inlineText(
-                      'Land photo preview\nSaved on this device only; not uploaded to Firestore.'),
+                    'Land photo preview\nSaved on this device only; not uploaded to Firestore.',
+                  ),
                 ),
               ),
               TextButton(

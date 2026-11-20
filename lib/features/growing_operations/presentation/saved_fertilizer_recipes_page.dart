@@ -297,7 +297,12 @@ class _SavedRecipesState extends State<SavedFertilizerRecipesPage> {
           children: [
             Icon(icon, color: const Color(0xFF087C20), size: 22),
             const SizedBox(width: 8),
-            Text(value, style: const TextStyle(color: Color(0xFF425565))),
+            Flexible(
+              child: Text(
+                value,
+                style: const TextStyle(color: Color(0xFF425565)),
+              ),
+            ),
           ],
         ),
       );

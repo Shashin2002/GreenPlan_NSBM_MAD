@@ -1,3 +1,4 @@
+import 'package:smart_gebere/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:smart_gebere/features/growing_operations/domain/fertilizer_feeding_entry.dart';
@@ -18,6 +19,7 @@ void main() {
   Future<void> open(WidgetTester tester, FertilizerMixCalculation c) async {
     await tester.pumpWidget(
       MaterialApp(
+        localizationsDelegates: const [AppLocalizations.delegate],
         home: Scaffold(
           body: SingleChildScrollView(
             child: Padding(
@@ -88,6 +90,7 @@ void main() {
     addTearDown(tester.view.resetDevicePixelRatio);
     await tester.pumpWidget(
       MaterialApp(
+        localizationsDelegates: const [AppLocalizations.delegate],
         builder: (_, child) => MediaQuery(
           data: const MediaQueryData(textScaler: TextScaler.linear(2)),
           child: child!,

@@ -3,7 +3,7 @@ import 'package:smart_gebere/Disease_page/DiseaseDetection.dart' as disease;
 import 'package:smart_gebere/features/ai_doctor/widgets/advisor_welcome.dart';
 import 'package:smart_gebere/features/crop_library/crop_library_page.dart';
 import 'package:smart_gebere/features/crop_recommendation/crop_recommendation_page.dart';
-import 'package:smart_gebere/features/farm_profile/farm_profile_page.dart';
+import 'package:smart_gebere/features/farm_profile/my_profile_page.dart';
 import 'package:smart_gebere/features/farm_records/farm_records_page.dart';
 import 'package:smart_gebere/features/field_mapping/field_mapping_page.dart';
 import 'package:smart_gebere/features/finance/finance_page.dart';
@@ -33,7 +33,7 @@ Widget? advisorFeaturePage(AdvisorTool tool, {String? ownerUid}) =>
       AdvisorTool.logHarvest => const LogHarvestPage(),
       AdvisorTool.income => const IncomeTrackerPage(),
       AdvisorTool.costs => const CostAnalysisPage(),
-      AdvisorTool.farmProfile => const FarmProfilePage(),
+      AdvisorTool.farmProfile => const MyProfilePage(),
       AdvisorTool.cropAdvisor => const CropRecommendationPage(),
       AdvisorTool.myGreenhouses => MyGreenhousesPage.forOwner(ownerUid),
       AdvisorTool.farmRecords => const FarmRecordsPage(),
@@ -53,7 +53,7 @@ String advisorToolLabel(AdvisorTool tool) => switch (tool) {
       AdvisorTool.logHarvest => 'Log Harvest',
       AdvisorTool.income => 'Income Tracker',
       AdvisorTool.costs => 'Cost Analysis',
-      AdvisorTool.farmProfile => 'Farm Profile',
+      AdvisorTool.farmProfile => 'My Profile',
       AdvisorTool.cropAdvisor => 'Crop Advisor',
       AdvisorTool.myGreenhouses => 'My Greenhouses',
       AdvisorTool.farmRecords => 'Farm Records',

@@ -15,6 +15,7 @@ import 'package:smart_gebere/features/greenhouse_designer/presentation/greenhous
 import 'package:smart_gebere/features/greenhouse_designer/presentation/my_greenhouses_page.dart';
 import 'package:smart_gebere/features/greenhouse_designer/presentation/unified_designer_dashboard.dart';
 import 'package:uuid/uuid.dart';
+import 'package:smart_gebere/l10n/app_localizations.dart';
 
 import 'designer_style.dart';
 
@@ -238,8 +239,13 @@ class _GreenhouseDesignerModuleState extends State<GreenhouseDesignerModule> {
   Widget _buildDesigner(BuildContext context) {
     final ownerUid = widget.ownerUid;
     if (ownerUid == null || ownerUid.isEmpty) {
-      return const Scaffold(
-        body: Center(child: Text('Sign in to manage greenhouse plans.')),
+      return Scaffold(
+        body: Center(
+          child: Text(
+            AppLocalizations.of(context)
+                .inlineText('Sign in to manage greenhouse plans.'),
+          ),
+        ),
       );
     }
     if (_isLoading) {
@@ -252,7 +258,9 @@ class _GreenhouseDesignerModuleState extends State<GreenhouseDesignerModule> {
       return Scaffold(
         backgroundColor: const Color(0xFFF4F8F1),
         appBar: AppBar(
-          title: const Text('Greenhouse Designer'),
+          title: Text(
+            AppLocalizations.of(context).inlineText('Greenhouse Designer'),
+          ),
         ),
         body: Center(
           child: Padding(
@@ -266,7 +274,7 @@ class _GreenhouseDesignerModuleState extends State<GreenhouseDesignerModule> {
                 const SizedBox(height: 12),
                 FilledButton(
                   onPressed: _loadPlans,
-                  child: const Text('Retry'),
+                  child: Text(AppLocalizations.of(context).inlineText('Retry')),
                 ),
               ],
             ),
@@ -456,7 +464,11 @@ class _GreenhouseDesignerModuleState extends State<GreenhouseDesignerModule> {
 
   Widget _buildOverview() => Scaffold(
         backgroundColor: const Color(0xFFF4F8F1),
-        appBar: AppBar(title: const Text('Greenhouse Designer')),
+        appBar: AppBar(
+          title: Text(
+            AppLocalizations.of(context).inlineText('Greenhouse Designer'),
+          ),
+        ),
         body: SafeArea(
           child: Align(
             alignment: Alignment.topCenter,
@@ -466,15 +478,18 @@ class _GreenhouseDesignerModuleState extends State<GreenhouseDesignerModule> {
                 padding: const EdgeInsets.all(20),
                 children: [
                   Text(
-                    'Plan, design and track production',
+                    AppLocalizations.of(context)
+                        .inlineText('Plan, design and track production'),
                     style: Theme.of(context).textTheme.headlineSmall?.copyWith(
                           color: const Color(0xFF205F2C),
                           fontWeight: FontWeight.w800,
                         ),
                   ),
                   const SizedBox(height: 6),
-                  const Text(
-                    'Greenhouse measurements, crop cycles and farm records are kept in a user-scoped plan.',
+                  Text(
+                    AppLocalizations.of(context).inlineText(
+                      'Greenhouse measurements, crop cycles and farm records are kept in a user-scoped plan.',
+                    ),
                   ),
                   if (_syncStatus != null) ...[
                     const SizedBox(height: 12),
@@ -491,7 +506,10 @@ class _GreenhouseDesignerModuleState extends State<GreenhouseDesignerModule> {
                       _view = _GreenhouseDesignerView.setup;
                     }),
                     icon: const Icon(Icons.add),
-                    label: const Text('Create greenhouse plan'),
+                    label: Text(
+                      AppLocalizations.of(context)
+                          .inlineText('Create greenhouse plan'),
+                    ),
                     style: FilledButton.styleFrom(
                       backgroundColor: const Color(0xFF2E7D32),
                       padding: const EdgeInsets.symmetric(vertical: 16),
@@ -502,7 +520,8 @@ class _GreenhouseDesignerModuleState extends State<GreenhouseDesignerModule> {
                     const _EmptyPlans()
                   else ...[
                     Text(
-                      'Your greenhouses',
+                      AppLocalizations.of(context)
+                          .inlineText('Your greenhouses'),
                       style: Theme.of(context).textTheme.titleLarge?.copyWith(
                             fontWeight: FontWeight.w800,
                           ),
@@ -520,7 +539,9 @@ class _GreenhouseDesignerModuleState extends State<GreenhouseDesignerModule> {
                           ),
                           title: Text(plan.name),
                           subtitle: Text(
-                            '${plan.areaSquareMeters.toStringAsFixed(1)} m² · ${plan.layout.plantCount} configured positions · ${plan.location.climateZone.label}',
+                            AppLocalizations.of(context).inlineText(
+                              '${plan.areaSquareMeters.toStringAsFixed(1)} m² · ${plan.layout.plantCount} configured positions · ${plan.location.climateZone.label}',
+                            ),
                           ),
                           trailing: const Icon(Icons.chevron_right),
                           onTap: () => setState(() {
@@ -754,14 +775,17 @@ class _EmptyPlans extends StatelessWidget {
               ),
               const SizedBox(height: 12),
               Text(
-                'No greenhouse plans yet',
+                AppLocalizations.of(context)
+                    .inlineText('No greenhouse plans yet'),
                 style: Theme.of(context).textTheme.titleMedium?.copyWith(
                       fontWeight: FontWeight.w700,
                     ),
               ),
               const SizedBox(height: 4),
-              const Text(
-                'Create a plan to configure your farm location, structure and crop layout.',
+              Text(
+                AppLocalizations.of(context).inlineText(
+                  'Create a plan to configure your farm location, structure and crop layout.',
+                ),
                 textAlign: TextAlign.center,
               ),
             ],
@@ -789,7 +813,10 @@ class _OverviewWarning extends StatelessWidget {
         child: Row(
           children: [
             Expanded(child: Text(message)),
-            TextButton(onPressed: onRetry, child: const Text('Sync')),
+            TextButton(
+              onPressed: onRetry,
+              child: Text(AppLocalizations.of(context).inlineText('Sync')),
+            ),
           ],
         ),
       );

@@ -1,4 +1,4 @@
-﻿import 'package:flutter/material.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/intl.dart';
@@ -84,7 +84,9 @@ class _FertilizerMixChecklistPageState
   Widget _mixSummaryCard(FertilizerMixCalculation calculation) => _card([
         _heading(
           'Your Mix',
-          'Review your quantities before preparing each batch.',
+          AppLocalizations.of(context).inlineText(
+            'Review your quantities before preparing each batch.',
+          ),
           Icons.science_outlined,
         ),
         const SizedBox(height: 16),
@@ -112,7 +114,8 @@ class _FertilizerMixChecklistPageState
               const SizedBox(width: 14),
               Expanded(
                 child: Text(
-                  'Product: ${widget.productName}',
+                  AppLocalizations.of(context)
+                      .inlineText('Product: ${widget.productName}'),
                   style: GoogleFonts.poppins(
                     color: const Color(0xFF123C20),
                     fontSize: 17,
@@ -132,8 +135,8 @@ class _FertilizerMixChecklistPageState
             border: Border.all(color: const Color(0xFFDDEBDD)),
           ),
           child: Text(
-            'Concentration: '
-            '${_number(calculation.parameters.concentrationGramsPerLitre)} g/L',
+            AppLocalizations.of(context).inlineText('Concentration: '
+                '${_number(calculation.parameters.concentrationGramsPerLitre)} g/L'),
             style: const TextStyle(
               color: _dark,
               fontWeight: FontWeight.w700,
@@ -285,7 +288,9 @@ class _FertilizerMixChecklistPageState
     required bool wide,
   }) {
     final fraction = _completedSteps.length / steps.length;
-    final count = '${_completedSteps.length} of ${steps.length} steps checked';
+    final count = AppLocalizations.of(context).inlineText(
+      '${_completedSteps.length} of ${steps.length} steps checked',
+    );
     return _card([
       if (wide)
         Row(
@@ -396,7 +401,7 @@ class _FertilizerMixChecklistPageState
               RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
         ),
         icon: const Icon(Icons.check_rounded),
-        label: const Text('Finish'),
+        label: Text(AppLocalizations.of(context).inlineText('Finish')),
       ),
     ]);
   }
@@ -517,8 +522,9 @@ class _FertilizerMixChecklistPageState
       body: SafeArea(
         child: Column(
           children: [
-            const FertilizerPageBanner(
-              title: 'Mixing checklist',
+            FertilizerPageBanner(
+              title:
+                  AppLocalizations.of(context).inlineText('Mixing checklist'),
               subtitle:
                   'Review your mix, set a timer, and follow the step-by-step preparation.',
               icon: Icons.checklist_rounded,
@@ -538,8 +544,10 @@ class _FertilizerMixChecklistPageState
                             color: const Color(0xFFE9F3FF),
                             borderRadius: BorderRadius.circular(12),
                           ),
-                          child: const Text(
-                            'DEVELOPMENT PREVIEW | no inventory changes',
+                          child: Text(
+                            AppLocalizations.of(context).inlineText(
+                              'DEVELOPMENT PREVIEW | no inventory changes',
+                            ),
                           ),
                         ),
                         const SizedBox(height: 16),

@@ -12,6 +12,7 @@ import '../../core/services/connectivity_service.dart';
 import '../../core/services/offline_storage.dart';
 import '../../l10n/app_localizations.dart';
 import '../../settings/app_settings.dart';
+import 'package:smart_gebere/l10n/app_localizations.dart';
 
 class WeatherAdvisorPage extends StatefulWidget {
   const WeatherAdvisorPage({super.key});
@@ -40,7 +41,7 @@ class _WeatherAdvisorPageState extends State<WeatherAdvisorPage> {
   Future<void> _initializeModel() async {
     final apiKey = dotenv.env['GEMINI_API_KEY'];
     if (apiKey != null && apiKey.isNotEmpty) {
-      final modelName = dotenv.env['GEMINI_MODEL'] ?? 'gemini-1.5-flash';
+      final modelName = dotenv.env['GEMINI_MODEL'] ?? 'gemini-3.5-flash-lite';
       _model = GenerativeModel(model: modelName, apiKey: apiKey);
     }
   }
@@ -460,16 +461,16 @@ Return ONLY the JSON array.
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        '$temp',
+                        AppLocalizations.of(context).inlineText('$temp'),
                         style: const TextStyle(
                           color: Colors.white,
                           fontSize: 56,
                           fontWeight: FontWeight.w300,
                         ),
                       ),
-                      const Text(
-                        '°C',
-                        style: TextStyle(
+                      Text(
+                        AppLocalizations.of(context).inlineText('°C'),
+                        style: const TextStyle(
                           color: Colors.white70,
                           fontSize: 24,
                         ),
@@ -598,7 +599,8 @@ Return ONLY the JSON array.
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text('• ', style: TextStyle(color: alert.color)),
+                  Text(AppLocalizations.of(context).inlineText('• '),
+                      style: TextStyle(color: alert.color)),
                   Expanded(
                     child: Text(a, style: const TextStyle(fontSize: 13)),
                   ),
@@ -726,7 +728,8 @@ Return ONLY the JSON array.
           ),
           const SizedBox(height: 8),
           Text(
-            '${day['temp_max']?.toStringAsFixed(0) ?? '--'}°',
+            AppLocalizations.of(context)
+                .inlineText('${day['temp_max']?.toStringAsFixed(0) ?? '--'}°'),
             style: TextStyle(
               color: isToday ? Colors.white : Colors.black,
               fontSize: 18,
@@ -734,7 +737,8 @@ Return ONLY the JSON array.
             ),
           ),
           Text(
-            '${day['temp_min']?.toStringAsFixed(0) ?? '--'}°',
+            AppLocalizations.of(context)
+                .inlineText('${day['temp_min']?.toStringAsFixed(0) ?? '--'}°'),
             style: TextStyle(
               color: isToday ? Colors.white70 : Colors.grey,
               fontSize: 14,

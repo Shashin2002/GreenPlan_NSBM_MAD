@@ -4,6 +4,7 @@ import 'package:smart_gebere/features/greenhouse_designer/domain/greenhouse_plan
 import 'package:smart_gebere/features/greenhouse_designer/presentation/greenhouse_design_page.dart';
 import 'package:smart_gebere/features/greenhouse_designer/presentation/greenhouse_materials_page.dart';
 import 'package:smart_gebere/features/greenhouse_designer/presentation/greenhouse_setup_page.dart';
+import 'package:smart_gebere/l10n/app_localizations.dart';
 
 void main() {
   for (final width in [320.0, 390.0, 768.0]) {
@@ -17,6 +18,8 @@ void main() {
       addTearDown(tester.view.resetViewInsets);
       await tester.pumpWidget(
         MaterialApp(
+          localizationsDelegates: const [AppLocalizations.delegate],
+          supportedLocales: AppLocalizations.supportedLocales,
           home: GreenhouseSetupPage(onBack: () {}, onContinue: (_) {}),
         ),
       );
@@ -25,6 +28,8 @@ void main() {
       expect(tester.getBottomRight(find.text('Next')).dy, lessThan(560));
       await tester.pumpWidget(
         MaterialApp(
+          localizationsDelegates: const [AppLocalizations.delegate],
+          supportedLocales: AppLocalizations.supportedLocales,
           home: GreenhouseDesignPage(
             plan: _plan(),
             onBack: () {},
@@ -43,6 +48,8 @@ void main() {
     GreenhousePlan? updated;
     await tester.pumpWidget(
       MaterialApp(
+        localizationsDelegates: const [AppLocalizations.delegate],
+        supportedLocales: AppLocalizations.supportedLocales,
         home: GreenhouseDesignPage(
           plan: _plan(),
           onBack: () {},
@@ -73,6 +80,8 @@ void main() {
       (tester) async {
     await tester.pumpWidget(
       MaterialApp(
+        localizationsDelegates: const [AppLocalizations.delegate],
+        supportedLocales: AppLocalizations.supportedLocales,
         home: GreenhouseMaterialsPage(
           plan: _plan(),
           onBack: () {},

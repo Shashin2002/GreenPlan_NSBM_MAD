@@ -299,7 +299,7 @@ class _AICropDoctorPageState extends State<AICropDoctorPage>
       }
 
       // Prefer the latest model for best performance
-      final modelName = dotenv.env['GEMINI_MODEL'] ?? 'gemini-3.1-flash-lite';
+      final modelName = dotenv.env['GEMINI_MODEL'] ?? 'gemini-3.5-flash-lite';
 
       _model = GenerativeModel(
         httpClient: _aiClient,
@@ -647,7 +647,7 @@ $languageInstruction
       final fallbackModel =
           configuredFallbackModel != null && configuredFallbackModel.isNotEmpty
               ? configuredFallbackModel
-              : 'gemini-2.5-flash';
+              : 'gemini-3.5-flash-lite';
       _model = GenerativeModel(
         httpClient: _aiClient,
         model: fallbackModel,

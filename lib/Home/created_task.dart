@@ -185,7 +185,7 @@ class _SlideableCreatedTasksState extends State<SlideableCreatedTasks> {
             TextButton.icon(
               onPressed: _fetchCropsData,
               icon: const Icon(Icons.refresh),
-              label: Text(AppLocalizations.of(context).text('tryAgain')),
+              label: Text(AppLocalizations.of(context).inlineText('Retry')),
             ),
           ],
         ),
@@ -319,7 +319,9 @@ class _SlideableCreatedTasksState extends State<SlideableCreatedTasks> {
           if (!context.mounted) return;
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
-              content: Text(AppLocalizations.of(context).text('cropDeleted')),
+              content: Text(
+                AppLocalizations.of(context).inlineText('Crop deleted.'),
+              ),
             ),
           );
         }

@@ -186,14 +186,16 @@ class _SlideableExpectedEventsState extends State<SlideableExpectedEvents> {
               mainAxisSize: MainAxisSize.min,
               children: [
                 Text(
-                  AppLocalizations.of(context).dashboardLoadError,
+                  AppLocalizations.of(context).inlineText(
+                    'Expected events could not be loaded. Check your connection and try again.',
+                  ),
                   textAlign: TextAlign.center,
                   style: GoogleFonts.poppins(color: Colors.grey[600]),
                 ),
                 TextButton.icon(
                   onPressed: _refreshEvents,
                   icon: const Icon(Icons.refresh),
-                  label: Text(AppLocalizations.of(context).text('tryAgain')),
+                  label: Text(AppLocalizations.of(context).inlineText('Retry')),
                 ),
               ],
             ),
@@ -347,11 +349,46 @@ class _SlideableExpectedEventsState extends State<SlideableExpectedEvents> {
                           ),
                         ),
                       ),
-                      Text(
-                        '$completed/${tasks.length}',
-                        style: const TextStyle(
-                          color: Colors.white,
-                          fontSize: 10,
+                      // Task progress indicator
+                      SizedBox(
+                        width: 55,
+                        height: 55,
+                        child: Stack(
+                          alignment: Alignment.center,
+                          children: [
+                            CircularProgressIndicator(
+                              value: tasks.isNotEmpty
+                                  ? completed / tasks.length
+                                  : 0,
+                              strokeWidth: 5,
+                              backgroundColor:
+                                  Colors.white.withValues(alpha: 0.3),
+                              valueColor: const AlwaysStoppedAnimation<Color>(
+                                Colors.white,
+                              ),
+                            ),
+                            Column(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Text(
+                                  AppLocalizations.of(context)
+                                      .inlineText('$completed/${tasks.length}'),
+                                  style: GoogleFonts.poppins(
+                                    fontSize: 12,
+                                    fontWeight: FontWeight.bold,
+                                    color: Colors.white,
+                                  ),
+                                ),
+                                Text(
+                                  AppLocalizations.of(context).text('done'),
+                                  style: GoogleFonts.poppins(
+                                    fontSize: 8,
+                                    color: Colors.white70,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ],
                         ),
                       ),
                     ],
@@ -464,7 +501,9 @@ class _SlideableExpectedEventsState extends State<SlideableExpectedEvents> {
                                   mainAxisSize: MainAxisSize.min,
                                   children: [
                                     Text(
-                                      '${(progress * 100).toInt()}%',
+                                      AppLocalizations.of(context).inlineText(
+                                        '${(progress * 100).toInt()}%',
+                                      ),
                                       style: GoogleFonts.poppins(
                                         fontSize: 16,
                                         fontWeight: FontWeight.bold,
@@ -499,7 +538,9 @@ class _SlideableExpectedEventsState extends State<SlideableExpectedEvents> {
                             ),
                             const SizedBox(width: 8),
                             Text(
-                              "${event['start_date']} - ${event['end_date']}",
+                              AppLocalizations.of(context).inlineText(
+                                "${event['start_date']} - ${event['end_date']}",
+                              ),
                               style: GoogleFonts.poppins(
                                 color: Colors.white,
                                 fontWeight: FontWeight.w500,
@@ -550,9 +591,11 @@ class _SlideableExpectedEventsState extends State<SlideableExpectedEvents> {
                             }
                             if (mounted && messenger.mounted) {
                               messenger.showSnackBar(
-                                const SnackBar(
+                                SnackBar(
                                   content: Text(
-                                    'Could not update tasks. Check your connection and try again.',
+                                    AppLocalizations.of(context).inlineText(
+                                      'Could not update tasks. Check your connection and try again.',
+                                    ),
                                   ),
                                 ),
                               );
@@ -646,7 +689,8 @@ class _SlideableExpectedEventsState extends State<SlideableExpectedEvents> {
                                   borderRadius: BorderRadius.circular(10),
                                 ),
                                 child: Text(
-                                  '#${index + 1}',
+                                  AppLocalizations.of(context)
+                                      .inlineText('#${index + 1}'),
                                   style: GoogleFonts.poppins(
                                     fontSize: 11,
                                     color: Colors.grey[600],
@@ -696,9 +740,12 @@ class _SlideableExpectedEventsState extends State<SlideableExpectedEvents> {
                                     }
                                     if (mounted && messenger.mounted) {
                                       messenger.showSnackBar(
-                                        const SnackBar(
+                                        SnackBar(
                                           content: Text(
-                                            'Could not update tasks. Check your connection and try again.',
+                                            AppLocalizations.of(context)
+                                                .inlineText(
+                                              'Could not update tasks. Check your connection and try again.',
+                                            ),
                                           ),
                                         ),
                                       );

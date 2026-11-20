@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:smart_gebere/features/greenhouse_designer/domain/greenhouse_plan.dart';
+import 'package:smart_gebere/l10n/app_localizations.dart';
 
 import 'designer_style.dart';
 
@@ -132,8 +133,11 @@ class _GreenhouseSetupPageState extends State<GreenhouseSetupPage> {
         tiers < 1 ||
         tiers > 20) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Enter a valid aisle width and tier count.'),
+        SnackBar(
+          content: Text(
+            AppLocalizations.of(context)
+                .inlineText('Enter a valid aisle width and tier count.'),
+          ),
         ),
       );
       return;
@@ -168,7 +172,7 @@ class _GreenhouseSetupPageState extends State<GreenhouseSetupPage> {
                   'Enter the key details of your greenhouse plan and crop.',
             ),
             DesignerField(
-              label: 'Plan Name *',
+              label: '${_localizedLabel('Plan Name', 'Greenhouse name')} *',
               child: TextFormField(
                 key: const Key('plan-name'),
                 controller: _nameController,
@@ -185,7 +189,7 @@ class _GreenhouseSetupPageState extends State<GreenhouseSetupPage> {
               ),
             ),
             DesignerField(
-              label: 'Main Crop *',
+              label: '${_localizedLabel('Main Crop', 'Main crop')} *',
               child: DropdownButtonFormField<String>(
                 initialValue: _cropName,
                 decoration: const InputDecoration(
@@ -294,7 +298,7 @@ class _GreenhouseSetupPageState extends State<GreenhouseSetupPage> {
                   ),
                 ),
                 DesignerField(
-                  label: 'Orientation',
+                  label: AppLocalizations.of(context).inlineText('Orientation'),
                   child: DropdownButtonFormField<GreenhouseOrientation>(
                     initialValue: _orientation,
                     items: GreenhouseOrientation.values
@@ -317,6 +321,11 @@ class _GreenhouseSetupPageState extends State<GreenhouseSetupPage> {
           ],
         ),
       );
+
+  String _localizedLabel(String label, String legacyLabel) {
+    final translated = AppLocalizations.of(context).inlineText(legacyLabel);
+    return translated == legacyLabel ? label : translated;
+  }
 
   Widget _numberField({
     required TextEditingController controller,

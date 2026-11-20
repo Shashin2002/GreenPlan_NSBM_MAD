@@ -1,6 +1,7 @@
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:smart_gebere/features/bill_of_materials/bill_of_materials_page.dart';
+import 'package:smart_gebere/l10n/app_localizations.dart';
 
 class GreenhouseDesigner extends StatefulWidget {
   const GreenhouseDesigner({super.key});
@@ -28,7 +29,12 @@ class _GreenhouseDesignerState extends State<GreenhouseDesigner> {
     } on Object catch (_) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Could not open the image picker.')),
+        SnackBar(
+          content: Text(
+            AppLocalizations.of(context)
+                .inlineText('Could not open the image picker.'),
+          ),
+        ),
       );
     }
   }
@@ -36,7 +42,12 @@ class _GreenhouseDesignerState extends State<GreenhouseDesigner> {
   void _showCalculatingMessage() {
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
-      ..showSnackBar(const SnackBar(content: Text('Calculating...')));
+      ..showSnackBar(
+        SnackBar(
+          content:
+              Text(AppLocalizations.of(context).inlineText('Calculating...')),
+        ),
+      );
   }
 
   @override
@@ -47,14 +58,14 @@ class _GreenhouseDesignerState extends State<GreenhouseDesigner> {
         backgroundColor: _canvas,
         surfaceTintColor: Colors.transparent,
         leading: IconButton(
-          tooltip: 'Back',
+          tooltip: AppLocalizations.of(context).inlineText('Back'),
           icon: const Icon(Icons.arrow_back),
           onPressed: () => Navigator.maybePop(context),
         ),
-        title: const Text(
-          'Greenhouse Designer',
-          style:
-              TextStyle(color: _ink, fontSize: 19, fontWeight: FontWeight.w700),
+        title: Text(
+          AppLocalizations.of(context).inlineText('Greenhouse Designer'),
+          style: const TextStyle(
+              color: _ink, fontSize: 19, fontWeight: FontWeight.w700),
         ),
         centerTitle: false,
       ),
@@ -110,9 +121,11 @@ class _GreenhouseDesignerState extends State<GreenhouseDesigner> {
                 );
               },
               icon: const Icon(Icons.receipt_long_outlined),
-              label: const Text(
-                'Generate Bill of Materials',
-                style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700),
+              label: Text(
+                AppLocalizations.of(context)
+                    .inlineText('Generate Bill of Materials'),
+                style:
+                    const TextStyle(fontSize: 15, fontWeight: FontWeight.w700),
               ),
               style: ElevatedButton.styleFrom(
                 backgroundColor: _darkGreen,
@@ -130,19 +143,21 @@ class _GreenhouseDesignerState extends State<GreenhouseDesigner> {
   }
 
   Widget _buildIntro() {
-    return const Column(
+    return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
-          'Plan your greenhouse',
-          style:
-              TextStyle(color: _ink, fontSize: 22, fontWeight: FontWeight.w800),
+          AppLocalizations.of(context).inlineText('Plan your greenhouse'),
+          style: const TextStyle(
+              color: _ink, fontSize: 22, fontWeight: FontWeight.w800),
         ),
-        SizedBox(height: 5),
+        const SizedBox(height: 5),
         Text(
-          'Review your land details and choose a setup that works for your farm.',
-          style:
-              TextStyle(color: Color(0xFF68736B), fontSize: 13, height: 1.45),
+          AppLocalizations.of(context).inlineText(
+            'Review your land details and choose a setup that works for your farm.',
+          ),
+          style: const TextStyle(
+              color: const Color(0xFF68736B), fontSize: 13, height: 1.45),
         ),
       ],
     );
@@ -164,18 +179,19 @@ class _GreenhouseDesignerState extends State<GreenhouseDesigner> {
             child: const Icon(Icons.landscape_outlined, color: _green),
           ),
           const SizedBox(width: 12),
-          const Expanded(
+          Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'Land area',
-                  style: TextStyle(color: Color(0xFF667168), fontSize: 12),
+                  AppLocalizations.of(context).inlineText('Land area'),
+                  style: const TextStyle(
+                      color: const Color(0xFF667168), fontSize: 12),
                 ),
-                SizedBox(height: 3),
+                const SizedBox(height: 3),
                 Text(
-                  '90 m²',
-                  style: TextStyle(
+                  AppLocalizations.of(context).inlineText('90 m²'),
+                  style: const TextStyle(
                     color: _ink,
                     fontSize: 19,
                     fontWeight: FontWeight.w800,
@@ -187,7 +203,7 @@ class _GreenhouseDesignerState extends State<GreenhouseDesigner> {
           TextButton.icon(
             onPressed: _showCalculatingMessage,
             icon: const Icon(Icons.calculate_outlined, size: 17),
-            label: const Text('Auto cal'),
+            label: Text(AppLocalizations.of(context).inlineText('Auto cal')),
             style: TextButton.styleFrom(
               foregroundColor: _green,
               textStyle:
@@ -263,28 +279,30 @@ class _GreenhouseDesignerState extends State<GreenhouseDesigner> {
         borderRadius: BorderRadius.circular(16),
         border: Border.all(color: const Color(0xFFD7E9DB)),
       ),
-      child: const Row(
+      child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Icon(Icons.auto_awesome, color: _green, size: 21),
-          SizedBox(width: 11),
+          const Icon(Icons.auto_awesome, color: _green, size: 21),
+          const SizedBox(width: 11),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'AI recommendation',
-                  style: TextStyle(
+                  AppLocalizations.of(context).inlineText('AI recommendation'),
+                  style: const TextStyle(
                     color: _darkGreen,
                     fontSize: 14,
                     fontWeight: FontWeight.w800,
                   ),
                 ),
-                SizedBox(height: 5),
+                const SizedBox(height: 5),
                 Text(
-                  'A naturally ventilated 12 × 6 m tunnel with drip irrigation is a good fit for this 90 m² area.',
-                  style: TextStyle(
-                    color: Color(0xFF526359),
+                  AppLocalizations.of(context).inlineText(
+                    'A naturally ventilated 12 × 6 m tunnel with drip irrigation is a good fit for this 90 m² area.',
+                  ),
+                  style: const TextStyle(
+                    color: const Color(0xFF526359),
                     fontSize: 12,
                     height: 1.45,
                   ),

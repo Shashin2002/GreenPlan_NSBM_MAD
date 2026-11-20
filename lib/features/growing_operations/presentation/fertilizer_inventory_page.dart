@@ -487,7 +487,7 @@ class _FertilizerInventoryPageState extends State<FertilizerInventoryPage> {
                     ),
                     const SizedBox(height: 3),
                     Text(
-                      '$count',
+                      AppLocalizations.of(context).inlineText('$count'),
                       style:
                           Theme.of(context).textTheme.headlineSmall?.copyWith(
                                 color: FertilizerUiTheme.bodyText,
@@ -611,7 +611,9 @@ class _FertilizerInventoryPageState extends State<FertilizerInventoryPage> {
                 ),
               ),
               Text(
-                '${_quantity(item.quantity)} / ${_quantity(item.maximumQuantity)} ${item.unit.name}',
+                AppLocalizations.of(context).inlineText(
+                  '${_quantity(item.quantity)} / ${_quantity(item.maximumQuantity)} ${item.unit.name}',
+                ),
                 style: Theme.of(context).textTheme.titleSmall?.copyWith(
                       color: FertilizerUiTheme.bodyText,
                       fontWeight: FontWeight.w700,
@@ -632,8 +634,9 @@ class _FertilizerInventoryPageState extends State<FertilizerInventoryPage> {
           ),
           const SizedBox(height: 8),
           Text(
-            '${l10n.text('fertilizerInventoryLowThreshold')}: '
-            '${_quantity(item.lowStockThreshold)} ${item.unit.name}',
+            AppLocalizations.of(context)
+                .inlineText('${l10n.text('fertilizerInventoryLowThreshold')}: '
+                    '${_quantity(item.lowStockThreshold)} ${item.unit.name}'),
             style: Theme.of(context).textTheme.bodySmall?.copyWith(
                   color: FertilizerUiTheme.secondaryText,
                 ),

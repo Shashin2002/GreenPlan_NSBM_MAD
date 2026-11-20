@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:smart_gebere/features/greenhouse_designer/domain/greenhouse_estimates.dart';
 import 'package:smart_gebere/features/greenhouse_designer/domain/greenhouse_plan.dart';
+import 'package:smart_gebere/l10n/app_localizations.dart';
 
 import 'designer_style.dart';
 
@@ -59,7 +60,12 @@ class _GreenhouseMaterialsPageState extends State<GreenhouseMaterialsPage> {
           double.tryParse(_quantityControllers[material.id]!.text.trim());
       if (quantity == null || !quantity.isFinite || quantity < 0) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Enter a valid non-negative quantity.')),
+          SnackBar(
+            content: Text(
+              AppLocalizations.of(context)
+                  .inlineText('Enter a valid non-negative quantity.'),
+            ),
+          ),
         );
         return;
       }
@@ -286,7 +292,9 @@ class _GreenhouseMaterialsPageState extends State<GreenhouseMaterialsPage> {
             const SizedBox(height: 6),
             if (estimate.isQuantified)
               Text(
-                '${estimate.lateralCount} laterals · ${estimate.lateralLengthMeters!.toStringAsFixed(1)} m · ${estimate.emitterCount} emitters',
+                AppLocalizations.of(context).inlineText(
+                  '${estimate.lateralCount} laterals · ${estimate.lateralLengthMeters!.toStringAsFixed(1)} m · ${estimate.emitterCount} emitters',
+                ),
               ),
             Text(
               estimate.assumptions,

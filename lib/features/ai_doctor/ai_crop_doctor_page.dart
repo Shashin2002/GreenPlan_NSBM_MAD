@@ -132,7 +132,7 @@ class _AICropDoctorPageState extends State<AICropDoctorPage>
       }
 
       // Prefer the latest model for best performance
-      final modelName = dotenv.env['GEMINI_MODEL'] ?? 'gemini-3.1-flash-lite';
+      final modelName = dotenv.env['GEMINI_MODEL'] ?? 'gemini-2.5-flash';
 
       _model = GenerativeModel(
         httpClient: _aiClient,

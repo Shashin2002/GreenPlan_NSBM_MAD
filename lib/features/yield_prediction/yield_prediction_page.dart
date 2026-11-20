@@ -107,6 +107,9 @@ class _YieldPredictionPageState extends State<YieldPredictionPage>
   Future<List<Map<String, dynamic>>> _defaultCropLoader() async {
     final user = FirebaseAuth.instance.currentUser;
     if (user == null) return [];
+    // Ensure a restored web session has a current token before this
+    // owner-scoped Firestore read. The token itself is never logged.
+    await user.getIdToken(true);
     final document = await FirebaseFirestore.instance
         .collection('Farmers')
         .doc(user.uid)
@@ -121,6 +124,12 @@ class _YieldPredictionPageState extends State<YieldPredictionPage>
   }
 
   Future<void> _loadCrops() async {
+    if (mounted) {
+      setState(() {
+        _isLoading = true;
+        _loadError = null;
+      });
+    }
     try {
       final crops = await (widget.cropLoader ?? _defaultCropLoader)();
       if (!mounted) return;
@@ -224,6 +233,12 @@ class _YieldPredictionPageState extends State<YieldPredictionPage>
             bottom: TabBar(
               controller: _tabController,
               indicatorColor: Colors.white,
+              indicatorWeight: 3,
+              labelColor: Colors.white,
+              unselectedLabelColor: const Color(0xFFD8F1E2),
+              labelStyle: const TextStyle(fontWeight: FontWeight.w700),
+              unselectedLabelStyle:
+                  const TextStyle(fontWeight: FontWeight.w600),
               tabs: [
                 Tab(text: AppLocalizations.of(context).text('predictTab')),
                 Tab(text: AppLocalizations.of(context).text('analyticsTab')),

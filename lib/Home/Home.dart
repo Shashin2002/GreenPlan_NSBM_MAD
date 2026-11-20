@@ -123,12 +123,13 @@ class _Home_ScreenState extends State<Home_Screen>
           ? Stream<PersonalProfile?>.value(null)
           : _personalProfileGateway.watchCurrent();
     }
-    if (userId != null) {
-      unawaited(_loadDashboardData(userId, _dashboardRequest));
+    if (user != null) {
+      unawaited(_loadDashboardData(user, _dashboardRequest));
     }
   }
 
-  Future<void> _loadDashboardData(String userId, int request) async {
+  Future<void> _loadDashboardData(User user, int request) async {
+    final userId = user.uid;
     // Load cached weather first for instant display
     final cachedWeather = OfflineStorage.getCachedWeather('current');
     if (cachedWeather != null && mounted) {
@@ -139,6 +140,10 @@ class _Home_ScreenState extends State<Home_Screen>
     unawaited(_fetchWeatherData());
 
     try {
+      // A restored web session can emit before its refreshed ID token reaches
+      // Firestore. Refresh once at the protected-read boundary so the request
+      // carries the authenticated user's current credentials.
+      await user.getIdToken(true);
       await _dashboardGateway.loadSummary(userId);
       if (!_isCurrentDashboardRequest(userId, request)) return;
     } on FirebaseException catch (error) {
@@ -190,7 +195,9 @@ class _Home_ScreenState extends State<Home_Screen>
     setState(() {
       _dashboardError = null;
     });
-    unawaited(_loadDashboardData(userId, request));
+    final user = FirebaseAuth.instance.currentUser;
+    if (user == null || user.uid != userId) return;
+    unawaited(_loadDashboardData(user, request));
   }
 
   /// Prevents a double tap from placing the same protected page on the stack.

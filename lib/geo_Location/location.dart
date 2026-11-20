@@ -218,11 +218,11 @@ ${'Respond in $language.'}
         final msg = e.toString();
         if (msg.contains('is not found') || msg.contains('not supported')) {
           debugPrint(
-            '[CropSuggestions] Preferred model unavailable; falling back to gemini-1.5-flash. Error: $e',
+            '[CropSuggestions] Configured model unavailable; using the supported fallback.',
           );
           final apiKey = dotenv.env['API_KEY'] ?? '';
           _model = GenerativeModel(
-            model: 'gemini-1.5-flash',
+            model: 'gemini-2.5-flash',
             apiKey: apiKey,
             safetySettings: [
               SafetySetting(HarmCategory.harassment, HarmBlockThreshold.high),

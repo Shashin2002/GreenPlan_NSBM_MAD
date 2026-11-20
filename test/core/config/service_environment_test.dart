@@ -31,6 +31,8 @@ void main() {
   });
 
   test('missing credentials remain unconfigured', () {
-    expect(serviceEnvironment({})['GEMINI_API_KEY'], isEmpty);
+    final values = serviceEnvironment({});
+    expect(values['GEMINI_API_KEY'], isEmpty);
+    expect(values['GEMINI_MODEL'], 'gemini-2.5-flash');
   });
 }

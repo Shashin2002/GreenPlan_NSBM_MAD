@@ -66,7 +66,7 @@ class FertilizerPageBanner extends StatelessWidget {
                         color: Colors.white,
                         fontSize: 24,
                         fontWeight: FontWeight.w700,
-                      )),
+                      ),),
                   const SizedBox(height: 3),
                   Text(subtitle,
                       maxLines: 2,
@@ -74,7 +74,7 @@ class FertilizerPageBanner extends StatelessWidget {
                       style: const TextStyle(
                         color: Colors.white,
                         fontSize: 14,
-                      )),
+                      ),),
                 ],
               ),
             ),

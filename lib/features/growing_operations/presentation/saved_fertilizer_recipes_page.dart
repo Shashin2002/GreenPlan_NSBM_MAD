@@ -113,16 +113,14 @@ class _SavedRecipesState extends State<SavedFertilizerRecipesPage> {
       if (!mounted || !_canAct) return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content:
-              Text('${recipe.displayName} recipe deleted from cloud.'),
+          content: Text('${recipe.displayName} recipe deleted from cloud.'),
         ),
       );
     } on Object {
       if (!mounted || !_canAct) return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content:
-              Text('Could not delete ${recipe.displayName} recipe.'),
+          content: Text('Could not delete ${recipe.displayName} recipe.'),
           action: SnackBarAction(
             label: 'Retry',
             onPressed: () => _confirmDeletion(recipe),
@@ -335,20 +333,31 @@ class _SavedRecipesState extends State<SavedFertilizerRecipesPage> {
           const SizedBox(height: 14),
           Wrap(
             children: [
-              _fact(Icons.spa_outlined,
-                  '${NumberFormat('#,##0').format(recipe.parameters.plantCount)} plants'),
-              _fact(Icons.science_outlined,
-                  '${NumberFormat('#,##0.##').format(recipe.parameters.waterPerPlantMl)} ml / plant'),
-              _fact(Icons.water_drop_outlined,
-                  '${NumberFormat('#,##0.##').format(recipe.parameters.concentrationGramsPerLitre)} g/L'),
-              _fact(Icons.inventory_2_outlined,
-                  '${NumberFormat('#,##0.##').format(recipe.parameters.tankCapacityLitres)} L tank'),
+              _fact(
+                Icons.spa_outlined,
+                '${NumberFormat('#,##0').format(recipe.parameters.plantCount)} plants',
+              ),
+              _fact(
+                Icons.science_outlined,
+                '${NumberFormat('#,##0.##').format(recipe.parameters.waterPerPlantMl)} ml / plant',
+              ),
+              _fact(
+                Icons.water_drop_outlined,
+                '${NumberFormat('#,##0.##').format(recipe.parameters.concentrationGramsPerLitre)} g/L',
+              ),
+              _fact(
+                Icons.inventory_2_outlined,
+                '${NumberFormat('#,##0.##').format(recipe.parameters.tankCapacityLitres)} L tank',
+              ),
             ],
           ),
           Row(
             children: [
-              const Icon(Icons.calendar_today_outlined,
-                  color: Color(0xFF596B78), size: 18),
+              const Icon(
+                Icons.calendar_today_outlined,
+                color: Color(0xFF596B78),
+                size: 18,
+              ),
               const SizedBox(width: 8),
               Flexible(
                 child: Text(
@@ -363,7 +372,8 @@ class _SavedRecipesState extends State<SavedFertilizerRecipesPage> {
         ],
       );
 
-  Widget _recipeCard(FertilizerRecipe recipe, FertilizerRecipeListing listing) =>
+  Widget _recipeCard(
+          FertilizerRecipe recipe, FertilizerRecipeListing listing) =>
       LayoutBuilder(
         builder: (context, constraints) {
           final textScale = MediaQuery.textScalerOf(context).scale(16);
@@ -379,13 +389,17 @@ class _SavedRecipesState extends State<SavedFertilizerRecipesPage> {
                 colors: [Color(0xFFE0F5D9), Color(0xFFBDECB1)],
               ),
             ),
-            child: Icon(Icons.eco_rounded,
-                color: const Color(0xFF168A26), size: desktop ? 72 : 42),
+            child: Icon(
+              Icons.eco_rounded,
+              color: const Color(0xFF168A26),
+              size: desktop ? 72 : 42,
+            ),
           );
           final reopen = OutlinedButton.icon(
             key: Key('reopen-${recipe.id}'),
-            onPressed:
-                deleting || !_canAct ? null : () => Navigator.of(context).pop(recipe),
+            onPressed: deleting || !_canAct
+                ? null
+                : () => Navigator.of(context).pop(recipe),
             icon: const Icon(Icons.open_in_new_rounded),
             label: const Text('Reopen recipe'),
             style: OutlinedButton.styleFrom(
@@ -428,7 +442,7 @@ class _SavedRecipesState extends State<SavedFertilizerRecipesPage> {
                 const SizedBox(height: 6),
                 Semantics(
                   liveRegion: true,
-                  child: Text('Deletion pending cloud confirmation. '
+                  child: const Text('Deletion pending cloud confirmation. '
                       'If offline, it will wait for reconnection.'),
                 ),
                 const SizedBox(height: 8),
@@ -437,8 +451,8 @@ class _SavedRecipesState extends State<SavedFertilizerRecipesPage> {
                   FertilizerRecipeDeletionState.failed)
                 Semantics(
                   liveRegion: true,
-                  child: Padding(
-                    padding: const EdgeInsets.only(bottom: 8),
+                  child: const Padding(
+                    padding: EdgeInsets.only(bottom: 8),
                     child: Text(
                       'Deletion was not confirmed. Your recipe is still shown; retry when ready.',
                       style: TextStyle(color: Color(0xFFB3261E)),
@@ -557,104 +571,107 @@ class _SavedRecipesState extends State<SavedFertilizerRecipesPage> {
             children: [
               const FertilizerPageBanner(
                 title: 'Saved Recipes',
-                subtitle: 'Your saved fertilizer mix recipes. Reopen to use, adjust, or start mixing.',
+                subtitle:
+                    'Your saved fertilizer mix recipes. Reopen to use, adjust, or start mixing.',
                 icon: Icons.bookmark_outline_rounded,
               ),
               Expanded(
                 child: !_active || !widget.library.isCurrentOwner
                     ? const Center(
-                child: Padding(
-                  padding: EdgeInsets.all(24),
-                  child: Text(
-                    'Your account changed. Return to Home and open the calculator again.',
-                  ),
-                ),
-              )
-            : StreamBuilder<FertilizerRecipeListing>(
-                key: ValueKey(_listing),
-                stream: _listing,
-                builder: (context, snapshot) {
-                  if (snapshot.hasError) {
-                    return Center(
-                      child: SingleChildScrollView(
-                        padding: const EdgeInsets.all(24),
-                        child: Column(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            const Text(
-                              'Could not load recipes. Check your connection and try again.',
-                              textAlign: TextAlign.center,
-                            ),
-                            const SizedBox(height: 16),
-                            FilledButton(
-                              onPressed: () => setState(_load),
-                              style: FilledButton.styleFrom(
-                                backgroundColor: const Color(0xFF2E7D32),
-                                foregroundColor: Colors.white,
-                                minimumSize: const Size(0, 48),
-                              ),
-                              child: const Text('Retry'),
-                            ),
-                          ],
-                        ),
-                      ),
-                    );
-                  }
-                  if (!snapshot.hasData) {
-                    return const Center(
-                      child: CircularProgressIndicator(
-                        semanticsLabel: 'Loading recipes',
-                      ),
-                    );
-                  }
-                  final listing = snapshot.data!;
-                  final recipes = listing.recipes
-                      .where(_matchesSearch)
-                      .where(_matchesFilter)
-                      .toList(growable: false);
-                  return Center(
-                    child: ConstrainedBox(
-                      constraints: const BoxConstraints(maxWidth: 1120),
-                      child: ListView(
-                        padding: const EdgeInsets.fromLTRB(24, 28, 24, 40),
-                        children: [
-                          _toolbar(),
-                          const SizedBox(height: 26),
-                          Text(
-                            listing.isFromCache
-                                ? 'Showing cached recipes. This list may be incomplete until you reconnect.'
-                                : 'Recipes from your account. Reopen to review or adjust the mix.',
-                            style: const TextStyle(
-                              color: Color(0xFF425A47),
-                              height: 1.5,
-                            ),
+                        child: Padding(
+                          padding: EdgeInsets.all(24),
+                          child: Text(
+                            'Your account changed. Return to Home and open the calculator again.',
                           ),
-                          const SizedBox(height: 16),
-                          if (recipes.isEmpty)
-                            _emptyState(
-                              listing.recipes.isEmpty &&
-                                      _searchQuery.isEmpty &&
-                                      _filter == _RecipeFilter.all
-                                  ? (listing.isFromCache
-                                      ? 'No cached recipes available.'
-                                      : 'No saved recipes yet.')
-                                  : 'No recipes match your search.',
-                              listing.recipes.isEmpty &&
-                                      _searchQuery.isEmpty &&
-                                      _filter == _RecipeFilter.all
-                                  ? 'Save a mix from the calculator to find it here.'
-                                  : 'Try another search or filter to see more recipes.',
+                        ),
+                      )
+                    : StreamBuilder<FertilizerRecipeListing>(
+                        key: ValueKey(_listing),
+                        stream: _listing,
+                        builder: (context, snapshot) {
+                          if (snapshot.hasError) {
+                            return Center(
+                              child: SingleChildScrollView(
+                                padding: const EdgeInsets.all(24),
+                                child: Column(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    const Text(
+                                      'Could not load recipes. Check your connection and try again.',
+                                      textAlign: TextAlign.center,
+                                    ),
+                                    const SizedBox(height: 16),
+                                    FilledButton(
+                                      onPressed: () => setState(_load),
+                                      style: FilledButton.styleFrom(
+                                        backgroundColor:
+                                            const Color(0xFF2E7D32),
+                                        foregroundColor: Colors.white,
+                                        minimumSize: const Size(0, 48),
+                                      ),
+                                      child: const Text('Retry'),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            );
+                          }
+                          if (!snapshot.hasData) {
+                            return const Center(
+                              child: CircularProgressIndicator(
+                                semanticsLabel: 'Loading recipes',
+                              ),
+                            );
+                          }
+                          final listing = snapshot.data!;
+                          final recipes = listing.recipes
+                              .where(_matchesSearch)
+                              .where(_matchesFilter)
+                              .toList(growable: false);
+                          return Center(
+                            child: ConstrainedBox(
+                              constraints: const BoxConstraints(maxWidth: 1120),
+                              child: ListView(
+                                padding:
+                                    const EdgeInsets.fromLTRB(24, 28, 24, 40),
+                                children: [
+                                  _toolbar(),
+                                  const SizedBox(height: 26),
+                                  Text(
+                                    listing.isFromCache
+                                        ? 'Showing cached recipes. This list may be incomplete until you reconnect.'
+                                        : 'Recipes from your account. Reopen to review or adjust the mix.',
+                                    style: const TextStyle(
+                                      color: Color(0xFF425A47),
+                                      height: 1.5,
+                                    ),
+                                  ),
+                                  const SizedBox(height: 16),
+                                  if (recipes.isEmpty)
+                                    _emptyState(
+                                      listing.recipes.isEmpty &&
+                                              _searchQuery.isEmpty &&
+                                              _filter == _RecipeFilter.all
+                                          ? (listing.isFromCache
+                                              ? 'No cached recipes available.'
+                                              : 'No saved recipes yet.')
+                                          : 'No recipes match your search.',
+                                      listing.recipes.isEmpty &&
+                                              _searchQuery.isEmpty &&
+                                              _filter == _RecipeFilter.all
+                                          ? 'Save a mix from the calculator to find it here.'
+                                          : 'Try another search or filter to see more recipes.',
+                                    ),
+                                  for (final recipe in recipes) ...[
+                                    _recipeCard(recipe, listing),
+                                    const SizedBox(height: 20),
+                                  ],
+                                ],
+                              ),
                             ),
-                          for (final recipe in recipes) ...[
-                            _recipeCard(recipe, listing),
-                            const SizedBox(height: 20),
-                          ],
-                        ],
+                          );
+                        },
                       ),
-                    ),
-                  );
-                },
-              ),
               ),
             ],
           ),

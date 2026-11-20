@@ -60,7 +60,7 @@ class _YieldPredictionPageState extends State<YieldPredictionPage>
     super.initState();
     _tabController = TabController(length: 3, vsync: this);
     _predictionController = YieldPredictionController(
-      widget.predictionService ?? const UnavailableYieldPredictionService(),
+      widget.predictionService ?? FirebaseCallableYieldPredictionService(),
     );
     for (final controller in [
       _landSizeController,

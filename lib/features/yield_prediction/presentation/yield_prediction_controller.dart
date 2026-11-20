@@ -41,6 +41,11 @@ class YieldPredictionController extends ChangeNotifier {
             'Predictions are temporarily unavailable. Please try again later.';
       }
       return false;
+    } on YieldPredictionServiceException catch (error) {
+      if (!_isDisposed && requestId == _requestId) {
+        errorMessage = error.message;
+      }
+      return false;
     } on YieldPredictionResponseException {
       if (!_isDisposed && requestId == _requestId) {
         errorMessage = 'The prediction response was invalid. Please retry.';

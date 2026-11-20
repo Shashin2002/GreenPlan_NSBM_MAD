@@ -50,7 +50,7 @@ class AboutUsPage extends StatelessWidget {
                     AppLocalizations.of(context)
                         .inlineText('Plan better. Grow with confidence.'),
                     textAlign: TextAlign.center,
-                    style: const TextStyle(color: const Color(0xFF66776B)),
+                    style: const TextStyle(color: Color(0xFF66776B)),
                   ),
                   const SizedBox(height: 28),
                   _section(

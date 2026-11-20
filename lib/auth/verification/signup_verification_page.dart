@@ -280,7 +280,7 @@ class _SignupVerificationPageState extends State<SignupVerificationPage> {
                       const Icon(
                         Icons.lock_outline,
                         size: 16,
-                        color: const Color(0xFF718278),
+                        color: Color(0xFF718278),
                       ),
                       const SizedBox(width: 7),
                       Flexible(
@@ -290,7 +290,7 @@ class _SignupVerificationPageState extends State<SignupVerificationPage> {
                           ),
                           textAlign: TextAlign.center,
                           style: const TextStyle(
-                            color: const Color(0xFF718278),
+                            color: Color(0xFF718278),
                             fontSize: 12,
                           ),
                         ),

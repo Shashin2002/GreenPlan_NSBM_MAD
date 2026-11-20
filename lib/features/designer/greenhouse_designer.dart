@@ -65,7 +65,10 @@ class _GreenhouseDesignerState extends State<GreenhouseDesigner> {
         title: Text(
           AppLocalizations.of(context).inlineText('Greenhouse Designer'),
           style: const TextStyle(
-              color: _ink, fontSize: 19, fontWeight: FontWeight.w700),
+            color: _ink,
+            fontSize: 19,
+            fontWeight: FontWeight.w700,
+          ),
         ),
         centerTitle: false,
       ),
@@ -149,7 +152,10 @@ class _GreenhouseDesignerState extends State<GreenhouseDesigner> {
         Text(
           AppLocalizations.of(context).inlineText('Plan your greenhouse'),
           style: const TextStyle(
-              color: _ink, fontSize: 22, fontWeight: FontWeight.w800),
+            color: _ink,
+            fontSize: 22,
+            fontWeight: FontWeight.w800,
+          ),
         ),
         const SizedBox(height: 5),
         Text(
@@ -157,7 +163,10 @@ class _GreenhouseDesignerState extends State<GreenhouseDesigner> {
             'Review your land details and choose a setup that works for your farm.',
           ),
           style: const TextStyle(
-              color: const Color(0xFF68736B), fontSize: 13, height: 1.45),
+            color: Color(0xFF68736B),
+            fontSize: 13,
+            height: 1.45,
+          ),
         ),
       ],
     );
@@ -186,7 +195,9 @@ class _GreenhouseDesignerState extends State<GreenhouseDesigner> {
                 Text(
                   AppLocalizations.of(context).inlineText('Land area'),
                   style: const TextStyle(
-                      color: const Color(0xFF667168), fontSize: 12),
+                    color: Color(0xFF667168),
+                    fontSize: 12,
+                  ),
                 ),
                 const SizedBox(height: 3),
                 Text(
@@ -302,7 +313,7 @@ class _GreenhouseDesignerState extends State<GreenhouseDesigner> {
                     'A naturally ventilated 12 × 6 m tunnel with drip irrigation is a good fit for this 90 m² area.',
                   ),
                   style: const TextStyle(
-                    color: const Color(0xFF526359),
+                    color: Color(0xFF526359),
                     fontSize: 12,
                     height: 1.45,
                   ),

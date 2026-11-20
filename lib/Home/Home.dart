@@ -22,7 +22,7 @@ import 'package:smart_gebere/core/widgets/green_plan_bottom_navigation_bar.dart'
 import 'package:smart_gebere/features/ai_doctor/ai_crop_doctor_page.dart';
 import 'package:smart_gebere/features/crop_library/crop_library_page.dart';
 import 'package:smart_gebere/features/crop_recommendation/crop_recommendation_page.dart';
-import 'package:smart_gebere/features/farm_profile/my_profile_page.dart';
+import 'package:smart_gebere/features/farm_profile/farm_profile_page.dart';
 import 'package:smart_gebere/features/farm_records/farm_records_page.dart';
 import 'package:smart_gebere/features/farming_calendar/farming_agenda_page.dart';
 import 'package:smart_gebere/features/farming_calendar/farming_calendar_page.dart';
@@ -140,19 +140,16 @@ class _Home_ScreenState extends State<Home_Screen>
     unawaited(_fetchWeatherData());
 
     try {
-      // A restored web session can emit before its refreshed ID token reaches
-      // Firestore. Refresh once at the protected-read boundary so the request
-      // carries the authenticated user's current credentials.
+      // Refresh a restored session before the owner-scoped Firestore read.
       await user.getIdToken(true);
       await _dashboardGateway.loadSummary(userId);
       if (!_isCurrentDashboardRequest(userId, request)) return;
     } on FirebaseException catch (error) {
       if (!_isCurrentDashboardRequest(userId, request)) return;
-      // Log only the Firestore category: user identifiers and document data
-      // must not be written to device logs.
-      debugPrint('[Home] Dashboard Firestore read failed: ${error.code}');
       setState(() {
-        _dashboardError = _dashboardMessageFor(error);
+        _dashboardError = error.code == 'permission-denied'
+            ? AppLocalizations.of(context).dashboardError
+            : AppLocalizations.of(context).dashboardLoadError;
       });
     } on Object catch (error) {
       if (!_isCurrentDashboardRequest(userId, request)) return;
@@ -165,28 +162,6 @@ class _Home_ScreenState extends State<Home_Screen>
 
   bool _isCurrentDashboardRequest(String userId, int request) =>
       mounted && _activeUserId == userId && _dashboardRequest == request;
-
-  String _dashboardMessageFor(FirebaseException error) {
-    final l10n = AppLocalizations.of(context);
-    switch (error.code) {
-      case 'permission-denied':
-        return l10n.inlineText(
-          'You do not have permission to view this farm dashboard. '
-          'Please sign in again and try again.',
-        );
-      case 'unauthenticated':
-        return l10n.inlineText(
-          'Your sign-in session has expired. Please sign in again.',
-        );
-      case 'unavailable':
-        return l10n.inlineText(
-          'The dashboard is temporarily unavailable. Check your connection '
-          'and try again.',
-        );
-      default:
-        return l10n.dashboardLoadError;
-    }
-  }
 
   void _retryDashboard() {
     final userId = _activeUserId;
@@ -248,11 +223,13 @@ class _Home_ScreenState extends State<Home_Screen>
     await showDialog<void>(
       context: context,
       builder: (context) => AlertDialog(
-        title: Text(AppLocalizations.of(context)
-            .inlineText('Notifications unavailable')),
+        title: Text(
+          AppLocalizations.of(context).inlineText('Notifications unavailable'),
+        ),
         content: Text(
           AppLocalizations.of(context).inlineText(
-              'GreenPlan does not currently have a notification inbox or unread-notification service.'),
+            'GreenPlan does not currently have a notification inbox or unread-notification service.',
+          ),
         ),
         actions: [
           TextButton(
@@ -947,11 +924,11 @@ class _Home_ScreenState extends State<Home_Screen>
                   ),
                   _buildProfileMenuItem(
                     icon: Icons.person_outline,
-                    title: 'My Profile',
+                    title: l10n.farmProfile,
                     onTap: () => Navigator.push(
                       context,
                       MaterialPageRoute<Widget>(
-                        builder: (_) => const MyProfilePage(),
+                        builder: (_) => const FarmProfilePage(),
                       ),
                     ),
                   ),
@@ -1233,9 +1210,9 @@ class _Home_ScreenState extends State<Home_Screen>
                   _buildDrawerItem(
                     context,
                     icon: Icons.person_outline,
-                    title: 'My Profile',
+                    title: l10n.farmProfile,
                     color: const Color(0xFF2E7D32),
-                    page: const MyProfilePage(),
+                    page: const FarmProfilePage(),
                   ),
                   _buildDrawerItem(
                     context,

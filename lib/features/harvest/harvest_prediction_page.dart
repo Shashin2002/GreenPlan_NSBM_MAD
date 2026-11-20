@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
+import 'package:smart_gebere/l10n/app_localizations.dart';
 
 import 'data/harvest_models.dart';
 import 'data/harvest_prediction_engine.dart';
@@ -7,7 +8,6 @@ import 'data/harvest_repository.dart';
 import 'harvest_reminders.dart';
 import 'harvest_ui.dart';
 import 'log_harvest_page.dart';
-import 'package:smart_gebere/l10n/app_localizations.dart';
 
 class HarvestPredictionPage extends StatefulWidget {
   const HarvestPredictionPage({super.key});
@@ -149,7 +149,7 @@ class _HarvestPredictionPageState extends State<HarvestPredictionPage> {
             Text(
               '${AppLocalizations.of(context).inlineText('Record at least two harvests of the same crop in a plot to ')}calculate a cycle interval and estimated yield. Predictions will update as your records change.',
               style: const TextStyle(
-                color: const Color(0xFF526C54),
+                color: Color(0xFF526C54),
                 fontSize: 12,
                 height: 1.45,
               ),
@@ -444,7 +444,7 @@ class _HarvestPredictionPageState extends State<HarvestPredictionPage> {
                 'Set a reminder for this prediction and choose when to be notified.',
               ),
               style: const TextStyle(
-                color: const Color(0xD9FFFFFF),
+                color: Color(0xD9FFFFFF),
                 fontSize: 11,
                 height: 1.4,
               ),

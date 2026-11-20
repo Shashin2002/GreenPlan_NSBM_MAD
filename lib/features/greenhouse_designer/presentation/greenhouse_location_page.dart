@@ -342,13 +342,16 @@ class _GreenhouseLocationPageState extends State<GreenhouseLocationPage> {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              const Icon(Icons.place_outlined,
-                  size: 38, color: const Color(0xFF2E7D32)),
+              const Icon(
+                Icons.place_outlined,
+                size: 38,
+                color: Color(0xFF2E7D32),
+              ),
               const SizedBox(height: 6),
               Text(
                 AppLocalizations.of(context)
                     .inlineText('Coordinate preview · not a live map'),
-                style: const TextStyle(color: const Color(0xFF526B54)),
+                style: const TextStyle(color: Color(0xFF526B54)),
               ),
             ],
           ),

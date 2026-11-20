@@ -71,6 +71,7 @@ config/env/*.json
 *.jks
 *.keystore
 .vscode/
+.codex-diagnostics/
 
 # Handover archives and local repository backups
 /.git-history-backup-*/

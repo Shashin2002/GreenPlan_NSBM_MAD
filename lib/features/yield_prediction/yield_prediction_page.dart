@@ -65,7 +65,7 @@ class _YieldPredictionPageState extends State<YieldPredictionPage>
     for (final controller in [
       _landSizeController,
       _seedAmountController,
-      _fertilizerController
+      _fertilizerController,
     ]) {
       controller.addListener(_invalidatePrediction);
     }
@@ -90,9 +90,10 @@ class _YieldPredictionPageState extends State<YieldPredictionPage>
       final ownerUid = widget.userId ?? FirebaseAuth.instance.currentUser?.uid;
       if (ownerUid == null) return;
       final plans = await (widget.greenhousePlanLoader ??
-              (ownerUid) async =>
-                  (await GreenhousePlanRepository().loadPlans(ownerUid)).plans)(
-          ownerUid);
+          (ownerUid) async =>
+              (await GreenhousePlanRepository().loadPlans(ownerUid)).plans)(
+        ownerUid,
+      );
       if (!mounted) return;
       setState(() {
         _greenhousePlans =
@@ -188,22 +189,24 @@ class _YieldPredictionPageState extends State<YieldPredictionPage>
     }
     setState(() => _landSizeError = null);
     final weeks = crop['weeks'];
-    await _predictionController.submit(YieldPredictionInput(
-      cropId: crop['id']?.toString() ?? cropName,
-      cropName: cropName,
-      landArea: area,
-      growingWeeks: weeks is List ? weeks.length : 0,
-      seedAmount: _seedAmountController.text.trim(),
-      fertilizer: _fertilizerController.text.trim(),
-      greenhousePlanId: _selectedGreenhouse?.id,
-      province: _provinceController.text.trim(),
-      district: _districtController.text.trim(),
-      agroClimateZone: _agroClimateZone,
-      growingSeason: _growingSeason,
-      growingMedium: _growingMedium,
-      irrigationMethod: _irrigationMethod,
-      cultivationEnvironment: _cultivationEnvironment,
-    ));
+    await _predictionController.submit(
+      YieldPredictionInput(
+        cropId: crop['id']?.toString() ?? cropName,
+        cropName: cropName,
+        landArea: area,
+        growingWeeks: weeks is List ? weeks.length : 0,
+        seedAmount: _seedAmountController.text.trim(),
+        fertilizer: _fertilizerController.text.trim(),
+        greenhousePlanId: _selectedGreenhouse?.id,
+        province: _provinceController.text.trim(),
+        district: _districtController.text.trim(),
+        agroClimateZone: _agroClimateZone,
+        growingSeason: _growingSeason,
+        growingMedium: _growingMedium,
+        irrigationMethod: _irrigationMethod,
+        cultivationEnvironment: _cultivationEnvironment,
+      ),
+    );
   }
 
   @override
@@ -214,8 +217,10 @@ class _YieldPredictionPageState extends State<YieldPredictionPage>
           appBar: AppBar(
             backgroundColor: const Color(0xFF164B35),
             foregroundColor: Colors.white,
-            title: Text(AppLocalizations.of(context).text('yieldPrediction'),
-                style: GoogleFonts.poppins(fontWeight: FontWeight.bold)),
+            title: Text(
+              AppLocalizations.of(context).text('yieldPrediction'),
+              style: GoogleFonts.poppins(fontWeight: FontWeight.bold),
+            ),
             bottom: TabBar(
               controller: _tabController,
               indicatorColor: Colors.white,
@@ -226,11 +231,14 @@ class _YieldPredictionPageState extends State<YieldPredictionPage>
               ],
             ),
           ),
-          body: TabBarView(controller: _tabController, children: [
-            _buildPredictTab(),
-            _buildAnalyticsTab(),
-            _buildHistoryTab()
-          ]),
+          body: TabBarView(
+            controller: _tabController,
+            children: [
+              _buildPredictTab(),
+              _buildAnalyticsTab(),
+              _buildHistoryTab(),
+            ],
+          ),
         ),
       );
 
@@ -239,180 +247,226 @@ class _YieldPredictionPageState extends State<YieldPredictionPage>
     final busy = _predictionController.isPredicting;
     return SingleChildScrollView(
       padding: const EdgeInsets.all(16),
-      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Container(
-          width: double.infinity,
-          margin: const EdgeInsets.only(bottom: 16),
-          padding: const EdgeInsets.all(20),
-          decoration: BoxDecoration(
-            color: const Color(0xFFE8F5E9),
-            borderRadius: BorderRadius.circular(20),
-          ),
-          child:
-              Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text('Plan with your farm context',
-                style: GoogleFonts.poppins(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Container(
+            width: double.infinity,
+            margin: const EdgeInsets.only(bottom: 16),
+            padding: const EdgeInsets.all(20),
+            decoration: BoxDecoration(
+              color: const Color(0xFFE8F5E9),
+              borderRadius: BorderRadius.circular(20),
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'Plan with your farm context',
+                  style: GoogleFonts.poppins(
                     fontSize: 18,
                     fontWeight: FontWeight.bold,
-                    color: const Color(0xFF164B35))),
-            const SizedBox(height: 4),
-            Text('Use saved greenhouse details or enter only what you know.',
-                style: GoogleFonts.poppins(color: Colors.green.shade900)),
-          ]),
-        ),
-        if (_loadError != null) _errorCard(_loadError!, () => _loadCrops()),
-        _section(
-          AppLocalizations.of(context).text('selectCrop'),
-          Icons.grass,
-          Colors.green,
-          _crops.isEmpty
-              ? Text(AppLocalizations.of(context).text('noCropPlanPrediction'))
-              : Wrap(
-                  spacing: 10,
-                  runSpacing: 10,
-                  children: _crops.map((crop) {
-                    final selected = identical(_selectedCrop, crop) ||
-                        (_selectedCrop?['id'] != null &&
-                            _selectedCrop?['id'] == crop['id']);
-                    return ChoiceChip(
-                      label: Text(crop['name']?.toString() ?? 'Crop'),
-                      selected: selected,
-                      selectedColor: Colors.green,
-                      onSelected: busy ? null : (_) => _selectCrop(crop),
-                    );
-                  }).toList()),
-        ),
-        const SizedBox(height: 16),
-        _section(
+                    color: const Color(0xFF164B35),
+                  ),
+                ),
+                const SizedBox(height: 4),
+                Text(
+                  'Use saved greenhouse details or enter only what you know.',
+                  style: GoogleFonts.poppins(color: Colors.green.shade900),
+                ),
+              ],
+            ),
+          ),
+          if (_loadError != null) _errorCard(_loadError!, _loadCrops),
+          _section(
+            AppLocalizations.of(context).text('selectCrop'),
+            Icons.grass,
+            Colors.green,
+            _crops.isEmpty
+                ? Text(
+                    AppLocalizations.of(context).text('noCropPlanPrediction'))
+                : Wrap(
+                    spacing: 10,
+                    runSpacing: 10,
+                    children: _crops.map((crop) {
+                      final selected = identical(_selectedCrop, crop) ||
+                          (_selectedCrop?['id'] != null &&
+                              _selectedCrop?['id'] == crop['id']);
+                      return ChoiceChip(
+                        label: Text(crop['name']?.toString() ?? 'Crop'),
+                        selected: selected,
+                        selectedColor: Colors.green,
+                        onSelected: busy ? null : (_) => _selectCrop(crop),
+                      );
+                    }).toList(),
+                  ),
+          ),
+          const SizedBox(height: 16),
+          _section(
             'Greenhouse plan',
             Icons.house_outlined,
             const Color(0xFF164B35),
-            Column(children: [
-              DropdownButtonFormField<GreenhousePlan>(
-                value: _selectedGreenhouse,
-                isExpanded: true,
-                decoration: _input('Saved greenhouse (optional)'),
-                items: [
-                  const DropdownMenuItem<GreenhousePlan>(
-                      value: null, child: Text('Manual entry')),
-                  ..._greenhousePlans.map((plan) => DropdownMenuItem(
-                      value: plan,
-                      child: Text(plan.name, overflow: TextOverflow.ellipsis))),
+            Column(
+              children: [
+                DropdownButtonFormField<GreenhousePlan>(
+                  initialValue: _selectedGreenhouse,
+                  isExpanded: true,
+                  decoration: _input('Saved greenhouse (optional)'),
+                  items: [
+                    const DropdownMenuItem<GreenhousePlan>(
+                      child: Text('Manual entry'),
+                    ),
+                    ..._greenhousePlans.map(
+                      (plan) => DropdownMenuItem(
+                        value: plan,
+                        child: Text(plan.name, overflow: TextOverflow.ellipsis),
+                      ),
+                    ),
+                  ],
+                  onChanged: busy ? null : _selectGreenhouse,
+                ),
+                if (_selectedGreenhouse != null) ...[
+                  const SizedBox(height: 12),
+                  Text(
+                    '${_selectedGreenhouse!.lengthMeters.toStringAsFixed(1)} × ${_selectedGreenhouse!.widthMeters.toStringAsFixed(1)} m · ${_selectedGreenhouse!.areaSquareMeters.toStringAsFixed(1)} m²',
+                    style: GoogleFonts.poppins(fontWeight: FontWeight.w600),
+                  ),
+                  Text(
+                    'Crop: ${_selectedGreenhouse!.activeCrop?.name ?? 'Not recorded'} · Zone: ${_selectedGreenhouse!.location.climateZone.label}',
+                    style: GoogleFonts.poppins(
+                      fontSize: 12,
+                      color: Colors.grey.shade700,
+                    ),
+                  ),
                 ],
-                onChanged: busy ? null : _selectGreenhouse,
-              ),
-              if (_selectedGreenhouse != null) ...[
-                const SizedBox(height: 12),
-                Text(
-                  '${_selectedGreenhouse!.lengthMeters.toStringAsFixed(1)} × ${_selectedGreenhouse!.widthMeters.toStringAsFixed(1)} m · ${_selectedGreenhouse!.areaSquareMeters.toStringAsFixed(1)} m²',
-                  style: GoogleFonts.poppins(fontWeight: FontWeight.w600),
-                ),
-                Text(
-                  'Crop: ${_selectedGreenhouse!.activeCrop?.name ?? 'Not recorded'} · Zone: ${_selectedGreenhouse!.location.climateZone.label}',
-                  style: GoogleFonts.poppins(
-                      fontSize: 12, color: Colors.grey.shade700),
-                ),
               ],
-            ])),
-        const SizedBox(height: 16),
-        _section(
+            ),
+          ),
+          const SizedBox(height: 16),
+          _section(
             AppLocalizations.of(context).text('farmDetailsTitle'),
             Icons.terrain,
             Colors.brown,
-            Column(children: [
-              Row(children: [
-                Expanded(
-                    flex: 2,
-                    child: TextField(
-                      key: const Key('yieldLandSize'),
-                      controller: _landSizeController,
-                      enabled: !busy,
-                      keyboardType:
-                          const TextInputType.numberWithOptions(decimal: true),
-                      decoration: _input(
+            Column(
+              children: [
+                Row(
+                  children: [
+                    Expanded(
+                      flex: 2,
+                      child: TextField(
+                        key: const Key('yieldLandSize'),
+                        controller: _landSizeController,
+                        enabled: !busy,
+                        keyboardType: const TextInputType.numberWithOptions(
+                            decimal: true),
+                        decoration: _input(
                           AppLocalizations.of(context).text('landSize'),
-                          _landSizeError),
-                    )),
-                const SizedBox(width: 12),
-                Expanded(
-                    child: DropdownButtonFormField<LandAreaUnit>(
-                  value: _landUnit,
-                  decoration: _input('Unit'),
-                  items: LandAreaUnit.values
-                      .map((unit) => DropdownMenuItem(
-                          value: unit, child: Text(unit.label)))
-                      .toList(),
-                  onChanged: busy
-                      ? null
-                      : (value) {
-                          if (value == null) return;
-                          setState(() => _landUnit = value);
-                          _invalidatePrediction();
-                        },
-                )),
-              ]),
-              const SizedBox(height: 12),
-              TextField(
+                          _landSizeError,
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: DropdownButtonFormField<LandAreaUnit>(
+                        initialValue: _landUnit,
+                        decoration: _input('Unit'),
+                        items: LandAreaUnit.values
+                            .map(
+                              (unit) => DropdownMenuItem(
+                                value: unit,
+                                child: Text(unit.label),
+                              ),
+                            )
+                            .toList(),
+                        onChanged: busy
+                            ? null
+                            : (value) {
+                                if (value == null) return;
+                                setState(() => _landUnit = value);
+                                _invalidatePrediction();
+                              },
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 12),
+                TextField(
                   controller: _seedAmountController,
                   enabled: !busy,
                   decoration: _input(
-                      AppLocalizations.of(context).text('seedAmountOptional'))),
-              const SizedBox(height: 12),
-              TextField(
+                    AppLocalizations.of(context).text('seedAmountOptional'),
+                  ),
+                ),
+                const SizedBox(height: 12),
+                TextField(
                   controller: _fertilizerController,
                   enabled: !busy,
-                  decoration: _input(AppLocalizations.of(context)
-                      .text('fertilizerUsedOptional'))),
-              const SizedBox(height: 12),
-              TextField(
+                  decoration: _input(
+                    AppLocalizations.of(context).text('fertilizerUsedOptional'),
+                  ),
+                ),
+                const SizedBox(height: 12),
+                TextField(
                   controller: _provinceController,
                   enabled: !busy,
-                  decoration: _input('Province (optional)')),
-              const SizedBox(height: 12),
-              TextField(
+                  decoration: _input('Province (optional)'),
+                ),
+                const SizedBox(height: 12),
+                TextField(
                   controller: _districtController,
                   enabled: !busy,
-                  decoration: _input('District (optional)')),
-              const SizedBox(height: 12),
-              _optionalDropdown(
+                  decoration: _input('District (optional)'),
+                ),
+                const SizedBox(height: 12),
+                _optionalDropdown(
                   'Growing season',
                   _growingSeason,
                   const ['Maha', 'Yala', 'Year-round'],
-                  (value) => setState(() => _growingSeason = value ?? '')),
-              const SizedBox(height: 12),
-              _optionalDropdown(
+                  (value) => setState(() => _growingSeason = value ?? ''),
+                ),
+                const SizedBox(height: 12),
+                _optionalDropdown(
                   'Growing medium',
                   _growingMedium,
                   const ['Soil', 'Coco peat', 'Hydroponic', 'Other'],
-                  (value) => setState(() => _growingMedium = value ?? '')),
-              const SizedBox(height: 12),
-              _optionalDropdown(
+                  (value) => setState(() => _growingMedium = value ?? ''),
+                ),
+                const SizedBox(height: 12),
+                _optionalDropdown(
                   'Irrigation',
                   _irrigationMethod,
                   const [
                     'Drip irrigation',
                     'Sprinkler',
                     'Manual watering',
-                    'Other'
+                    'Other',
                   ],
-                  (value) => setState(() => _irrigationMethod = value ?? '')),
-              const SizedBox(height: 12),
-              _optionalDropdown(
+                  (value) => setState(() => _irrigationMethod = value ?? ''),
+                ),
+                const SizedBox(height: 12),
+                _optionalDropdown(
                   'Cultivation environment',
                   _cultivationEnvironment,
                   const ['Open field', 'Greenhouse'],
                   (value) =>
-                      setState(() => _cultivationEnvironment = value ?? '')),
-              if (_agroClimateZone.isNotEmpty)
-                Padding(
-                  padding: const EdgeInsets.only(top: 12),
-                  child: Text('Greenhouse climate zone: $_agroClimateZone',
-                      style: GoogleFonts.poppins(
-                          fontSize: 12, color: Colors.grey.shade700)),
+                      setState(() => _cultivationEnvironment = value ?? ''),
                 ),
-            ])),
-        const SizedBox(height: 20),
-        SizedBox(
+                if (_agroClimateZone.isNotEmpty)
+                  Padding(
+                    padding: const EdgeInsets.only(top: 12),
+                    child: Text(
+                      'Greenhouse climate zone: $_agroClimateZone',
+                      style: GoogleFonts.poppins(
+                        fontSize: 12,
+                        color: Colors.grey.shade700,
+                      ),
+                    ),
+                  ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 20),
+          SizedBox(
             width: double.infinity,
             child: ElevatedButton.icon(
               key: const Key('generateYieldPrediction'),
@@ -421,28 +475,34 @@ class _YieldPredictionPageState extends State<YieldPredictionPage>
                   ? const SizedBox(
                       width: 20,
                       height: 20,
-                      child: CircularProgressIndicator(strokeWidth: 2))
+                      child: CircularProgressIndicator(strokeWidth: 2),
+                    )
                   : const Icon(Icons.auto_graph),
-              label: Text(busy
-                  ? 'Generating prediction…'
-                  : AppLocalizations.of(context).text('generatePrediction')),
+              label: Text(
+                busy
+                    ? 'Generating prediction…'
+                    : AppLocalizations.of(context).text('generatePrediction'),
+              ),
               style: ElevatedButton.styleFrom(
-                  backgroundColor: const Color(0xFF1565C0),
-                  foregroundColor: Colors.white,
-                  padding: const EdgeInsets.symmetric(vertical: 16)),
-            )),
-        if (_predictionController.errorMessage != null) ...[
-          const SizedBox(height: 16),
-          _errorCard(
-            _predictionController.errorMessage!,
-            () => _predictionController.retry(),
+                backgroundColor: const Color(0xFF1565C0),
+                foregroundColor: Colors.white,
+                padding: const EdgeInsets.symmetric(vertical: 16),
+              ),
+            ),
           ),
+          if (_predictionController.errorMessage != null) ...[
+            const SizedBox(height: 16),
+            _errorCard(
+              _predictionController.errorMessage!,
+              () => _predictionController.retry(),
+            ),
+          ],
+          if (_predictionController.result != null) ...[
+            const SizedBox(height: 24),
+            _buildPredictionResults(_predictionController.result!),
+          ],
         ],
-        if (_predictionController.result != null) ...[
-          const SizedBox(height: 24),
-          _buildPredictionResults(_predictionController.result!),
-        ],
-      ]),
+      ),
     );
   }
 
@@ -459,12 +519,13 @@ class _YieldPredictionPageState extends State<YieldPredictionPage>
     ValueChanged<String?> onChanged,
   ) =>
       DropdownButtonFormField<String>(
-        value: value.isEmpty ? null : value,
+        initialValue: value.isEmpty ? null : value,
         decoration: _input(label),
         hint: const Text('Optional'),
         items: options
-            .map((option) =>
-                DropdownMenuItem(value: option, child: Text(option)))
+            .map(
+              (option) => DropdownMenuItem(value: option, child: Text(option)),
+            )
             .toList(),
         onChanged: _predictionController.isPredicting
             ? null
@@ -479,15 +540,18 @@ class _YieldPredictionPageState extends State<YieldPredictionPage>
         margin: const EdgeInsets.only(bottom: 16),
         padding: const EdgeInsets.all(16),
         decoration: BoxDecoration(
-            color: Colors.red.shade50,
-            borderRadius: BorderRadius.circular(12),
-            border: Border.all(color: Colors.red.shade200)),
-        child: Row(children: [
-          const Icon(Icons.error_outline, color: Colors.red),
-          const SizedBox(width: 12),
-          Expanded(child: Text(message, style: GoogleFonts.poppins())),
-          TextButton(onPressed: retry, child: const Text('Retry')),
-        ]),
+          color: Colors.red.shade50,
+          borderRadius: BorderRadius.circular(12),
+          border: Border.all(color: Colors.red.shade200),
+        ),
+        child: Row(
+          children: [
+            const Icon(Icons.error_outline, color: Colors.red),
+            const SizedBox(width: 12),
+            Expanded(child: Text(message, style: GoogleFonts.poppins())),
+            TextButton(onPressed: retry, child: const Text('Retry')),
+          ],
+        ),
       );
 
   Widget _buildPredictionResults(YieldPredictionResult result) =>
@@ -496,27 +560,38 @@ class _YieldPredictionPageState extends State<YieldPredictionPage>
           width: double.infinity,
           padding: const EdgeInsets.all(24),
           decoration: BoxDecoration(
-              gradient: const LinearGradient(
-                  colors: [Color(0xFF1565C0), Color(0xFF42A5F5)]),
-              borderRadius: BorderRadius.circular(24)),
-          child:
-              Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text(AppLocalizations.of(context).text('predictedYield'),
-                style: GoogleFonts.poppins(color: Colors.white70)),
-            Text(
+            gradient: const LinearGradient(
+              colors: [Color(0xFF1565C0), Color(0xFF42A5F5)],
+            ),
+            borderRadius: BorderRadius.circular(24),
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                AppLocalizations.of(context).text('predictedYield'),
+                style: GoogleFonts.poppins(color: Colors.white70),
+              ),
+              Text(
                 '${_formatNumber(result.estimatedYieldMinKg)} – ${_formatNumber(result.estimatedYieldMaxKg)} kg',
                 style: GoogleFonts.poppins(
-                    color: Colors.white,
-                    fontSize: 24,
-                    fontWeight: FontWeight.bold)),
-            const SizedBox(height: 8),
-            Text('${_formatNumber(result.yieldPerHectareKg)} kg per hectare',
-                style: GoogleFonts.poppins(color: Colors.white70)),
-            const SizedBox(height: 12),
-            Text('AI-generated estimate; not a calibrated measurement.',
-                style:
-                    GoogleFonts.poppins(color: Colors.white70, fontSize: 12)),
-          ]),
+                  color: Colors.white,
+                  fontSize: 24,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+              const SizedBox(height: 8),
+              Text(
+                '${_formatNumber(result.yieldPerHectareKg)} kg per hectare',
+                style: GoogleFonts.poppins(color: Colors.white70),
+              ),
+              const SizedBox(height: 12),
+              Text(
+                'AI-generated estimate; not a calibrated measurement.',
+                style: GoogleFonts.poppins(color: Colors.white70, fontSize: 12),
+              ),
+            ],
+          ),
         ),
         const SizedBox(height: 16),
         _section(
@@ -533,28 +608,37 @@ class _YieldPredictionPageState extends State<YieldPredictionPage>
       ]);
 
   Widget _listSection(
-          String title, IconData icon, Color color, List<String> values) =>
+    String title,
+    IconData icon,
+    Color color,
+    List<String> values,
+  ) =>
       _section(
           title,
           icon,
           color,
           Column(
             children: values
-                .map((value) => Padding(
-                      padding: const EdgeInsets.only(bottom: 8),
-                      child: Row(children: [
+                .map(
+                  (value) => Padding(
+                    padding: const EdgeInsets.only(bottom: 8),
+                    child: Row(
+                      children: [
                         Icon(Icons.circle, size: 8, color: color),
                         const SizedBox(width: 12),
-                        Expanded(child: Text(value))
-                      ]),
-                    ))
+                        Expanded(child: Text(value)),
+                      ],
+                    ),
+                  ),
+                )
                 .toList(),
           ));
 
   Widget _buildAnalyticsTab() {
     if (_isLoading) return const Center(child: CircularProgressIndicator());
-    if (_crops.isEmpty)
+    if (_crops.isEmpty) {
       return const Center(child: Text('No crop data available.'));
+    }
     return ListView.separated(
       padding: const EdgeInsets.all(16),
       itemCount: _crops.length,
@@ -565,52 +649,68 @@ class _YieldPredictionPageState extends State<YieldPredictionPage>
         final progress =
             raw is num && raw.isFinite ? raw.toDouble().clamp(0, 100) : null;
         return _section(
-            crop['name']?.toString() ?? 'Crop',
-            Icons.analytics,
-            Colors.green,
-            progress == null
-                ? const Text('Growth progress is not available for this crop.')
-                : Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                        Text('${progress.toStringAsFixed(0)}%'),
-                        const SizedBox(height: 8),
-                        LinearProgressIndicator(value: progress / 100),
-                      ]));
+          crop['name']?.toString() ?? 'Crop',
+          Icons.analytics,
+          Colors.green,
+          progress == null
+              ? const Text('Growth progress is not available for this crop.')
+              : Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text('${progress.toStringAsFixed(0)}%'),
+                    const SizedBox(height: 8),
+                    LinearProgressIndicator(value: progress / 100),
+                  ],
+                ),
+        );
       },
     );
   }
 
   Widget _buildHistoryTab() => const Center(
-          child: Padding(
-        padding: EdgeInsets.all(24),
-        child: Text(
+        child: Padding(
+          padding: EdgeInsets.all(24),
+          child: Text(
             'Prediction history will be available after secure prediction storage is introduced.',
-            textAlign: TextAlign.center),
-      ));
+            textAlign: TextAlign.center,
+          ),
+        ),
+      );
 
   Widget _section(String title, IconData icon, Color color, Widget child) =>
       Container(
         width: double.infinity,
         padding: const EdgeInsets.all(20),
         decoration: BoxDecoration(
-            color: Colors.white,
-            borderRadius: BorderRadius.circular(20),
-            boxShadow: [
-              BoxShadow(
-                  color: Colors.black.withValues(alpha: .05), blurRadius: 15)
-            ]),
-        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Row(children: [
-            Icon(icon, color: color),
-            const SizedBox(width: 12),
-            Text(title,
-                style: GoogleFonts.poppins(
-                    fontSize: 16, fontWeight: FontWeight.bold))
-          ]),
-          const SizedBox(height: 16),
-          child,
-        ]),
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(20),
+          boxShadow: [
+            BoxShadow(
+              color: Colors.black.withValues(alpha: .05),
+              blurRadius: 15,
+            ),
+          ],
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                Icon(icon, color: color),
+                const SizedBox(width: 12),
+                Text(
+                  title,
+                  style: GoogleFonts.poppins(
+                    fontSize: 16,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 16),
+            child,
+          ],
+        ),
       );
 
   String _formatNumber(double value) {

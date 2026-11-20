@@ -143,10 +143,11 @@ class _Home_ScreenState extends State<Home_Screen>
       if (!_isCurrentDashboardRequest(userId, request)) return;
     } on FirebaseException catch (error) {
       if (!_isCurrentDashboardRequest(userId, request)) return;
+      // Log only the Firestore category: user identifiers and document data
+      // must not be written to device logs.
+      debugPrint('[Home] Dashboard Firestore read failed: ${error.code}');
       setState(() {
-        _dashboardError = error.code == 'permission-denied'
-            ? AppLocalizations.of(context).dashboardError
-            : AppLocalizations.of(context).dashboardLoadError;
+        _dashboardError = _dashboardMessageFor(error);
       });
     } on Object catch (error) {
       if (!_isCurrentDashboardRequest(userId, request)) return;
@@ -159,6 +160,28 @@ class _Home_ScreenState extends State<Home_Screen>
 
   bool _isCurrentDashboardRequest(String userId, int request) =>
       mounted && _activeUserId == userId && _dashboardRequest == request;
+
+  String _dashboardMessageFor(FirebaseException error) {
+    final l10n = AppLocalizations.of(context);
+    switch (error.code) {
+      case 'permission-denied':
+        return l10n.inlineText(
+          'You do not have permission to view this farm dashboard. '
+          'Please sign in again and try again.',
+        );
+      case 'unauthenticated':
+        return l10n.inlineText(
+          'Your sign-in session has expired. Please sign in again.',
+        );
+      case 'unavailable':
+        return l10n.inlineText(
+          'The dashboard is temporarily unavailable. Check your connection '
+          'and try again.',
+        );
+      default:
+        return l10n.dashboardLoadError;
+    }
+  }
 
   void _retryDashboard() {
     final userId = _activeUserId;
@@ -218,8 +241,11 @@ class _Home_ScreenState extends State<Home_Screen>
     await showDialog<void>(
       context: context,
       builder: (context) => AlertDialog(
-        title: Text(AppLocalizations.of(context).inlineText('Notifications unavailable')),
-        content: Text(AppLocalizations.of(context).inlineText('GreenPlan does not currently have a notification inbox or unread-notification service.'),
+        title: Text(AppLocalizations.of(context)
+            .inlineText('Notifications unavailable')),
+        content: Text(
+          AppLocalizations.of(context).inlineText(
+              'GreenPlan does not currently have a notification inbox or unread-notification service.'),
         ),
         actions: [
           TextButton(
@@ -399,7 +425,7 @@ class _Home_ScreenState extends State<Home_Screen>
         onNotifications: () => _openNotifications(l10n.farmerName),
         unreadCount: _inbox.unreadCount,
         onDesigner: () => _selectPrimaryDestination(1),
-  );
+      );
 
   // ===================== HOME PAGE =====================
   Widget _buildHomePage(
@@ -792,7 +818,8 @@ class _Home_ScreenState extends State<Home_Screen>
                     strokeWidth: 5,
                   ),
                 ),
-                Text(AppLocalizations.of(context).inlineText('$progress%'),
+                Text(
+                  AppLocalizations.of(context).inlineText('$progress%'),
                   style: GoogleFonts.poppins(
                     color: Colors.white,
                     fontWeight: FontWeight.bold,
@@ -1345,8 +1372,8 @@ class _Home_ScreenState extends State<Home_Screen>
             Navigator.pop(context);
             if (onTap != null) {
               onTap();
-            } else {
-              unawaited(_openDestination(page!));
+            } else if (page != null) {
+              unawaited(_openDestination(page));
             }
           },
         ),

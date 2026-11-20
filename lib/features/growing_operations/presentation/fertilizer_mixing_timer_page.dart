@@ -2,8 +2,8 @@
 import 'package:intl/intl.dart';
 import 'package:smart_gebere/l10n/app_localizations.dart';
 
-import '../domain/fertilizer_mix_calculation.dart';
 import '../domain/custom_fertilizer.dart';
+import '../domain/fertilizer_mix_calculation.dart';
 import '../domain/fertilizer_mixing_timer.dart';
 import '../domain/fertilizer_recipe.dart';
 import 'fertilizer_ui_components.dart';
@@ -95,7 +95,9 @@ class _FertilizerMixingTimerPageState extends State<FertilizerMixingTimerPage> {
     Navigator.of(context).pop();
   }
 
-  Widget _surfaceCard({required Widget child, EdgeInsets padding = const EdgeInsets.all(20)}) =>
+  Widget _surfaceCard(
+          {required Widget child,
+          EdgeInsets padding = const EdgeInsets.all(20)}) =>
       Card(
         margin: EdgeInsets.zero,
         elevation: 2,
@@ -112,7 +114,8 @@ class _FertilizerMixingTimerPageState extends State<FertilizerMixingTimerPage> {
     required IconData icon,
     required String title,
     required String subtitle,
-  }) => Row(
+  }) =>
+      Row(
         children: [
           Container(
             width: 52,
@@ -128,17 +131,21 @@ class _FertilizerMixingTimerPageState extends State<FertilizerMixingTimerPage> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(title,
-                    style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                          color: const Color(0xFF16251A),
-                          fontWeight: FontWeight.w700,
-                        )),
+                Text(
+                  title,
+                  style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                        color: const Color(0xFF16251A),
+                        fontWeight: FontWeight.w700,
+                      ),
+                ),
                 const SizedBox(height: 2),
-                Text(subtitle,
-                    style: const TextStyle(
-                      color: Color(0xFF52665A),
-                      height: 1.35,
-                    )),
+                Text(
+                  subtitle,
+                  style: const TextStyle(
+                    color: Color(0xFF52665A),
+                    height: 1.35,
+                  ),
+                ),
               ],
             ),
           ),
@@ -149,7 +156,8 @@ class _FertilizerMixingTimerPageState extends State<FertilizerMixingTimerPage> {
     required IconData icon,
     required String label,
     required String value,
-  }) => Container(
+  }) =>
+      Container(
         padding: const EdgeInsets.all(13),
         decoration: BoxDecoration(
           color: const Color(0xFFF0FAF0),
@@ -172,18 +180,22 @@ class _FertilizerMixingTimerPageState extends State<FertilizerMixingTimerPage> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(label,
-                      style: const TextStyle(
-                        color: Color(0xFF425A47),
-                        fontSize: 13,
-                      )),
+                  Text(
+                    label,
+                    style: const TextStyle(
+                      color: Color(0xFF425A47),
+                      fontSize: 13,
+                    ),
+                  ),
                   const SizedBox(height: 2),
-                  Text(value,
-                      style: const TextStyle(
-                        color: Color(0xFF123C20),
-                        fontSize: 17,
-                        fontWeight: FontWeight.w700,
-                      )),
+                  Text(
+                    value,
+                    style: const TextStyle(
+                      color: Color(0xFF123C20),
+                      fontSize: 17,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
                 ],
               ),
             ),
@@ -220,8 +232,11 @@ class _FertilizerMixingTimerPageState extends State<FertilizerMixingTimerPage> {
                     color: const Color(0xFFD8F2D4),
                     borderRadius: BorderRadius.circular(14),
                   ),
-                  child: const Icon(Icons.eco_rounded,
-                      color: FertilizerUiTheme.primary, size: 30),
+                  child: const Icon(
+                    Icons.eco_rounded,
+                    color: FertilizerUiTheme.primary,
+                    size: 30,
+                  ),
                 ),
                 const SizedBox(width: 12),
                 Expanded(
@@ -346,19 +361,23 @@ class _FertilizerMixingTimerPageState extends State<FertilizerMixingTimerPage> {
                   CircleAvatar(
                     radius: 17,
                     backgroundColor: const Color(0xFFBDF4B1),
-                    child: Text('${index + 1}',
-                        style: const TextStyle(
-                          color: Color(0xFF075C20),
-                          fontWeight: FontWeight.w800,
-                        )),
+                    child: Text(
+                      '${index + 1}',
+                      style: const TextStyle(
+                        color: Color(0xFF075C20),
+                        fontWeight: FontWeight.w800,
+                      ),
+                    ),
                   ),
                   const SizedBox(width: 12),
                   Expanded(
-                    child: Text(rows[index],
-                        style: const TextStyle(
-                          color: Color(0xFF17251B),
-                          height: 1.4,
-                        )),
+                    child: Text(
+                      rows[index],
+                      style: const TextStyle(
+                        color: Color(0xFF17251B),
+                        height: 1.4,
+                      ),
+                    ),
                   ),
                   const SizedBox(width: 8),
                   Icon(icons[index], color: const Color(0xFF168A26), size: 24),
@@ -367,11 +386,13 @@ class _FertilizerMixingTimerPageState extends State<FertilizerMixingTimerPage> {
             ),
           if (batchIndex + 1 < _timer.stepCount) ...[
             const SizedBox(height: 4),
-            Text(l10n.text('fertilizerTimerUpcoming'),
-                style: const TextStyle(
-                  color: FertilizerUiTheme.secondaryText,
-                  fontWeight: FontWeight.w700,
-                )),
+            Text(
+              l10n.text('fertilizerTimerUpcoming'),
+              style: const TextStyle(
+                color: FertilizerUiTheme.secondaryText,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
             Text(_textForBatch(l10n, batchIndex + 1)),
           ],
         ],
@@ -379,14 +400,17 @@ class _FertilizerMixingTimerPageState extends State<FertilizerMixingTimerPage> {
     );
   }
 
-  Widget _countdown(AppLocalizations l10n, double remainingFraction,
-      {required bool running,
-      required bool complete,
-      required double maxDiameter}) => LayoutBuilder(
+  Widget _countdown(
+    AppLocalizations l10n,
+    double remainingFraction, {
+    required bool running,
+    required bool complete,
+    required double maxDiameter,
+  }) =>
+      LayoutBuilder(
         builder: (context, constraints) {
-          final diameter = (constraints.maxWidth * 0.9)
-              .clamp(100.0, maxDiameter)
-              .toDouble();
+          final diameter =
+              (constraints.maxWidth * 0.9).clamp(100.0, maxDiameter);
           final stateLabel = complete
               ? l10n.text('fertilizerTimerFinishTitle')
               : running
@@ -422,15 +446,20 @@ class _FertilizerMixingTimerPageState extends State<FertilizerMixingTimerPage> {
                       child: Column(
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
-                          const Icon(Icons.science_outlined,
-                              color: FertilizerUiTheme.primary, size: 34),
+                          const Icon(
+                            Icons.science_outlined,
+                            color: FertilizerUiTheme.primary,
+                            size: 34,
+                          ),
                           const SizedBox(height: 5),
-                          Text(stateLabel,
-                              textAlign: TextAlign.center,
-                              style: const TextStyle(
-                                color: Color(0xFF16452B),
-                                fontWeight: FontWeight.w700,
-                              )),
+                          Text(
+                            stateLabel,
+                            textAlign: TextAlign.center,
+                            style: const TextStyle(
+                              color: Color(0xFF16452B),
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
                           const SizedBox(height: 8),
                           Semantics(
                             liveRegion: true,
@@ -438,7 +467,9 @@ class _FertilizerMixingTimerPageState extends State<FertilizerMixingTimerPage> {
                             child: FittedBox(
                               fit: BoxFit.scaleDown,
                               child: Text(
-                                complete ? '00:00' : _formatTime(_timer.remaining),
+                                complete
+                                    ? '00:00'
+                                    : _formatTime(_timer.remaining),
                                 key: const Key('mixing-timer-countdown'),
                                 style: TextStyle(
                                   color: FertilizerUiTheme.darkGreen,
@@ -587,33 +618,47 @@ class _FertilizerMixingTimerPageState extends State<FertilizerMixingTimerPage> {
                     children: [
                       const Row(
                         children: [
-                          Icon(Icons.layers_outlined,
-                              color: FertilizerUiTheme.primary, size: 25),
+                          Icon(
+                            Icons.layers_outlined,
+                            color: FertilizerUiTheme.primary,
+                            size: 25,
+                          ),
                           SizedBox(width: 10),
-                          Text('Batch Progress',
-                              style: TextStyle(fontWeight: FontWeight.w700)),
+                          Text(
+                            'Batch Progress',
+                            style: TextStyle(fontWeight: FontWeight.w700),
+                          ),
                         ],
                       ),
                       const SizedBox(height: 5),
                       Align(
                         alignment: Alignment.centerRight,
-                        child: Text(count,
-                            style: const TextStyle(color: Color(0xFF526575))),
+                        child: Text(
+                          count,
+                          style: const TextStyle(color: Color(0xFF526575)),
+                        ),
                       ),
                     ],
                   );
                 }
                 return Row(
                   children: [
-                    const Icon(Icons.layers_outlined,
-                        color: FertilizerUiTheme.primary, size: 25),
+                    const Icon(
+                      Icons.layers_outlined,
+                      color: FertilizerUiTheme.primary,
+                      size: 25,
+                    ),
                     const SizedBox(width: 10),
                     const Expanded(
-                      child: Text('Batch Progress',
-                          style: TextStyle(fontWeight: FontWeight.w700)),
+                      child: Text(
+                        'Batch Progress',
+                        style: TextStyle(fontWeight: FontWeight.w700),
+                      ),
                     ),
-                    Text(count,
-                        style: const TextStyle(color: Color(0xFF526575))),
+                    Text(
+                      count,
+                      style: const TextStyle(color: Color(0xFF526575)),
+                    ),
                   ],
                 );
               },
@@ -642,11 +687,13 @@ class _FertilizerMixingTimerPageState extends State<FertilizerMixingTimerPage> {
                     color: const Color(0xFFE5F8E5),
                     borderRadius: BorderRadius.circular(18),
                   ),
-                  child: Text('${(progress * 100).round()}%',
-                      style: const TextStyle(
-                        color: FertilizerUiTheme.darkGreen,
-                        fontWeight: FontWeight.w700,
-                      )),
+                  child: Text(
+                    '${(progress * 100).round()}%',
+                    style: const TextStyle(
+                      color: FertilizerUiTheme.darkGreen,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
                 ),
               ],
             ),
@@ -680,17 +727,15 @@ class _FertilizerMixingTimerPageState extends State<FertilizerMixingTimerPage> {
                       final currentStep = _timer.currentStep;
                       final complete = _timer.isComplete;
                       final batchIndex =
-                          currentStep.clamp(0, _timer.stepCount - 1).toInt();
+                          currentStep.clamp(0, _timer.stepCount - 1);
                       final batchProgress =
                           (_timer.completedSteps / _timer.stepCount)
-                              .clamp(0.0, 1.0)
-                              .toDouble();
+                              .clamp(0.0, 1.0);
                       final remainingFraction = _timer.isComplete
                           ? 0.0
                           : (_timer.remaining.inMilliseconds /
                                   _timer.stepDuration.inMilliseconds)
-                              .clamp(0.0, 1.0)
-                              .toDouble();
+                              .clamp(0.0, 1.0);
                       final leftColumn = Column(
                         crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: [
@@ -706,8 +751,10 @@ class _FertilizerMixingTimerPageState extends State<FertilizerMixingTimerPage> {
                           children: [
                             LayoutBuilder(
                               builder: (context, headerConstraints) {
-                                final compact = headerConstraints.maxWidth < 560 ||
-                                    MediaQuery.textScalerOf(context).scale(16) > 22;
+                                final compact = headerConstraints.maxWidth <
+                                        560 ||
+                                    MediaQuery.textScalerOf(context).scale(16) >
+                                        22;
                                 final title = Row(
                                   children: [
                                     Container(
@@ -717,9 +764,11 @@ class _FertilizerMixingTimerPageState extends State<FertilizerMixingTimerPage> {
                                         color: const Color(0xFFE0F7DE),
                                         borderRadius: BorderRadius.circular(15),
                                       ),
-                                      child: const Icon(Icons.timer_outlined,
-                                          color: FertilizerUiTheme.primary,
-                                          size: 29),
+                                      child: const Icon(
+                                        Icons.timer_outlined,
+                                        color: FertilizerUiTheme.primary,
+                                        size: 29,
+                                      ),
                                     ),
                                     const SizedBox(width: 13),
                                     Expanded(
@@ -730,22 +779,28 @@ class _FertilizerMixingTimerPageState extends State<FertilizerMixingTimerPage> {
                                           Text(
                                             complete
                                                 ? l10n.text(
-                                                    'fertilizerTimerFinishTitle')
+                                                    'fertilizerTimerFinishTitle',
+                                                  )
                                                 : _textForBatch(
-                                                    l10n, currentStep),
+                                                    l10n,
+                                                    currentStep,
+                                                  ),
                                             style: Theme.of(context)
                                                 .textTheme
                                                 .titleLarge
                                                 ?.copyWith(
-                                                  color: const Color(0xFF14291A),
+                                                  color:
+                                                      const Color(0xFF14291A),
                                                   fontWeight: FontWeight.w700,
                                                 ),
                                           ),
                                           const SizedBox(height: 2),
-                                          Text(_progressLabel(l10n),
-                                              style: const TextStyle(
-                                                color: Color(0xFF52665A),
-                                              )),
+                                          Text(
+                                            _progressLabel(l10n),
+                                            style: const TextStyle(
+                                              color: Color(0xFF52665A),
+                                            ),
+                                          ),
                                         ],
                                       ),
                                     ),
@@ -753,25 +808,32 @@ class _FertilizerMixingTimerPageState extends State<FertilizerMixingTimerPage> {
                                 );
                                 final badge = Container(
                                   padding: const EdgeInsets.symmetric(
-                                      horizontal: 16, vertical: 11),
+                                    horizontal: 16,
+                                    vertical: 11,
+                                  ),
                                   decoration: BoxDecoration(
                                     color: const Color(0xFFF0FAF0),
                                     border: Border.all(
-                                        color: const Color(0xFFD2EBD4)),
+                                      color: const Color(0xFFD2EBD4),
+                                    ),
                                     borderRadius: BorderRadius.circular(24),
                                   ),
                                   child: Row(
                                     mainAxisSize: MainAxisSize.min,
                                     children: [
-                                      const Icon(Icons.layers_outlined,
-                                          color: FertilizerUiTheme.primary,
-                                          size: 22),
+                                      const Icon(
+                                        Icons.layers_outlined,
+                                        color: FertilizerUiTheme.primary,
+                                        size: 22,
+                                      ),
                                       const SizedBox(width: 8),
-                                      Text('Total Batches: ${_timer.stepCount}',
-                                          style: const TextStyle(
-                                            color: FertilizerUiTheme.darkGreen,
-                                            fontWeight: FontWeight.w700,
-                                          )),
+                                      Text(
+                                        'Total Batches: ${_timer.stepCount}',
+                                        style: const TextStyle(
+                                          color: FertilizerUiTheme.darkGreen,
+                                          fontWeight: FontWeight.w700,
+                                        ),
+                                      ),
                                     ],
                                   ),
                                 );
@@ -783,8 +845,9 @@ class _FertilizerMixingTimerPageState extends State<FertilizerMixingTimerPage> {
                                       title,
                                       const SizedBox(height: 12),
                                       Align(
-                                          alignment: Alignment.centerRight,
-                                          child: badge),
+                                        alignment: Alignment.centerRight,
+                                        child: badge,
+                                      ),
                                     ],
                                   );
                                 }
@@ -832,13 +895,14 @@ class _FertilizerMixingTimerPageState extends State<FertilizerMixingTimerPage> {
                                   ],
                                 )
                               : Column(
-                              crossAxisAlignment: CrossAxisAlignment.stretch,
-                              children: [
-                                leftColumn,
-                                const SizedBox(height: 18),
-                                timerDashboard,
-                              ],
-                            );
+                                  crossAxisAlignment:
+                                      CrossAxisAlignment.stretch,
+                                  children: [
+                                    leftColumn,
+                                    const SizedBox(height: 18),
+                                    timerDashboard,
+                                  ],
+                                );
 
                       return SingleChildScrollView(
                         keyboardDismissBehavior:

@@ -9,7 +9,7 @@ class DiseaseAnalysisService {
     required this.apiKey,
     required this.preferredModel,
     required this.isWeb,
-    this.webModel = 'gemini-3.5-flash-lite',
+    this.webModel = 'gemini-2.5-flash',
     this.fallbackModel,
     this.httpClient,
     this.retryDelay = const Duration(seconds: 1),

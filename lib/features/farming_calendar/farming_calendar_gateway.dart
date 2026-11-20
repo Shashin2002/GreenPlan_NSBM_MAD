@@ -69,6 +69,12 @@ class FirestoreFarmingCalendarGateway implements FarmingCalendarGateway {
     }
 
     void failed(String source, Object error) {
+      // Keep diagnostics actionable without exposing UIDs, record contents, or
+      // Firestore exception messages in device logs.
+      final category = error is FirebaseException
+          ? error.code
+          : error.runtimeType.toString();
+      debugPrint('[FarmingCalendar] Source $source failed: $category');
       ready.add(source);
       errors.add(source);
       emit();

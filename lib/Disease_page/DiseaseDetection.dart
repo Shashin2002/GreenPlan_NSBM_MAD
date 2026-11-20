@@ -259,7 +259,7 @@ class ImageAnalyzerState extends State<ImageAnalyzer>
       apiKey: apiKey,
       preferredModel: dotenv.env['GEMINI_MODEL'] ?? 'gemini-2.5-flash',
       isWeb: kIsWeb,
-      webModel: dotenv.env['GEMINI_WEB_MODEL'] ?? 'gemini-3.5-flash-lite',
+      webModel: dotenv.env['GEMINI_WEB_MODEL'] ?? 'gemini-2.5-flash',
       fallbackModel: dotenv.env['GEMINI_WEB_FALLBACK_MODEL'],
     );
   }

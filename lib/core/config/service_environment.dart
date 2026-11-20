@@ -17,6 +17,8 @@ Map<String, String> serviceEnvironment(Map<String, String> values) {
     'GOOGLE_API_KEY': aiKey,
     'OPENWEATHER_API_KEY': weatherKey,
     'apiKeyW': weatherKey,
-    'GEMINI_MODEL': model.isEmpty ? 'gemini-3.1-flash-lite' : model,
+    // Verified against the Gemini generateContent documentation. A local
+    // GEMINI_MODEL still takes precedence for controlled deployments.
+    'GEMINI_MODEL': model.isEmpty ? 'gemini-2.5-flash' : model,
   };
 }

@@ -241,7 +241,7 @@ class _FarmRecordsPageState extends State<FarmRecordsPage> {
           padding: const EdgeInsets.all(28),
           child: Column(mainAxisSize: MainAxisSize.min, children: [
             const Icon(Icons.warehouse_outlined,
-                size: 64, color: const Color(0xFF198754)),
+                size: 64, color: Color(0xFF198754)),
             const SizedBox(height: 12),
             Text(
                 AppLocalizations.of(context)

@@ -352,7 +352,9 @@ class _BillOfMaterialsPageState extends State<BillOfMaterialsPage> {
                     AppLocalizations.of(context)
                         .inlineText('Bill of Materials'),
                     style: const TextStyle(
-                        fontSize: 18, fontWeight: FontWeight.w700),
+                      fontSize: 18,
+                      fontWeight: FontWeight.w700,
+                    ),
                   ),
                   Text(
                     AppLocalizations.of(context)
@@ -620,7 +622,7 @@ class _BillOfMaterialsPageState extends State<BillOfMaterialsPage> {
             children: [
               const Icon(
                 Icons.shopping_cart_outlined,
-                color: const Color(0xFF9A5B18),
+                color: Color(0xFF9A5B18),
                 size: 23,
               ),
               const SizedBox(width: 12),
@@ -643,7 +645,7 @@ class _BillOfMaterialsPageState extends State<BillOfMaterialsPage> {
                         '3 nearby shops can supply these materials within 15 km. Tap to view contact and prices.',
                       ),
                       style: const TextStyle(
-                        color: const Color(0xFF65594B),
+                        color: Color(0xFF65594B),
                         fontSize: 12,
                         height: 1.4,
                       ),
@@ -652,7 +654,7 @@ class _BillOfMaterialsPageState extends State<BillOfMaterialsPage> {
                 ),
               ),
               const SizedBox(width: 5),
-              const Icon(Icons.chevron_right, color: const Color(0xFF9A5B18)),
+              const Icon(Icons.chevron_right, color: Color(0xFF9A5B18)),
             ],
           ),
         ),

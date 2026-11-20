@@ -4,10 +4,10 @@ import 'dart:convert';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
+import 'package:smart_gebere/l10n/app_localizations.dart';
 
 import '../harvest/data/harvest_models.dart';
 import '../harvest/data/harvest_repository.dart';
-import 'package:smart_gebere/l10n/app_localizations.dart';
 import 'finance_store.dart';
 import 'finance_widgets.dart';
 
@@ -581,7 +581,7 @@ class _SaleFormState extends State<SaleForm> {
                   AppLocalizations.of(context)
                       .inlineText('Auto-calculated from weight × rate'),
                   style: const TextStyle(
-                    color: const Color(0xFFCEEDD1),
+                    color: Color(0xFFCEEDD1),
                     fontSize: 12,
                   ),
                 ),

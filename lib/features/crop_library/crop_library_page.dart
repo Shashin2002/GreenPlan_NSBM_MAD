@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:smart_gebere/features/crop_recommendation/crop_recommendation_page.dart';
 import 'package:smart_gebere/features/harvest/data/harvest_models.dart';
 import 'package:smart_gebere/features/harvest/data/harvest_repository.dart';
-import 'package:smart_gebere/features/crop_recommendation/crop_recommendation_page.dart';
 import 'package:smart_gebere/l10n/app_localizations.dart';
 
 class CropLibraryPage extends StatefulWidget {
@@ -372,7 +371,7 @@ class _CropLibraryPageState extends State<CropLibraryPage> {
                   style: const TextStyle(
                     fontSize: 26,
                     fontWeight: FontWeight.w800,
-                    color: const Color(0xFF205F2C),
+                    color: Color(0xFF205F2C),
                   ),
                 ),
                 Text(
@@ -498,7 +497,7 @@ class _CropLibraryPageState extends State<CropLibraryPage> {
                 AppLocalizations.of(context)
                     .inlineText('TOP MATCH IN THIS LIST'),
                 style: const TextStyle(
-                  color: const Color(0xFFD6EBD8),
+                  color: Color(0xFFD6EBD8),
                   fontSize: 12,
                   fontWeight: FontWeight.w700,
                 ),
@@ -726,7 +725,7 @@ class _CropLibraryPageState extends State<CropLibraryPage> {
                   'Match scores are starter estimates based on crop growing needs. Tap any crop to see its growing guide.',
                 ),
                 style: const TextStyle(
-                  color: const Color(0xFFB65F10),
+                  color: Color(0xFFB65F10),
                   fontSize: 12,
                   height: 1.5,
                 ),
@@ -815,7 +814,7 @@ class _CropLibraryPageState extends State<CropLibraryPage> {
                 style: const TextStyle(
                   fontSize: 17,
                   fontWeight: FontWeight.w800,
-                  color: const Color(0xFF205F2C),
+                  color: Color(0xFF205F2C),
                 ),
               ),
               const SizedBox(height: 8),

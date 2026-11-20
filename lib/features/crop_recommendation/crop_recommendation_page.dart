@@ -127,7 +127,7 @@ class _CropRecommendationPageState extends State<CropRecommendationPage> {
                               style: const TextStyle(
                                 fontSize: 19,
                                 fontWeight: FontWeight.w800,
-                                color: const Color(0xFF205F2C),
+                                color: Color(0xFF205F2C),
                               ),
                             ),
                             const SizedBox(height: 4),
@@ -137,7 +137,7 @@ class _CropRecommendationPageState extends State<CropRecommendationPage> {
                               ),
                               style: const TextStyle(
                                 fontSize: 13,
-                                color: const Color(0xFF9CA5B3),
+                                color: Color(0xFF9CA5B3),
                               ),
                             ),
                           ],
@@ -191,14 +191,16 @@ class _CropRecommendationPageState extends State<CropRecommendationPage> {
                   style: const TextStyle(
                     fontSize: 26,
                     fontWeight: FontWeight.w800,
-                    color: const Color(0xFF205F2C),
+                    color: Color(0xFF205F2C),
                   ),
                 ),
                 Text(
                   AppLocalizations.of(context)
                       .inlineText('Season + climate compatibility'),
                   style: const TextStyle(
-                      fontSize: 15, color: const Color(0xFF70AC7D)),
+                    fontSize: 15,
+                    color: Color(0xFF70AC7D),
+                  ),
                 ),
               ],
             ),
@@ -238,7 +240,7 @@ class _CropRecommendationPageState extends State<CropRecommendationPage> {
           Text(
             AppLocalizations.of(context).inlineText('CURRENT WEATHER'),
             style: const TextStyle(
-              color: const Color(0xFFD5EBD8),
+              color: Color(0xFFD5EBD8),
               fontWeight: FontWeight.w800,
               fontSize: 13,
             ),
@@ -436,7 +438,7 @@ class _CropRecommendationPageState extends State<CropRecommendationPage> {
             const Icon(
               Icons.warning_amber_rounded,
               size: 32,
-              color: const Color(0xFF8D8D8D),
+              color: Color(0xFF8D8D8D),
             ),
             const SizedBox(width: 14),
             Expanded(
@@ -447,7 +449,7 @@ class _CropRecommendationPageState extends State<CropRecommendationPage> {
                     AppLocalizations.of(context)
                         .inlineText('Companion planting warning'),
                     style: const TextStyle(
-                      color: const Color(0xFF994500),
+                      color: Color(0xFF994500),
                       fontWeight: FontWeight.w800,
                       fontSize: 16,
                     ),
@@ -458,7 +460,7 @@ class _CropRecommendationPageState extends State<CropRecommendationPage> {
                       'Avoid pairing tomato and fennel in the same bed. Fennel can suppress tomato growth and nutrient uptake.',
                     ),
                     style: const TextStyle(
-                      color: const Color(0xFFB65F10),
+                      color: Color(0xFFB65F10),
                       fontSize: 13,
                       height: 1.5,
                     ),
@@ -502,7 +504,7 @@ class _CropRecommendationPageState extends State<CropRecommendationPage> {
                   AppLocalizations.of(context)
                       .inlineText('YOUR LOCATION PROFILE'),
                   style: const TextStyle(
-                    color: const Color(0xFF9CA5B3),
+                    color: Color(0xFF9CA5B3),
                     fontWeight: FontWeight.w800,
                     fontSize: 12,
                   ),

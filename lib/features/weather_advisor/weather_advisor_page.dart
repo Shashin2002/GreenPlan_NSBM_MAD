@@ -41,7 +41,7 @@ class _WeatherAdvisorPageState extends State<WeatherAdvisorPage> {
   Future<void> _initializeModel() async {
     final apiKey = dotenv.env['GEMINI_API_KEY'];
     if (apiKey != null && apiKey.isNotEmpty) {
-      final modelName = dotenv.env['GEMINI_MODEL'] ?? 'gemini-2.5-flash';
+      final modelName = dotenv.env['GEMINI_MODEL'] ?? 'gemini-3.5-flash-lite';
       _model = GenerativeModel(model: modelName, apiKey: apiKey);
     }
   }

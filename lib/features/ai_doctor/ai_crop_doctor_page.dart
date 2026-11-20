@@ -9,6 +9,7 @@ import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:google_generative_ai/google_generative_ai.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:provider/provider.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:smart_gebere/core/services/ai_client.dart';
 import 'package:smart_gebere/core/services/ai_user_data.dart';
 import 'package:smart_gebere/core/services/greenhouse_advisor.dart';
@@ -50,6 +51,167 @@ class _AICropDoctorPageState extends State<AICropDoctorPage>
   final ScrollController _scrollController = ScrollController();
   final List<ChatMessage> _messages = [];
   bool _isLoading = false;
+  bool _historyReady = false;
+  List<Map<String, dynamic>> _savedChats = [];
+  String _chatId = DateTime.now().microsecondsSinceEpoch.toString();
+  Future<void> _historyWrite = Future.value();
+
+  String _historyKey(String? owner) => 'advisor_history_v1_${owner ?? "guest"}';
+
+  Future<void> _loadHistory() async {
+    final owner = _conversationOwner;
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final raw = prefs.getString(_historyKey(owner));
+      final chats = raw == null
+          ? <Map<String, dynamic>>[]
+          : (jsonDecode(raw) as List)
+              .map((e) => Map<String, dynamic>.from(e as Map))
+              .toList();
+      if (!mounted || owner != _conversationOwner) return;
+      setState(() {
+        _savedChats = chats;
+        _historyReady = true;
+      });
+    } on Object catch (_) {
+      if (mounted && owner == _conversationOwner) {
+        setState(() => _historyReady = true);
+        _showError('Could not load chat history on this device.');
+      }
+    }
+  }
+
+  Future<void> _saveHistory() async {
+    if (!_historyReady || _messages.isEmpty) return;
+    final chat = <String, dynamic>{
+      'id': _chatId,
+      'title':
+          _messages.first.text.isEmpty ? 'Plant photo' : _messages.first.text,
+      'updated': DateTime.now().toIso8601String(),
+      'messages': _messages
+          .map(
+            (m) => {
+              'text': m.text,
+              'isUser': m.isUser,
+              'timestamp': m.timestamp.toIso8601String(),
+              'isError': m.isError,
+              'hadImage': m.imageFile != null || m.hadImage,
+            },
+          )
+          .toList(),
+    };
+    _savedChats.removeWhere((c) => c['id'] == _chatId);
+    _savedChats.insert(0, chat);
+    final key = _historyKey(_conversationOwner);
+    final encoded = jsonEncode(_savedChats);
+    _historyWrite = _historyWrite.then((_) async {
+      final prefs = await SharedPreferences.getInstance();
+      if (!await prefs.setString(key, encoded)) {
+        throw StateError('History write failed');
+      }
+    }).catchError((Object error) {
+      _showError('Could not save chat history on this device.');
+    });
+    await _historyWrite;
+  }
+
+  void _restoreModelHistory() {
+    _chatSession = _model?.startChat(
+      history: _messages
+          .where((m) => !m.isError)
+          .map(
+            (m) => m.isUser
+                ? Content.text(
+                    m.text.isEmpty
+                        ? '[Previously attached plant photo; ask to attach again if needed]'
+                        : m.text,
+                  )
+                : Content.model([TextPart(m.text)]),
+          )
+          .toList(),
+    );
+  }
+
+  Future<void> _showHistory() async {
+    final owner = _conversationOwner;
+    await _historyWrite;
+    if (!mounted || owner != _conversationOwner) return;
+    final selected = await showModalBottomSheet<Map<String, dynamic>>(
+      context: context,
+      showDragHandle: true,
+      builder: (context) => SafeArea(
+        child: Column(
+          children: [
+            const Padding(
+              padding: EdgeInsets.all(16),
+              child: Text(
+                'Chat history',
+                style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
+              ),
+            ),
+            const Padding(
+              padding: EdgeInsets.symmetric(horizontal: 16),
+              child: Text(
+                'Saved on this device. Previous photos must be attached again.',
+              ),
+            ),
+            Expanded(
+              child: _savedChats.isEmpty
+                  ? const Center(child: Text('No saved conversations yet'))
+                  : ListView.builder(
+                      itemCount: _savedChats.length,
+                      itemBuilder: (context, index) {
+                        final chat = _savedChats[index];
+                        return ListTile(
+                          leading: const Icon(Icons.chat_bubble_outline),
+                          title: Text(
+                            chat['title'] as String,
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                          subtitle: Text(
+                            (chat['updated'] as String)
+                                .replaceFirst('T', ' ')
+                                .split('.')
+                                .first,
+                          ),
+                          onTap: () => Navigator.pop(context, chat),
+                        );
+                      },
+                    ),
+            ),
+          ],
+        ),
+      ),
+    );
+    if (selected == null ||
+        !mounted ||
+        _isLoading ||
+        owner != _conversationOwner ||
+        owner != _userId) {
+      return;
+    }
+    setState(() {
+      _chatId = selected['id'] as String;
+      _messages
+        ..clear()
+        ..addAll(
+          (selected['messages'] as List).map((value) {
+            final m = value as Map;
+            return ChatMessage(
+              text: m['text'] as String,
+              isUser: m['isUser'] as bool,
+              timestamp: DateTime.parse(m['timestamp'] as String),
+              isError: m['isError'] == true,
+              hadImage: m['hadImage'] == true,
+            );
+          }),
+        );
+      _restoreModelHistory();
+    });
+    _scrollToBottom();
+  }
+
   int? _streamedReplyIndex;
   String? _conversationOwner;
   final AIClient _aiClient = AIClient(lowLatency: true);
@@ -72,6 +234,7 @@ class _AICropDoctorPageState extends State<AICropDoctorPage>
   void initState() {
     super.initState();
     _conversationOwner = _userId;
+    unawaited(_loadHistory());
     if (widget.currentUserId == null) {
       _authSubscription = FirebaseAuth.instance.userChanges().listen((user) {
         if (!mounted || _conversationOwner == user?.uid) return;
@@ -79,11 +242,15 @@ class _AICropDoctorPageState extends State<AICropDoctorPage>
         setState(() {
           _conversationOwner = user?.uid;
           _messages.clear();
+          _savedChats = [];
+          _historyReady = false;
+          _chatId = DateTime.now().microsecondsSinceEpoch.toString();
           _isLoading = false;
           _streamedReplyIndex = null;
           _listening = false;
           _chatSession = _model?.startChat();
         });
+        unawaited(_loadHistory());
         // Do not keep transcribing speech after an account switch.
         if (_speech.isListening) unawaited(_speech.cancel());
       });
@@ -156,7 +323,7 @@ class _AICropDoctorPageState extends State<AICropDoctorPage>
         ],
       );
 
-      _chatSession = _model!.startChat();
+      _restoreModelHistory();
       if (mounted) setState(() {});
       debugPrint(
         '[AICropDoctor] AI initialized successfully with model: $modelName',
@@ -182,7 +349,7 @@ class _AICropDoctorPageState extends State<AICropDoctorPage>
 
   Future<void> _sendMessage(String text, {XFile? image}) async {
     if (text.trim().isEmpty && image == null) return;
-    if (_isLoading) return;
+    if (_isLoading || !_historyReady) return;
     if (_speech.isListening) {
       await _speech.stop();
       if (!mounted) return;
@@ -193,6 +360,11 @@ class _AICropDoctorPageState extends State<AICropDoctorPage>
     if (_conversationOwner != requestOwner) {
       _conversationOwner = requestOwner;
       _messages.clear();
+      _savedChats = [];
+      _historyReady = false;
+      _chatId = DateTime.now().microsecondsSinceEpoch.toString();
+      await _loadHistory();
+      if (!mounted || requestGeneration != _requestGeneration) return;
       _chatSession = _model?.startChat();
       _addWelcomeMessage();
     }
@@ -216,6 +388,7 @@ class _AICropDoctorPageState extends State<AICropDoctorPage>
           );
       });
       _messageController.clear();
+      unawaited(_saveHistory());
       _scrollToBottom();
       return;
     }
@@ -226,7 +399,7 @@ class _AICropDoctorPageState extends State<AICropDoctorPage>
 
     final settings = Provider.of<AppSettings>(context, listen: false);
     final languageInstruction =
-        '${greenhouseReplyInstruction(text, settings.aiLanguageName())}\nThe user selected reply language: ${settings.aiLanguageName()}. Use it unless this message explicitly requests another language.';
+        greenhouseReplyInstruction(text, settings.aiLanguageName());
 
     _streamedReplyIndex = null;
 
@@ -244,6 +417,7 @@ class _AICropDoctorPageState extends State<AICropDoctorPage>
     });
 
     _messageController.clear();
+    unawaited(_saveHistory());
     _scrollToBottom();
 
     try {
@@ -376,6 +550,7 @@ $languageInstruction
           }
           _isLoading = false;
         });
+        unawaited(_saveHistory());
         _scrollToBottom();
       }
     } on Object catch (e) {
@@ -493,7 +668,7 @@ $languageInstruction
         ],
       );
 
-      _chatSession = _model!.startChat();
+      _restoreModelHistory();
 
       if (mounted) {
         setState(() {
@@ -684,31 +859,59 @@ $languageInstruction
                   if (!hasConversation) ...[
                     ClipRRect(
                       borderRadius: BorderRadius.circular(22),
-                      child: Image.asset(
-                        'assets/dashboard_greenhouse.png',
-                        height: 100,
-                        width: double.infinity,
-                        fit: BoxFit.cover,
-                        alignment: const Alignment(0, .1),
-                        errorBuilder: (context, error, stackTrace) =>
-                            const SizedBox(
-                          height: 100,
-                          child: ColoredBox(
-                            color: Color(0xFFE4F5E9),
-                            child: Center(
-                              child: Icon(
-                                Icons.eco_outlined,
-                                color: Color(0xFF0D783F),
-                                size: 52,
+                      child: Stack(
+                        alignment: Alignment.centerLeft,
+                        children: [
+                          Image.asset(
+                            'assets/dashboard_greenhouse.png',
+                            height: 100,
+                            width: double.infinity,
+                            fit: BoxFit.cover,
+                            alignment: const Alignment(0, .1),
+                            errorBuilder: (context, error, stackTrace) =>
+                                const SizedBox(
+                              height: 100,
+                              child: ColoredBox(
+                                color: Color(0xFFE4F5E9),
+                                child: Center(
+                                  child: Icon(
+                                    Icons.eco_outlined,
+                                    color: Color(0xFF0D783F),
+                                    size: 52,
+                                  ),
+                                ),
                               ),
                             ),
                           ),
-                        ),
+                          Positioned.fill(
+                              child: DecoratedBox(
+                            decoration: BoxDecoration(
+                                gradient: LinearGradient(colors: [
+                              Colors.black.withValues(alpha: .65),
+                              Colors.transparent
+                            ])),
+                          )),
+                          const Padding(
+                              padding: EdgeInsets.all(24),
+                              child: Column(
+                                mainAxisSize: MainAxisSize.min,
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text('AI Crop Doctor',
+                                      style: TextStyle(
+                                          color: Colors.white,
+                                          fontSize: 26,
+                                          fontWeight: FontWeight.bold)),
+                                  Text(
+                                      'Your greenhouse & crop health assistant',
+                                      style: TextStyle(
+                                          color: Colors.white, fontSize: 12)),
+                                ],
+                              )),
+                        ],
                       ),
                     ),
                     AdvisorWelcome(
-                      language: _language,
-                      onLanguage: _setLanguage,
                       onPrompt: _sendMessage,
                       onTool: _openTool,
                     ),
@@ -787,35 +990,6 @@ $languageInstruction
                     ],
                   ),
                 ),
-                if (MediaQuery.sizeOf(context).width >= 600) ...[
-                  Container(width: 1, height: 40, color: Colors.white54),
-                  const SizedBox(width: 16),
-                  const Icon(
-                    Icons.medical_services_outlined,
-                    color: Color(0xFFA5F657),
-                  ),
-                  const SizedBox(width: 10),
-                ],
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        'AI Crop Doctor',
-                        style: TextStyle(
-                          color: Colors.white,
-                          fontSize:
-                              MediaQuery.sizeOf(context).width < 400 ? 14 : 19,
-                          fontWeight: FontWeight.w700,
-                        ),
-                      ),
-                      const Text(
-                        'Your greenhouse & crop health assistant',
-                        style: TextStyle(color: Colors.white, fontSize: 10),
-                      ),
-                    ],
-                  ),
-                ),
                 if (widget.onNotifications != null)
                   IconButton(
                     tooltip: 'Notifications',
@@ -828,19 +1002,25 @@ $languageInstruction
                 PopupMenuButton<String>(
                   icon: const Icon(Icons.more_vert, color: Colors.white),
                   onSelected: (value) {
+                    if (value == 'history') unawaited(_showHistory());
                     if (value == 'new' && !_isLoading) {
+                      unawaited(_saveHistory());
                       setState(() {
                         _messages.clear();
+                        _chatId =
+                            DateTime.now().microsecondsSinceEpoch.toString();
                         _chatSession = _model?.startChat();
                       });
                     }
                     if (value == 'tools') _showFarmTools();
                     if (value == 'tips') _showTipsDialog();
-                    if (value.startsWith('language:')) {
-                      _setLanguage(value.split(':').last);
-                    }
                   },
                   itemBuilder: (context) => [
+                    PopupMenuItem(
+                      value: 'history',
+                      enabled: !_isLoading && _historyReady,
+                      child: const Text('Chat history'),
+                    ),
                     PopupMenuItem(
                       value: 'new',
                       enabled: !_isLoading,
@@ -853,18 +1033,6 @@ $languageInstruction
                     const PopupMenuItem(
                       value: 'tips',
                       child: Text('Photo diagnosis tips'),
-                    ),
-                    const PopupMenuItem(
-                      value: 'language:en',
-                      child: Text('Reply in English'),
-                    ),
-                    const PopupMenuItem(
-                      value: 'language:si',
-                      child: Text('Reply in Sinhala'),
-                    ),
-                    const PopupMenuItem(
-                      value: 'language:ta',
-                      child: Text('Reply in Tamil'),
                     ),
                   ],
                 ),
@@ -886,34 +1054,18 @@ $languageInstruction
           ),
           child: Row(
             children: [
-              Material(
-                color: const Color(0xFFE4FAD5),
-                borderRadius: BorderRadius.circular(20),
-                child: InkWell(
-                  key: const Key('advisor-upload'),
-                  borderRadius: BorderRadius.circular(20),
-                  onTap: _isLoading ? null : _showImageSourceDialog,
-                  child: Padding(
-                    padding: const EdgeInsets.all(12),
-                    child: Row(
-                      children: [
-                        const Icon(
-                          Icons.camera_alt_outlined,
-                          color: Color(0xFF168D0E),
-                        ),
-                        if (MediaQuery.sizeOf(context).width > 440) ...[
-                          const SizedBox(width: 8),
-                          const Text(
-                            'Photo /\nUpload',
-                            style: TextStyle(
-                              fontWeight: FontWeight.w700,
-                              color: advisorInk,
-                            ),
-                          ),
-                        ],
-                      ],
-                    ),
-                  ),
+              IconButton.filledTonal(
+                key: const Key('advisor-upload'),
+                tooltip: 'Camera or gallery',
+                onPressed: _isLoading || !_historyReady
+                    ? null
+                    : _showImageSourceDialog,
+                style: IconButton.styleFrom(
+                  backgroundColor: const Color(0xFFE4FAD5),
+                ),
+                icon: const Icon(
+                  Icons.camera_alt_outlined,
+                  color: Color(0xFF168D0E),
                 ),
               ),
               const SizedBox(width: 9),
@@ -992,16 +1144,6 @@ $languageInstruction
           ),
         ),
       );
-
-  Future<void> _setLanguage(String code) async {
-    if (_listening) await _speech.stop();
-    if (!mounted) return;
-    setState(() {
-      _language = code;
-      _listening = false;
-    });
-    await context.read<AppSettings>().setAiLanguage(code);
-  }
 
   Future<void> _toggleListening() async {
     if (_listening) {
@@ -1215,6 +1357,8 @@ $languageInstruction
               : CrossAxisAlignment.start,
           children: [
             // Image if present
+            if (message.hadImage)
+              const Text('Plant photo (attach again to analyze)'),
             if (message.imageFile != null)
               Container(
                 margin: const EdgeInsets.only(bottom: 8),
@@ -1372,10 +1516,12 @@ class ChatMessage {
     required this.timestamp,
     this.imageFile,
     this.isError = false,
+    this.hadImage = false,
   });
   final String text;
   final bool isUser;
   final DateTime timestamp;
   final XFile? imageFile;
   final bool isError;
+  final bool hadImage;
 }

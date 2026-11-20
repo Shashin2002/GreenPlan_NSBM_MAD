@@ -13,6 +13,10 @@ function client(uid) {
 const recipe = () => ({ product: 'npk202020', plantCount: 288, waterPerPlantMl: 250,
   concentrationGramsPerLitre: 2, tankCapacityLitres: 100, savedAt: serverTimestamp() });
 const ref = (db, uid = 'alice', id = 'recipe') => doc(db, `users/${uid}/fertilizer_recipes/${id}`);
+const customRef = (db, uid = 'alice', id = 'custom') => doc(db, `users/${uid}/custom_fertilizers/${id}`);
+const customFertilizer = () => ({ name: 'My blend', normalizedName: 'my blend',
+  description: '', npkComposition: '10-10-10', form: 'granular',
+  mixingRateGramsPerLitre: 2, createdAt: serverTimestamp(), updatedAt: serverTimestamp() });
 before(async () => {
   env = await initializeTestEnvironment({ projectId: 'demo-greenplan-recipes',
     firestore: { host: '127.0.0.1', port: 8186, rules: readFileSync('../../firestore.rules', 'utf8') } });
@@ -65,6 +69,23 @@ test('recipe updates remain denied; owners can delete; unrelated paths remain de
   await assertSucceeds(deleteDoc(ref(db)));
   if ((await getDoc(ref(db))).exists()) throw Error('Recipe still exists');
   await assertFails(setDoc(doc(db, 'users/alice/inventory/item'), {quantity: 1}));
+});
+
+test('custom fertilizer create and update preserve creation time and stay owner-only', async () => {
+  const alice = client('alice');
+  const reference = customRef(alice);
+  await assertSucceeds(setDoc(reference, customFertilizer()));
+  await assertSucceeds(updateDoc(reference, {
+    name: 'My blend updated', normalizedName: 'my blend updated',
+    description: 'Updated description', npkComposition: '12-12-12',
+    form: 'liquid', mixingRateGramsPerLitre: 1.5,
+    updatedAt: serverTimestamp(),
+  }));
+  await assertFails(updateDoc(customRef(client('bob')), {
+    name: 'Other', normalizedName: 'other', description: '',
+    npkComposition: '1-1-1', form: 'granular',
+    mixingRateGramsPerLitre: 1, updatedAt: serverTimestamp(),
+  }));
 });
 
 test('offline writes remain pending until acknowledged by the emulator', async () => {

@@ -29,7 +29,7 @@ Widget host(Widget page, {AppSettings? settings}) =>
 void main() {
   setUp(() => SharedPreferences.setMockInitialValues({}));
   for (final width in [360.0, 941.0, 1440.0]) {
-    testWidgets('advisor fits $width and language chips persist',
+    testWidgets('advisor fits $width without language selectors',
         (tester) async {
       tester.view.physicalSize = Size(width, 1100);
       tester.view.devicePixelRatio = 1;
@@ -50,14 +50,7 @@ void main() {
       expect(find.byKey(const Key('advisor-upload')), findsOneWidget);
       expect(find.text('Photo /\nUpload'), findsNothing);
       expect(find.byIcon(Icons.camera_alt_outlined), findsOneWidget);
-      await tester.tap(find.byKey(const Key('advisor-language-si')));
-      await tester.pumpAndSettle();
-      expect(settings.aiLanguageCode, 'si');
-      expect(
-        (await SharedPreferences.getInstance())
-            .getString('ai_response_language'),
-        'si',
-      );
+      expect(find.byKey(const Key('advisor-language-si')), findsNothing);
       expect(tester.takeException(), isNull);
     });
   }
@@ -168,8 +161,7 @@ void main() {
     expect(find.byKey(const Key('advisor-welcome')), findsOneWidget);
   });
 
-  testWidgets('health category opens camera and gallery choices',
-      (tester) async {
+  testWidgets('camera icon opens camera and gallery choices', (tester) async {
     await tester.pumpWidget(
       host(
         AICropDoctorPage(
@@ -179,38 +171,29 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    await tester
-        .ensureVisible(find.byKey(const Key('advisor-tool-cropHealth')));
-    await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const Key('advisor-tool-cropHealth')));
+    await tester.tap(find.byKey(const Key('advisor-upload')));
     await tester.pumpAndSettle();
     expect(find.text('Camera'), findsOneWidget);
     expect(find.text('Gallery'), findsOneWidget);
   });
 
-  testWidgets('welcome prompts dispatch and dismissible notice works',
-      (tester) async {
-    String? selected;
+  testWidgets('welcome omits removed suggestions and notice', (tester) async {
     await tester.pumpWidget(
       MaterialApp(
         home: Scaffold(
           body: SingleChildScrollView(
             child: AdvisorWelcome(
               onTool: (_) {},
-              onPrompt: (question) => selected = question,
+              onPrompt: (_) {},
             ),
           ),
         ),
       ),
     );
     await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const Key('advisor-dismiss-intro')));
-    await tester.pump();
     expect(find.byKey(const Key('advisor-dismiss-intro')), findsNothing);
-    final prompt = find.text('Is my tomato plant showing a disease?');
-    await tester.ensureVisible(prompt);
-    await tester.tap(prompt);
-    expect(selected, 'Is my tomato plant showing a disease?');
+    expect(find.text('Is my tomato plant showing a disease?'), findsNothing);
+    expect(find.textContaining('GreenPlan Greenhouse Advisor'), findsOneWidget);
   });
 
   test('farm tools have routes while photo action is handled inline', () {

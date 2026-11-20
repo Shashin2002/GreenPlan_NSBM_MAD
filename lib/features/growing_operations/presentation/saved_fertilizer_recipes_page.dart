@@ -1,8 +1,9 @@
-﻿import 'dart:async';
+import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/intl.dart';
+import 'package:smart_gebere/l10n/app_localizations.dart';
 import 'package:smart_gebere/utils/theme/popup_theme.dart';
 
 import '../domain/fertilizer_recipe.dart';
@@ -64,7 +65,10 @@ class _SavedRecipesState extends State<SavedFertilizerRecipesPage> {
       context: context,
       builder: (dialogContext) => AlertDialog(
         scrollable: true,
-        title: const Text('Delete this recipe? This cannot be undone.'),
+        title: Text(
+          AppLocalizations.of(context)
+              .inlineText('Delete this recipe? This cannot be undone.'),
+        ),
         content: Text('${recipe.displayName}\n'
             '${recipe.parameters.plantCount} plants, '
             '${NumberFormat('#,##0.##').format(recipe.parameters.waterPerPlantMl)} ml per plant\n'
@@ -82,7 +86,7 @@ class _SavedRecipesState extends State<SavedFertilizerRecipesPage> {
               decisionMade = true;
               Navigator.of(dialogContext).pop(false);
             },
-            child: const Text('Cancel'),
+            child: Text(AppLocalizations.of(context).inlineText('Cancel')),
           ),
           FilledButton(
             key: const Key('confirm-delete-recipe'),
@@ -95,7 +99,7 @@ class _SavedRecipesState extends State<SavedFertilizerRecipesPage> {
               decisionMade = true;
               Navigator.of(dialogContext).pop(_canAct);
             },
-            child: const Text('Delete'),
+            child: Text(AppLocalizations.of(context).inlineText('Delete')),
           ),
         ],
       ),
@@ -113,16 +117,22 @@ class _SavedRecipesState extends State<SavedFertilizerRecipesPage> {
       if (!mounted || !_canAct) return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text('${recipe.displayName} recipe deleted from cloud.'),
+          content: Text(
+            AppLocalizations.of(context)
+                .inlineText('${recipe.displayName} recipe deleted from cloud.'),
+          ),
         ),
       );
     } on Object {
       if (!mounted || !_canAct) return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text('Could not delete ${recipe.displayName} recipe.'),
+          content: Text(
+            AppLocalizations.of(context)
+                .inlineText('Could not delete ${recipe.displayName} recipe.'),
+          ),
           action: SnackBarAction(
-            label: 'Retry',
+            label: AppLocalizations.of(context).inlineText('Retry'),
             onPressed: () => _confirmDeletion(recipe),
           ),
         ),
@@ -378,7 +388,9 @@ class _SavedRecipesState extends State<SavedFertilizerRecipesPage> {
       );
 
   Widget _recipeCard(
-          FertilizerRecipe recipe, FertilizerRecipeListing listing) =>
+    FertilizerRecipe recipe,
+    FertilizerRecipeListing listing,
+  ) =>
       LayoutBuilder(
         builder: (context, constraints) {
           final textScale = MediaQuery.textScalerOf(context).scale(16);
@@ -406,7 +418,8 @@ class _SavedRecipesState extends State<SavedFertilizerRecipesPage> {
                 ? null
                 : () => Navigator.of(context).pop(recipe),
             icon: const Icon(Icons.open_in_new_rounded),
-            label: const Text('Reopen recipe'),
+            label:
+                Text(AppLocalizations.of(context).inlineText('Reopen recipe')),
             style: OutlinedButton.styleFrom(
               foregroundColor: const Color(0xFF096323),
               side: const BorderSide(color: Color(0xFF087C20)),
@@ -447,8 +460,11 @@ class _SavedRecipesState extends State<SavedFertilizerRecipesPage> {
                 const SizedBox(height: 6),
                 Semantics(
                   liveRegion: true,
-                  child: const Text('Deletion pending cloud confirmation. '
-                      'If offline, it will wait for reconnection.'),
+                  child: Text(
+                    AppLocalizations.of(context)
+                        .inlineText('Deletion pending cloud confirmation. '
+                            'If offline, it will wait for reconnection.'),
+                  ),
                 ),
                 const SizedBox(height: 8),
               ],
@@ -456,11 +472,13 @@ class _SavedRecipesState extends State<SavedFertilizerRecipesPage> {
                   FertilizerRecipeDeletionState.failed)
                 Semantics(
                   liveRegion: true,
-                  child: const Padding(
-                    padding: EdgeInsets.only(bottom: 8),
+                  child: Padding(
+                    padding: const EdgeInsets.only(bottom: 8),
                     child: Text(
-                      'Deletion was not confirmed. Your recipe is still shown; retry when ready.',
-                      style: TextStyle(color: Color(0xFFB3261E)),
+                      AppLocalizations.of(context).inlineText(
+                        'Deletion was not confirmed. Your recipe is still shown; retry when ready.',
+                      ),
+                      style: const TextStyle(color: Color(0xFFB3261E)),
                     ),
                   ),
                 ),
@@ -574,19 +592,21 @@ class _SavedRecipesState extends State<SavedFertilizerRecipesPage> {
         body: SafeArea(
           child: Column(
             children: [
-              const FertilizerPageBanner(
-                title: 'Saved Recipes',
+              FertilizerPageBanner(
+                title: AppLocalizations.of(context).inlineText('Saved recipes'),
                 subtitle:
                     'Your saved fertilizer mix recipes. Reopen to use, adjust, or start mixing.',
                 icon: Icons.bookmark_outline_rounded,
               ),
               Expanded(
                 child: !_active || !widget.library.isCurrentOwner
-                    ? const Center(
+                    ? Center(
                         child: Padding(
-                          padding: EdgeInsets.all(24),
+                          padding: const EdgeInsets.all(24),
                           child: Text(
-                            'Your account changed. Return to Home and open the calculator again.',
+                            AppLocalizations.of(context).inlineText(
+                              'Your account changed. Return to Home and open the calculator again.',
+                            ),
                           ),
                         ),
                       )
@@ -601,8 +621,10 @@ class _SavedRecipesState extends State<SavedFertilizerRecipesPage> {
                                 child: Column(
                                   mainAxisSize: MainAxisSize.min,
                                   children: [
-                                    const Text(
-                                      'Could not load recipes. Check your connection and try again.',
+                                    Text(
+                                      AppLocalizations.of(context).inlineText(
+                                        'Could not load recipes. Check your connection and try again.',
+                                      ),
                                       textAlign: TextAlign.center,
                                     ),
                                     const SizedBox(height: 16),
@@ -614,7 +636,10 @@ class _SavedRecipesState extends State<SavedFertilizerRecipesPage> {
                                         foregroundColor: Colors.white,
                                         minimumSize: const Size(0, 48),
                                       ),
-                                      child: const Text('Retry'),
+                                      child: Text(
+                                        AppLocalizations.of(context)
+                                            .inlineText('Retry'),
+                                      ),
                                     ),
                                   ],
                                 ),

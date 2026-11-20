@@ -76,6 +76,8 @@ void main() {
     addTearDown(library.close);
     await tester.pumpWidget(
       MaterialApp(
+        localizationsDelegates: const [AppLocalizations.delegate],
+        supportedLocales: AppLocalizations.supportedLocales,
         home: FertilizerMixCalculatorPage(
           recipeRepository: library,
           initialValues: inputs,
@@ -167,6 +169,8 @@ void main() {
       addTearDown(library.close);
       await tester.pumpWidget(
         MaterialApp(
+          localizationsDelegates: const [AppLocalizations.delegate],
+          supportedLocales: AppLocalizations.supportedLocales,
           home: FertilizerMixCalculatorPage(
             recipeRepository: library,
             initialValues: inputs,
@@ -198,6 +202,8 @@ void main() {
     addTearDown(library.close);
     await tester.pumpWidget(
       MaterialApp(
+        localizationsDelegates: const [AppLocalizations.delegate],
+        supportedLocales: AppLocalizations.supportedLocales,
         home: FertilizerMixCalculatorPage(recipeRepository: library),
       ),
     );
@@ -227,6 +233,8 @@ void main() {
     addTearDown(library.close);
     await tester.pumpWidget(
       MaterialApp(
+        localizationsDelegates: const [AppLocalizations.delegate],
+        supportedLocales: AppLocalizations.supportedLocales,
         builder: (context, child) => MediaQuery(
           data: MediaQuery.of(context)
               .copyWith(textScaler: const TextScaler.linear(2)),
@@ -243,7 +251,9 @@ void main() {
       200,
       scrollable: find
           .descendant(
-              of: find.byType(ListView), matching: find.byType(Scrollable))
+            of: find.byType(ListView),
+            matching: find.byType(Scrollable),
+          )
           .first,
     );
     await tester.pump();
@@ -261,6 +271,8 @@ void main() {
     addTearDown(library.close);
     await tester.pumpWidget(
       MaterialApp(
+        localizationsDelegates: const [AppLocalizations.delegate],
+        supportedLocales: AppLocalizations.supportedLocales,
         builder: (context, child) => MediaQuery(
           data: MediaQuery.of(context)
               .copyWith(textScaler: const TextScaler.linear(2)),

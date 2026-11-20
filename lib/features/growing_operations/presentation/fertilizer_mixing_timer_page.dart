@@ -1,4 +1,4 @@
-﻿import 'package:flutter/material.dart';
+import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:smart_gebere/l10n/app_localizations.dart';
 
@@ -95,9 +95,10 @@ class _FertilizerMixingTimerPageState extends State<FertilizerMixingTimerPage> {
     Navigator.of(context).pop();
   }
 
-  Widget _surfaceCard(
-          {required Widget child,
-          EdgeInsets padding = const EdgeInsets.all(20)}) =>
+  Widget _surfaceCard({
+    required Widget child,
+    EdgeInsets padding = const EdgeInsets.all(20),
+  }) =>
       Card(
         margin: EdgeInsets.zero,
         elevation: 2,
@@ -303,7 +304,8 @@ class _FertilizerMixingTimerPageState extends State<FertilizerMixingTimerPage> {
                     width: tileWidth,
                     child: _quantityTile(
                       icon: Icons.science_outlined,
-                      label: 'Batch water',
+                      label: AppLocalizations.of(context)
+                          .text('fertilizerTimerWaterAmount'),
                       value: '${number.format(batch.waterLitres)} L',
                     ),
                   ),
@@ -311,7 +313,8 @@ class _FertilizerMixingTimerPageState extends State<FertilizerMixingTimerPage> {
                     width: tileWidth,
                     child: _quantityTile(
                       icon: Icons.layers_outlined,
-                      label: 'Fertilizer per batch',
+                      label: AppLocalizations.of(context)
+                          .text('fertilizerTimerFertilizerAmount'),
                       value: '${number.format(batch.fertilizerGrams)} g',
                     ),
                   ),

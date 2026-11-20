@@ -110,7 +110,8 @@ class LocationService {
 
   void initializeModel() {
     final apiKey = dotenv.env['API_KEY'] ?? '';
-    final preferredModel = dotenv.env['GEMINI_MODEL'] ?? 'gemini-2.5-flash';
+    final preferredModel =
+        dotenv.env['GEMINI_MODEL'] ?? 'gemini-3.5-flash-lite';
 
     if (apiKey.isEmpty) {
       throw Exception('API Key is missing. Please set it in the .env file.');
@@ -218,11 +219,11 @@ ${'Respond in $language.'}
         final msg = e.toString();
         if (msg.contains('is not found') || msg.contains('not supported')) {
           debugPrint(
-            '[CropSuggestions] Preferred model unavailable; falling back to gemini-1.5-flash. Error: $e',
+            '[CropSuggestions] Configured model unavailable; using the supported fallback.',
           );
           final apiKey = dotenv.env['API_KEY'] ?? '';
           _model = GenerativeModel(
-            model: 'gemini-1.5-flash',
+            model: 'gemini-3.5-flash-lite',
             apiKey: apiKey,
             safetySettings: [
               SafetySetting(HarmCategory.harassment, HarmBlockThreshold.high),

@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:uuid/uuid.dart';
@@ -11,6 +12,9 @@ import '../../core/widgets/private_cache_boundary.dart';
 import '../../l10n/app_localizations.dart';
 import '../harvest/data/harvest_models.dart';
 import '../harvest/data/harvest_repository.dart';
+import '../greenhouse_designer/data/greenhouse_plan_repository.dart';
+import '../greenhouse_designer/domain/greenhouse_plan.dart';
+import '../greenhouse_designer/presentation/my_greenhouses_page.dart';
 import 'farm_profile_repository.dart';
 
 class FarmProfilePage extends StatelessWidget {
@@ -66,6 +70,8 @@ class _FarmProfilePageState extends State<_FarmProfileForm> {
   bool _isLoading = true;
   bool _isSaving = false;
   FarmProfile? _existingProfile;
+  List<GreenhousePlan> _greenhousePlans = const [];
+  bool _greenhousesLoading = true;
 
   // Dropdown values
   String _selectedRegion = 'Oromia';
@@ -147,6 +153,7 @@ class _FarmProfilePageState extends State<_FarmProfileForm> {
       },
     );
     _loadProfile();
+    _loadGreenhouses();
   }
 
   @override
@@ -189,6 +196,107 @@ class _FarmProfilePageState extends State<_FarmProfileForm> {
       debugPrint('[FarmProfile] Profile load failed: $error');
     }
     if (mounted && widget.lease.isCurrent) setState(() => _isLoading = false);
+  }
+
+  Future<void> _loadGreenhouses() async {
+    try {
+      final result =
+          await GreenhousePlanRepository().loadPlans(widget.lease.uid);
+      if (mounted && widget.lease.isCurrent) {
+        setState(() => _greenhousePlans = result.plans);
+      }
+    } on Object {
+      // The summary remains empty if the owner-scoped cloud/cache read fails.
+    } finally {
+      if (mounted && widget.lease.isCurrent) {
+        setState(() => _greenhousesLoading = false);
+      }
+    }
+  }
+
+  Widget _profileHeader() {
+    final user = FirebaseAuth.instance.currentUser;
+    final name = _nameController.text.trim().isNotEmpty
+        ? _nameController.text.trim()
+        : (user?.displayName?.trim().isNotEmpty ?? false)
+            ? user!.displayName!.trim()
+            : 'Farmer';
+    final initial = name.characters.first.toUpperCase();
+    return Container(
+      padding: const EdgeInsets.all(20),
+      decoration: BoxDecoration(
+        color: const Color(0xFF164B35),
+        borderRadius: BorderRadius.circular(22),
+      ),
+      child: Row(children: [
+        CircleAvatar(
+            radius: 30,
+            backgroundColor: Colors.white,
+            backgroundImage:
+                user?.photoURL == null ? null : NetworkImage(user!.photoURL!),
+            child: user?.photoURL == null
+                ? Text(initial,
+                    style: const TextStyle(
+                        fontSize: 24,
+                        fontWeight: FontWeight.w800,
+                        color: Color(0xFF164B35)))
+                : null),
+        const SizedBox(width: 16),
+        Expanded(
+            child:
+                Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Text(name,
+              style: const TextStyle(
+                  color: Colors.white,
+                  fontSize: 20,
+                  fontWeight: FontWeight.w800)),
+          if (user?.email?.isNotEmpty ?? false)
+            Text(user!.email!,
+                style: const TextStyle(color: Color(0xFFD8F1E2))),
+        ])),
+      ]),
+    );
+  }
+
+  Widget _greenhouseSummary() {
+    final area = _greenhousePlans.fold<double>(
+        0, (sum, plan) => sum + plan.areaSquareMeters);
+    final active =
+        _greenhousePlans.where((plan) => plan.activeCrop != null).length;
+    return Card(
+        child: Padding(
+            padding: const EdgeInsets.all(16),
+            child:
+                Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              const Text('My Greenhouses',
+                  style: TextStyle(
+                      fontSize: 18,
+                      fontWeight: FontWeight.w800,
+                      color: Color(0xFF164B35))),
+              const SizedBox(height: 12),
+              Text(_greenhousesLoading
+                  ? 'Loading greenhouse summary…'
+                  : '${_greenhousePlans.length} greenhouses · ${area.toStringAsFixed(1)} m² · $active active crops'),
+              for (final plan in _greenhousePlans.take(3))
+                ListTile(
+                    contentPadding: EdgeInsets.zero,
+                    leading: const Icon(Icons.warehouse_outlined,
+                        color: Color(0xFF2E7D32)),
+                    title: Text(plan.name),
+                    subtitle: Text(
+                        '${plan.activeCrop?.name ?? 'No active crop'} · ${plan.areaSquareMeters.toStringAsFixed(1)} m²')),
+              Align(
+                  alignment: Alignment.centerRight,
+                  child: TextButton.icon(
+                      onPressed: () => Navigator.push(
+                          context,
+                          MaterialPageRoute<void>(
+                              builder: (_) => MyGreenhousesPage(
+                                    ownerUid: widget.lease.uid,
+                                  ))),
+                      icon: const Icon(Icons.arrow_forward),
+                      label: const Text('View All Greenhouses'))),
+            ])));
   }
 
   void _populateForm(FarmProfile profile) {
@@ -291,7 +399,7 @@ class _FarmProfilePageState extends State<_FarmProfileForm> {
 
     return Scaffold(
       appBar: AppBar(
-        title: Text(loc.farmProfile),
+        title: const Text('My Profile'),
         backgroundColor: const Color(0xFF2E7D32),
         foregroundColor: Colors.white,
       ),
@@ -300,6 +408,16 @@ class _FarmProfilePageState extends State<_FarmProfileForm> {
         child: ListView(
           padding: const EdgeInsets.all(16),
           children: [
+            _profileHeader(),
+            const SizedBox(height: 16),
+            _greenhouseSummary(),
+            const SizedBox(height: 24),
+            const Text('Account Information',
+                style: TextStyle(
+                    fontSize: 18,
+                    fontWeight: FontWeight.w800,
+                    color: Color(0xFF164B35))),
+            const SizedBox(height: 8),
             // Section: Basic Info
             _buildSectionHeader(loc.basicInfo, Icons.person),
             const SizedBox(height: 8),

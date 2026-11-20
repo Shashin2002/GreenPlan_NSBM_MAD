@@ -218,7 +218,8 @@ class _AnimatedHeroSectionState extends State<AnimatedHeroSection>
           ),
         ),
       IconButton(
-        tooltip: l10n.text('notifications'),
+        tooltip: AppLocalizations.of(context)
+            .inlineText('Notifications unavailable'),
         constraints: const BoxConstraints(minWidth: 40, minHeight: 40),
         padding: EdgeInsets.zero,
         icon: const Icon(Icons.notifications_outlined, color: Colors.white),

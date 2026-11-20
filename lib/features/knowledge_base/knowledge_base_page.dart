@@ -8,6 +8,7 @@ import '../../core/services/connectivity_service.dart';
 import '../../core/services/offline_storage.dart';
 import '../../l10n/app_localizations.dart';
 import '../../settings/app_settings.dart';
+import 'package:smart_gebere/l10n/app_localizations.dart';
 import 'data/sri_lanka_knowledge_articles.dart';
 
 class KnowledgeBasePage extends StatefulWidget {
@@ -293,9 +294,9 @@ class _KnowledgeBasePageState extends State<KnowledgeBasePage> {
                         color: Colors.amber,
                         borderRadius: BorderRadius.circular(10),
                       ),
-                      child: const Text(
-                        '★ Featured',
-                        style: TextStyle(
+                      child: Text(
+                        AppLocalizations.of(context).inlineText('★ Featured'),
+                        style: const TextStyle(
                           fontSize: 10,
                           fontWeight: FontWeight.bold,
                         ),
@@ -347,7 +348,8 @@ class _KnowledgeBasePageState extends State<KnowledgeBasePage> {
                       Icon(Icons.visibility, size: 16, color: Colors.grey[400]),
                       const SizedBox(width: 4),
                       Text(
-                        '${article.viewCount}',
+                        AppLocalizations.of(context)
+                            .inlineText('${article.viewCount}'),
                         style: TextStyle(color: Colors.grey[400], fontSize: 12),
                       ),
                     ],
@@ -369,7 +371,7 @@ class _KnowledgeBasePageState extends State<KnowledgeBasePage> {
                           borderRadius: BorderRadius.circular(10),
                         ),
                         child: Text(
-                          '#$tag',
+                          AppLocalizations.of(context).inlineText('#$tag'),
                           style:
                               TextStyle(fontSize: 10, color: Colors.grey[600]),
                         ),
@@ -529,7 +531,7 @@ class ArticleDetailPage extends StatelessWidget {
                           borderRadius: BorderRadius.circular(20),
                         ),
                         child: Text(
-                          '#$tag',
+                          AppLocalizations.of(context).inlineText('#$tag'),
                           style: TextStyle(color: Colors.grey[700]),
                         ),
                       );

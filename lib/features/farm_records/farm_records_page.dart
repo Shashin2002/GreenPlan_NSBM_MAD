@@ -103,8 +103,9 @@ class _FarmRecordsPageState extends State<FarmRecordsPage> {
     final uid = _auth.currentUser?.uid;
     if (uid == null) return;
     if (_plans.isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
-        content: Text('Create a greenhouse plan before adding a record.'),
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+        content: Text(AppLocalizations.of(context)
+            .inlineText('Create a greenhouse plan before adding a record.')),
       ));
       return;
     }
@@ -123,13 +124,15 @@ class _FarmRecordsPageState extends State<FarmRecordsPage> {
       await _recordRepository.save(uid, record);
       await _load();
       if (mounted) {
-        ScaffoldMessenger.of(context)
-            .showSnackBar(const SnackBar(content: Text('Record saved.')));
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+            content: Text(
+                AppLocalizations.of(context).inlineText('Record saved.'))));
       }
     } on Object {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
-          content: Text('Could not save the record. Please retry.'),
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+          content: Text(AppLocalizations.of(context)
+              .inlineText('Could not save the record. Please retry.')),
         ));
       }
     }
@@ -139,17 +142,17 @@ class _FarmRecordsPageState extends State<FarmRecordsPage> {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('Delete record?'),
-        content:
-            Text('Delete “${record.displayTitle}”? This cannot be undone.'),
+        title: Text(AppLocalizations.of(context).inlineText('Delete record?')),
+        content: Text(AppLocalizations.of(context).inlineText(
+            'Delete “${record.displayTitle}”? This cannot be undone.')),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context, false),
-            child: const Text('Cancel'),
+            child: Text(AppLocalizations.of(context).inlineText('Cancel')),
           ),
           FilledButton(
             onPressed: () => Navigator.pop(context, true),
-            child: const Text('Delete'),
+            child: Text(AppLocalizations.of(context).inlineText('Delete')),
           ),
         ],
       ),
@@ -160,8 +163,9 @@ class _FarmRecordsPageState extends State<FarmRecordsPage> {
       await _load();
     } on Object {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(content: Text('Could not delete record.')));
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+            content: Text(AppLocalizations.of(context)
+                .inlineText('Could not delete record.'))));
       }
     }
   }
@@ -225,21 +229,29 @@ class _FarmRecordsPageState extends State<FarmRecordsPage> {
       return Center(
         child: Column(mainAxisSize: MainAxisSize.min, children: [
           Text(_error!),
-          TextButton(onPressed: _load, child: const Text('Retry')),
+          TextButton(
+              onPressed: _load,
+              child: Text(AppLocalizations.of(context).inlineText('Retry'))),
         ]),
       );
     }
     if (_plans.isEmpty) {
-      return const Center(
+      return Center(
         child: Padding(
-          padding: EdgeInsets.all(28),
+          padding: const EdgeInsets.all(28),
           child: Column(mainAxisSize: MainAxisSize.min, children: [
-            Icon(Icons.warehouse_outlined, size: 64, color: Color(0xFF198754)),
-            SizedBox(height: 12),
-            Text('No greenhouse plans yet',
-                style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold)),
-            SizedBox(height: 8),
-            Text('Create a plan before recording greenhouse activity.',
+            const Icon(Icons.warehouse_outlined,
+                size: 64, color: const Color(0xFF198754)),
+            const SizedBox(height: 12),
+            Text(
+                AppLocalizations.of(context)
+                    .inlineText('No greenhouse plans yet'),
+                style:
+                    const TextStyle(fontSize: 20, fontWeight: FontWeight.bold)),
+            const SizedBox(height: 8),
+            Text(
+                AppLocalizations.of(context).inlineText(
+                    'Create a plan before recording greenhouse activity.'),
                 textAlign: TextAlign.center),
           ]),
         ),
@@ -292,9 +304,11 @@ class _FarmRecordsPageState extends State<FarmRecordsPage> {
         _summary(),
         const SizedBox(height: 12),
         if (_visibleRecords.isEmpty)
-          const Padding(
-            padding: EdgeInsets.all(32),
-            child: Center(child: Text('No matching greenhouse records.')),
+          Padding(
+            padding: const EdgeInsets.all(32),
+            child: Center(
+                child: Text(AppLocalizations.of(context)
+                    .inlineText('No matching greenhouse records.'))),
           )
         else
           ..._visibleRecords.map(_recordCard),
@@ -349,7 +363,8 @@ class _FarmRecordsPageState extends State<FarmRecordsPage> {
         ),
         title: Text(record.displayTitle),
         subtitle: Text(
-          '$planName\n${record.date.day}/${record.date.month}/${record.date.year} • ${record.description}',
+          AppLocalizations.of(context).inlineText(
+              '$planName\n${record.date.day}/${record.date.month}/${record.date.year} • ${record.description}'),
           maxLines: 2,
           overflow: TextOverflow.ellipsis,
         ),
@@ -376,9 +391,13 @@ class _FarmRecordsPageState extends State<FarmRecordsPage> {
             if (value == 'edit') _edit(record);
             if (value == 'delete') _delete(record);
           },
-          itemBuilder: (_) => const [
-            PopupMenuItem(value: 'edit', child: Text('Edit')),
-            PopupMenuItem(value: 'delete', child: Text('Delete')),
+          itemBuilder: (_) => [
+            PopupMenuItem(
+                value: 'edit',
+                child: Text(AppLocalizations.of(context).inlineText('Edit'))),
+            PopupMenuItem(
+                value: 'delete',
+                child: Text(AppLocalizations.of(context).inlineText('Delete'))),
           ],
         ),
       ),
@@ -423,17 +442,18 @@ class GreenhouseRecordDetailsPage extends StatelessWidget {
   Widget build(BuildContext context) => Scaffold(
         backgroundColor: const Color(0xFFF2FAF4),
         appBar: AppBar(
-          title: const Text('Record Details'),
+          title:
+              Text(AppLocalizations.of(context).inlineText('Record Details')),
           backgroundColor: const Color(0xFF0B4C2C),
           foregroundColor: Colors.white,
           actions: [
             IconButton(
-              tooltip: 'Edit record',
+              tooltip: AppLocalizations.of(context).inlineText('Edit record'),
               onPressed: onEdit,
               icon: const Icon(Icons.edit_outlined),
             ),
             IconButton(
-              tooltip: 'Delete record',
+              tooltip: AppLocalizations.of(context).inlineText('Delete record'),
               onPressed: onDelete,
               icon: const Icon(Icons.delete_outline),
             ),
@@ -455,7 +475,8 @@ class GreenhouseRecordDetailsPage extends StatelessWidget {
               _detail(context, Icons.straighten_outlined, 'Quantity',
                   '${record.quantity} ${record.unit ?? ''}'.trim()),
             const SizedBox(height: 14),
-            const Text('Notes', style: TextStyle(fontWeight: FontWeight.bold)),
+            Text(AppLocalizations.of(context).inlineText('Notes'),
+                style: const TextStyle(fontWeight: FontWeight.bold)),
             const SizedBox(height: 6),
             Text(record.description),
             if (record.notes?.trim().isNotEmpty == true) ...[
@@ -534,7 +555,9 @@ class _GreenhouseRecordFormState extends State<GreenhouseRecordForm> {
           child: ListView(padding: const EdgeInsets.all(20), children: [
             DropdownButtonFormField<String>(
               value: _planId,
-              decoration: const InputDecoration(labelText: 'Greenhouse'),
+              decoration: InputDecoration(
+                  labelText:
+                      AppLocalizations.of(context).inlineText('Greenhouse')),
               items: widget.plans
                   .map((plan) =>
                       DropdownMenuItem(value: plan.id, child: Text(plan.name)))
@@ -544,7 +567,9 @@ class _GreenhouseRecordFormState extends State<GreenhouseRecordForm> {
             const SizedBox(height: 14),
             DropdownButtonFormField<RecordType>(
               value: _type,
-              decoration: const InputDecoration(labelText: 'Category'),
+              decoration: InputDecoration(
+                  labelText:
+                      AppLocalizations.of(context).inlineText('Category')),
               items: RecordType.values
                   .map((type) => DropdownMenuItem(
                       value: type, child: Text(type.displayName)))
@@ -554,7 +579,9 @@ class _GreenhouseRecordFormState extends State<GreenhouseRecordForm> {
             const SizedBox(height: 14),
             TextFormField(
                 controller: _title,
-                decoration: const InputDecoration(labelText: 'Title'),
+                decoration: InputDecoration(
+                    labelText:
+                        AppLocalizations.of(context).inlineText('Title')),
                 validator: (value) => value == null || value.trim().isEmpty
                     ? 'Enter a title'
                     : null),
@@ -562,8 +589,9 @@ class _GreenhouseRecordFormState extends State<GreenhouseRecordForm> {
             TextFormField(
                 controller: _description,
                 maxLines: 3,
-                decoration:
-                    const InputDecoration(labelText: 'Description / notes'),
+                decoration: InputDecoration(
+                    labelText: AppLocalizations.of(context)
+                        .inlineText('Description / notes')),
                 validator: (value) => value == null || value.trim().isEmpty
                     ? 'Enter a description'
                     : null),
@@ -571,12 +599,15 @@ class _GreenhouseRecordFormState extends State<GreenhouseRecordForm> {
             TextFormField(
                 controller: _quantity,
                 keyboardType: TextInputType.number,
-                decoration:
-                    const InputDecoration(labelText: 'Quantity (optional)')),
+                decoration: InputDecoration(
+                    labelText: AppLocalizations.of(context)
+                        .inlineText('Quantity (optional)'))),
             ListTile(
               leading: const Icon(Icons.calendar_today_outlined),
-              title: const Text('Record date'),
-              subtitle: Text('${_date.day}/${_date.month}/${_date.year}'),
+              title:
+                  Text(AppLocalizations.of(context).inlineText('Record date')),
+              subtitle: Text(AppLocalizations.of(context)
+                  .inlineText('${_date.day}/${_date.month}/${_date.year}')),
               onTap: () async {
                 final picked = await showDatePicker(
                     context: context,

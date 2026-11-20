@@ -187,7 +187,8 @@ class _SlideableExpectedEventsState extends State<SlideableExpectedEvents> {
               children: [
                 Text(
                   AppLocalizations.of(context).inlineText(
-                      'Expected events could not be loaded. Check your connection and try again.'),
+                    'Expected events could not be loaded. Check your connection and try again.',
+                  ),
                   textAlign: TextAlign.center,
                   style: GoogleFonts.poppins(color: Colors.grey[600]),
                 ),
@@ -501,7 +502,8 @@ class _SlideableExpectedEventsState extends State<SlideableExpectedEvents> {
                                   children: [
                                     Text(
                                       AppLocalizations.of(context).inlineText(
-                                          '${(progress * 100).toInt()}%'),
+                                        '${(progress * 100).toInt()}%',
+                                      ),
                                       style: GoogleFonts.poppins(
                                         fontSize: 16,
                                         fontWeight: FontWeight.bold,
@@ -537,7 +539,8 @@ class _SlideableExpectedEventsState extends State<SlideableExpectedEvents> {
                             const SizedBox(width: 8),
                             Text(
                               AppLocalizations.of(context).inlineText(
-                                  "${event['start_date']} - ${event['end_date']}"),
+                                "${event['start_date']} - ${event['end_date']}",
+                              ),
                               style: GoogleFonts.poppins(
                                 color: Colors.white,
                                 fontWeight: FontWeight.w500,
@@ -591,7 +594,8 @@ class _SlideableExpectedEventsState extends State<SlideableExpectedEvents> {
                                 SnackBar(
                                   content: Text(
                                     AppLocalizations.of(context).inlineText(
-                                        'Could not update tasks. Check your connection and try again.'),
+                                      'Could not update tasks. Check your connection and try again.',
+                                    ),
                                   ),
                                 ),
                               );
@@ -738,8 +742,10 @@ class _SlideableExpectedEventsState extends State<SlideableExpectedEvents> {
                                       messenger.showSnackBar(
                                         SnackBar(
                                           content: Text(
-                                            AppLocalizations.of(context).inlineText(
-                                                'Could not update tasks. Check your connection and try again.'),
+                                            AppLocalizations.of(context)
+                                                .inlineText(
+                                              'Could not update tasks. Check your connection and try again.',
+                                            ),
                                           ),
                                         ),
                                       );

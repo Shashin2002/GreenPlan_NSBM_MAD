@@ -233,8 +233,11 @@ class _CropLibraryPageState extends State<CropLibraryPage> {
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    Text(AppLocalizations.of(context).inlineText(
-                        'Could not load Crop Library: ${snapshot.error}')),
+                    Text(
+                      AppLocalizations.of(context).inlineText(
+                        'Could not load Crop Library: ${snapshot.error}',
+                      ),
+                    ),
                     const SizedBox(height: 8),
                     FilledButton(
                       onPressed: () => setState(() {
@@ -242,7 +245,8 @@ class _CropLibraryPageState extends State<CropLibraryPage> {
                             HarvestRepository.instance.watchCropLibrary();
                       }),
                       child: Text(
-                          AppLocalizations.of(context).inlineText('Retry')),
+                        AppLocalizations.of(context).inlineText('Retry'),
+                      ),
                     ),
                   ],
                 ),
@@ -323,11 +327,13 @@ class _CropLibraryPageState extends State<CropLibraryPage> {
                           ],
                           if (crops.isEmpty)
                             Padding(
-                              padding: EdgeInsets.symmetric(vertical: 60),
+                              padding: const EdgeInsets.symmetric(vertical: 60),
                               child: Center(
-                                child: Text(AppLocalizations.of(context)
-                                    .inlineText(
-                                        'No crops found. Try another search.')),
+                                child: Text(
+                                  AppLocalizations.of(context).inlineText(
+                                    'No crops found. Try another search.',
+                                  ),
+                                ),
                               ),
                             ),
                           const SizedBox(height: 16),
@@ -363,10 +369,10 @@ class _CropLibraryPageState extends State<CropLibraryPage> {
               children: [
                 Text(
                   AppLocalizations.of(context).inlineText('Crop Library'),
-                  style: TextStyle(
+                  style: const TextStyle(
                     fontSize: 26,
                     fontWeight: FontWeight.w800,
-                    color: Color(0xFF205F2C),
+                    color: const Color(0xFF205F2C),
                   ),
                 ),
                 Text(
@@ -491,8 +497,8 @@ class _CropLibraryPageState extends State<CropLibraryPage> {
               Text(
                 AppLocalizations.of(context)
                     .inlineText('TOP MATCH IN THIS LIST'),
-                style: TextStyle(
-                  color: Color(0xFFD6EBD8),
+                style: const TextStyle(
+                  color: const Color(0xFFD6EBD8),
                   fontSize: 12,
                   fontWeight: FontWeight.w700,
                 ),
@@ -517,7 +523,8 @@ class _CropLibraryPageState extends State<CropLibraryPage> {
                         ),
                         Text(
                           AppLocalizations.of(context).inlineText(
-                              '${crop.match}% match • ${crop.days}-day cycle'),
+                            '${crop.match}% match • ${crop.days}-day cycle',
+                          ),
                           style: const TextStyle(
                             color: Color(0xFFC5E1C8),
                             fontSize: 13,
@@ -675,7 +682,8 @@ class _CropLibraryPageState extends State<CropLibraryPage> {
                               ),
                               Text(
                                 AppLocalizations.of(context).inlineText(
-                                    '${crops[i].days} days • ${crops[i].match}% match'),
+                                  '${crops[i].days} days • ${crops[i].match}% match',
+                                ),
                                 style: const TextStyle(
                                   fontSize: 12,
                                   color: Color(0xFF9CA5B3),
@@ -707,15 +715,18 @@ class _CropLibraryPageState extends State<CropLibraryPage> {
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(AppLocalizations.of(context).inlineText('💡'),
-                style: TextStyle(fontSize: 21)),
-            SizedBox(width: 12),
+            Text(
+              AppLocalizations.of(context).inlineText('💡'),
+              style: const TextStyle(fontSize: 21),
+            ),
+            const SizedBox(width: 12),
             Expanded(
               child: Text(
                 AppLocalizations.of(context).inlineText(
-                    'Match scores are starter estimates based on crop growing needs. Tap any crop to see its growing guide.'),
-                style: TextStyle(
-                  color: Color(0xFFB65F10),
+                  'Match scores are starter estimates based on crop growing needs. Tap any crop to see its growing guide.',
+                ),
+                style: const TextStyle(
+                  color: const Color(0xFFB65F10),
                   fontSize: 12,
                   height: 1.5,
                 ),
@@ -775,7 +786,8 @@ class _CropLibraryPageState extends State<CropLibraryPage> {
                         ),
                         Text(
                           AppLocalizations.of(context).inlineText(
-                              '${crop.variety} · ${crop.days}-day cycle'),
+                            '${crop.variety} · ${crop.days}-day cycle',
+                          ),
                           style: const TextStyle(color: Color(0xFF8A978D)),
                         ),
                       ],
@@ -790,7 +802,8 @@ class _CropLibraryPageState extends State<CropLibraryPage> {
                   const SizedBox(width: 8),
                   Text(
                     AppLocalizations.of(context).inlineText(
-                        'climate match · ${crop.difficulty} to grow'),
+                      'climate match · ${crop.difficulty} to grow',
+                    ),
                     style:
                         const TextStyle(color: Color(0xFF77827A), fontSize: 12),
                   ),
@@ -799,10 +812,10 @@ class _CropLibraryPageState extends State<CropLibraryPage> {
               const SizedBox(height: 20),
               Text(
                 AppLocalizations.of(context).inlineText('Growing guide'),
-                style: TextStyle(
+                style: const TextStyle(
                   fontSize: 17,
                   fontWeight: FontWeight.w800,
-                  color: Color(0xFF205F2C),
+                  color: const Color(0xFF205F2C),
                 ),
               ),
               const SizedBox(height: 8),

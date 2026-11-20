@@ -320,7 +320,8 @@ class _SlideableCreatedTasksState extends State<SlideableCreatedTasks> {
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
               content: Text(
-                  AppLocalizations.of(context).inlineText('Crop deleted.')),
+                AppLocalizations.of(context).inlineText('Crop deleted.'),
+              ),
             ),
           );
         }

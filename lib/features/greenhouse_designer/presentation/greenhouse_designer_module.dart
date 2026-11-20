@@ -241,8 +241,11 @@ class _GreenhouseDesignerModuleState extends State<GreenhouseDesignerModule> {
     if (ownerUid == null || ownerUid.isEmpty) {
       return Scaffold(
         body: Center(
-            child: Text(AppLocalizations.of(context)
-                .inlineText('Sign in to manage greenhouse plans.'))),
+          child: Text(
+            AppLocalizations.of(context)
+                .inlineText('Sign in to manage greenhouse plans.'),
+          ),
+        ),
       );
     }
     if (_isLoading) {
@@ -256,7 +259,8 @@ class _GreenhouseDesignerModuleState extends State<GreenhouseDesignerModule> {
         backgroundColor: const Color(0xFFF4F8F1),
         appBar: AppBar(
           title: Text(
-              AppLocalizations.of(context).inlineText('Greenhouse Designer')),
+            AppLocalizations.of(context).inlineText('Greenhouse Designer'),
+          ),
         ),
         body: Center(
           child: Padding(
@@ -461,8 +465,10 @@ class _GreenhouseDesignerModuleState extends State<GreenhouseDesignerModule> {
   Widget _buildOverview() => Scaffold(
         backgroundColor: const Color(0xFFF4F8F1),
         appBar: AppBar(
-            title: Text(AppLocalizations.of(context)
-                .inlineText('Greenhouse Designer'))),
+          title: Text(
+            AppLocalizations.of(context).inlineText('Greenhouse Designer'),
+          ),
+        ),
         body: SafeArea(
           child: Align(
             alignment: Alignment.topCenter,
@@ -482,7 +488,8 @@ class _GreenhouseDesignerModuleState extends State<GreenhouseDesignerModule> {
                   const SizedBox(height: 6),
                   Text(
                     AppLocalizations.of(context).inlineText(
-                        'Greenhouse measurements, crop cycles and farm records are kept in a user-scoped plan.'),
+                      'Greenhouse measurements, crop cycles and farm records are kept in a user-scoped plan.',
+                    ),
                   ),
                   if (_syncStatus != null) ...[
                     const SizedBox(height: 12),
@@ -499,8 +506,10 @@ class _GreenhouseDesignerModuleState extends State<GreenhouseDesignerModule> {
                       _view = _GreenhouseDesignerView.setup;
                     }),
                     icon: const Icon(Icons.add),
-                    label: Text(AppLocalizations.of(context)
-                        .inlineText('Create greenhouse plan')),
+                    label: Text(
+                      AppLocalizations.of(context)
+                          .inlineText('Create greenhouse plan'),
+                    ),
                     style: FilledButton.styleFrom(
                       backgroundColor: const Color(0xFF2E7D32),
                       padding: const EdgeInsets.symmetric(vertical: 16),
@@ -531,7 +540,8 @@ class _GreenhouseDesignerModuleState extends State<GreenhouseDesignerModule> {
                           title: Text(plan.name),
                           subtitle: Text(
                             AppLocalizations.of(context).inlineText(
-                                '${plan.areaSquareMeters.toStringAsFixed(1)} m² · ${plan.layout.plantCount} configured positions · ${plan.location.climateZone.label}'),
+                              '${plan.areaSquareMeters.toStringAsFixed(1)} m² · ${plan.layout.plantCount} configured positions · ${plan.location.climateZone.label}',
+                            ),
                           ),
                           trailing: const Icon(Icons.chevron_right),
                           onTap: () => setState(() {
@@ -774,7 +784,8 @@ class _EmptyPlans extends StatelessWidget {
               const SizedBox(height: 4),
               Text(
                 AppLocalizations.of(context).inlineText(
-                    'Create a plan to configure your farm location, structure and crop layout.'),
+                  'Create a plan to configure your farm location, structure and crop layout.',
+                ),
                 textAlign: TextAlign.center,
               ),
             ],
@@ -803,8 +814,9 @@ class _OverviewWarning extends StatelessWidget {
           children: [
             Expanded(child: Text(message)),
             TextButton(
-                onPressed: onRetry,
-                child: Text(AppLocalizations.of(context).inlineText('Sync'))),
+              onPressed: onRetry,
+              child: Text(AppLocalizations.of(context).inlineText('Sync')),
+            ),
           ],
         ),
       );

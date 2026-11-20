@@ -26,7 +26,7 @@ class AIClient extends http.BaseClient {
       data['generationConfig'] = config;
       body = utf8.encode(jsonEncode(data));
     }
-    var url = request.url;
+    final url = request.url;
     for (var attempt = 0; attempt < 3; attempt++) {
       final replay = http.Request(request.method, url)
         ..headers.addAll(request.headers)
@@ -34,21 +34,12 @@ class AIClient extends http.BaseClient {
       final response = await _inner.send(replay).timeout(
             const Duration(seconds: 60),
           );
-      final retryable = response.statusCode == 404 ||
-          response.statusCode == 500 ||
+      final retryable = response.statusCode == 500 ||
           response.statusCode == 502 ||
           response.statusCode == 503 ||
           response.statusCode == 504;
       if (!retryable || attempt == 2) return response;
       await response.stream.drain<void>();
-      if (attempt == 1 || response.statusCode == 404) {
-        url = url.replace(
-          path: url.path.replaceFirst(
-            RegExp('/models/[^:]+:'),
-            '/models/gemini-3-flash-preview:',
-          ),
-        );
-      }
       await Future<void>.delayed(Duration(seconds: attempt + 1));
     }
     throw StateError('AI request attempts exhausted.');

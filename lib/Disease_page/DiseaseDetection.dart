@@ -257,7 +257,7 @@ class ImageAnalyzerState extends State<ImageAnalyzer>
     }
     _analysisService = DiseaseAnalysisService(
       apiKey: apiKey,
-      preferredModel: dotenv.env['GEMINI_MODEL'] ?? 'gemini-2.5-flash',
+      preferredModel: dotenv.env['GEMINI_MODEL'] ?? 'gemini-3.5-flash-lite',
       isWeb: kIsWeb,
       webModel: dotenv.env['GEMINI_WEB_MODEL'] ?? 'gemini-3.5-flash-lite',
       fallbackModel: dotenv.env['GEMINI_WEB_FALLBACK_MODEL'],

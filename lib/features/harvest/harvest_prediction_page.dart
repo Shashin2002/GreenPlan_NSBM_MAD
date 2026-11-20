@@ -104,15 +104,18 @@ class _HarvestPredictionPageState extends State<HarvestPredictionPage> {
             items: [
               DropdownMenuItem<String>(
                 value: _allForecastsKey,
-                child: Text(AppLocalizations.of(context)
-                    .inlineText('All crops and plots')),
+                child: Text(
+                  AppLocalizations.of(context)
+                      .inlineText('All crops and plots'),
+                ),
               ),
               for (final forecast in forecasts)
                 DropdownMenuItem<String>(
                   value: forecast.key,
                   child: Text(
                     AppLocalizations.of(context).inlineText(
-                        '${forecast.plotName} • ${forecast.cropType}'),
+                      '${forecast.plotName} • ${forecast.cropType}',
+                    ),
                     overflow: TextOverflow.ellipsis,
                   ),
                 ),
@@ -144,12 +147,9 @@ class _HarvestPredictionPageState extends State<HarvestPredictionPage> {
               title: 'Not enough harvest history yet',
             ),
             Text(
-              AppLocalizations.of(context).inlineText(
-                      'Record at least two harvests of the same crop in a plot to ') +
-                  'calculate a cycle interval and estimated yield. Predictions '
-                      'will update as your records change.',
-              style: TextStyle(
-                color: Color(0xFF526C54),
+              '${AppLocalizations.of(context).inlineText('Record at least two harvests of the same crop in a plot to ')}calculate a cycle interval and estimated yield. Predictions will update as your records change.',
+              style: const TextStyle(
+                color: const Color(0xFF526C54),
                 fontSize: 12,
                 height: 1.45,
               ),
@@ -198,9 +198,7 @@ class _HarvestPredictionPageState extends State<HarvestPredictionPage> {
           ),
           const SizedBox(height: 7),
           Text(
-            AppLocalizations.of(context).inlineText(
-                    'Confidence ${forecast.confidence}% • based on ') +
-                '${forecast.sampleCount} harvests',
+            '${AppLocalizations.of(context).inlineText('Confidence ${forecast.confidence}% • based on ')}${forecast.sampleCount} harvests',
             style: const TextStyle(color: Colors.white, fontSize: 11),
           ),
           const SizedBox(height: 14),
@@ -229,11 +227,7 @@ class _HarvestPredictionPageState extends State<HarvestPredictionPage> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  AppLocalizations.of(context).inlineText(
-                          'The estimate uses the recent collection intervals and ') +
-                      'average yield for ${forecast.cropType} in ${forecast.plotName}. '
-                          'Confidence reflects the number and consistency of saved '
-                          'harvests; new records recalculate the forecast.',
+                  '${AppLocalizations.of(context).inlineText('The estimate uses the recent collection intervals and ')}average yield for ${forecast.cropType} in ${forecast.plotName}. Confidence reflects the number and consistency of saved harvests; new records recalculate the forecast.',
                   style: const TextStyle(
                     color: Color(0xFF526C54),
                     fontSize: 12,
@@ -325,10 +319,7 @@ class _HarvestPredictionPageState extends State<HarvestPredictionPage> {
                           ),
                           const SizedBox(height: 3),
                           Text(
-                            AppLocalizations.of(context).inlineText(
-                                    '${shown[index].forecast.cropEmoji ?? '🌱'} ') +
-                                '${shown[index].forecast.plotName} • '
-                                    '${shown[index].forecast.cropType}',
+                            '${AppLocalizations.of(context).inlineText('${shown[index].forecast.cropEmoji ?? '🌱'} ')}${shown[index].forecast.plotName} • ${shown[index].forecast.cropType}',
                             style: const TextStyle(
                               color: HarvestUi.muted,
                               fontSize: 10,
@@ -428,17 +419,17 @@ class _HarvestPredictionPageState extends State<HarvestPredictionPage> {
           children: [
             Row(
               children: [
-                Icon(
+                const Icon(
                   Icons.notifications_active_outlined,
                   color: Colors.white,
                   size: 30,
                 ),
-                SizedBox(width: 11),
+                const SizedBox(width: 11),
                 Expanded(
                   child: Text(
                     AppLocalizations.of(context)
                         .inlineText('Prepare for the next harvest'),
-                    style: TextStyle(
+                    style: const TextStyle(
                       color: Colors.white,
                       fontSize: 14,
                       fontWeight: FontWeight.w800,
@@ -450,9 +441,10 @@ class _HarvestPredictionPageState extends State<HarvestPredictionPage> {
             const SizedBox(height: 10),
             Text(
               AppLocalizations.of(context).inlineText(
-                  'Set a reminder for this prediction and choose when to be notified.'),
-              style: TextStyle(
-                color: Color(0xD9FFFFFF),
+                'Set a reminder for this prediction and choose when to be notified.',
+              ),
+              style: const TextStyle(
+                color: const Color(0xD9FFFFFF),
                 fontSize: 11,
                 height: 1.4,
               ),

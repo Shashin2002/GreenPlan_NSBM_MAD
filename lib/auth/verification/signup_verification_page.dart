@@ -198,7 +198,8 @@ class _SignupVerificationPageState extends State<SignupVerificationPage> {
                   const SizedBox(height: 9),
                   Text(
                     AppLocalizations.of(context).inlineText(
-                        "Choose how you'd like to verify your identity and secure your GreenPlan account."),
+                      "Choose how you'd like to verify your identity and secure your GreenPlan account.",
+                    ),
                     textAlign: TextAlign.center,
                     style: GoogleFonts.poppins(
                       color: const Color(0xFF66776B),
@@ -230,13 +231,16 @@ class _SignupVerificationPageState extends State<SignupVerificationPage> {
                         children: [
                           Text(
                             AppLocalizations.of(context).inlineText(
-                                'Open the verification link in your email, then return here.'),
+                              'Open the verification link in your email, then return here.',
+                            ),
                             textAlign: TextAlign.center,
                           ),
                           TextButton(
                             onPressed: _loading ? null : _confirmEmail,
-                            child: Text(AppLocalizations.of(context)
-                                .inlineText('I verified my email')),
+                            child: Text(
+                              AppLocalizations.of(context)
+                                  .inlineText('I verified my email'),
+                            ),
                           ),
                         ],
                       ),
@@ -273,19 +277,20 @@ class _SignupVerificationPageState extends State<SignupVerificationPage> {
                   Row(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
-                      Icon(
+                      const Icon(
                         Icons.lock_outline,
                         size: 16,
-                        color: Color(0xFF718278),
+                        color: const Color(0xFF718278),
                       ),
-                      SizedBox(width: 7),
+                      const SizedBox(width: 7),
                       Flexible(
                         child: Text(
                           AppLocalizations.of(context).inlineText(
-                              'Your account must be verified before you can sign in.'),
+                            'Your account must be verified before you can sign in.',
+                          ),
                           textAlign: TextAlign.center,
-                          style: TextStyle(
-                            color: Color(0xFF718278),
+                          style: const TextStyle(
+                            color: const Color(0xFF718278),
                             fontSize: 12,
                           ),
                         ),

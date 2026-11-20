@@ -22,7 +22,7 @@ import 'package:smart_gebere/core/widgets/green_plan_bottom_navigation_bar.dart'
 import 'package:smart_gebere/features/ai_doctor/ai_crop_doctor_page.dart';
 import 'package:smart_gebere/features/crop_library/crop_library_page.dart';
 import 'package:smart_gebere/features/crop_recommendation/crop_recommendation_page.dart';
-import 'package:smart_gebere/features/farm_profile/farm_profile_page.dart';
+import 'package:smart_gebere/features/farm_profile/my_profile_page.dart';
 import 'package:smart_gebere/features/farm_records/farm_records_page.dart';
 import 'package:smart_gebere/features/farming_calendar/farming_agenda_page.dart';
 import 'package:smart_gebere/features/farming_calendar/farming_calendar_page.dart';
@@ -951,7 +951,7 @@ class _Home_ScreenState extends State<Home_Screen>
                     onTap: () => Navigator.push(
                       context,
                       MaterialPageRoute<Widget>(
-                        builder: (_) => const FarmProfilePage(),
+                        builder: (_) => const MyProfilePage(),
                       ),
                     ),
                   ),
@@ -1235,7 +1235,7 @@ class _Home_ScreenState extends State<Home_Screen>
                     icon: Icons.person_outline,
                     title: 'My Profile',
                     color: const Color(0xFF2E7D32),
-                    page: const FarmProfilePage(),
+                    page: const MyProfilePage(),
                   ),
                   _buildDrawerItem(
                     context,

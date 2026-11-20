@@ -947,7 +947,7 @@ class _Home_ScreenState extends State<Home_Screen>
                   ),
                   _buildProfileMenuItem(
                     icon: Icons.person_outline,
-                    title: l10n.farmProfile,
+                    title: 'My Profile',
                     onTap: () => Navigator.push(
                       context,
                       MaterialPageRoute<Widget>(
@@ -1233,7 +1233,7 @@ class _Home_ScreenState extends State<Home_Screen>
                   _buildDrawerItem(
                     context,
                     icon: Icons.person_outline,
-                    title: l10n.farmProfile,
+                    title: 'My Profile',
                     color: const Color(0xFF2E7D32),
                     page: const FarmProfilePage(),
                   ),

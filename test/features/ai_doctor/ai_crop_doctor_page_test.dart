@@ -48,6 +48,8 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.byKey(const Key('advisor-welcome')), findsOneWidget);
       expect(find.byKey(const Key('advisor-upload')), findsOneWidget);
+      expect(find.text('Photo /\nUpload'), findsNothing);
+      expect(find.byIcon(Icons.camera_alt_outlined), findsOneWidget);
       await tester.tap(find.byKey(const Key('advisor-language-si')));
       await tester.pumpAndSettle();
       expect(settings.aiLanguageCode, 'si');
@@ -59,6 +61,47 @@ void main() {
       expect(tester.takeException(), isNull);
     });
   }
+
+  testWidgets('history survives reopening and stays separate for each account',
+      (tester) async {
+    Widget page(String owner) => host(
+          AICropDoctorPage(
+            currentUserId: () => owner,
+            loadAccountData: (_) async => {},
+            respond: (_, __, ___) async => 'Saved crop advice',
+          ),
+        );
+    await tester.pumpWidget(page('history-a'));
+    await tester.pumpAndSettle();
+    await tester.enterText(
+      find.byKey(const Key('advisor-message-input')),
+      'Explain drip irrigation',
+    );
+    await tester.tap(find.byKey(const Key('advisor-send')));
+    await tester.pumpAndSettle();
+    await tester.pumpWidget(const SizedBox());
+    await tester.pumpAndSettle();
+    await tester.pumpWidget(page('history-a'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byIcon(Icons.more_vert));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Chat history'));
+    await tester.pumpAndSettle();
+    expect(find.text('Explain drip irrigation'), findsOneWidget);
+    await tester.tap(find.text('Explain drip irrigation'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Saved crop advice'), findsOneWidget);
+    await tester.pumpWidget(const SizedBox());
+    await tester.pumpAndSettle();
+    await tester.pumpWidget(page('history-b'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byIcon(Icons.more_vert));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Chat history'));
+    await tester.pumpAndSettle();
+    expect(find.text('No saved conversations yet'), findsOneWidget);
+    expect(find.text('Explain drip irrigation'), findsNothing);
+  });
 
   testWidgets('question sends fresh account context once and renders reply',
       (tester) async {
@@ -153,8 +196,6 @@ void main() {
         home: Scaffold(
           body: SingleChildScrollView(
             child: AdvisorWelcome(
-              language: 'en',
-              onLanguage: (_) {},
               onTool: (_) {},
               onPrompt: (question) => selected = question,
             ),
@@ -172,15 +213,12 @@ void main() {
     expect(selected, 'Is my tomato plant showing a disease?');
   });
 
-  test('farm tools have routes while photo action is handled inline',
-      () {
+  test('farm tools have routes while photo action is handled inline', () {
     for (final tool in AdvisorTool.values) {
       expect(advisorToolLabel(tool), isNotEmpty);
       expect(
         advisorFeaturePage(tool, ownerUid: 'owner'),
-        tool == AdvisorTool.cropHealth
-            ? isNull
-            : isA<Widget>(),
+        tool == AdvisorTool.cropHealth ? isNull : isA<Widget>(),
       );
     }
   });

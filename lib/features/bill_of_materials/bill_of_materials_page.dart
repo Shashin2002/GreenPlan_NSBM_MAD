@@ -162,7 +162,9 @@ class _BillOfMaterialsPageState extends State<BillOfMaterialsPage> {
           pw.Text(
             'GreenPlan — Bill of Materials',
             style: const pw.TextStyle(
-                fontSize: 20, fontWeight: pw.FontWeight.bold),
+              fontSize: 20,
+              fontWeight: pw.FontWeight.bold,
+            ),
           ),
           pw.SizedBox(height: 4),
           pw.Text(
@@ -185,7 +187,9 @@ class _BillOfMaterialsPageState extends State<BillOfMaterialsPage> {
             child: pw.Text(
               'Estimated total: ${_money(totalEstimatedCost)}',
               style: const pw.TextStyle(
-                  fontSize: 14, fontWeight: pw.FontWeight.bold),
+                fontSize: 14,
+                fontWeight: pw.FontWeight.bold,
+              ),
             ),
           ),
           pw.SizedBox(height: 5),
@@ -270,7 +274,8 @@ class _BillOfMaterialsPageState extends State<BillOfMaterialsPage> {
       context: context,
       builder: (dialogContext) => AlertDialog(
         title: Text(
-            AppLocalizations.of(context).inlineText('Edit ${item.name} price')),
+          AppLocalizations.of(context).inlineText('Edit ${item.name} price'),
+        ),
         content: Form(
           key: formKey,
           child: TextFormField(
@@ -281,7 +286,7 @@ class _BillOfMaterialsPageState extends State<BillOfMaterialsPage> {
               labelText:
                   AppLocalizations.of(context).inlineText('Estimated price'),
               prefixText: 'Rs. ',
-              border: OutlineInputBorder(),
+              border: const OutlineInputBorder(),
             ),
             validator: (value) {
               final parsed =
@@ -337,8 +342,8 @@ class _BillOfMaterialsPageState extends State<BillOfMaterialsPage> {
         titleSpacing: 0,
         title: Row(
           children: [
-            Icon(Icons.eco, color: _green, size: 22),
-            SizedBox(width: 8),
+            const Icon(Icons.eco, color: _green, size: 22),
+            const SizedBox(width: 8),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -346,12 +351,13 @@ class _BillOfMaterialsPageState extends State<BillOfMaterialsPage> {
                   Text(
                     AppLocalizations.of(context)
                         .inlineText('Bill of Materials'),
-                    style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700),
+                    style: const TextStyle(
+                        fontSize: 18, fontWeight: FontWeight.w700),
                   ),
                   Text(
                     AppLocalizations.of(context)
                         .inlineText('12 × 6 m tunnel • 90 m²'),
-                    style: TextStyle(fontSize: 12, color: Colors.black54),
+                    style: const TextStyle(fontSize: 12, color: Colors.black54),
                   ),
                 ],
               ),
@@ -401,7 +407,7 @@ class _BillOfMaterialsPageState extends State<BillOfMaterialsPage> {
         children: [
           Text(
             AppLocalizations.of(context).inlineText('ESTIMATED TOTAL'),
-            style: TextStyle(
+            style: const TextStyle(
               color: Colors.white70,
               fontSize: 11,
               letterSpacing: 1.2,
@@ -425,7 +431,7 @@ class _BillOfMaterialsPageState extends State<BillOfMaterialsPage> {
           Text(
             AppLocalizations.of(context)
                 .inlineText('22 line items • 3 suppliers suggested'),
-            style: TextStyle(color: Colors.white70, fontSize: 13),
+            style: const TextStyle(color: Colors.white70, fontSize: 13),
           ),
           const SizedBox(height: 16),
           Wrap(
@@ -572,7 +578,7 @@ class _BillOfMaterialsPageState extends State<BillOfMaterialsPage> {
                 children: [
                   Text(
                     AppLocalizations.of(context).inlineText('Est.'),
-                    style: TextStyle(color: Colors.black45, fontSize: 10),
+                    style: const TextStyle(color: Colors.black45, fontSize: 10),
                   ),
                   Tooltip(
                     message: 'Estimated market average. Tap the price to edit.',
@@ -608,16 +614,16 @@ class _BillOfMaterialsPageState extends State<BillOfMaterialsPage> {
         borderRadius: BorderRadius.circular(16),
         onTap: () => _message('Supplier contacts and prices will appear here.'),
         child: Padding(
-          padding: EdgeInsets.all(16),
+          padding: const EdgeInsets.all(16),
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Icon(
+              const Icon(
                 Icons.shopping_cart_outlined,
-                color: Color(0xFF9A5B18),
+                color: const Color(0xFF9A5B18),
                 size: 23,
               ),
-              SizedBox(width: 12),
+              const SizedBox(width: 12),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -625,18 +631,19 @@ class _BillOfMaterialsPageState extends State<BillOfMaterialsPage> {
                     Text(
                       AppLocalizations.of(context)
                           .inlineText('Suggested suppliers'),
-                      style: TextStyle(
+                      style: const TextStyle(
                         color: _ink,
                         fontSize: 14,
                         fontWeight: FontWeight.w700,
                       ),
                     ),
-                    SizedBox(height: 5),
+                    const SizedBox(height: 5),
                     Text(
                       AppLocalizations.of(context).inlineText(
-                          '3 nearby shops can supply these materials within 15 km. Tap to view contact and prices.'),
-                      style: TextStyle(
-                        color: Color(0xFF65594B),
+                        '3 nearby shops can supply these materials within 15 km. Tap to view contact and prices.',
+                      ),
+                      style: const TextStyle(
+                        color: const Color(0xFF65594B),
                         fontSize: 12,
                         height: 1.4,
                       ),
@@ -644,8 +651,8 @@ class _BillOfMaterialsPageState extends State<BillOfMaterialsPage> {
                   ],
                 ),
               ),
-              SizedBox(width: 5),
-              Icon(Icons.chevron_right, color: Color(0xFF9A5B18)),
+              const SizedBox(width: 5),
+              const Icon(Icons.chevron_right, color: const Color(0xFF9A5B18)),
             ],
           ),
         ),
@@ -668,7 +675,8 @@ class _BillOfMaterialsPageState extends State<BillOfMaterialsPage> {
                   onPressed: _saveAsPdf,
                   icon: const Icon(Icons.picture_as_pdf_outlined, size: 18),
                   label: Text(
-                      AppLocalizations.of(context).inlineText('Save as PDF')),
+                    AppLocalizations.of(context).inlineText('Save as PDF'),
+                  ),
                   style: OutlinedButton.styleFrom(
                     foregroundColor: _green,
                     side: const BorderSide(color: _green),
@@ -682,7 +690,8 @@ class _BillOfMaterialsPageState extends State<BillOfMaterialsPage> {
                   onPressed: _shareList,
                   icon: const Icon(Icons.share_outlined, size: 18),
                   label: Text(
-                      AppLocalizations.of(context).inlineText('Share list')),
+                    AppLocalizations.of(context).inlineText('Share list'),
+                  ),
                   style: FilledButton.styleFrom(
                     backgroundColor: _darkGreen,
                     foregroundColor: Colors.white,

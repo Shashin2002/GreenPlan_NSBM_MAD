@@ -647,11 +647,11 @@ class _FertilizerMixCalculatorPageState
               const SizedBox(height: 10),
           ],
           if (widget.recipeRepository is CustomFertilizerLibrary &&
-              (widget.recipeRepository as CustomFertilizerLibrary)
+              (widget.recipeRepository! as CustomFertilizerLibrary)
                   .isCurrentOwner) ...[
             const SizedBox(height: 10),
             _buildCustomFertilizerSection(
-              widget.recipeRepository as CustomFertilizerLibrary,
+              widget.recipeRepository! as CustomFertilizerLibrary,
             ),
           ],
         ],
@@ -800,12 +800,10 @@ class _FertilizerMixCalculatorPageState
         child: InkWell(
           onTap: () => setState(() {
             _selectedCustomFertilizer = f;
-            _concentration = f.mixingRateGramsPerLitre
-                .clamp(
-                  FertilizerMixCalculation.minimumConcentrationGramsPerLitre,
-                  FertilizerMixCalculation.maximumConcentrationGramsPerLitre,
-                )
-                .toDouble();
+            _concentration = f.mixingRateGramsPerLitre.clamp(
+              FertilizerMixCalculation.minimumConcentrationGramsPerLitre,
+              FertilizerMixCalculation.maximumConcentrationGramsPerLitre,
+            );
           }),
           child: Padding(
             padding: const EdgeInsets.all(12),
@@ -974,18 +972,20 @@ class _FertilizerMixCalculatorPageState
       } else {
         await library.updateCustomFertilizer(result);
       }
-      if (mounted)
+      if (mounted) {
         _showMessage(
           existing == null ? 'Fertilizer added.' : 'Fertilizer updated.',
         );
+      }
     } on Object catch (error) {
-      if (mounted)
+      if (mounted) {
         _showMessage(
           error is StateError
-              ? error.message.toString()
+              ? error.message
               : 'Could not save fertilizer. Please try again.',
           isError: true,
         );
+      }
     } finally {
       name.dispose();
       description.dispose();
@@ -1010,7 +1010,7 @@ class _FertilizerMixCalculatorPageState
               ? const TextInputType.numberWithOptions(decimal: true)
               : TextInputType.text,
           inputFormatters: numeric
-              ? [FilteringTextInputFormatter.allow(RegExp(r'[0-9.]'))]
+              ? [FilteringTextInputFormatter.allow(RegExp('[0-9.]'))]
               : null,
           decoration: InputDecoration(
             labelText: label,
@@ -1050,16 +1050,18 @@ class _FertilizerMixCalculatorPageState
     try {
       await library.deleteCustomFertilizer(f.id);
       if (mounted) {
-        if (_selectedCustomFertilizer?.id == f.id)
+        if (_selectedCustomFertilizer?.id == f.id) {
           setState(() => _selectedCustomFertilizer = null);
+        }
         _showMessage('Fertilizer deleted.');
       }
     } on Object {
-      if (mounted)
+      if (mounted) {
         _showMessage(
           'Could not delete fertilizer. Please try again.',
           isError: true,
         );
+      }
     }
   }
 

@@ -238,15 +238,17 @@ class _FarmRecordsPageState extends State<FarmRecordsPage> {
     if (_plans.isEmpty) {
       return Center(
         child: Padding(
-          padding: EdgeInsets.all(28),
+          padding: const EdgeInsets.all(28),
           child: Column(mainAxisSize: MainAxisSize.min, children: [
-            Icon(Icons.warehouse_outlined, size: 64, color: Color(0xFF198754)),
-            SizedBox(height: 12),
+            const Icon(Icons.warehouse_outlined,
+                size: 64, color: const Color(0xFF198754)),
+            const SizedBox(height: 12),
             Text(
                 AppLocalizations.of(context)
                     .inlineText('No greenhouse plans yet'),
-                style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold)),
-            SizedBox(height: 8),
+                style:
+                    const TextStyle(fontSize: 20, fontWeight: FontWeight.bold)),
+            const SizedBox(height: 8),
             Text(
                 AppLocalizations.of(context).inlineText(
                     'Create a plan before recording greenhouse activity.'),
@@ -303,7 +305,7 @@ class _FarmRecordsPageState extends State<FarmRecordsPage> {
         const SizedBox(height: 12),
         if (_visibleRecords.isEmpty)
           Padding(
-            padding: EdgeInsets.all(32),
+            padding: const EdgeInsets.all(32),
             child: Center(
                 child: Text(AppLocalizations.of(context)
                     .inlineText('No matching greenhouse records.'))),
@@ -474,7 +476,7 @@ class GreenhouseRecordDetailsPage extends StatelessWidget {
                   '${record.quantity} ${record.unit ?? ''}'.trim()),
             const SizedBox(height: 14),
             Text(AppLocalizations.of(context).inlineText('Notes'),
-                style: TextStyle(fontWeight: FontWeight.bold)),
+                style: const TextStyle(fontWeight: FontWeight.bold)),
             const SizedBox(height: 6),
             Text(record.description),
             if (record.notes?.trim().isNotEmpty == true) ...[

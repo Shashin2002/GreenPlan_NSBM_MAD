@@ -180,8 +180,11 @@ class _LogHarvestPageState extends State<LogHarvestPage> {
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
-                content: Text(AppLocalizations.of(context)
-                    .inlineText('Could not load plots: $error'))),
+              content: Text(
+                AppLocalizations.of(context)
+                    .inlineText('Could not load plots: $error'),
+              ),
+            ),
           );
         }
       },
@@ -199,8 +202,11 @@ class _LogHarvestPageState extends State<LogHarvestPage> {
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
-                content: Text(AppLocalizations.of(context)
-                    .inlineText('Could not load harvest history: $error'))),
+              content: Text(
+                AppLocalizations.of(context)
+                    .inlineText('Could not load harvest history: $error'),
+              ),
+            ),
           );
         }
       },
@@ -297,8 +303,10 @@ class _LogHarvestPageState extends State<LogHarvestPage> {
       builder: (context) => AlertDialog(
         title:
             Text(AppLocalizations.of(context).inlineText('Discard changes?')),
-        content: Text(AppLocalizations.of(context)
-            .inlineText('Your harvest changes have not been saved.')),
+        content: Text(
+          AppLocalizations.of(context)
+              .inlineText('Your harvest changes have not been saved.'),
+        ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context, false),
@@ -342,13 +350,15 @@ class _LogHarvestPageState extends State<LogHarvestPage> {
     final name = await showDialog<String>(
       context: context,
       builder: (context) => AlertDialog(
-        title: Text(AppLocalizations.of(context)
-            .inlineText('Add a greenhouse or plot')),
+        title: Text(
+          AppLocalizations.of(context).inlineText('Add a greenhouse or plot'),
+        ),
         content: TextField(
           controller: controller,
           autofocus: true,
           decoration: InputDecoration(
-              labelText: AppLocalizations.of(context).inlineText('Plot name')),
+            labelText: AppLocalizations.of(context).inlineText('Plot name'),
+          ),
         ),
         actions: [
           TextButton(
@@ -385,8 +395,11 @@ class _LogHarvestPageState extends State<LogHarvestPage> {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-              content: Text(AppLocalizations.of(context)
-                  .inlineText('Unable to save plot: $error'))),
+            content: Text(
+              AppLocalizations.of(context)
+                  .inlineText('Unable to save plot: $error'),
+            ),
+          ),
         );
       }
     }
@@ -397,8 +410,11 @@ class _LogHarvestPageState extends State<LogHarvestPage> {
     if (remaining <= 0) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-            content: Text(AppLocalizations.of(context)
-                .inlineText('You can add up to 3 photos.'))),
+          content: Text(
+            AppLocalizations.of(context)
+                .inlineText('You can add up to 3 photos.'),
+          ),
+        ),
       );
       return;
     }
@@ -436,8 +452,11 @@ class _LogHarvestPageState extends State<LogHarvestPage> {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-              content: Text(AppLocalizations.of(context)
-                  .inlineText('Unable to attach photo: $error'))),
+            content: Text(
+              AppLocalizations.of(context)
+                  .inlineText('Unable to attach photo: $error'),
+            ),
+          ),
         );
       }
     }
@@ -449,8 +468,11 @@ class _LogHarvestPageState extends State<LogHarvestPage> {
       setState(() => _cropError = 'Select a crop.');
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-            content: Text(AppLocalizations.of(context)
-                .inlineText('Select a crop before saving.'))),
+          content: Text(
+            AppLocalizations.of(context)
+                .inlineText('Select a crop before saving.'),
+          ),
+        ),
       );
       return;
     }
@@ -458,8 +480,11 @@ class _LogHarvestPageState extends State<LogHarvestPage> {
     if (_selectedGreenhouse.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-            content: Text(AppLocalizations.of(context)
-                .inlineText('Select or add a greenhouse or plot.'))),
+          content: Text(
+            AppLocalizations.of(context)
+                .inlineText('Select or add a greenhouse or plot.'),
+          ),
+        ),
       );
       return;
     }
@@ -571,8 +596,11 @@ class _LogHarvestPageState extends State<LogHarvestPage> {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-              content: Text(AppLocalizations.of(context)
-                  .inlineText('Unable to save harvest: $error'))),
+            content: Text(
+              AppLocalizations.of(context)
+                  .inlineText('Unable to save harvest: $error'),
+            ),
+          ),
         );
       }
     } finally {
@@ -688,7 +716,7 @@ class _LogHarvestPageState extends State<LogHarvestPage> {
           const SizedBox(height: 8),
           Text(
             AppLocalizations.of(context).inlineText('New harvest entry'),
-            style: TextStyle(
+            style: const TextStyle(
               color: Colors.white,
               fontSize: 20,
               fontWeight: FontWeight.w800,
@@ -697,8 +725,9 @@ class _LogHarvestPageState extends State<LogHarvestPage> {
           const SizedBox(height: 4),
           Text(
             AppLocalizations.of(context).inlineText(
-                'Fill in the details below to save this collection.'),
-            style: TextStyle(color: Colors.white, fontSize: 12),
+              'Fill in the details below to save this collection.',
+            ),
+            style: const TextStyle(color: Colors.white, fontSize: 12),
           ),
         ],
       ),
@@ -844,11 +873,11 @@ class _LogHarvestPageState extends State<LogHarvestPage> {
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                Icon(Icons.add_rounded, color: HarvestUi.green, size: 25),
-                SizedBox(height: 5),
+                const Icon(Icons.add_rounded, color: HarvestUi.green, size: 25),
+                const SizedBox(height: 5),
                 Text(
                   AppLocalizations.of(context).inlineText('More'),
-                  style: TextStyle(
+                  style: const TextStyle(
                     color: HarvestUi.green,
                     fontSize: 11,
                     fontWeight: FontWeight.w700,
@@ -974,8 +1003,10 @@ class _LogHarvestPageState extends State<LogHarvestPage> {
                         ),
                         DropdownMenuItem(
                           value: '__add_new_plot__',
-                          child: Text(AppLocalizations.of(context)
-                              .inlineText('+ Add new plot')),
+                          child: Text(
+                            AppLocalizations.of(context)
+                                .inlineText('+ Add new plot'),
+                          ),
                         ),
                       ],
                       onChanged: (value) {
@@ -1258,10 +1289,13 @@ class _LogHarvestPageState extends State<LogHarvestPage> {
       );
 
   Widget _photoFallback() => ColoredBox(
-        color: Color(0xFFEAF1E7),
+        color: const Color(0xFFEAF1E7),
         child: Center(
-            child: Text(AppLocalizations.of(context).inlineText('📷'),
-                style: TextStyle(fontSize: 24))),
+          child: Text(
+            AppLocalizations.of(context).inlineText('📷'),
+            style: const TextStyle(fontSize: 24),
+          ),
+        ),
       );
 
   Widget _addPhotoTile() => GestureDetector(
@@ -1277,17 +1311,17 @@ class _LogHarvestPageState extends State<LogHarvestPage> {
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                Icon(
+                const Icon(
                   Icons.add_rounded,
                   color: HarvestUi.green,
                   size: 25,
                 ),
-                SizedBox(height: 3),
+                const SizedBox(height: 3),
                 Text(
                   AppLocalizations.of(context).inlineText('Add'),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: TextStyle(
+                  style: const TextStyle(
                     color: HarvestUi.green,
                     fontSize: 11,
                     fontWeight: FontWeight.w700,
@@ -1324,7 +1358,7 @@ class _LogHarvestPageState extends State<LogHarvestPage> {
                   AppLocalizations.of(context)
                       .inlineText('Yield prediction update'),
                   style: const TextStyle(
-                    color: const Color(0xFF8A4B08),
+                    color: Color(0xFF8A4B08),
                     fontSize: 13,
                     fontWeight: FontWeight.w800,
                   ),
@@ -1628,7 +1662,7 @@ class _CropPickerSheetState extends State<_CropPickerSheet> {
             const SizedBox(height: 15),
             Text(
               AppLocalizations.of(context).inlineText('Browse all crops'),
-              style: TextStyle(
+              style: const TextStyle(
                 color: HarvestUi.greenDark,
                 fontSize: 18,
                 fontWeight: FontWeight.w800,
@@ -1667,7 +1701,8 @@ class _CropPickerSheetState extends State<_CropPickerSheet> {
                 onPressed: widget.onAddCustom,
                 icon: const Icon(Icons.add_circle_outline),
                 label: Text(
-                    AppLocalizations.of(context).inlineText('Add custom crop')),
+                  AppLocalizations.of(context).inlineText('Add custom crop'),
+                ),
               ),
             ),
             Expanded(
@@ -1679,13 +1714,15 @@ class _CropPickerSheetState extends State<_CropPickerSheet> {
                           Text(
                             AppLocalizations.of(context)
                                 .inlineText('No crops found'),
-                            style: TextStyle(color: HarvestUi.muted),
+                            style: const TextStyle(color: HarvestUi.muted),
                           ),
                           const SizedBox(height: 8),
                           FilledButton.tonal(
                             onPressed: widget.onAddCustom,
-                            child: Text(AppLocalizations.of(context)
-                                .inlineText('Add custom crop')),
+                            child: Text(
+                              AppLocalizations.of(context)
+                                  .inlineText('Add custom crop'),
+                            ),
                           ),
                         ],
                       ),
@@ -1844,7 +1881,7 @@ class _CustomCropDialogState extends State<_CustomCropDialog> {
                   Text(
                     AppLocalizations.of(context)
                         .inlineText('Choose an emoji (optional)'),
-                    style: TextStyle(
+                    style: const TextStyle(
                       color: HarvestUi.greenDark,
                       fontSize: 12,
                       fontWeight: FontWeight.w700,

@@ -45,7 +45,7 @@ class FertilizerRecipe {
 
   String get displayName => customFertilizer?.name ?? product.displayName;
   String get displayDescription =>
-      customFertilizer?.description.isNotEmpty == true
+      customFertilizer?.description.isNotEmpty ?? false
           ? customFertilizer!.description
           : product.description;
 }

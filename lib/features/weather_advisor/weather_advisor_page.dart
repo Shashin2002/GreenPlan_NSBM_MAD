@@ -460,15 +460,17 @@ Return ONLY the JSON array.
                   Row(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(AppLocalizations.of(context).inlineText('$temp'),
+                      Text(
+                        AppLocalizations.of(context).inlineText('$temp'),
                         style: const TextStyle(
                           color: Colors.white,
                           fontSize: 56,
                           fontWeight: FontWeight.w300,
                         ),
                       ),
-                      Text(AppLocalizations.of(context).inlineText('°C'),
-                        style: TextStyle(
+                      Text(
+                        AppLocalizations.of(context).inlineText('°C'),
+                        style: const TextStyle(
                           color: Colors.white70,
                           fontSize: 24,
                         ),
@@ -597,7 +599,8 @@ Return ONLY the JSON array.
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(AppLocalizations.of(context).inlineText('• '), style: TextStyle(color: alert.color)),
+                  Text(AppLocalizations.of(context).inlineText('• '),
+                      style: TextStyle(color: alert.color)),
                   Expanded(
                     child: Text(a, style: const TextStyle(fontSize: 13)),
                   ),
@@ -724,14 +727,18 @@ Return ONLY the JSON array.
             color: isToday ? Colors.white : const Color(0xFF0277BD),
           ),
           const SizedBox(height: 8),
-          Text(AppLocalizations.of(context).inlineText('${day['temp_max']?.toStringAsFixed(0) ?? '--'}°'),
+          Text(
+            AppLocalizations.of(context)
+                .inlineText('${day['temp_max']?.toStringAsFixed(0) ?? '--'}°'),
             style: TextStyle(
               color: isToday ? Colors.white : Colors.black,
               fontSize: 18,
               fontWeight: FontWeight.bold,
             ),
           ),
-          Text(AppLocalizations.of(context).inlineText('${day['temp_min']?.toStringAsFixed(0) ?? '--'}°'),
+          Text(
+            AppLocalizations.of(context)
+                .inlineText('${day['temp_min']?.toStringAsFixed(0) ?? '--'}°'),
             style: TextStyle(
               color: isToday ? Colors.white70 : Colors.grey,
               fontSize: 14,

@@ -41,14 +41,19 @@ class FirestoreFertilizerRecipeRepository
       .doc(ownerUid)
       .collection('fertilizer_recipes');
 
-  CollectionReference<Map<String, dynamic>> get _customCollection =>
-      _firestore.collection('users').doc(ownerUid).collection('custom_fertilizers');
+  CollectionReference<Map<String, dynamic>> get _customCollection => _firestore
+      .collection('users')
+      .doc(ownerUid)
+      .collection('custom_fertilizers');
 
   void _validateCustom(CustomFertilizer f) {
     _checkOwner();
-    if (f.name.trim().isEmpty || !f.mixingRateGramsPerLitre.isFinite ||
-        f.mixingRateGramsPerLitre < FertilizerMixCalculation.minimumConcentrationGramsPerLitre ||
-        f.mixingRateGramsPerLitre > FertilizerMixCalculation.maximumConcentrationGramsPerLitre) {
+    if (f.name.trim().isEmpty ||
+        !f.mixingRateGramsPerLitre.isFinite ||
+        f.mixingRateGramsPerLitre <
+            FertilizerMixCalculation.minimumConcentrationGramsPerLitre ||
+        f.mixingRateGramsPerLitre >
+            FertilizerMixCalculation.maximumConcentrationGramsPerLitre) {
       throw ArgumentError('Enter a name and a rate from 0.5 to 4 g/L.');
     }
     if (f.id.isEmpty || f.id.contains('/') || f.id == '.' || f.id == '..') {
@@ -61,23 +66,32 @@ class FirestoreFertilizerRecipeRepository
     _checkOwner();
     return _customCollection.orderBy('name').snapshots().map((snapshot) {
       _checkOwner();
-      return snapshot.docs.map((doc) => _decodeCustom(doc.id, doc.data())).toList();
+      return snapshot.docs
+          .map((doc) => _decodeCustom(doc.id, doc.data()))
+          .toList();
     });
   }
 
   static Map<String, dynamic> _encodeCustom(CustomFertilizer f) => {
-        'name': f.name.trim(), 'normalizedName': f.normalizedName,
-        'description': f.description.trim(), 'npkComposition': f.npkComposition.trim(),
-        'form': f.form.trim(), 'mixingRateGramsPerLitre': f.mixingRateGramsPerLitre,
+        'name': f.name.trim(),
+        'normalizedName': f.normalizedName,
+        'description': f.description.trim(),
+        'npkComposition': f.npkComposition.trim(),
+        'form': f.form.trim(),
+        'mixingRateGramsPerLitre': f.mixingRateGramsPerLitre,
         'updatedAt': FieldValue.serverTimestamp(),
       };
 
   static CustomFertilizer _decodeCustom(String id, Map<String, dynamic> data) =>
-      CustomFertilizer(id: id, name: data['name'] as String,
+      CustomFertilizer(
+        id: id,
+        name: data['name'] as String,
         description: data['description'] as String? ?? '',
         npkComposition: data['npkComposition'] as String? ?? '',
         form: data['form'] as String? ?? '',
-        mixingRateGramsPerLitre: (data['mixingRateGramsPerLitre'] as num).toDouble());
+        mixingRateGramsPerLitre:
+            (data['mixingRateGramsPerLitre'] as num).toDouble(),
+      );
 
   Future<void> _ensureUniqueName(CustomFertilizer f) async {
     if (FertilizerProduct.values.any(
@@ -86,7 +100,8 @@ class FirestoreFertilizerRecipeRepository
       throw StateError('A built-in fertilizer already uses this name.');
     }
     final matches = await _customCollection
-        .where('normalizedName', isEqualTo: f.normalizedName).get();
+        .where('normalizedName', isEqualTo: f.normalizedName)
+        .get();
     if (matches.docs.any((doc) => doc.id != f.id)) {
       throw StateError('A fertilizer with this name already exists.');
     }
@@ -95,17 +110,27 @@ class FirestoreFertilizerRecipeRepository
   @override
   Future<CustomFertilizer> createCustomFertilizer(CustomFertilizer f) async {
     _checkOwner();
-    if (f.name.trim().isEmpty || !f.mixingRateGramsPerLitre.isFinite ||
-        f.mixingRateGramsPerLitre < FertilizerMixCalculation.minimumConcentrationGramsPerLitre ||
-        f.mixingRateGramsPerLitre > FertilizerMixCalculation.maximumConcentrationGramsPerLitre) {
+    if (f.name.trim().isEmpty ||
+        !f.mixingRateGramsPerLitre.isFinite ||
+        f.mixingRateGramsPerLitre <
+            FertilizerMixCalculation.minimumConcentrationGramsPerLitre ||
+        f.mixingRateGramsPerLitre >
+            FertilizerMixCalculation.maximumConcentrationGramsPerLitre) {
       throw ArgumentError('Enter a name and a rate from 0.5 to 4 g/L.');
     }
     final id = _customCollection.doc().id;
-    final created = CustomFertilizer(id: id, name: f.name, description: f.description,
-      npkComposition: f.npkComposition, form: f.form, mixingRateGramsPerLitre: f.mixingRateGramsPerLitre);
+    final created = CustomFertilizer(
+      id: id,
+      name: f.name,
+      description: f.description,
+      npkComposition: f.npkComposition,
+      form: f.form,
+      mixingRateGramsPerLitre: f.mixingRateGramsPerLitre,
+    );
     await _ensureUniqueName(created);
     _checkOwner();
-    await _customCollection.doc(id).set({..._encodeCustom(created), 'createdAt': FieldValue.serverTimestamp()});
+    await _customCollection.doc(id).set(
+        {..._encodeCustom(created), 'createdAt': FieldValue.serverTimestamp()});
     _checkOwner();
     return created;
   }
@@ -122,7 +147,8 @@ class FirestoreFertilizerRecipeRepository
   @override
   Future<void> deleteCustomFertilizer(String id) async {
     _checkOwner();
-    if (id.isEmpty || id.contains('/') || id == '.' || id == '..') throw ArgumentError.value(id, 'fertilizerId');
+    if (id.isEmpty || id.contains('/') || id == '.' || id == '..')
+      throw ArgumentError.value(id, 'fertilizerId');
     await _customCollection.doc(id).delete();
     _checkOwner();
   }
@@ -221,14 +247,20 @@ class FirestoreFertilizerRecipeRepository
       calculation: FertilizerMixCalculation.calculate(parameters),
       savedAt: timestamp is Timestamp ? timestamp.toDate() : DateTime(1970),
       hasPendingWrites: hasPendingWrites,
-      customFertilizer: data['customFertilizerId'] == null ? null : CustomFertilizer(
-        id: data['customFertilizerId'] as String,
-        name: data['customFertilizerName'] as String,
-        description: data['customFertilizerDescription'] as String? ?? '',
-        npkComposition: data['customFertilizerNpkComposition'] as String? ?? '',
-        form: data['customFertilizerForm'] as String? ?? '',
-        mixingRateGramsPerLitre: (data['customFertilizerMixingRateGramsPerLitre'] as num?)?.toDouble() ?? parameters.concentrationGramsPerLitre,
-      ),
+      customFertilizer: data['customFertilizerId'] == null
+          ? null
+          : CustomFertilizer(
+              id: data['customFertilizerId'] as String,
+              name: data['customFertilizerName'] as String,
+              description: data['customFertilizerDescription'] as String? ?? '',
+              npkComposition:
+                  data['customFertilizerNpkComposition'] as String? ?? '',
+              form: data['customFertilizerForm'] as String? ?? '',
+              mixingRateGramsPerLitre:
+                  (data['customFertilizerMixingRateGramsPerLitre'] as num?)
+                          ?.toDouble() ??
+                      parameters.concentrationGramsPerLitre,
+            ),
     );
   }
 

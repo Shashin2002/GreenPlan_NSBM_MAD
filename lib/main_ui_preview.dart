@@ -19,7 +19,8 @@ class GreenPlanUiPreviewApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => MaterialApp(
-        title: 'GreenPlan UI Preview',
+        onGenerateTitle: (context) =>
+            AppLocalizations.of(context).message('uiGreenPlanUIPreview'),
         supportedLocales: AppLocalizations.supportedLocales,
         localizationsDelegates: const [
           AppLocalizations.delegate,
@@ -40,7 +41,11 @@ class _PreviewHome extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-        appBar: AppBar(title: Text(AppLocalizations.of(context).inlineText('GreenPlan UI Preview'))),
+        appBar: AppBar(
+          title: Text(
+            AppLocalizations.of(context).message('uiGreenPlanUIPreview'),
+          ),
+        ),
         body: Center(
           child: ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 560),
@@ -50,7 +55,10 @@ class _PreviewHome extends StatelessWidget {
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  Text(AppLocalizations.of(context).inlineText('Preview only — no Firebase, Firestore, Storage, OTP, or network operations are used.'),
+                  Text(
+                    AppLocalizations.of(context).message(
+                      'uiPreviewOnlyNoFirebaseFirestoreStorageOTPOrNetwork',
+                    ),
                   ),
                   const SizedBox(height: 24),
                   ElevatedButton(
@@ -63,7 +71,9 @@ class _PreviewHome extends StatelessWidget {
                         ),
                       ),
                     ),
-                    child: Text(AppLocalizations.of(context).inlineText('Preview Signup')),
+                    child: Text(
+                      AppLocalizations.of(context).message('uiPreviewSignup'),
+                    ),
                   ),
                   const SizedBox(height: 12),
                   ElevatedButton(
@@ -78,7 +88,10 @@ class _PreviewHome extends StatelessWidget {
                         ),
                       ),
                     ),
-                    child: Text(AppLocalizations.of(context).inlineText('Preview Edit Profile')),
+                    child: Text(
+                      AppLocalizations.of(context)
+                          .message('uiPreviewEditProfile'),
+                    ),
                   ),
                 ],
               ),

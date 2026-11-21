@@ -5,6 +5,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:smart_gebere/features/harvest/data/harvest_models.dart';
 import 'package:smart_gebere/features/notifications/notification_inbox.dart';
 import 'package:smart_gebere/features/notifications/notifications_page.dart';
+import 'package:smart_gebere/l10n/app_localizations.dart';
 
 Map<String, dynamic> _crop(DateTime now) => {
       'crops': [
@@ -116,6 +117,7 @@ void main() {
         NoticeDestination? opened;
         await tester.pumpWidget(
           MaterialApp(
+            localizationsDelegates: const [AppLocalizations.delegate],
             home: NotificationsPage(
               inbox: inbox,
               displayName: 'Shashin',

@@ -69,9 +69,11 @@ class _FarmingActivityDetailPageState extends State<FarmingActivityDetailPage> {
     } on Object {
       if (mounted && widget.isCurrent()) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
+          SnackBar(
             content: Text(
-              'Activity saved. Device notification could not be updated.',
+              AppLocalizations.of(context).message(
+                'uiActivitySavedDeviceNotificationCouldNotBeUpdated',
+              ),
             ),
           ),
         );
@@ -118,9 +120,10 @@ class _FarmingActivityDetailPageState extends State<FarmingActivityDetailPage> {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('Delete activity?'),
-        content: const Text(
-          'This activity will be removed from your calendar and reminders.',
+        title: Text(AppLocalizations.of(context).message('uiDeleteActivity')),
+        content: Text(
+          AppLocalizations.of(context)
+              .message('uiThisActivityWillBeRemovedFromYourCalendarAnd'),
         ),
         actions: [
           TextButton(
@@ -129,7 +132,7 @@ class _FarmingActivityDetailPageState extends State<FarmingActivityDetailPage> {
           ),
           TextButton(
             onPressed: () => Navigator.pop(context, true),
-            child: const Text('Delete'),
+            child: Text(AppLocalizations.of(context).message('delete')),
           ),
         ],
       ),
@@ -218,7 +221,7 @@ class _FarmingActivityDetailPageState extends State<FarmingActivityDetailPage> {
         child: Column(
           children: [
             HarvestAppHeader(
-              title: 'Activity Detail',
+              title: AppLocalizations.of(context).message('uiActivityDetail'),
               subtitle: item.subject,
               onBack: () => Navigator.maybePop(context),
             ),
@@ -425,7 +428,8 @@ class _FarmingActivityDetailPageState extends State<FarmingActivityDetailPage> {
                                 Expanded(
                                   child: _action(
                                     icon: Icons.delete_outline_rounded,
-                                    label: 'Delete',
+                                    label: AppLocalizations.of(context)
+                                        .message('delete'),
                                     color: const Color(0xFFED4444),
                                     onPressed: _delete,
                                   ),
@@ -438,7 +442,10 @@ class _FarmingActivityDetailPageState extends State<FarmingActivityDetailPage> {
                             OutlinedButton.icon(
                               onPressed: _busy ? null : widget.onOpenSource,
                               icon: const Icon(Icons.open_in_new, size: 18),
-                              label: const Text('View Full Growth Plan'),
+                              label: Text(
+                                AppLocalizations.of(context)
+                                    .message('uiViewFullGrowthPlan'),
+                              ),
                             ),
                           ],
                         ],

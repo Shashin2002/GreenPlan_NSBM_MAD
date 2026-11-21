@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:smart_gebere/l10n/app_localizations.dart';
 
 abstract final class HarvestUi {
   static const backgroundTop = Color(0xFFF7F9F8);
@@ -304,7 +305,7 @@ class HarvestSectionHeading extends StatelessWidget {
                 tapTargetSize: MaterialTapTargetSize.shrinkWrap,
               ),
               child: Text(
-                action!,
+                AppLocalizations.of(context).catalogText(action!),
                 style:
                     const TextStyle(fontWeight: FontWeight.w700, fontSize: 12),
               ),

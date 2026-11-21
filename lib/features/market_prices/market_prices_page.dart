@@ -132,8 +132,8 @@ class _MarketPricesPageState extends State<MarketPricesPage> {
     if (!_gateway.isConfigured ||
         !context.read<ConnectivityService>().isOnline) {
       setState(
-        () => _recommendationError =
-            'Connect to the internet and configure AI to get a recommendation.',
+        () => _recommendationError = AppLocalizations.of(context)
+            .message('uiConnectToTheInternetAndConfigureAIToGet'),
       );
       return;
     }
@@ -151,8 +151,8 @@ class _MarketPricesPageState extends State<MarketPricesPage> {
     } on Object {
       if (!mounted || request != _recommendationRequest) return;
       setState(
-        () => _recommendationError =
-            'Could not load a recommendation. Please retry.',
+        () => _recommendationError = AppLocalizations.of(context)
+            .message('uiCouldNotLoadARecommendationPleaseRetry'),
       );
     } finally {
       if (mounted && request == _recommendationRequest) {
@@ -191,20 +191,27 @@ class _MarketPricesPageState extends State<MarketPricesPage> {
                 physics: const AlwaysScrollableScrollPhysics(),
                 padding: const EdgeInsets.all(16),
                 children: [
-                  const Text(
-                    'Prices and chart trends are illustrative estimates, not a live market feed. Verify prices locally before selling.',
+                  Text(
+                    AppLocalizations.of(context).message(
+                      'uiPricesAndChartTrendsAreIllustrativeEstimatesNotA',
+                    ),
                   ),
                   const SizedBox(height: 16),
                   if (_notice != null) ...[
-                    Text(_notice!, key: const ValueKey('market-notice')),
+                    Text(
+                      loc.catalogText(_notice!),
+                      key: const ValueKey('market-notice'),
+                    ),
                     const SizedBox(height: 16),
                   ],
                   if (_prices.isEmpty)
-                    const Padding(
-                      padding: EdgeInsets.symmetric(vertical: 24),
+                    Padding(
+                      padding: const EdgeInsets.symmetric(vertical: 24),
                       child: Center(
                         child: Text(
-                          'No market price estimates available. Check your connection or AI configuration and retry.',
+                          AppLocalizations.of(context).message(
+                            'uiNoMarketPriceEstimatesAvailableCheckYourConnectionOr',
+                          ),
                           textAlign: TextAlign.center,
                         ),
                       ),
@@ -270,7 +277,10 @@ class _MarketPricesPageState extends State<MarketPricesPage> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            'Illustrative trend for $_selectedCrop (not historical data)',
+            AppLocalizations.of(context).message(
+              'uiIllustrativeTrendForNotHistoricalData',
+              {'value0': _selectedCrop},
+            ),
             style: const TextStyle(fontWeight: FontWeight.bold),
           ),
           const SizedBox(height: 8),
@@ -423,7 +433,7 @@ class _MarketPricesPageState extends State<MarketPricesPage> {
                 borderRadius: BorderRadius.circular(20),
               ),
               child: Text(
-                _recommendation!.displayRecommendation,
+                loc.catalogText(_recommendation!.displayRecommendation),
                 style: const TextStyle(
                   color: Colors.white,
                   fontWeight: FontWeight.bold,

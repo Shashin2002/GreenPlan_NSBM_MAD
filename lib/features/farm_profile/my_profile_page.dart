@@ -8,6 +8,7 @@ import 'package:smart_gebere/features/greenhouse_designer/presentation/my_greenh
 import 'package:smart_gebere/features/personal_profile/edit_personal_profile_page.dart';
 import 'package:smart_gebere/features/personal_profile/personal_profile.dart';
 import 'package:smart_gebere/features/personal_profile/profile_photo.dart';
+import 'package:smart_gebere/features/phone/country_phone.dart';
 import 'package:smart_gebere/l10n/app_localizations.dart';
 import 'package:smart_gebere/settings/settings_page.dart';
 
@@ -102,7 +103,7 @@ class _MyProfilePageState extends State<MyProfilePage> {
             final displayName = profile?.displayName ??
                 user.displayName ??
                 user.email ??
-                'GreenPlan user';
+                AppLocalizations.of(context).message('deepGreenplanuser3b9fd8');
             return RefreshIndicator(
               onRefresh: () async => setState(_reloadPlans),
               child: ListView(
@@ -124,33 +125,58 @@ class _MyProfilePageState extends State<MyProfilePage> {
                       AppLocalizations.of(context)
                           .text('profileAccountDetails'),
                       [
-                        _detail(Icons.person_outline, 'Full name', displayName),
-                        _detail(Icons.email_outlined, 'Email address',
-                            user.email ?? 'Unavailable'),
+                        _detail(
+                            Icons.person_outline,
+                            AppLocalizations.of(context).message('fullName'),
+                            displayName),
+                        _detail(
+                            Icons.email_outlined,
+                            AppLocalizations.of(context)
+                                .message('emailAddress'),
+                            user.email ??
+                                AppLocalizations.of(context)
+                                    .message('uiUnavailable')),
                         if (profile?.phone?.isNotEmpty == true)
-                          _detail(Icons.phone_outlined, 'Phone number',
+                          _detail(
+                              Icons.phone_outlined,
+                              AppLocalizations.of(context)
+                                  .message('uiPhoneNumber'),
                               profile!.phone!),
                         if (profile?.country?.isNotEmpty == true)
                           _detail(
                               Icons.public_outlined,
-                              'Preferred language / country',
-                              profile!.country!),
+                              AppLocalizations.of(context)
+                                  .message('uiPreferredLanguageCountry'),
+                              _countryDisplayName(profile!.country!)),
                         if (profile?.province?.isNotEmpty == true)
-                          _detail(Icons.map_outlined, 'Province',
+                          _detail(
+                              Icons.map_outlined,
+                              AppLocalizations.of(context)
+                                  .message('profileProvince'),
                               profile!.province!),
                         if (profile?.district?.isNotEmpty == true)
-                          _detail(Icons.location_city_outlined, 'District',
+                          _detail(
+                              Icons.location_city_outlined,
+                              AppLocalizations.of(context)
+                                  .message('profileDistrict'),
                               profile!.district!),
                         if (profile?.city?.isNotEmpty == true)
-                          _detail(Icons.location_on_outlined, 'City or town',
+                          _detail(
+                              Icons.location_on_outlined,
+                              AppLocalizations.of(context)
+                                  .message('profileCity'),
                               profile!.city!),
                         if (profile?.address?.isNotEmpty == true)
-                          _detail(Icons.home_outlined, 'Address',
+                          _detail(
+                              Icons.home_outlined,
+                              AppLocalizations.of(context)
+                                  .message('profileAddress'),
                               profile!.address!),
                         if (user.metadata.creationTime != null)
                           _detail(
                               Icons.calendar_today_outlined,
-                              'Account created',
+                              AppLocalizations.of(context)
+                                  .message('uiAccountCreated'),
                               _date(user.metadata.creationTime!)),
                       ]),
                   const SizedBox(height: 20),
@@ -175,29 +201,34 @@ class _MyProfilePageState extends State<MyProfilePage> {
                       AppLocalizations.of(context).text('profileActions'), [
                     _action(
                         Icons.edit_outlined,
-                        'Edit Profile',
+                        AppLocalizations.of(context).message('editProfile'),
                         () => Navigator.push<void>(
                             context,
                             MaterialPageRoute(
                                 builder: (_) =>
                                     const EditPersonalProfilePage()))),
-                    _action(Icons.warehouse_outlined, 'My Greenhouses',
+                    _action(
+                        Icons.warehouse_outlined,
+                        AppLocalizations.of(context).message('myGreenhouses'),
                         _openGreenhouses),
                     _action(
                         Icons.settings_outlined,
-                        'Settings',
+                        AppLocalizations.of(context).message('settings'),
                         () => Navigator.push<void>(
                             context,
                             MaterialPageRoute(
                                 builder: (_) => const SettingsPage()))),
                     _action(
                         Icons.lock_outline,
-                        'Change Password',
+                        AppLocalizations.of(context).message('changePassword'),
                         () => Navigator.push<void>(
                             context,
                             MaterialPageRoute(
                                 builder: (_) => const SettingsPage()))),
-                    _action(Icons.logout, 'Sign Out', _signOut,
+                    _action(
+                        Icons.logout,
+                        AppLocalizations.of(context).message('signOut'),
+                        _signOut,
                         destructive: true),
                   ]),
                 ],
@@ -216,34 +247,40 @@ class _MyProfilePageState extends State<MyProfilePage> {
     final completed = plans.length - drafts;
     final positions =
         plans.fold<int>(0, (sum, plan) => sum + plan.layout.plantCount);
-    return _section('My Greenhouses', [
+    return _section(AppLocalizations.of(context).message('myGreenhouses'), [
       Wrap(spacing: 10, runSpacing: 10, children: [
-        _metric('Total', '${plans.length}'),
-        _metric('Drafts', '$drafts'),
-        _metric('Completed', '$completed'),
-        _metric('Plant positions', '$positions'),
+        _metric(
+            AppLocalizations.of(context).message('uiTotal'), '${plans.length}'),
+        _metric(AppLocalizations.of(context).message('uiDrafts'), '$drafts'),
+        _metric(
+            AppLocalizations.of(context).message('completed'), '$completed'),
+        _metric(AppLocalizations.of(context).message('uiPlantPositions'),
+            '$positions'),
       ]),
       const SizedBox(height: 14),
       if (plans.isEmpty)
-        Text(AppLocalizations.of(context).inlineText('No saved greenhouse plans yet. Create a plan to see it here.'))
+        Text(AppLocalizations.of(context)
+            .message('uiNoSavedGreenhousePlansYetCreateAPlanTo'))
       else
         ...plans.take(3).map((plan) => Card(
               child: ListTile(
                 leading:
                     const CircleAvatar(child: Icon(Icons.warehouse_outlined)),
                 title: Text(plan.name),
-                subtitle: Text(AppLocalizations.of(context).inlineText('${plan.lengthMeters} × ${plan.widthMeters} m • ${plan.activeCrop?.name ?? 'No crop selected'}')),
+                subtitle: Text(AppLocalizations.of(context).inlineText(
+                    '${plan.lengthMeters} × ${plan.widthMeters} m • ${plan.activeCrop?.name ?? AppLocalizations.of(context).message('uiNoCropSelected')}')),
                 trailing: Text(
                     plan.lifecycle == GreenhousePlanLifecycle.completed
-                        ? 'Completed'
-                        : 'Draft'),
+                        ? AppLocalizations.of(context).message('completed')
+                        : AppLocalizations.of(context).message('uiDraft')),
                 onTap: _openGreenhouses,
               ),
             )),
       TextButton.icon(
           onPressed: _openGreenhouses,
           icon: const Icon(Icons.arrow_forward),
-          label: Text(AppLocalizations.of(context).inlineText('View My Greenhouses'))),
+          label: Text(
+              AppLocalizations.of(context).message('uiViewMyGreenhouses'))),
     ]);
   }
 
@@ -268,6 +305,14 @@ class _MyProfilePageState extends State<MyProfilePage> {
           ...children
         ]),
       );
+  String _countryDisplayName(String stored) {
+    final country = CountryPhone.resolveStoredCountry(stored);
+    return country == null
+        ? stored
+        : AppLocalizations.of(context)
+            .countryName(country.countryCode, country.name);
+  }
+
   Widget _detail(IconData icon, String label, String value) => ListTile(
       contentPadding: EdgeInsets.zero,
       leading: Icon(icon, color: const Color(0xFF198754)),
@@ -301,9 +346,13 @@ class _MyProfilePageState extends State<MyProfilePage> {
               style: TextStyle(color: destructive ? Colors.red : null)),
           trailing: const Icon(Icons.chevron_right),
           onTap: onTap);
-  Widget _errorCard(VoidCallback retry) => _section('My Greenhouses', [
-        Text(AppLocalizations.of(context).inlineText('Could not load greenhouse plans.')),
-        TextButton(onPressed: retry, child: Text(AppLocalizations.of(context).inlineText('Retry')))
+  Widget _errorCard(VoidCallback retry) =>
+      _section(AppLocalizations.of(context).message('myGreenhouses'), [
+        Text(AppLocalizations.of(context)
+            .message('uiCouldNotLoadGreenhousePlans')),
+        TextButton(
+            onPressed: retry,
+            child: Text(AppLocalizations.of(context).message('retry')))
       ]);
   String _date(DateTime value) => '${value.day}/${value.month}/${value.year}';
 }
@@ -336,7 +385,7 @@ class _Header extends StatelessWidget {
               child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                Text(AppLocalizations.of(context).inlineText('My Profile'),
+                Text(AppLocalizations.of(context).message('myProfile'),
                     style: Theme.of(context)
                         .textTheme
                         .titleMedium
@@ -350,14 +399,16 @@ class _Header extends StatelessWidget {
                     style: const TextStyle(color: Colors.white70)),
                 Text(
                     user.emailVerified
-                        ? 'Email verified'
-                        : 'Email not verified',
+                        ? AppLocalizations.of(context)
+                            .message('uiEmailVerified')
+                        : AppLocalizations.of(context)
+                            .message('uiEmailNotVerified'),
                     style: const TextStyle(color: Colors.white70))
               ])),
           IconButton(
               onPressed: onEdit,
               color: Colors.white,
-              tooltip: AppLocalizations.of(context).inlineText('Edit Profile'),
+              tooltip: AppLocalizations.of(context).message('editProfile'),
               icon: const Icon(Icons.edit_outlined)),
         ]),
       );

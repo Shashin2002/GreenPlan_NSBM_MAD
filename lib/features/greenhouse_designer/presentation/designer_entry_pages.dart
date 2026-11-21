@@ -21,7 +21,7 @@ class _DesignerTemplatesPageState extends State<DesignerTemplatesPage> {
             appBar: AppBar(
               backgroundColor: const Color(0xFF005C22),
               foregroundColor: Colors.white,
-              title: Text(AppLocalizations.of(context).inlineText('Templates')),
+              title: Text(AppLocalizations.of(context).message('uiTemplates')),
             ),
             body: ListView(
               padding: const EdgeInsets.all(18),
@@ -52,10 +52,11 @@ class _DesignerTemplatesPageState extends State<DesignerTemplatesPage> {
                   ),
                 ),
                 if (_category == 'Leafy Greens' || _category == 'Fruits')
-                  const Padding(
-                    padding: EdgeInsets.symmetric(vertical: 40),
+                  Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 40),
                     child: Text(
-                      'More templates coming soon.',
+                      AppLocalizations.of(context)
+                          .message('uiMoreTemplatesComingSoon'),
                       textAlign: TextAlign.center,
                     ),
                   ),
@@ -110,7 +111,7 @@ class _TemplateCard extends StatelessWidget {
               const DesignerArtwork(height: 110),
               const SizedBox(height: 12),
               Text(
-                template.name,
+                AppLocalizations.of(context).catalogText(template.name),
                 style:
                     const TextStyle(fontWeight: FontWeight.w800, fontSize: 18),
               ),
@@ -119,7 +120,9 @@ class _TemplateCard extends StatelessWidget {
                   '${template.dimensions.$1} × ${template.dimensions.$2} m',
                 ),
               ),
-              Text(template.description),
+              Text(
+                AppLocalizations.of(context).catalogText(template.description),
+              ),
               const SizedBox(height: 10),
               OutlinedButton.icon(
                 onPressed: () => Navigator.pop(
@@ -136,7 +139,7 @@ class _TemplateCard extends StatelessWidget {
                 ),
                 icon: const Icon(Icons.arrow_forward),
                 label: Text(
-                  AppLocalizations.of(context).inlineText('Use Template'),
+                  AppLocalizations.of(context).message('uiUseTemplate'),
                 ),
               ),
             ],
@@ -160,7 +163,7 @@ class _MeasurementPlanPageState extends State<MeasurementPlanPage> {
     final number = double.tryParse(value ?? '');
     return number != null && number > 0
         ? null
-        : 'Enter a positive measurement.';
+        : AppLocalizations.of(context).message('uiEnterAPositiveMeasurement');
   }
 
   @override
@@ -177,8 +180,7 @@ class _MeasurementPlanPageState extends State<MeasurementPlanPage> {
           builder: (context) => Scaffold(
             appBar: AppBar(
               title: Text(
-                AppLocalizations.of(context)
-                    .inlineText('Plan from Measurement'),
+                AppLocalizations.of(context).message('uiPlanFromMeasurement'),
               ),
             ),
             body: Form(
@@ -186,14 +188,19 @@ class _MeasurementPlanPageState extends State<MeasurementPlanPage> {
               child: ListView(
                 padding: const EdgeInsets.all(20),
                 children: [
-                  const Row(
+                  Row(
                     children: [
-                      Icon(Icons.location_on, size: 36, color: designerGreen),
-                      SizedBox(width: 10),
+                      const Icon(
+                        Icons.location_on,
+                        size: 36,
+                        color: designerGreen,
+                      ),
+                      const SizedBox(width: 10),
                       Expanded(
                         child: Text(
-                          'Your Land or Existing Structure',
-                          style: TextStyle(
+                          AppLocalizations.of(context)
+                              .message('uiYourLandOrExistingStructure'),
+                          style: const TextStyle(
                             fontSize: 18,
                             fontWeight: FontWeight.w800,
                           ),
@@ -202,22 +209,33 @@ class _MeasurementPlanPageState extends State<MeasurementPlanPage> {
                     ],
                   ),
                   const SizedBox(height: 10),
-                  const Text(
-                    'Enter the actual measurements of your land or current greenhouse.',
+                  Text(
+                    AppLocalizations.of(context).message(
+                      'uiEnterTheActualMeasurementsOfYourLandOrCurrent',
+                    ),
                   ),
                   const SizedBox(height: 24),
                   Text(
-                    AppLocalizations.of(context)
-                        .inlineText('Enter Measurements'),
+                    AppLocalizations.of(context).message('uiEnterMeasurements'),
                     style: const TextStyle(
                       fontSize: 22,
                       fontWeight: FontWeight.w800,
                     ),
                   ),
                   for (final item in [
-                    (controller: _length, label: 'Length (m)'),
-                    (controller: _width, label: 'Width (m)'),
-                    (controller: _height, label: 'Available Height (m)'),
+                    (
+                      controller: _length,
+                      label: AppLocalizations.of(context).message('uiLengthM')
+                    ),
+                    (
+                      controller: _width,
+                      label: AppLocalizations.of(context).message('uiWidthM')
+                    ),
+                    (
+                      controller: _height,
+                      label: AppLocalizations.of(context)
+                          .message('uiAvailableHeightM')
+                    ),
                   ])
                     Padding(
                       padding: const EdgeInsets.only(top: 12),
@@ -242,24 +260,24 @@ class _MeasurementPlanPageState extends State<MeasurementPlanPage> {
                       borderRadius: BorderRadius.circular(16),
                       border: Border.all(color: const Color(0xFFAFD69E)),
                     ),
-                    child: const Column(
+                    child: Column(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
                         Text(
-                          '?  Width  ?',
-                          style: TextStyle(
+                          AppLocalizations.of(context).message('uiWidth'),
+                          style: const TextStyle(
                             color: designerGreen,
                             fontWeight: FontWeight.w700,
                           ),
                         ),
-                        Icon(
+                        const Icon(
                           Icons.crop_landscape,
                           size: 64,
                           color: designerGreen,
                         ),
                         Text(
-                          'Length',
-                          style: TextStyle(
+                          AppLocalizations.of(context).message('uiLength'),
+                          style: const TextStyle(
                             color: designerGreen,
                             fontWeight: FontWeight.w700,
                           ),
@@ -268,9 +286,11 @@ class _MeasurementPlanPageState extends State<MeasurementPlanPage> {
                     ),
                   ),
                   const SizedBox(height: 16),
-                  const Text(
-                    'Tip: Measure the usable growing area inside the structure or land boundary.',
-                    style: TextStyle(color: Color(0xFF526658)),
+                  Text(
+                    AppLocalizations.of(context).message(
+                      'uiTipMeasureTheUsableGrowingAreaInsideTheStructure',
+                    ),
+                    style: const TextStyle(color: Color(0xFF526658)),
                   ),
                   const SizedBox(height: 20),
                   FilledButton(
@@ -290,7 +310,7 @@ class _MeasurementPlanPageState extends State<MeasurementPlanPage> {
                     },
                     child: Text(
                       AppLocalizations.of(context)
-                          .inlineText('Generate Editable Plan'),
+                          .message('uiGenerateEditablePlan'),
                     ),
                   ),
                 ],

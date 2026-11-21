@@ -4,6 +4,7 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
+import 'package:smart_gebere/l10n/app_localizations.dart';
 import 'package:smart_gebere/utils/theme/popup_theme.dart';
 
 import '../../greenhouse_designer/data/greenhouse_plan_repository.dart';
@@ -17,7 +18,6 @@ import '../domain/fertilizer_schedule_repository.dart';
 import 'fertilizer_growth_stage_panel.dart';
 import 'fertilizer_mix_calculator_page.dart';
 import 'fertilizer_schedule_widgets.dart';
-import 'package:smart_gebere/l10n/app_localizations.dart';
 
 const _green = Color(0xFF07951A);
 
@@ -115,10 +115,12 @@ class _FertilizerSchedulePageState extends State<FertilizerSchedulePage> {
         MaterialPageRoute<String>(
           builder: (routeContext) => Scaffold(
             appBar: AppBar(
-              title: Text(AppLocalizations.of(context).inlineText('Designer')),
+              title: Text(
+                AppLocalizations.of(context).message('dashboardDesigner'),
+              ),
               leading: IconButton(
-                tooltip: AppLocalizations.of(context)
-                    .inlineText('Return to Schedule'),
+                tooltip:
+                    AppLocalizations.of(context).message('uiReturnToSchedule'),
                 icon: const Icon(Icons.arrow_back),
                 onPressed: () => Navigator.of(context).pop(),
               ),
@@ -182,7 +184,11 @@ class _FertilizerSchedulePageState extends State<FertilizerSchedulePage> {
 
   void _planMessage(String message) => ScaffoldMessenger.of(context)
     ..hideCurrentSnackBar()
-    ..showSnackBar(SnackBar(content: Text(message)));
+    ..showSnackBar(
+      SnackBar(
+        content: Text(AppLocalizations.of(context).catalogText(message)),
+      ),
+    );
 
   String _cropLoadError(Object? error) {
     if (error is FormatException) {
@@ -233,8 +239,10 @@ class _FertilizerSchedulePageState extends State<FertilizerSchedulePage> {
       });
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text(AppLocalizations.of(context).inlineText(
-              'Feeding saved. Showing all statuses for its crop plan.')),
+          content: Text(
+            AppLocalizations.of(context)
+                .message('uiFeedingSavedShowingAllStatusesForItsCropPlan'),
+          ),
         ),
       );
     }
@@ -256,15 +264,16 @@ class _FertilizerSchedulePageState extends State<FertilizerSchedulePage> {
           title: Text(AppLocalizations.of(context).inlineText('$verb?')),
           content: Text(
             AppLocalizations.of(context).inlineText(
-                  '${entry.product.displayName}\n${DateFormat.yMMMd().add_jm().format(entry.scheduledAt.toLocal())}\n',
+                  '${entry.product.displayName}\n${DateFormat.yMMMd(Localizations.localeOf(context).languageCode).add_jm().format(entry.scheduledAt.toLocal())}\n',
                 ) +
-                'This is an explicit schedule status change. It does not change inventory or crop task progress.',
+                AppLocalizations.of(context)
+                    .message('uiThisIsAnExplicitScheduleStatusChangeItDoes'),
           ),
           actions: [
             TextButton(
               autofocus: true,
               onPressed: () => Navigator.pop(context, false),
-              child: Text(AppLocalizations.of(context).inlineText('Go back')),
+              child: Text(AppLocalizations.of(context).message('uiGoBack')),
             ),
             FilledButton(
               onPressed: () => Navigator.pop(context, true),
@@ -282,11 +291,12 @@ class _FertilizerSchedulePageState extends State<FertilizerSchedulePage> {
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
               content: Text(
-                AppLocalizations.of(context).inlineText(
-                    'Change was not confirmed. Check your connection and retry.'),
+                AppLocalizations.of(context).message(
+                  'uiChangeWasNotConfirmedCheckYourConnectionAndRetry',
+                ),
               ),
               action: SnackBarAction(
-                label: 'Retry',
+                label: AppLocalizations.of(context).message('retry'),
                 onPressed: () => _transition(entry, status),
               ),
             ),
@@ -303,19 +313,21 @@ class _FertilizerSchedulePageState extends State<FertilizerSchedulePage> {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: Text(AppLocalizations.of(context).inlineText('Delete feeding?')),
+        title: Text(AppLocalizations.of(context).message('uiDeleteFeeding')),
         scrollable: true,
         content: Text(
           AppLocalizations.of(context).inlineText(
-                '$cropName\n${entry.product.displayName}\n${DateFormat.yMMMd().add_jm().format(entry.scheduledAt.toLocal())}\n\n',
+                '$cropName\n${entry.product.displayName}\n${DateFormat.yMMMd(Localizations.localeOf(context).languageCode).add_jm().format(entry.scheduledAt.toLocal())}\n\n',
               ) +
-              'This schedule record will be permanently deleted. Your crop, saved recipes, inventory and other records will stay unchanged.',
+              AppLocalizations.of(context).message(
+                'uiThisScheduleRecordWillBePermanentlyDeletedYourCrop',
+              ),
         ),
         actions: [
           TextButton(
             autofocus: true,
             onPressed: () => Navigator.pop(context, false),
-            child: Text(AppLocalizations.of(context).inlineText('Cancel')),
+            child: Text(AppLocalizations.of(context).message('cancel')),
           ),
           FilledButton(
             style: FilledButton.styleFrom(
@@ -323,7 +335,7 @@ class _FertilizerSchedulePageState extends State<FertilizerSchedulePage> {
               foregroundColor: GreenPlanPopupTheme.error,
             ),
             onPressed: () => Navigator.pop(context, true),
-            child: Text(AppLocalizations.of(context).inlineText('Delete')),
+            child: Text(AppLocalizations.of(context).message('delete')),
           ),
         ],
       ),
@@ -341,9 +353,13 @@ class _FertilizerSchedulePageState extends State<FertilizerSchedulePage> {
             _deleted.add(entry.id);
             _retainedDeletes.remove(entry.id);
           });
-          ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-              content: Text(AppLocalizations.of(context)
-                  .inlineText('Feeding deleted.'))));
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              content: Text(
+                AppLocalizations.of(context).message('uiFeedingDeleted'),
+              ),
+            ),
+          );
         }
       } on Object {
         if (_valid) setState(() => _deleteErrors.add(entry.id));
@@ -361,8 +377,9 @@ class _FertilizerSchedulePageState extends State<FertilizerSchedulePage> {
           backgroundColor: const Color(0xFFF7F9F8),
           appBar: AppBar(
             title: Text(
-                AppLocalizations.of(context).inlineText('Fertilizer Schedule'),
-                maxLines: 2),
+              AppLocalizations.of(context).message('uiFertilizerSchedule'),
+              maxLines: 2,
+            ),
             toolbarHeight: 56 * MediaQuery.textScalerOf(context).scale(1),
             backgroundColor: _green,
             foregroundColor: Colors.white,
@@ -374,17 +391,19 @@ class _FertilizerSchedulePageState extends State<FertilizerSchedulePage> {
               child: !_active
                   ? Center(
                       child: Text(
-                        AppLocalizations.of(context).inlineText(
-                            'Your account changed. Return Home to reopen your schedule.'),
+                        AppLocalizations.of(context).message(
+                          'uiYourAccountChangedReturnHomeToReopenYourSchedule',
+                        ),
                       ),
                     )
                   : FutureBuilder<List<FeedingCrop>>(
                       future: _crops,
                       builder: (context, snapshot) {
                         if (snapshot.connectionState != ConnectionState.done) {
-                          return const Center(
+                          return Center(
                             child: CircularProgressIndicator(
-                              semanticsLabel: 'Refreshing crop plans',
+                              semanticsLabel: AppLocalizations.of(context)
+                                  .message('uiRefreshingCropPlans'),
                             ),
                           );
                         }
@@ -443,7 +462,7 @@ class _FertilizerSchedulePageState extends State<FertilizerSchedulePage> {
                               children: [
                                 Text(
                                   AppLocalizations.of(context)
-                                      .inlineText('Plan your next feeding'),
+                                      .message('uiPlanYourNextFeeding'),
                                   style: Theme.of(context)
                                       .textTheme
                                       .headlineSmall
@@ -454,13 +473,15 @@ class _FertilizerSchedulePageState extends State<FertilizerSchedulePage> {
                                 ),
                                 const SizedBox(height: 8),
                                 Text(
-                                  AppLocalizations.of(context).inlineText(
-                                      'Keep your crop feedings in one place. Use quantities from your plan or product label.'),
+                                  AppLocalizations.of(context).message(
+                                    'uiKeepYourCropFeedingsInOnePlaceUseQuantities',
+                                  ),
                                 ),
                                 const SizedBox(height: 4),
                                 Text(
-                                  AppLocalizations.of(context).inlineText(
-                                      'Times shown in your device’s local time'),
+                                  AppLocalizations.of(context).message(
+                                    'uiTimesShownInYourDeviceSLocalTime',
+                                  ),
                                 ),
                                 SchedulePanel(
                                   child: Column(
@@ -474,14 +495,15 @@ class _FertilizerSchedulePageState extends State<FertilizerSchedulePage> {
                                         decoration: InputDecoration(
                                           labelText:
                                               AppLocalizations.of(context)
-                                                  .inlineText('Crop plan'),
-                                          border: OutlineInputBorder(),
+                                                  .message('uiCropPlanfc3c2d'),
+                                          border: const OutlineInputBorder(),
                                         ),
                                         items: [
                                           DropdownMenuItem<String>(
-                                            child: Text(AppLocalizations.of(
-                                                    context)
-                                                .inlineText('All crop plans')),
+                                            child: Text(
+                                              AppLocalizations.of(context)
+                                                  .message('uiAllCropPlans'),
+                                            ),
                                           ),
                                           ...crops.map(
                                             (c) => DropdownMenuItem(
@@ -513,9 +535,10 @@ class _FertilizerSchedulePageState extends State<FertilizerSchedulePage> {
                                                       createNew: true,
                                                     ),
                                             icon: const Icon(Icons.add),
-                                            label: Text(AppLocalizations.of(
-                                                    context)
-                                                .inlineText('New Crop Plan')),
+                                            label: Text(
+                                              AppLocalizations.of(context)
+                                                  .message('uiNewCropPlan'),
+                                            ),
                                           ),
                                           FilledButton.icon(
                                             onPressed: crops.isEmpty
@@ -524,12 +547,15 @@ class _FertilizerSchedulePageState extends State<FertilizerSchedulePage> {
                                             icon: const Icon(Icons.add),
                                             label: Text(
                                               AppLocalizations.of(context)
-                                                  .inlineText('Add feeding'),
+                                                  .message('uiAddFeeding'),
                                             ),
                                           ),
                                           Tooltip(
-                                            message:
-                                                'Refresh plans and entries',
+                                            message: AppLocalizations.of(
+                                              context,
+                                            ).message(
+                                              'uiRefreshPlansAndEntries',
+                                            ),
                                             child: TextButton.icon(
                                               onPressed: () => setState(() {
                                                 _recentlySavedId = null;
@@ -540,7 +566,7 @@ class _FertilizerSchedulePageState extends State<FertilizerSchedulePage> {
                                               ),
                                               label: Text(
                                                 AppLocalizations.of(context)
-                                                    .inlineText('Refresh'),
+                                                    .message('uiRefresh'),
                                               ),
                                             ),
                                           ),
@@ -549,8 +575,9 @@ class _FertilizerSchedulePageState extends State<FertilizerSchedulePage> {
                                       if (crops.isEmpty) ...[
                                         const SizedBox(height: 12),
                                         Text(
-                                          AppLocalizations.of(context).inlineText(
-                                              'No cloud-saved active crops yet. Save a plan with an active crop in Designer, then return. Device-only plans must finish cloud sync first.'),
+                                          AppLocalizations.of(context).message(
+                                            'uiNoCloudSavedActiveCropsYetSaveAPlan',
+                                          ),
                                         ),
                                         Align(
                                           alignment: Alignment.centerLeft,
@@ -561,7 +588,7 @@ class _FertilizerSchedulePageState extends State<FertilizerSchedulePage> {
                                             ),
                                             label: Text(
                                               AppLocalizations.of(context)
-                                                  .inlineText('Open Designer'),
+                                                  .message('fcCreatePlan'),
                                             ),
                                           ),
                                         ),
@@ -583,7 +610,10 @@ class _FertilizerSchedulePageState extends State<FertilizerSchedulePage> {
                                   children: [
                                     for (final filter in FeedingFilter.values)
                                       ChoiceChip(
-                                        label: Text(filter.label),
+                                        label: Text(
+                                          AppLocalizations.of(context)
+                                              .inlineText(filter.label),
+                                        ),
                                         selected: _filter == filter,
                                         onSelected: (_) => setState(
                                           () {
@@ -597,7 +627,8 @@ class _FertilizerSchedulePageState extends State<FertilizerSchedulePage> {
                                 const SizedBox(height: 8),
                                 if (data.hasError) ...[
                                   _error(
-                                    'Schedule could not be loaded.',
+                                    AppLocalizations.of(context)
+                                        .message('uiScheduleCouldNotBeLoaded'),
                                     () => setState(_reload),
                                   ),
                                   ...entries
@@ -607,9 +638,11 @@ class _FertilizerSchedulePageState extends State<FertilizerSchedulePage> {
                                       )
                                       .map((e) => _card(e, crops)),
                                 ] else if (!data.hasData)
-                                  const Center(
+                                  Center(
                                     child: CircularProgressIndicator(
-                                      semanticsLabel: 'Loading feedings',
+                                      semanticsLabel:
+                                          AppLocalizations.of(context)
+                                              .message('uiLoadingFeedings'),
                                     ),
                                   )
                                 else ...[
@@ -624,8 +657,18 @@ class _FertilizerSchedulePageState extends State<FertilizerSchedulePage> {
                                                         !_deleted.contains(id),
                                                   )
                                                   .length
-                                          ? '${entries.length} ${entries.length == 1 ? 'feeding' : 'feedings'}'
-                                          : '${entries.length} of ${combined.keys.where((id) => !_deleted.contains(id)).length} feedings',
+                                          ? AppLocalizations.of(context)
+                                              .feedingCount(entries.length)
+                                          : AppLocalizations.of(context)
+                                              .message('uiOfFeedings', {
+                                              'value0': entries.length,
+                                              'value1': combined.keys
+                                                  .where(
+                                                    (id) =>
+                                                        !_deleted.contains(id),
+                                                  )
+                                                  .length,
+                                            }),
                                       style: Theme.of(context)
                                           .textTheme
                                           .titleSmall,
@@ -634,38 +677,45 @@ class _FertilizerSchedulePageState extends State<FertilizerSchedulePage> {
                                   if (_recentlySavedId != null &&
                                       entries
                                           .any((e) => e.id == _recentlySavedId))
-                                    Text(AppLocalizations.of(context)
-                                        .inlineText(
-                                            'Just saved is shown first.')),
+                                    Text(
+                                      AppLocalizations.of(context)
+                                          .message('uiJustSavedIsShownFirst'),
+                                    ),
                                   if (data.data!.fromCache)
                                     SchedulePanel(
                                       child: Text(
-                                        AppLocalizations.of(context).inlineText(
-                                            'Cached schedule — may not reflect current cloud data. Changes require a connection.'),
+                                        AppLocalizations.of(context).message(
+                                          'uiCachedScheduleMayNotReflectCurrentCloudDataChanges',
+                                        ),
                                       ),
                                     ),
                                   if (data.data!.hasPendingWrites)
                                     Text(
-                                      AppLocalizations.of(context).inlineText(
-                                          'Pending changes — not yet confirmed by the server.'),
+                                      AppLocalizations.of(context).message(
+                                        'uiPendingChangesNotYetConfirmedByTheServer',
+                                      ),
                                     ),
                                   if (entries.isEmpty)
                                     SchedulePanel(
                                       child: Column(
                                         children: [
-                                          Icon(
+                                          const Icon(
                                             Icons.event_note_outlined,
                                             size: 32,
                                             color: _green,
                                           ),
-                                          SizedBox(height: 8),
+                                          const SizedBox(height: 8),
                                           Text(
-                                            AppLocalizations.of(context).inlineText(
-                                                'No feeding entries for this selection.'),
+                                            AppLocalizations.of(context)
+                                                .message(
+                                              'uiNoFeedingEntriesForThisSelection',
+                                            ),
                                           ),
                                           Text(
-                                            AppLocalizations.of(context).inlineText(
-                                                'Choose another filter or add your next feeding.'),
+                                            AppLocalizations.of(context)
+                                                .message(
+                                              'uiChooseAnotherFilterOrAddYourNextFeeding',
+                                            ),
                                             textAlign: TextAlign.center,
                                           ),
                                         ],
@@ -701,7 +751,7 @@ class _FertilizerSchedulePageState extends State<FertilizerSchedulePage> {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Text(message),
+              Text(AppLocalizations.of(context).catalogText(message)),
               const SizedBox(height: 12),
               TextButton(onPressed: retry, child: Text(action)),
             ],
@@ -717,7 +767,9 @@ class _FertilizerSchedulePageState extends State<FertilizerSchedulePage> {
     final matches = crops
         .where((c) => c.id == entry.cropId && c.source == entry.cropSource);
     final available = matches.isNotEmpty;
-    final name = available ? matches.first.name : 'Crop plan unavailable';
+    final name = available
+        ? matches.first.name
+        : AppLocalizations.of(context).message('deepCropplanunavailable0e344f');
     final busy = _busy.contains(entry.id) || pending;
     final deleting = _deleting.containsKey(entry.id);
     return SchedulePanel(
@@ -727,10 +779,11 @@ class _FertilizerSchedulePageState extends State<FertilizerSchedulePage> {
         children: [
           if (entry.id == _recentlySavedId)
             Padding(
-              padding: EdgeInsets.only(bottom: 8),
+              padding: const EdgeInsets.only(bottom: 8),
               child: Text(
-                AppLocalizations.of(context).inlineText('Just saved'),
-                style: TextStyle(color: _green, fontWeight: FontWeight.w700),
+                AppLocalizations.of(context).message('uiJustSaved'),
+                style:
+                    const TextStyle(color: _green, fontWeight: FontWeight.w700),
               ),
             ),
           FeedingStatusLabel(label: entry.labelAt(DateTime.now())),
@@ -744,18 +797,29 @@ class _FertilizerSchedulePageState extends State<FertilizerSchedulePage> {
           ),
           Text(name, style: Theme.of(context).textTheme.titleSmall),
           const SizedBox(height: 8),
-          Text(DateFormat.yMMMd().add_jm().format(entry.scheduledAt.toLocal())),
+          Text(
+            DateFormat.yMMMd(Localizations.localeOf(context).languageCode)
+                .add_jm()
+                .format(entry.scheduledAt.toLocal()),
+          ),
           const Divider(height: 28),
           FeedingBatchSummary(calculation: entry.calculation),
           ExpansionTile(
             tilePadding: EdgeInsets.zero,
-            title: Text(AppLocalizations.of(context)
-                .inlineText('Mix and time details')),
+            title: Text(
+              AppLocalizations.of(context).message('uiMixAndTimeDetails'),
+            ),
             expandedCrossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                AppLocalizations.of(context).inlineText(
-                    '${entry.parameters.plantCount} plants · ${feedingNumber(entry.parameters.waterPerPlantMl)} ml/plant · ${feedingNumber(entry.parameters.concentrationGramsPerLitre)} g/L · ${feedingNumber(entry.parameters.tankCapacityLitres)} L tank'),
+                AppLocalizations.of(context).message('uiPlantsMlPlantGLLTank', {
+                  'value0': entry.parameters.plantCount,
+                  'value1': feedingNumber(entry.parameters.waterPerPlantMl),
+                  'value2': feedingNumber(
+                    entry.parameters.concentrationGramsPerLitre,
+                  ),
+                  'value3': feedingNumber(entry.parameters.tankCapacityLitres),
+                }),
               ),
               FeedingTimeDetails(
                 date: entry.scheduledAt,
@@ -776,7 +840,7 @@ class _FertilizerSchedulePageState extends State<FertilizerSchedulePage> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    AppLocalizations.of(context).inlineText('Notes'),
+                    AppLocalizations.of(context).message('notes'),
                     style: Theme.of(context).textTheme.labelLarge,
                   ),
                   Text(
@@ -788,8 +852,9 @@ class _FertilizerSchedulePageState extends State<FertilizerSchedulePage> {
                     color: Colors.transparent,
                     child: ExpansionTile(
                       tilePadding: EdgeInsets.zero,
-                      title: Text(AppLocalizations.of(context)
-                          .inlineText('Read full notes')),
+                      title: Text(
+                        AppLocalizations.of(context).message('uiReadFullNotes'),
+                      ),
                       children: [SelectableText(entry.notes)],
                     ),
                   ),
@@ -797,11 +862,19 @@ class _FertilizerSchedulePageState extends State<FertilizerSchedulePage> {
               ),
             ),
           if (busy) ...[
-            Text(deleting ? 'Deleting feeding…' : 'Waiting for confirmation…'),
+            Text(
+              deleting
+                  ? AppLocalizations.of(context).message('uiDeletingFeeding')
+                  : AppLocalizations.of(context)
+                      .message('uiWaitingForConfirmation'),
+            ),
             LinearProgressIndicator(
               semanticsLabel: deleting
-                  ? 'Deleting feeding, waiting for server acknowledgement'
-                  : 'Waiting for server acknowledgement',
+                  ? AppLocalizations.of(context).message(
+                      'uiDeletingFeedingWaitingForServerAcknowledgement',
+                    )
+                  : AppLocalizations.of(context)
+                      .message('uiWaitingForServerAcknowledgement'),
             ),
             const SizedBox(height: 8),
           ],
@@ -828,8 +901,9 @@ class _FertilizerSchedulePageState extends State<FertilizerSchedulePage> {
                         );
                       },
                 icon: const Icon(Icons.science_outlined),
-                label: Text(AppLocalizations.of(context)
-                    .inlineText('Open mix calculator')),
+                label: Text(
+                  AppLocalizations.of(context).message('uiOpenMixCalculator'),
+                ),
               ),
               if (entry.status == FeedingStatus.scheduled) ...[
                 TextButton(
@@ -837,21 +911,23 @@ class _FertilizerSchedulePageState extends State<FertilizerSchedulePage> {
                       ? null
                       : () => _edit(crops, entry: entry),
                   child: Text(
-                      AppLocalizations.of(context).inlineText('Edit feeding')),
+                    AppLocalizations.of(context).message('uiEditFeeding'),
+                  ),
                 ),
                 TextButton(
                   onPressed: busy || !available
                       ? null
                       : () => _transition(entry, FeedingStatus.cancelled),
-                  child: Text(AppLocalizations.of(context)
-                      .inlineText('Cancel feeding')),
+                  child: Text(
+                    AppLocalizations.of(context).message('uiCancelFeeding'),
+                  ),
                 ),
                 FilledButton(
                   onPressed: busy || !available
                       ? null
                       : () => _transition(entry, FeedingStatus.completed),
-                  child: Text(AppLocalizations.of(context)
-                      .inlineText('Mark completed')),
+                  child:
+                      Text(AppLocalizations.of(context).message('fcComplete')),
                 ),
               ],
             ],
@@ -861,8 +937,9 @@ class _FertilizerSchedulePageState extends State<FertilizerSchedulePage> {
             Semantics(
               liveRegion: true,
               child: Text(
-                AppLocalizations.of(context).inlineText(
-                    'Deletion was not confirmed. Check your connection and retry.'),
+                AppLocalizations.of(context).message(
+                  'uiDeletionWasNotConfirmedCheckYourConnectionAndRetry',
+                ),
               ),
             ),
           TextButton.icon(
@@ -873,8 +950,9 @@ class _FertilizerSchedulePageState extends State<FertilizerSchedulePage> {
             icon: const Icon(Icons.delete_outline),
             label: Text(
               _deleteErrors.contains(entry.id)
-                  ? 'Retry delete feeding'
-                  : 'Delete feeding',
+                  ? AppLocalizations.of(context).message('uiRetryDeleteFeeding')
+                  : AppLocalizations.of(context)
+                      .message('uiDeleteFeedingf30754'),
             ),
           ),
         ],
@@ -985,8 +1063,8 @@ class _FeedingFormState extends State<_FeedingForm> {
     }
     if (!widget.repository.isCurrentOwner) {
       setState(
-        () => _error =
-            'Your account changed. Return to Schedule and sign in again.',
+        () => _error = AppLocalizations.of(context)
+            .message('uiYourAccountChangedReturnToScheduleAndSignIn'),
       );
       return;
     }
@@ -995,7 +1073,8 @@ class _FeedingFormState extends State<_FeedingForm> {
           .where((i) => _fieldKeys[i].currentState?.hasError ?? false)
           .toList();
       setState(
-        () => _validationError = 'Check the highlighted fields before saving.',
+        () => _validationError = AppLocalizations.of(context)
+            .message('uiCheckTheHighlightedFieldsBeforeSaving'),
       );
       if (kDebugMode) {
         const labels = [
@@ -1024,7 +1103,10 @@ class _FeedingFormState extends State<_FeedingForm> {
       if (kDebugMode) {
         debugPrint('[FertilizerSchedule] save stopped: date-and-time missing');
       }
-      setState(() => _error = 'Choose a scheduled date and time.');
+      setState(
+        () => _error = AppLocalizations.of(context)
+            .message('uiChooseAScheduledDateAndTime'),
+      );
       return;
     }
     _confirming = true;
@@ -1034,16 +1116,23 @@ class _FeedingFormState extends State<_FeedingForm> {
       builder: (context) => Theme(
         data: _scheduleTheme(context),
         child: AlertDialog(
-          title: Text(AppLocalizations.of(context)
-              .inlineText('Confirm scheduled time')),
+          title: Text(
+            AppLocalizations.of(context).message('uiConfirmScheduledTime'),
+          ),
           scrollable: true,
           content: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(DateFormat.yMMMd().add_jm().format(_date!)),
-              Text(AppLocalizations.of(context)
-                  .inlineText('Times shown in your device’s local time')),
+              Text(
+                DateFormat.yMMMd(Localizations.localeOf(context).languageCode)
+                    .add_jm()
+                    .format(_date!),
+              ),
+              Text(
+                AppLocalizations.of(context)
+                    .message('uiTimesShownInYourDeviceSLocalTime'),
+              ),
               FeedingTimeDetails(date: _date!, offset: _utcOffsetMinutes!),
             ],
           ),
@@ -1051,12 +1140,13 @@ class _FeedingFormState extends State<_FeedingForm> {
             TextButton(
               autofocus: true,
               onPressed: () => Navigator.pop(context, false),
-              child: Text(AppLocalizations.of(context).inlineText('Go back')),
+              child: Text(AppLocalizations.of(context).message('uiGoBack')),
             ),
             FilledButton(
               onPressed: () => Navigator.pop(context, true),
-              child: Text(AppLocalizations.of(context)
-                  .inlineText('Confirm date and save')),
+              child: Text(
+                AppLocalizations.of(context).message('uiConfirmDateAndSave'),
+              ),
             ),
           ],
         ),
@@ -1118,27 +1208,34 @@ class _FeedingFormState extends State<_FeedingForm> {
     if (error is FirebaseException) {
       final code = error.code;
       if (code == 'permission-denied') {
-        return 'Save was not confirmed (permission-denied). Firebase rejected the operation. '
-            'An authorized project maintainer must review the deployed schedule rules and crop-reference checks. Your values are preserved.';
+        return AppLocalizations.of(context)
+            .message('deepSavewasnotconfirmedpermissiondenied33279d');
       }
       if (code == 'unauthenticated') {
-        return 'Save was not confirmed (unauthenticated). Sign in again before retrying.';
+        return AppLocalizations.of(context)
+            .message('deepSavewasnotconfirmedunauthenticatedsign862b7f');
       }
-      return 'Save was not confirmed ($code). Check your connection or ask the project maintainer to review this error. Your values are preserved.';
+      return AppLocalizations.of(context)
+          .message('deepSavewasnotconfirmedvaluecheck6107d1', {'value0': code});
     }
     if (error is TimeoutException) {
-      return 'Save was not confirmed (timeout). The request may still complete. Return to Schedule and refresh before retrying. Your values are preserved here.';
+      return AppLocalizations.of(context)
+          .message('deepSavewasnotconfirmedtimeoutthe353025');
     }
     if (error is FormatException) {
-      return 'Save was not confirmed. Saved crop data could not be read. Refresh the crop plans before retrying.';
+      return AppLocalizations.of(context)
+          .message('deepSavewasnotconfirmedsavedcropbf6cbb');
     }
     if (error is StateError && error.message == 'Invalid new entry.') {
-      return 'Save was not confirmed. This feeding may already exist. Return to Schedule and refresh before retrying.';
+      return AppLocalizations.of(context)
+          .message('deepSavewasnotconfirmedthisfeeding8197e1');
     }
     if (error is StateError && error.message.contains('crop')) {
-      return 'Save was not confirmed. The crop reference changed or is unavailable. Refresh the crop plans before retrying.';
+      return AppLocalizations.of(context)
+          .message('deepSavewasnotconfirmedthecrop7c81ec');
     }
-    return 'Save was not confirmed. Check your connection or refresh the plan, then retry.';
+    return AppLocalizations.of(context)
+        .message('deepSavewasnotconfirmedcheckyour462e42');
   }
 
   Widget _quantity(int i) => TextFormField(
@@ -1148,32 +1245,40 @@ class _FeedingFormState extends State<_FeedingForm> {
         keyboardType: TextInputType.numberWithOptions(decimal: i != 0),
         decoration: InputDecoration(
           labelText: [
-            'Plant count',
-            'Water per plant (ml)',
-            'Concentration (g/L)',
-            'Tank capacity (L)',
+            AppLocalizations.of(context).message('uiPlantCount'),
+            AppLocalizations.of(context).message('uiWaterPerPlantMl'),
+            AppLocalizations.of(context).message('uiConcentrationGL'),
+            AppLocalizations.of(context).message('uiTankCapacityL'),
           ][i],
           floatingLabelBehavior: FloatingLabelBehavior.always,
-          suffixText: ['plants', 'ml', 'g/L', 'L'][i],
+          suffixText: AppLocalizations.of(context)
+              .catalogText(['plants', 'ml', 'g/L', 'L'][i]),
           helperText: [
-            'Number of plants to feed',
-            'Water for each plant',
-            'From your plan or product label',
-            'Usable volume per tank fill',
+            AppLocalizations.of(context).message('uiNumberOfPlantsToFeed'),
+            AppLocalizations.of(context).message('uiWaterForEachPlant'),
+            AppLocalizations.of(context)
+                .message('uiFromYourPlanOrProductLabel'),
+            AppLocalizations.of(context).message('uiUsableVolumePerTankFill'),
           ][i],
           helperMaxLines: 3,
           border: const OutlineInputBorder(),
         ),
         validator: (value) {
-          if (i == 0) return FertilizerMixValidator.plantCount(value);
-          final error = FertilizerMixValidator.positiveDecimal(
-            value,
-            fieldName: 'quantity',
+          if (i == 0) {
+            return AppLocalizations.of(context)
+                .validationText(FertilizerMixValidator.plantCount(value));
+          }
+          final error = AppLocalizations.of(context).validationText(
+            FertilizerMixValidator.positiveDecimal(
+              value,
+              fieldName: AppLocalizations.of(context).message('uiQuantity'),
+            ),
           );
           if (error != null) return error;
           final v = double.parse(value!.trim());
           return i == 2 && (v < 0.5 || v > 4)
-              ? 'Enter a concentration from 0.5 to 4 g/L.'
+              ? AppLocalizations.of(context)
+                  .message('uiEnterAConcentrationFromToGL')
               : null;
         },
       );
@@ -1209,7 +1314,11 @@ class _FeedingFormState extends State<_FeedingForm> {
         data: _scheduleTheme(context),
         child: Scaffold(
           appBar: AppBar(
-            title: Text(widget.entry == null ? 'Add feeding' : 'Edit feeding'),
+            title: Text(
+              widget.entry == null
+                  ? AppLocalizations.of(context).message('uiAddFeeding')
+                  : AppLocalizations.of(context).message('uiEditFeeding'),
+            ),
             toolbarHeight: 56 * MediaQuery.textScalerOf(context).scale(1),
             backgroundColor: _green,
             foregroundColor: Colors.white,
@@ -1230,72 +1339,85 @@ class _FeedingFormState extends State<_FeedingForm> {
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
                         Text(
-                          AppLocalizations.of(context).inlineText(
-                              'Plan a feeding using quantities from your approved plan or product label.'),
+                          AppLocalizations.of(context).message(
+                            'uiPlanAFeedingUsingQuantitiesFromYourApprovedPlan',
+                          ),
                         ),
                         const SizedBox(height: 8),
-                        _section('Crop and fertilizer', Icons.eco_outlined, [
-                          DropdownButtonFormField<String>(
-                            initialValue: _crop,
-                            isExpanded: true,
-                            decoration: InputDecoration(
-                              labelText: AppLocalizations.of(context)
-                                  .inlineText('Crop plan'),
-                              border: OutlineInputBorder(),
-                            ),
-                            items: widget.crops
-                                .map(
-                                  (c) => DropdownMenuItem(
-                                    value: c.id,
-                                    child: Text(
-                                      c.name,
-                                      maxLines: 2,
-                                      overflow: TextOverflow.ellipsis,
-                                    ),
-                                  ),
-                                )
-                                .toList(),
-                            onChanged: _saving || widget.entry != null
-                                ? null
-                                : (v) => setState(() => _crop = v!),
+                        _section(
+                            AppLocalizations.of(context)
+                                .message('uiCropAndFertilizer'),
+                            Icons.eco_outlined,
+                            [
+                              DropdownButtonFormField<String>(
+                                initialValue: _crop,
+                                isExpanded: true,
+                                decoration: InputDecoration(
+                                  labelText: AppLocalizations.of(context)
+                                      .message('uiCropPlanfc3c2d'),
+                                  border: const OutlineInputBorder(),
+                                ),
+                                items: widget.crops
+                                    .map(
+                                      (c) => DropdownMenuItem(
+                                        value: c.id,
+                                        child: Text(
+                                          c.name,
+                                          maxLines: 2,
+                                          overflow: TextOverflow.ellipsis,
+                                        ),
+                                      ),
+                                    )
+                                    .toList(),
+                                onChanged: _saving || widget.entry != null
+                                    ? null
+                                    : (v) => setState(() => _crop = v!),
+                              ),
+                              const SizedBox(height: 20),
+                              DropdownButtonFormField<FertilizerProduct>(
+                                initialValue: _product,
+                                isExpanded: true,
+                                decoration: InputDecoration(
+                                  labelText: AppLocalizations.of(context)
+                                      .message('uiFertilizerProduct'),
+                                  border: const OutlineInputBorder(),
+                                ),
+                                items: FertilizerProduct.values
+                                    .map(
+                                      (p) => DropdownMenuItem(
+                                        value: p,
+                                        child: Text(
+                                          p.displayName,
+                                          maxLines: 2,
+                                          overflow: TextOverflow.ellipsis,
+                                        ),
+                                      ),
+                                    )
+                                    .toList(),
+                                onChanged: _saving
+                                    ? null
+                                    : (v) => setState(() => _product = v!),
+                              ),
+                            ]),
+                        _section(
+                            AppLocalizations.of(context).message('uiSchedule'),
+                            Icons.event_outlined, [
+                          Text(
+                            AppLocalizations.of(context)
+                                .message('uiTimesShownInYourDeviceSLocalTime'),
                           ),
-                          const SizedBox(height: 20),
-                          DropdownButtonFormField<FertilizerProduct>(
-                            initialValue: _product,
-                            isExpanded: true,
-                            decoration: InputDecoration(
-                              labelText: AppLocalizations.of(context)
-                                  .inlineText('Fertilizer product'),
-                              border: OutlineInputBorder(),
-                            ),
-                            items: FertilizerProduct.values
-                                .map(
-                                  (p) => DropdownMenuItem(
-                                    value: p,
-                                    child: Text(
-                                      p.displayName,
-                                      maxLines: 2,
-                                      overflow: TextOverflow.ellipsis,
-                                    ),
-                                  ),
-                                )
-                                .toList(),
-                            onChanged: _saving
-                                ? null
-                                : (v) => setState(() => _product = v!),
-                          ),
-                        ]),
-                        _section('Schedule', Icons.event_outlined, [
-                          Text(AppLocalizations.of(context).inlineText(
-                              'Times shown in your device’s local time')),
                           const SizedBox(height: 12),
                           OutlinedButton.icon(
                             onPressed: _saving ? null : _pickDate,
                             icon: const Icon(Icons.calendar_month),
                             label: Text(
                               _date == null
-                                  ? 'Choose date and time'
-                                  : DateFormat.yMMMd().add_jm().format(_date!),
+                                  ? AppLocalizations.of(context)
+                                      .message('uiChooseDateAndTime')
+                                  : DateFormat.yMMMd(
+                                      Localizations.localeOf(context)
+                                          .languageCode,
+                                    ).add_jm().format(_date!),
                             ),
                           ),
                           if (_date != null)
@@ -1304,37 +1426,43 @@ class _FeedingFormState extends State<_FeedingForm> {
                               offset: _utcOffsetMinutes!,
                             ),
                         ]),
-                        _section('Mix quantities', Icons.science_outlined, [
-                          Text(
-                            AppLocalizations.of(context).inlineText(
-                                'Enter your own quantities. No fertilizer dose is recommended here.'),
-                          ),
-                          const SizedBox(height: 20),
-                          LayoutBuilder(
-                            builder: (context, constraints) {
-                              final columns = constraints.maxWidth >= 600 &&
-                                      MediaQuery.textScalerOf(context)
-                                              .scale(1) <=
-                                          1.3
-                                  ? 2
-                                  : 1;
-                              return Wrap(
-                                spacing: 16,
-                                runSpacing: 20,
-                                children: [
-                                  for (var i = 0; i < 4; i++)
-                                    SizedBox(
-                                      width: (constraints.maxWidth -
-                                              (columns - 1) * 16) /
-                                          columns,
-                                      child: _quantity(i),
-                                    ),
-                                ],
-                              );
-                            },
-                          ),
-                        ]),
-                        _section('Notes', Icons.notes_outlined, [
+                        _section(
+                            AppLocalizations.of(context)
+                                .message('uiMixQuantities'),
+                            Icons.science_outlined,
+                            [
+                              Text(
+                                AppLocalizations.of(context).message(
+                                  'uiEnterYourOwnQuantitiesNoFertilizerDoseIsRecommended',
+                                ),
+                              ),
+                              const SizedBox(height: 20),
+                              LayoutBuilder(
+                                builder: (context, constraints) {
+                                  final columns = constraints.maxWidth >= 600 &&
+                                          MediaQuery.textScalerOf(context)
+                                                  .scale(1) <=
+                                              1.3
+                                      ? 2
+                                      : 1;
+                                  return Wrap(
+                                    spacing: 16,
+                                    runSpacing: 20,
+                                    children: [
+                                      for (var i = 0; i < 4; i++)
+                                        SizedBox(
+                                          width: (constraints.maxWidth -
+                                                  (columns - 1) * 16) /
+                                              columns,
+                                          child: _quantity(i),
+                                        ),
+                                    ],
+                                  );
+                                },
+                              ),
+                            ]),
+                        _section(AppLocalizations.of(context).message('notes'),
+                            Icons.notes_outlined, [
                           TextFormField(
                             key: _fieldKeys[4],
                             controller: _fields[4],
@@ -1344,14 +1472,16 @@ class _FeedingFormState extends State<_FeedingForm> {
                             maxLines: 5,
                             decoration: InputDecoration(
                               labelText: AppLocalizations.of(context)
-                                  .inlineText('Notes (optional)'),
-                              helperText: AppLocalizations.of(context).inlineText(
-                                  'Anything you want to remember for this feeding.'),
+                                  .message('fertilizerInventoryNotes'),
+                              helperText: AppLocalizations.of(context).message(
+                                'uiAnythingYouWantToRememberForThisFeeding',
+                              ),
                               helperMaxLines: 3,
-                              border: OutlineInputBorder(),
+                              border: const OutlineInputBorder(),
                             ),
                             validator: (value) => (value?.length ?? 0) > 2000
-                                ? 'Use at most 2000 characters.'
+                                ? AppLocalizations.of(context)
+                                    .message('uiUseAtMostCharacters')
                                 : null,
                           ),
                         ]),
@@ -1379,9 +1509,9 @@ class _FeedingFormState extends State<_FeedingForm> {
                             ),
                           ),
                         if (_saving)
-                          const LinearProgressIndicator(
-                            semanticsLabel:
-                                'Waiting for server acknowledgement',
+                          LinearProgressIndicator(
+                            semanticsLabel: AppLocalizations.of(context)
+                                .message('uiWaitingForServerAcknowledgement'),
                           ),
                         const SizedBox(height: 12),
                         Wrap(
@@ -1393,25 +1523,31 @@ class _FeedingFormState extends State<_FeedingForm> {
                               icon: const Icon(Icons.check),
                               label: Text(
                                 _saving
-                                    ? 'Waiting for cloud confirmation…'
+                                    ? AppLocalizations.of(context).message(
+                                        'uiWaitingForCloudConfirmation',
+                                      )
                                     : _error == null
-                                        ? 'Save feeding'
-                                        : 'Retry save',
+                                        ? AppLocalizations.of(context)
+                                            .message('uiSaveFeeding')
+                                        : AppLocalizations.of(context)
+                                            .message('uiRetrySave'),
                               ),
                             ),
                             TextButton(
                               onPressed: _saving
                                   ? null
                                   : () => Navigator.of(context).pop(),
-                              child: Text(AppLocalizations.of(context)
-                                  .inlineText('Cancel')),
+                              child: Text(
+                                AppLocalizations.of(context).message('cancel'),
+                              ),
                             ),
                           ],
                         ),
                         const SizedBox(height: 12),
                         Text(
-                          AppLocalizations.of(context).inlineText(
-                              'A connection is required to confirm changes. Saving does not change inventory or crop task progress.'),
+                          AppLocalizations.of(context).message(
+                            'uiAConnectionIsRequiredToConfirmChangesSavingDoes',
+                          ),
                         ),
                         const SizedBox(height: 16),
                       ],

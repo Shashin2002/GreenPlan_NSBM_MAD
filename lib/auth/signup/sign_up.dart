@@ -183,7 +183,13 @@ class _SignupPageState extends State<SignupPage> {
                             ? l10n.text('selectCountry')
                             : l10n
                                 .text('countrySemantics')
-                                .replaceFirst('{country}', _country!.name)
+                                .replaceFirst(
+                                  '{country}',
+                                  l10n.countryName(
+                                    _country!.countryCode,
+                                    _country!.name,
+                                  ),
+                                )
                                 .replaceFirst('{code}', _country!.phoneCode),
                         child: InkWell(
                           key: const Key('country-selector'),
@@ -202,7 +208,7 @@ class _SignupPageState extends State<SignupPage> {
                             child: Text(
                               _country == null
                                   ? l10n.text('selectCountry')
-                                  : '${_country!.flagEmoji} ${_country!.name} (+${_country!.phoneCode})',
+                                  : '${_country!.flagEmoji} ${l10n.countryName(_country!.countryCode, _country!.name)} (+${_country!.phoneCode})',
                               style: GoogleFonts.poppins(fontSize: 14),
                             ),
                           ),
@@ -478,7 +484,9 @@ class _SignupPageState extends State<SignupPage> {
                 Row(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    Text(AppLocalizations.of(context).inlineText('${l10n.alreadyHaveAccount} '),
+                    Text(
+                      AppLocalizations.of(context)
+                          .inlineText('${l10n.alreadyHaveAccount} '),
                       style: GoogleFonts.poppins(
                         color: const Color(0xFF66776B),
                         fontSize: 13,
@@ -726,6 +734,18 @@ class _SignupPageState extends State<SignupPage> {
       context: context,
       showPhoneCode: true,
       searchAutofocus: true,
+      countryListTheme: CountryListThemeData(
+        inputDecoration: InputDecoration(
+          labelText: AppLocalizations.of(context).message('countrySearch'),
+          hintText: AppLocalizations.of(context).message('countrySearch'),
+          prefixIcon: const Icon(Icons.search),
+          border: OutlineInputBorder(
+            borderSide: BorderSide(
+              color: const Color(0xFF8C98A8).withValues(alpha: 0.2),
+            ),
+          ),
+        ),
+      ),
       onSelect: (country) {
         final previous = _country;
         final existingPhone = _phoneController.text.trim();
@@ -740,7 +760,11 @@ class _SignupPageState extends State<SignupPage> {
             _phoneController.clear();
             _errorMessage = AppLocalizations.of(context)
                 .text('phoneNumberClearedAfterCountryChange')
-                .replaceFirst('{country}', country.name);
+                .replaceFirst(
+                  '{country}',
+                  AppLocalizations.of(context)
+                      .countryName(country.countryCode, country.name),
+                );
           }
         });
         _countryFieldKey.currentState?.didChange(country);

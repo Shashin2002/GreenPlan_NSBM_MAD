@@ -4,10 +4,10 @@ import 'dart:convert';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
+import 'package:smart_gebere/l10n/app_localizations.dart';
 
 import '../harvest/data/harvest_models.dart';
 import '../harvest/data/harvest_repository.dart';
-import 'package:smart_gebere/l10n/app_localizations.dart';
 import 'finance_store.dart';
 import 'finance_widgets.dart';
 
@@ -60,8 +60,11 @@ class _BuyerFormState extends State<BuyerForm> {
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
-                content: Text(AppLocalizations.of(context)
-                    .inlineText('Could not load crops: $error'))),
+              content: Text(
+                AppLocalizations.of(context)
+                    .message('uiCouldNotLoadCrops', {'value0': error}),
+              ),
+            ),
           );
         }
       },
@@ -89,22 +92,23 @@ class _BuyerFormState extends State<BuyerForm> {
     final name = await showDialog<String>(
       context: context,
       builder: (context) => AlertDialog(
-        title: Text(AppLocalizations.of(context).inlineText('Add custom crop')),
+        title: Text(AppLocalizations.of(context).message('uiAddCustomCrop')),
         content: TextField(
           controller: controller,
           autofocus: true,
           maxLength: 30,
           decoration: InputDecoration(
-              labelText: AppLocalizations.of(context).inlineText('Crop name')),
+            labelText: AppLocalizations.of(context).message('uiCropName'),
+          ),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context),
-            child: Text(AppLocalizations.of(context).inlineText('Cancel')),
+            child: Text(AppLocalizations.of(context).message('cancel')),
           ),
           FilledButton(
             onPressed: () => Navigator.pop(context, controller.text.trim()),
-            child: Text(AppLocalizations.of(context).inlineText('Save')),
+            child: Text(AppLocalizations.of(context).message('save')),
           ),
         ],
       ),
@@ -126,8 +130,11 @@ class _BuyerFormState extends State<BuyerForm> {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-              content: Text(AppLocalizations.of(context)
-                  .inlineText('Could not add crop: $error'))),
+            content: Text(
+              AppLocalizations.of(context)
+                  .message('uiCouldNotAddCrop', {'value0': error}),
+            ),
+          ),
         );
       }
     }
@@ -169,8 +176,10 @@ class _BuyerFormState extends State<BuyerForm> {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text(AppLocalizations.of(context)
-                .inlineText('Could not save buyer. Please retry.')),
+            content: Text(
+              AppLocalizations.of(context)
+                  .message('uiCouldNotSaveBuyerPleaseRetry'),
+            ),
           ),
         );
       }
@@ -207,14 +216,14 @@ class _BuyerFormState extends State<BuyerForm> {
       final choice = await showDialog<Map<String, String>>(
         context: context,
         builder: (ctx) => SimpleDialog(
-          title:
-              Text(AppLocalizations.of(context).inlineText('Choose a contact')),
+          title: Text(AppLocalizations.of(context).message('uiChooseAContact')),
           children: contacts
               .map(
                 (c) => SimpleDialogOption(
                   onPressed: () => Navigator.pop(ctx, c),
-                  child: Text(AppLocalizations.of(context)
-                      .inlineText('${c['name']}  ${c['phone']}')),
+                  child: Text(
+                    '${c['name']}  ${c['phone']}',
+                  ),
                 ),
               )
               .toList(),
@@ -228,8 +237,10 @@ class _BuyerFormState extends State<BuyerForm> {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text(AppLocalizations.of(context)
-                .inlineText('Choose a valid exported .vcf contacts file.')),
+            content: Text(
+              AppLocalizations.of(context)
+                  .message('uiChooseAValidExportedVcfContactsFile'),
+            ),
           ),
         );
       }
@@ -238,13 +249,16 @@ class _BuyerFormState extends State<BuyerForm> {
 
   @override
   Widget build(BuildContext context) => FinanceFormShell(
-        title: widget.buyer == null ? 'Add a buyer' : 'Edit buyer',
+        title: widget.buyer == null
+            ? AppLocalizations.of(context).message('uiAddABuyer')
+            : AppLocalizations.of(context).message('uiEditBuyer'),
         maxWidth: MediaQuery.sizeOf(context).width >= 1200
             ? 900
             : MediaQuery.sizeOf(context).width >= 700
                 ? 720
                 : double.infinity,
-        subtitle: 'Save buyer details to speed up future sales.',
+        subtitle: AppLocalizations.of(context)
+            .message('uiSaveBuyerDetailsToSpeedUpFutureSales'),
         trailing: 'Step 1 of 2',
         children: [
           Form(
@@ -255,11 +269,12 @@ class _BuyerFormState extends State<BuyerForm> {
                 children: [
                   for (var i = 0; i < 4; i++) ...[
                     financeLabel(
+                      context,
                       [
-                        'Buyer name',
-                        'Contact person',
-                        'Phone',
-                        'Location',
+                        AppLocalizations.of(context).message('uiBuyerName'),
+                        AppLocalizations.of(context).message('uiContactPerson'),
+                        AppLocalizations.of(context).message('phone'),
+                        AppLocalizations.of(context).message('location'),
                       ][i],
                     ),
                     TextFormField(
@@ -267,21 +282,26 @@ class _BuyerFormState extends State<BuyerForm> {
                       keyboardType:
                           i == 2 ? TextInputType.phone : TextInputType.text,
                       decoration: financeInput(
+                        context,
                         [
-                          '🏪  e.g. Kandy Market',
-                          '👤  e.g. Mr. Silva',
+                          AppLocalizations.of(context)
+                              .message('uiEGKandyMarket'),
+                          AppLocalizations.of(context).message('uiEGMrSilva'),
                           '+94  77 987 6543',
-                          '📍  Kandy Central Market',
+                          AppLocalizations.of(context)
+                              .message('uiKandyCentralMarket'),
                         ][i],
                       ),
                       validator: (v) {
                         if (i == 0 && (v ?? '').trim().isEmpty) {
-                          return 'Enter a buyer name';
+                          return AppLocalizations.of(context)
+                              .message('uiEnterABuyerName');
                         }
                         if (i == 2 &&
                             (v ?? '').isNotEmpty &&
                             !RegExp(r'^\+?[\d\s()-]{7,20}$').hasMatch(v!)) {
-                          return 'Enter a valid phone number';
+                          return AppLocalizations.of(context)
+                              .message('validPhoneRequired');
                         }
                         return null;
                       },
@@ -292,15 +312,19 @@ class _BuyerFormState extends State<BuyerForm> {
               ),
             ),
           ),
-          financeTitle('Preferred crops'),
+          financeTitle(
+            context,
+            AppLocalizations.of(context).message('uiPreferredCrops'),
+          ),
           Wrap(
             spacing: 6,
             runSpacing: 6,
             children: [
               ...crops.map(
                 (c) => FilterChip(
-                  label: Text(AppLocalizations.of(context)
-                      .inlineText('${_cropEmoji(c)} $c')),
+                  label: Text(
+                    '${_cropEmoji(c)} $c',
+                  ),
                   selected: selected.contains(c),
                   selectedColor: financeGreen,
                   labelStyle: TextStyle(
@@ -316,12 +340,15 @@ class _BuyerFormState extends State<BuyerForm> {
                 ),
               ),
               ActionChip(
-                label: Text(AppLocalizations.of(context).inlineText('+ Add')),
+                label: Text(AppLocalizations.of(context).message('uiAdd')),
                 onPressed: _addPreferredCrop,
               ),
             ],
           ),
-          financeTitle('Payment terms'),
+          financeTitle(
+            context,
+            AppLocalizations.of(context).message('uiPaymentTerms'),
+          ),
           FinanceCard(
             child: Column(
               children: [
@@ -338,7 +365,7 @@ class _BuyerFormState extends State<BuyerForm> {
                     trackOutlineColor:
                         const WidgetStatePropertyAll(Colors.transparent),
                     title: Text(
-                      t,
+                      AppLocalizations.of(context).catalogText(t),
                       style: const TextStyle(
                         color: financeInk,
                         fontSize: 14,
@@ -355,33 +382,42 @@ class _BuyerFormState extends State<BuyerForm> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                financeLabel('Notes'),
+                financeLabel(
+                  context,
+                  AppLocalizations.of(context).message('notes'),
+                ),
                 TextField(
                   controller: fields[4],
                   maxLines: 3,
                   decoration: financeInput(
-                    'Prefers Grade A tomatoes, pickup on Wednesdays...',
+                    context,
+                    AppLocalizations.of(context)
+                        .message('uiPrefersGradeATomatoesPickupOnWednesdays'),
                   ),
                 ),
               ],
             ),
           ),
           financeButton(
-            saving ? 'Saving...' : 'Save buyer',
+            context,
+            saving
+                ? AppLocalizations.of(context).message('uiSaving')
+                : AppLocalizations.of(context).message('uiSaveBuyer'),
             saving ? null : save,
           ),
           const SizedBox(height: 10),
           financeButton(
-            'Import from contacts',
+            context,
+            AppLocalizations.of(context).message('uiImportFromContacts'),
             saving ? null : importContact,
             outlined: true,
           ),
           Padding(
-            padding: EdgeInsets.only(top: 8),
+            padding: const EdgeInsets.only(top: 8),
             child: Text(
               AppLocalizations.of(context)
-                  .inlineText('Import an exported .vcf contacts file.'),
-              style: TextStyle(color: financeMuted, fontSize: 11),
+                  .message('uiImportAnExportedVcfContactsFile'),
+              style: const TextStyle(color: financeMuted, fontSize: 11),
             ),
           ),
         ],
@@ -482,7 +518,8 @@ class _SaleFormState extends State<SaleForm> {
             content: Text(
               e is StateError
                   ? e.message
-                  : 'Could not save sale. Please retry.',
+                  : AppLocalizations.of(context)
+                      .message('uiCouldNotSaveSalePleaseRetry'),
             ),
           ),
         );
@@ -514,8 +551,11 @@ class _SaleFormState extends State<SaleForm> {
 
   @override
   Widget build(BuildContext context) => FinanceFormShell(
-        title: widget.sale == null ? 'Log a sale \u{1F4B0}' : 'Edit sale',
-        subtitle: 'Record crop sales to track your farm income.',
+        title: widget.sale == null
+            ? AppLocalizations.of(context).message('uiLogASale')
+            : AppLocalizations.of(context).message('uiEditSale'),
+        subtitle: AppLocalizations.of(context)
+            .message('uiRecordCropSalesToTrackYourFarmIncome'),
         trailing: widget.sale == null ? 'New Sale' : 'Edit Sale',
         closeButton: true,
         topPadding: 52,
@@ -532,8 +572,8 @@ class _SaleFormState extends State<SaleForm> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  AppLocalizations.of(context).inlineText('TOTAL AMOUNT'),
-                  style: TextStyle(
+                  AppLocalizations.of(context).message('uiTOTALAMOUNT'),
+                  style: const TextStyle(
                     color: Colors.white,
                     fontWeight: FontWeight.bold,
                     fontSize: 11,
@@ -544,14 +584,15 @@ class _SaleFormState extends State<SaleForm> {
                   key: const Key('sale-total'),
                   TextSpan(
                     children: [
-                      const TextSpan(
-                        text: 'Rs. ',
-                        style: TextStyle(fontSize: 16),
+                      TextSpan(
+                        text: AppLocalizations.of(context).message('uiRs'),
+                        style: const TextStyle(fontSize: 16),
                       ),
                       TextSpan(
                         text: total.isFinite
                             ? NumberFormat('#,##0.##').format(total)
-                            : 'Enter a valid amount',
+                            : AppLocalizations.of(context)
+                                .message('uiEnterAValidAmount'),
                       ),
                     ],
                   ),
@@ -564,8 +605,8 @@ class _SaleFormState extends State<SaleForm> {
                 const SizedBox(height: 6),
                 Text(
                   AppLocalizations.of(context)
-                      .inlineText('Auto-calculated from weight × rate'),
-                  style: TextStyle(
+                      .message('uiAutoCalculatedFromWeightRate'),
+                  style: const TextStyle(
                     color: Color(0xFFCEEDD1),
                     fontSize: 12,
                   ),
@@ -579,7 +620,10 @@ class _SaleFormState extends State<SaleForm> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  financeLabel('Harvest entry'),
+                  financeLabel(
+                    context,
+                    AppLocalizations.of(context).message('uiHarvestEntry'),
+                  ),
                   DropdownButtonFormField<String>(
                     key: ValueKey(
                       'harvest-$harvestId-${widget.store.harvests.length}',
@@ -591,14 +635,35 @@ class _SaleFormState extends State<SaleForm> {
                       size: 18,
                       color: financeGreen,
                     ),
-                    decoration: financeInput('Choose a harvest'),
+                    decoration: financeInput(
+                      context,
+                      AppLocalizations.of(context).message('uiChooseAHarvest'),
+                    ),
                     items: widget.store.harvests
                         .map(
                           (h) => DropdownMenuItem<String>(
                             value: h['id'] as String,
                             child: Text(
-                              AppLocalizations.of(context).inlineText(
-                                  '${cropEmoji((h['cropEmoji'] as String?)?.isNotEmpty ?? false ? h['cropEmoji'] as String : h['crop'] as String)} ${h['crop']} • ${NumberFormat('0.##').format(widget.store.available(h, excluding: widget.sale?['id'] as String?))} kg available • ${DateFormat('MMM d').format(DateTime.parse(h['date'] as String))}'),
+                              AppLocalizations.of(context)
+                                  .message('uiKgAvailable', {
+                                'value0': cropEmoji(
+                                  (h['cropEmoji'] as String?)?.isNotEmpty ??
+                                          false
+                                      ? h['cropEmoji'] as String
+                                      : h['crop'] as String,
+                                ),
+                                'value1': h['crop'],
+                                'value2': NumberFormat('0.##').format(
+                                  widget.store.available(
+                                    h,
+                                    excluding: widget.sale?['id'] as String?,
+                                  ),
+                                ),
+                                'value3': DateFormat(
+                                  'MMM d',
+                                  Localizations.localeOf(context).languageCode,
+                                ).format(DateTime.parse(h['date'] as String)),
+                              }),
                               overflow: TextOverflow.ellipsis,
                               style: const TextStyle(
                                 fontSize: 13,
@@ -609,23 +674,28 @@ class _SaleFormState extends State<SaleForm> {
                           ),
                         )
                         .toList(),
-                    validator: (v) => v == null ? 'Select a harvest' : null,
+                    validator: (v) => v == null
+                        ? AppLocalizations.of(context)
+                            .message('uiSelectAHarvest')
+                        : null,
                     onChanged: (v) => setState(() => harvestId = v),
                   ),
                   if (widget.store.harvests.isEmpty)
                     Padding(
-                      padding: EdgeInsets.only(top: 8),
+                      padding: const EdgeInsets.only(top: 8),
                       child: Text(
-                        AppLocalizations.of(context).inlineText(
-                            'Add a harvest entry to record your first sale.'),
+                        AppLocalizations.of(context)
+                            .message('uiAddAHarvestEntryToRecordYourFirstSale'),
                       ),
                     ),
                   if (widget.store.harvests.isEmpty)
                     TextButton.icon(
                       onPressed: saving ? null : addHarvest,
                       icon: const Icon(Icons.add, color: financeGreen),
-                      label: Text(AppLocalizations.of(context)
-                          .inlineText('Add harvest entry')),
+                      label: Text(
+                        AppLocalizations.of(context)
+                            .message('uiAddHarvestEntry'),
+                      ),
                     ),
                   const SizedBox(height: 18),
                   Row(
@@ -635,7 +705,11 @@ class _SaleFormState extends State<SaleForm> {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            financeLabel('Weight sold'),
+                            financeLabel(
+                              context,
+                              AppLocalizations.of(context)
+                                  .message('uiWeightSold'),
+                            ),
                             TextFormField(
                               controller: weight,
                               style: const TextStyle(
@@ -646,8 +720,10 @@ class _SaleFormState extends State<SaleForm> {
                                   const TextInputType.numberWithOptions(
                                 decimal: true,
                               ),
-                              decoration: financeInput('18', suffix: 'kg'),
-                              validator: positive,
+                              decoration:
+                                  financeInput(context, '18', suffix: 'kg'),
+                              validator: (value) => AppLocalizations.of(context)
+                                  .validationText(positive(value)),
                             ),
                           ],
                         ),
@@ -657,7 +733,10 @@ class _SaleFormState extends State<SaleForm> {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            financeLabel('Rate'),
+                            financeLabel(
+                              context,
+                              AppLocalizations.of(context).message('uiRate'),
+                            ),
                             TextFormField(
                               controller: rate,
                               style: const TextStyle(
@@ -668,8 +747,10 @@ class _SaleFormState extends State<SaleForm> {
                                   const TextInputType.numberWithOptions(
                                 decimal: true,
                               ),
-                              decoration: financeInput('670', suffix: 'Rs/kg'),
-                              validator: positive,
+                              decoration:
+                                  financeInput(context, '670', suffix: 'Rs/kg'),
+                              validator: (value) => AppLocalizations.of(context)
+                                  .validationText(positive(value)),
                             ),
                           ],
                         ),
@@ -677,7 +758,10 @@ class _SaleFormState extends State<SaleForm> {
                     ],
                   ),
                   const SizedBox(height: 14),
-                  financeLabel('Buyer'),
+                  financeLabel(
+                    context,
+                    AppLocalizations.of(context).message('uiBuyer'),
+                  ),
                   DropdownButtonFormField<String>(
                     key: ValueKey(
                       'buyer-$buyerId-${widget.store.buyers.length}',
@@ -689,7 +773,10 @@ class _SaleFormState extends State<SaleForm> {
                       size: 18,
                       color: financeGreen,
                     ),
-                    decoration: financeInput('Select a buyer'),
+                    decoration: financeInput(
+                      context,
+                      AppLocalizations.of(context).message('uiSelectABuyer'),
+                    ),
                     items: widget.store.buyers
                         .map(
                           (b) => DropdownMenuItem<String>(
@@ -732,7 +819,9 @@ class _SaleFormState extends State<SaleForm> {
                           ),
                         )
                         .toList(),
-                    validator: (v) => v == null ? 'Select a buyer' : null,
+                    validator: (v) => v == null
+                        ? AppLocalizations.of(context).message('uiSelectABuyer')
+                        : null,
                     onChanged: (v) => setState(() => buyerId = v),
                   ),
                   if (widget.store.buyers.isEmpty)
@@ -740,7 +829,8 @@ class _SaleFormState extends State<SaleForm> {
                       onPressed: saving ? null : addBuyer,
                       icon: const Icon(Icons.add, size: 16),
                       label: Text(
-                          AppLocalizations.of(context).inlineText('Add buyer')),
+                        AppLocalizations.of(context).message('uiAddBuyer'),
+                      ),
                     ),
                   const SizedBox(height: 16),
                   Row(
@@ -749,7 +839,10 @@ class _SaleFormState extends State<SaleForm> {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            financeLabel('Date'),
+                            financeLabel(
+                              context,
+                              AppLocalizations.of(context).message('date'),
+                            ),
                             OutlinedButton(
                               onPressed: () async {
                                 final d = await showDatePicker(
@@ -782,7 +875,10 @@ class _SaleFormState extends State<SaleForm> {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            financeLabel('Time'),
+                            financeLabel(
+                              context,
+                              AppLocalizations.of(context).message('uiTime'),
+                            ),
                             OutlinedButton(
                               onPressed: () async {
                                 final t = await showTimePicker(
@@ -812,7 +908,10 @@ class _SaleFormState extends State<SaleForm> {
               ),
             ),
           ),
-          financeTitle('Payment status'),
+          financeTitle(
+            context,
+            AppLocalizations.of(context).message('uiPaymentStatus'),
+          ),
           FinanceCard(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -843,7 +942,7 @@ class _SaleFormState extends State<SaleForm> {
                                   ),
                                 ),
                                 child: Text(
-                                  s,
+                                  AppLocalizations.of(context).inlineText(s),
                                   style: const TextStyle(
                                     fontSize: 12,
                                     fontWeight: FontWeight.w800,
@@ -857,7 +956,10 @@ class _SaleFormState extends State<SaleForm> {
                   ],
                 ),
                 const SizedBox(height: 14),
-                financeLabel('Payment method'),
+                financeLabel(
+                  context,
+                  AppLocalizations.of(context).message('uiPaymentMethod'),
+                ),
                 DropdownButtonFormField<String>(
                   initialValue: method,
                   isExpanded: true,
@@ -866,13 +968,19 @@ class _SaleFormState extends State<SaleForm> {
                     size: 18,
                     color: financeGreen,
                   ),
-                  decoration: financeInput('Payment method'),
+                  decoration: financeInput(
+                    context,
+                    AppLocalizations.of(context).message('uiPaymentMethod'),
+                  ),
                   items: ['Cash', 'Bank transfer', 'Card', 'Mobile payment']
                       .map(
                         (m) => DropdownMenuItem(
                           value: m,
                           child: Text(
-                            m == 'Cash' ? '💵 Cash' : m,
+                            m == 'Cash'
+                                ? AppLocalizations.of(context)
+                                    .message('uiCash1b392d')
+                                : AppLocalizations.of(context).inlineText(m),
                             style: const TextStyle(
                               color: financeInk,
                               fontSize: 14,
@@ -891,13 +999,20 @@ class _SaleFormState extends State<SaleForm> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                financeLabel('Notes (optional)'),
+                financeLabel(
+                  context,
+                  AppLocalizations.of(context)
+                      .message('fertilizerInventoryNotes'),
+                ),
                 TextField(
                   controller: notes,
                   maxLines: 3,
                   minLines: 3,
-                  decoration:
-                      financeInput('Buyer asked for Grade A next time...'),
+                  decoration: financeInput(
+                    context,
+                    AppLocalizations.of(context)
+                        .message('uiBuyerAskedForGradeANextTime'),
+                  ),
                 ),
               ],
             ),
@@ -906,15 +1021,31 @@ class _SaleFormState extends State<SaleForm> {
             color: const Color(0xFFE6F5E8),
             child: Row(
               children: [
-                Text(AppLocalizations.of(context).inlineText('📊'),
-                    style: TextStyle(fontSize: 22)),
+                Text(
+                  AppLocalizations.of(context).inlineText('📊'),
+                  style: const TextStyle(fontSize: 22),
+                ),
                 const SizedBox(width: 14),
                 Expanded(
                   child: Text(
-                    AppLocalizations.of(context).inlineText(
-                          'This sale will add ${money(total.isFinite ? total : 0)} to your ${DateFormat('MMMM').format(date)} ',
-                        ) +
-                        '${status == 'Paid now' ? 'paid income' : 'receivables'} and update your analytics dashboard. Drafts are excluded.',
+                    AppLocalizations.of(context)
+                            .message('uiThisSaleWillAddToYour', {
+                          'value0': money(total.isFinite ? total : 0),
+                          'value1': DateFormat(
+                            'MMMM',
+                            Localizations.localeOf(context).languageCode,
+                          ).format(date),
+                        }) +
+                        AppLocalizations.of(context).message(
+                            'uiAndUpdateYourAnalyticsDashboardDraftsAreExcluded',
+                            {
+                              'value0':
+                                  AppLocalizations.of(context).catalogText(
+                                status == 'Paid now'
+                                    ? 'paid income'
+                                    : 'receivables',
+                              ),
+                            }),
                     style: const TextStyle(
                       color: financeInk,
                       fontSize: 12,
@@ -931,7 +1062,8 @@ class _SaleFormState extends State<SaleForm> {
               children: [
                 Expanded(
                   child: financeButton(
-                    'Save as draft',
+                    context,
+                    AppLocalizations.of(context).message('uiSaveAsDraft'),
                     saving ? null : () => save(draft: true),
                     outlined: true,
                   ),
@@ -939,7 +1071,10 @@ class _SaleFormState extends State<SaleForm> {
                 const SizedBox(width: 10),
                 Expanded(
                   child: financeButton(
-                    saving ? 'Saving...' : 'Save sale',
+                    context,
+                    saving
+                        ? AppLocalizations.of(context).message('uiSaving')
+                        : AppLocalizations.of(context).message('uiSaveSale'),
                     saving ? null : () => save(draft: false),
                   ),
                 ),
@@ -990,7 +1125,12 @@ Future<bool> financeEditor(
     builder: (ctx) => StatefulBuilder(
       builder: (ctx, setDialog) => AlertDialog(
         title: Text(
-          isPlan ? 'Edit plan assumptions' : 'Add ${kind.toLowerCase()}',
+          isPlan
+              ? AppLocalizations.of(context).message('uiEditPlanAssumptions')
+              : AppLocalizations.of(context).message('uiAdd660727', {
+                  'value0': AppLocalizations.of(context)
+                      .catalogText(kind.toLowerCase()),
+                }),
         ),
         content: SizedBox(
           width: 380,
@@ -1007,10 +1147,13 @@ Future<bool> financeEditor(
                         controller: controllers[i],
                         decoration: InputDecoration(
                           labelText: names[i] == 'revenue'
-                              ? 'Projected revenue (LKR)'
+                              ? AppLocalizations.of(context)
+                                  .message('uiProjectedRevenueLKR')
                               : names[i] == 'health'
-                                  ? 'Observed health score (0–10, optional)'
-                                  : names[i],
+                                  ? AppLocalizations.of(context)
+                                      .message('uiObservedHealthScoreOptional')
+                                  : AppLocalizations.of(context)
+                                      .catalogText(names[i]),
                         ),
                         keyboardType: isPlan || i == names.length - 1
                             ? const TextInputType.numberWithOptions(
@@ -1022,21 +1165,27 @@ Future<bool> financeEditor(
                               (v ?? '').trim().isEmpty) {
                             return null;
                           }
-                          if ((v ?? '').trim().isEmpty) return 'Required';
+                          if ((v ?? '').trim().isEmpty) {
+                            return AppLocalizations.of(context)
+                                .message('uiRequired');
+                          }
                           if (isPlan || i == names.length - 1) {
                             final n = double.tryParse(v!);
                             if (n == null ||
                                 !n.isFinite ||
                                 n < 0 ||
                                 (!isPlan && n == 0)) {
-                              return 'Enter a valid amount';
+                              return AppLocalizations.of(context)
+                                  .message('uiEnterAValidAmount');
                             }
                             if (names[i] == 'plants' &&
                                 n != n.roundToDouble()) {
-                              return 'Enter a whole number';
+                              return AppLocalizations.of(context)
+                                  .message('uiEnterAWholeNumber');
                             }
                             if (names[i] == 'health' && n > 10) {
-                              return 'Use a score from 0 to 10';
+                              return AppLocalizations.of(context)
+                                  .message('uiUseAScoreFromTo');
                             }
                           }
                           return null;
@@ -1055,7 +1204,9 @@ Future<bool> financeEditor(
                         if (d != null) setDialog(() => date = d);
                       },
                       child: Text(
-                        DateFormat.yMMMd().format(date),
+                        DateFormat.yMMMd(
+                          Localizations.localeOf(context).languageCode,
+                        ).format(date),
                       ),
                     ),
                 ],
@@ -1066,7 +1217,7 @@ Future<bool> financeEditor(
         actions: [
           TextButton(
             onPressed: busy ? null : () => Navigator.pop(ctx, false),
-            child: Text(AppLocalizations.of(context).inlineText('Cancel')),
+            child: Text(AppLocalizations.of(context).message('cancel')),
           ),
           FilledButton(
             onPressed: busy
@@ -1116,14 +1267,18 @@ Future<bool> financeEditor(
                           SnackBar(
                             content: Text(
                               AppLocalizations.of(context)
-                                  .inlineText('Could not save. Please retry.'),
+                                  .message('uiCouldNotSavePleaseRetry'),
                             ),
                           ),
                         );
                       }
                     }
                   },
-            child: Text(busy ? 'Saving...' : 'Save'),
+            child: Text(
+              busy
+                  ? AppLocalizations.of(context).message('uiSaving')
+                  : AppLocalizations.of(context).message('save'),
+            ),
           ),
         ],
       ),

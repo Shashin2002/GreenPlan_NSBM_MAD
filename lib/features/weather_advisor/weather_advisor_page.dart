@@ -5,14 +5,14 @@ import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:google_generative_ai/google_generative_ai.dart';
 import 'package:http/http.dart' as http;
+import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
+import 'package:smart_gebere/l10n/app_localizations.dart';
 
 import '../../core/services/ai_reliability.dart';
 import '../../core/services/connectivity_service.dart';
 import '../../core/services/offline_storage.dart';
-import '../../l10n/app_localizations.dart';
 import '../../settings/app_settings.dart';
-import 'package:smart_gebere/l10n/app_localizations.dart';
 
 class WeatherAdvisorPage extends StatefulWidget {
   const WeatherAdvisorPage({super.key});
@@ -233,7 +233,8 @@ class _WeatherAdvisorPageState extends State<WeatherAdvisorPage> {
           WeatherAlert(
             type: AlertType.heavyRain,
             date: date,
-            message: 'Heavy rainfall expected ($precip mm)',
+            message: AppLocalizations.of(context)
+                .message('uiHeavyRainfallExpectedMm', {'value0': precip}),
             severity: precip > 40 ? AlertSeverity.high : AlertSeverity.medium,
             advice: [
               'Ensure proper field drainage',
@@ -251,7 +252,8 @@ class _WeatherAdvisorPageState extends State<WeatherAdvisorPage> {
           WeatherAlert(
             type: AlertType.heat,
             date: date,
-            message: 'High temperature expected ($tempMax°C)',
+            message: AppLocalizations.of(context)
+                .message('uiHighTemperatureExpectedC', {'value0': tempMax}),
             severity: tempMax > 40 ? AlertSeverity.high : AlertSeverity.medium,
             advice: [
               'Irrigate early morning or evening',
@@ -269,7 +271,8 @@ class _WeatherAdvisorPageState extends State<WeatherAdvisorPage> {
           WeatherAlert(
             type: AlertType.cold,
             date: date,
-            message: 'Low temperature expected ($tempMin°C)',
+            message: AppLocalizations.of(context)
+                .message('uiLowTemperatureExpectedC', {'value0': tempMin}),
             severity: tempMin < 0 ? AlertSeverity.high : AlertSeverity.medium,
             advice: [
               'Cover sensitive crops overnight',
@@ -287,7 +290,8 @@ class _WeatherAdvisorPageState extends State<WeatherAdvisorPage> {
           WeatherAlert(
             type: AlertType.wind,
             date: date,
-            message: 'Strong winds expected ($windSpeed km/h)',
+            message: AppLocalizations.of(context)
+                .message('uiStrongWindsExpectedKmH', {'value0': windSpeed}),
             severity:
                 windSpeed > 50 ? AlertSeverity.high : AlertSeverity.medium,
             advice: [
@@ -460,15 +464,17 @@ Return ONLY the JSON array.
                   Row(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(AppLocalizations.of(context).inlineText('$temp'),
+                      Text(
+                        AppLocalizations.of(context).inlineText('$temp'),
                         style: const TextStyle(
                           color: Colors.white,
                           fontSize: 56,
                           fontWeight: FontWeight.w300,
                         ),
                       ),
-                      Text(AppLocalizations.of(context).inlineText('°C'),
-                        style: TextStyle(
+                      Text(
+                        AppLocalizations.of(context).inlineText('°C'),
+                        style: const TextStyle(
                           color: Colors.white70,
                           fontSize: 24,
                         ),
@@ -579,7 +585,7 @@ Return ONLY the JSON array.
                   borderRadius: BorderRadius.circular(10),
                 ),
                 child: Text(
-                  alert.severityLabel,
+                  AppLocalizations.of(context).catalogText(alert.severityLabel),
                   style: const TextStyle(color: Colors.white, fontSize: 10),
                 ),
               ),
@@ -597,9 +603,15 @@ Return ONLY the JSON array.
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(AppLocalizations.of(context).inlineText('• '), style: TextStyle(color: alert.color)),
+                  Text(
+                    AppLocalizations.of(context).inlineText('• '),
+                    style: TextStyle(color: alert.color),
+                  ),
                   Expanded(
-                    child: Text(a, style: const TextStyle(fontSize: 13)),
+                    child: Text(
+                      AppLocalizations.of(context).catalogText(a),
+                      style: const TextStyle(fontSize: 13),
+                    ),
                   ),
                 ],
               ),
@@ -691,7 +703,7 @@ Return ONLY the JSON array.
         DateTime.tryParse(day['date']?.toString() ?? '') ?? DateTime.now();
     final dayName = isToday
         ? loc.today
-        : ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'][date.weekday - 1];
+        : DateFormat.E(loc.locale.languageCode).format(date);
 
     return Container(
       width: 100,
@@ -724,14 +736,18 @@ Return ONLY the JSON array.
             color: isToday ? Colors.white : const Color(0xFF0277BD),
           ),
           const SizedBox(height: 8),
-          Text(AppLocalizations.of(context).inlineText('${day['temp_max']?.toStringAsFixed(0) ?? '--'}°'),
+          Text(
+            AppLocalizations.of(context)
+                .inlineText('${day['temp_max']?.toStringAsFixed(0) ?? '--'}°'),
             style: TextStyle(
               color: isToday ? Colors.white : Colors.black,
               fontSize: 18,
               fontWeight: FontWeight.bold,
             ),
           ),
-          Text(AppLocalizations.of(context).inlineText('${day['temp_min']?.toStringAsFixed(0) ?? '--'}°'),
+          Text(
+            AppLocalizations.of(context)
+                .inlineText('${day['temp_min']?.toStringAsFixed(0) ?? '--'}°'),
             style: TextStyle(
               color: isToday ? Colors.white70 : Colors.grey,
               fontSize: 14,

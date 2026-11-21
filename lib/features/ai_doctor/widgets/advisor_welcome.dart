@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:smart_gebere/l10n/app_localizations.dart';
 
 const advisorInk = Color(0xFF103B23);
 const advisorGreen = Color(0xFF16A313);
@@ -138,7 +139,8 @@ class _AdvisorWelcomeState extends State<AdvisorWelcome> {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            'Hello! I’m your',
+                            AppLocalizations.of(context)
+                                .message('uiHelloIMYour'),
                             style: TextStyle(
                               fontSize: compact ? 19 : 27,
                               height: 1.15,
@@ -148,7 +150,8 @@ class _AdvisorWelcomeState extends State<AdvisorWelcome> {
                           ),
                           const SizedBox(height: 5),
                           Text(
-                            'GreenPlan Greenhouse Advisor. 🌱',
+                            AppLocalizations.of(context)
+                                .message('uiGreenPlanGreenhouseAdvisor'),
                             style: TextStyle(
                               fontSize: compact ? 20 : 27,
                               height: 1.15,
@@ -158,7 +161,8 @@ class _AdvisorWelcomeState extends State<AdvisorWelcome> {
                           ),
                           const SizedBox(height: 8),
                           Text(
-                            'Ask in English, සිංහල or தமிழ் — I’ll help you with your greenhouse and crop needs.',
+                            AppLocalizations.of(context)
+                                .message('uiAskInEnglishOrILlHelpYouWith'),
                             style: TextStyle(
                               fontSize: compact ? 12 : 16,
                               height: 1.4,
@@ -281,15 +285,18 @@ class _AdvisorWelcomeState extends State<AdvisorWelcome> {
                       children: [
                         const Icon(Icons.info, color: Color(0xFF40BD38)),
                         const SizedBox(width: 10),
-                        const Expanded(
+                        Expanded(
                           child: Text(
-                            'I can help you diagnose crop problems, plan greenhouse crops, get irrigation & fertilizer advice, and identify plant diseases.',
-                            style: TextStyle(fontSize: 12, height: 1.4),
+                            AppLocalizations.of(context).message(
+                              'uiICanHelpYouDiagnoseCropProblemsPlanGreenhouse',
+                            ),
+                            style: const TextStyle(fontSize: 12, height: 1.4),
                           ),
                         ),
                         IconButton(
                           key: const Key('advisor-dismiss-intro'),
-                          tooltip: 'Dismiss introduction',
+                          tooltip: AppLocalizations.of(context)
+                              .message('uiDismissIntroduction'),
                           onPressed: () => setState(() => _showNotice = false),
                           icon: const Icon(
                             Icons.close,
@@ -302,23 +309,29 @@ class _AdvisorWelcomeState extends State<AdvisorWelcome> {
                   ),
                 ],
                 const SizedBox(height: 22),
-                const Text(
-                  'How can I help today?',
-                  style: TextStyle(
+                Text(
+                  AppLocalizations.of(context).message('uiHowCanIHelpToday'),
+                  style: const TextStyle(
                     fontSize: 24,
                     fontWeight: FontWeight.w800,
                     color: advisorInk,
                   ),
                 ),
                 const SizedBox(height: 12),
-                const Row(
+                Row(
                   children: [
-                    Icon(Icons.auto_awesome, color: advisorGreen, size: 22),
-                    SizedBox(width: 9),
+                    const Icon(
+                      Icons.auto_awesome,
+                      color: advisorGreen,
+                      size: 22,
+                    ),
+                    const SizedBox(width: 9),
                     Text(
-                      'Try asking:',
-                      style:
-                          TextStyle(fontSize: 18, fontWeight: FontWeight.w700),
+                      AppLocalizations.of(context).message('uiTryAsking'),
+                      style: const TextStyle(
+                        fontSize: 18,
+                        fontWeight: FontWeight.w700,
+                      ),
                     ),
                   ],
                 ),
@@ -343,17 +356,18 @@ class _AdvisorWelcomeState extends State<AdvisorWelcome> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        const Row(
+                        Row(
                           children: [
-                            Icon(
+                            const Icon(
                               Icons.chat_bubble_outline,
                               color: advisorGreen,
                             ),
-                            SizedBox(width: 9),
+                            const SizedBox(width: 9),
                             Expanded(
                               child: Text(
-                                'Example Questions',
-                                style: TextStyle(
+                                AppLocalizations.of(context)
+                                    .message('uiExampleQuestions'),
+                                style: const TextStyle(
                                   fontSize: 18,
                                   fontWeight: FontWeight.w800,
                                 ),

@@ -1,10 +1,10 @@
-
 import 'package:flutter/widgets.dart';
+import 'app_localizations.dart';
 
-/// Returns Tamil text when Tamil is selected; otherwise returns English text.
-/// This helper keeps existing inline Tamil translations working.
+/// Preserves inline Tamil translations and uses the existing catalog for Sinhala.
 String localizedText(BuildContext context, String english, String tamil) {
   final locale = Localizations.localeOf(context).languageCode;
   if (locale == 'ta') return tamil;
+  if (locale == 'si') return AppLocalizations.of(context).inlineText(english);
   return english;
 }

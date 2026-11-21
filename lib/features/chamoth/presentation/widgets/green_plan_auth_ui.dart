@@ -2,6 +2,7 @@ import 'dart:ui';
 
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:smart_gebere/l10n/app_localizations.dart';
 
 /// Shared visual primitives for the mobile-first GreenPlan entry flow.
 class AuthGradientButton extends StatelessWidget {
@@ -111,11 +112,11 @@ class GreenPlanBrandHeader extends StatelessWidget {
               fontSize: compact ? 20 : 27,
               fontWeight: FontWeight.w800,
             ),
-            children: const [
-              TextSpan(text: 'Green'),
+            children: [
+              TextSpan(text: AppLocalizations.of(context).message('uiGreen')),
               TextSpan(
-                text: 'Plan',
-                style: TextStyle(color: Color(0xFF9AFB00)),
+                text: AppLocalizations.of(context).message('uiPlan'),
+                style: const TextStyle(color: Color(0xFF9AFB00)),
               ),
             ],
           ),
@@ -132,37 +133,39 @@ class GreenPlanBrandRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Semantics(
-        label: 'GreenPlan',
+        label: AppLocalizations.of(context).message('appName'),
         image: true,
         child: FittedBox(
           fit: BoxFit.scaleDown,
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-            const Icon(
-              Icons.eco_rounded,
-              size: 52,
-              color: Color(0xFF00A52B),
-            ),
-            const SizedBox(width: 8),
-            RichText(
-              text: TextSpan(
-                style: GoogleFonts.poppins(
-                  fontSize: 27,
-                  fontWeight: FontWeight.w800,
-                  color: dark ? Colors.white : const Color(0xFF008A18),
-                ),
-                children: [
-                  const TextSpan(text: 'Green'),
-                  TextSpan(
-                    text: 'Plan',
-                    style: TextStyle(
-                      color: dark ? const Color(0xFF9AFB00) : Colors.black87,
-                    ),
-                  ),
-                ],
+              const Icon(
+                Icons.eco_rounded,
+                size: 52,
+                color: Color(0xFF00A52B),
               ),
-            ),
+              const SizedBox(width: 8),
+              RichText(
+                text: TextSpan(
+                  style: GoogleFonts.poppins(
+                    fontSize: 27,
+                    fontWeight: FontWeight.w800,
+                    color: dark ? Colors.white : const Color(0xFF008A18),
+                  ),
+                  children: [
+                    TextSpan(
+                      text: AppLocalizations.of(context).message('uiGreen'),
+                    ),
+                    TextSpan(
+                      text: AppLocalizations.of(context).message('uiPlan'),
+                      style: TextStyle(
+                        color: dark ? const Color(0xFF9AFB00) : Colors.black87,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
             ],
           ),
         ),

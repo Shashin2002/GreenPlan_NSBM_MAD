@@ -185,7 +185,7 @@ class _SlideableCreatedTasksState extends State<SlideableCreatedTasks> {
             TextButton.icon(
               onPressed: _fetchCropsData,
               icon: const Icon(Icons.refresh),
-              label: Text(AppLocalizations.of(context).inlineText('Retry')),
+              label: Text(AppLocalizations.of(context).message('retry')),
             ),
           ],
         ),
@@ -319,8 +319,8 @@ class _SlideableCreatedTasksState extends State<SlideableCreatedTasks> {
           if (!context.mounted) return;
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
-              content: Text(
-                  AppLocalizations.of(context).inlineText('Crop deleted.')),
+              content:
+                  Text(AppLocalizations.of(context).message('uiCropDeleted')),
             ),
           );
         }
@@ -373,7 +373,8 @@ class _SlideableCreatedTasksState extends State<SlideableCreatedTasks> {
                         children: [
                           // Crop name
                           Text(
-                            crop['cropName']?.toString() ?? 'Crop',
+                            crop['cropName']?.toString() ??
+                                AppLocalizations.of(context).message('crop'),
                             style: GoogleFonts.poppins(
                               fontSize: 22,
                               fontWeight: FontWeight.bold,

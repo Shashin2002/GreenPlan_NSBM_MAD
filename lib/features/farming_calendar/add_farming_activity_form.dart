@@ -48,7 +48,8 @@ class _AddFarmingActivityFormState extends State<AddFarmingActivityForm> {
     _id = existing?.id ?? const Uuid().v4();
     _date = existing?.predictedDate ?? widget.initialDate;
     _time = TimeOfDay.fromDateTime(
-        existing?.predictedDate ?? (widget.now ?? DateTime.now)(),);
+      existing?.predictedDate ?? (widget.now ?? DateTime.now)(),
+    );
     _title.text = existing?.activityTitle ?? '';
     _notes.text = existing?.notes ?? '';
     _subject = existing?.subjectId;
@@ -159,7 +160,7 @@ class _AddFarmingActivityFormState extends State<AddFarmingActivityForm> {
                       Text(
                         widget.existing == null
                             ? l.text('fcAdd')
-                            : 'Edit Activity',
+                            : AppLocalizations.of(context).message('fcEdit'),
                         style: const TextStyle(
                           fontWeight: FontWeight.w800,
                           fontSize: 22,
@@ -177,7 +178,8 @@ class _AddFarmingActivityFormState extends State<AddFarmingActivityForm> {
                           decoration: InputDecoration(
                             labelText: l.text('fcType'),
                             border: OutlineInputBorder(
-                                borderRadius: BorderRadius.circular(12),),
+                              borderRadius: BorderRadius.circular(12),
+                            ),
                           ),
                           items: [
                             for (final type in FarmingCategory.values)
@@ -200,7 +202,8 @@ class _AddFarmingActivityFormState extends State<AddFarmingActivityForm> {
                         decoration: InputDecoration(
                           labelText: l.text('fcSubject'),
                           border: OutlineInputBorder(
-                              borderRadius: BorderRadius.circular(12),),
+                            borderRadius: BorderRadius.circular(12),
+                          ),
                         ),
                         items: [
                           for (final subject in widget.subjects)
@@ -227,7 +230,8 @@ class _AddFarmingActivityFormState extends State<AddFarmingActivityForm> {
                         decoration: InputDecoration(
                           labelText: l.text('fcActivityTitle'),
                           border: OutlineInputBorder(
-                              borderRadius: BorderRadius.circular(12),),
+                            borderRadius: BorderRadius.circular(12),
+                          ),
                         ),
                         validator: (value) =>
                             value == null || value.trim().isEmpty
@@ -287,7 +291,8 @@ class _AddFarmingActivityFormState extends State<AddFarmingActivityForm> {
                         decoration: InputDecoration(
                           labelText: l.text('fcNotes'),
                           border: OutlineInputBorder(
-                              borderRadius: BorderRadius.circular(12),),
+                            borderRadius: BorderRadius.circular(12),
+                          ),
                         ),
                       ),
                       SwitchListTile(
@@ -309,12 +314,21 @@ class _AddFarmingActivityFormState extends State<AddFarmingActivityForm> {
                                 in ({0, 15, 30, 60, 1440, _leadMinutes}.toList()
                                   ..sort()))
                               DropdownMenuItem(
-                                  value: minutes,
-                                  child: Text(minutes == 0
-                                      ? 'At activity time'
+                                value: minutes,
+                                child: Text(
+                                  minutes == 0
+                                      ? AppLocalizations.of(context)
+                                          .message('uiAtActivityTime')
                                       : minutes == 1440
-                                          ? '1 day before'
-                                          : '$minutes minutes before',),),
+                                          ? AppLocalizations.of(context)
+                                              .message('uiDayBefore')
+                                          : AppLocalizations.of(context)
+                                              .message(
+                                              'uiMinutesBefore',
+                                              {'value0': minutes},
+                                            ),
+                                ),
+                              ),
                           ],
                           onChanged: _saving
                               ? null
@@ -404,9 +418,12 @@ class _AddFarmingActivityFormState extends State<AddFarmingActivityForm> {
                           : () => setState(() => _category = type),
                       child: Padding(
                         padding: const EdgeInsets.symmetric(
-                            horizontal: 3, vertical: 14,),
-                        child: Column(children: [
-                          Icon(
+                          horizontal: 3,
+                          vertical: 14,
+                        ),
+                        child: Column(
+                          children: [
+                            Icon(
                               switch (type) {
                                 FarmingCategory.growth => Icons.spa_rounded,
                                 FarmingCategory.watering =>
@@ -426,17 +443,22 @@ class _AddFarmingActivityFormState extends State<AddFarmingActivityForm> {
                                         const Color(0xFFFFAB10),
                                       _ => HarvestUi.green,
                                     },
-                              size: 27,),
-                          const SizedBox(height: 7),
-                          Text(l.text(categoryLabel(type)),
+                              size: 27,
+                            ),
+                            const SizedBox(height: 7),
+                            Text(
+                              l.text(categoryLabel(type)),
                               textAlign: TextAlign.center,
                               style: TextStyle(
-                                  fontSize: 10,
-                                  fontWeight: FontWeight.w700,
-                                  color: _category == type
-                                      ? Colors.white
-                                      : const Color(0xFF223027),),),
-                        ],),
+                                fontSize: 10,
+                                fontWeight: FontWeight.w700,
+                                color: _category == type
+                                    ? Colors.white
+                                    : const Color(0xFF223027),
+                              ),
+                            ),
+                          ],
+                        ),
                       ),
                     ),
                   ),

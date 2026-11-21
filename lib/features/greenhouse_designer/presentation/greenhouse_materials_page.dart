@@ -63,7 +63,7 @@ class _GreenhouseMaterialsPageState extends State<GreenhouseMaterialsPage> {
           SnackBar(
             content: Text(
               AppLocalizations.of(context)
-                  .inlineText('Enter a valid non-negative quantity.'),
+                  .message('fertilizerInventoryInvalidNumber'),
             ),
           ),
         );
@@ -79,58 +79,74 @@ class _GreenhouseMaterialsPageState extends State<GreenhouseMaterialsPage> {
     );
   }
 
+  String _materialText(GreenhousePlanMaterial material, String source) =>
+      const {'gi_pipe', 'uv_polythene', 'shade_net', 'drip_emitters'}
+              .contains(material.id)
+          ? AppLocalizations.of(context).catalogText(source)
+          : source;
+
   @override
   Widget build(BuildContext context) => DesignerWizardPage(
-        title: 'New Greenhouse Plan',
+        title: AppLocalizations.of(context).message('uiNewGreenhousePlan'),
         step: 2,
         onBack: widget.onBack,
         footer: DesignerActions(
           onBack: widget.onBack,
           onNext: widget.isSaving ? null : _save,
-          label: widget.isSaving ? 'Saving...' : 'Next: Save',
+          label: widget.isSaving
+              ? AppLocalizations.of(context).message('uiSaving')
+              : AppLocalizations.of(context).message('uiNextSave'),
         ),
         children: [
-          const DesignerHeading(
-            title: 'Review & Cost',
-            subtitle:
-                'Review your greenhouse plan, results and estimated cost (BOM).',
+          DesignerHeading(
+            title: AppLocalizations.of(context).message('uiReviewCost13ff8e'),
+            subtitle: AppLocalizations.of(context).message(
+              'uiReviewYourGreenhousePlanResultsAndEstimatedCostBOM',
+            ),
           ),
           const DesignerArtwork(height: 135),
           const SizedBox(height: 14),
           _summaryRow(
             Icons.eco_outlined,
-            'Crop',
+            AppLocalizations.of(context).message('crop'),
             widget.plan.activeCrop?.name ??
                 widget.plan.templateId ??
-                'Not selected',
+                AppLocalizations.of(context).message('uiNotSelected'),
           ),
           _summaryRow(
             Icons.open_with,
-            'Dimensions',
+            AppLocalizations.of(context).message('uiDimensions'),
             '${widget.plan.lengthMeters.toStringAsFixed(1)} m × ${widget.plan.widthMeters.toStringAsFixed(1)} m × ${widget.plan.heightMeters.toStringAsFixed(1)} m',
           ),
           _summaryRow(
             Icons.grid_view_outlined,
-            'Usable Area',
+            AppLocalizations.of(context).message('uiUsableArea'),
             '${(widget.plan.lengthMeters * (widget.plan.widthMeters - widget.plan.aisleWidthMeters)).toStringAsFixed(1)} m²',
           ),
           _summaryRow(
             Icons.layers_outlined,
-            'Tiers',
+            AppLocalizations.of(context).message('uiTiers'),
             '${widget.plan.layout.tiers}',
           ),
           _summaryRow(
             Icons.grass,
-            'Total Plants',
+            AppLocalizations.of(context).message('uiTotalPlants'),
             '${widget.plan.layout.plantCount}',
           ),
-          _summaryRow(Icons.spa_outlined, 'Seed Requirement', 'Not configured'),
+          _summaryRow(
+            Icons.spa_outlined,
+            AppLocalizations.of(context).message('uiSeedRequirement'),
+            AppLocalizations.of(context).message('uiNotConfigured'),
+          ),
           _summaryRow(
             Icons.timer_outlined,
-            'Crop Cycle',
+            AppLocalizations.of(context).message('uiCropCycle'),
             widget.plan.activeCrop == null
-                ? 'Not started'
-                : '${widget.plan.activeCrop!.durationDays} days',
+                ? AppLocalizations.of(context).message('uiNotStarted')
+                : AppLocalizations.of(context).message(
+                    'uiDays',
+                    {'value0': widget.plan.activeCrop!.durationDays},
+                  ),
           ),
           const SizedBox(height: 16),
           Container(
@@ -141,22 +157,25 @@ class _GreenhouseMaterialsPageState extends State<GreenhouseMaterialsPage> {
               ),
               borderRadius: BorderRadius.circular(16),
             ),
-            child: const Row(
+            child: Row(
               children: [
-                Icon(Icons.monetization_on_outlined, color: Color(0xFFE9AD27)),
-                SizedBox(width: 8),
+                const Icon(
+                  Icons.monetization_on_outlined,
+                  color: Color(0xFFE9AD27),
+                ),
+                const SizedBox(width: 8),
                 Expanded(
                   child: Text(
-                    'Estimated Cost (BOM)',
-                    style: TextStyle(
+                    AppLocalizations.of(context).message('uiEstimatedCostBOM'),
+                    style: const TextStyle(
                       fontSize: 12,
                       fontWeight: FontWeight.w700,
                     ),
                   ),
                 ),
                 Text(
-                  'Pricing needed',
-                  style: TextStyle(
+                  AppLocalizations.of(context).message('uiPricingNeeded'),
+                  style: const TextStyle(
                     fontSize: 14,
                     fontWeight: FontWeight.w800,
                     color: designerGreen,
@@ -169,26 +188,32 @@ class _GreenhouseMaterialsPageState extends State<GreenhouseMaterialsPage> {
             Padding(
               padding: const EdgeInsets.only(top: 10),
               child: Text(
-                'Your planning budget: Rs. ${widget.plan.budgetLkr.toStringAsFixed(0)}',
+                AppLocalizations.of(context).message(
+                  'uiYourPlanningBudgetRs',
+                  {'value0': widget.plan.budgetLkr.toStringAsFixed(0)},
+                ),
                 style: const TextStyle(fontSize: 12, color: designerGreen),
               ),
             ),
           ExpansionTile(
             tilePadding: EdgeInsets.zero,
-            title: const Text(
-              'Bill of materials',
-              style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700),
+            title: Text(
+              AppLocalizations.of(context).message('uiBillOfMaterialsb1fd14'),
+              style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w700),
             ),
-            subtitle: const Text(
-              'Review quantities and irrigation details',
-              style: TextStyle(fontSize: 11),
+            subtitle: Text(
+              AppLocalizations.of(context)
+                  .message('uiReviewQuantitiesAndIrrigationDetails'),
+              style: const TextStyle(fontSize: 11),
             ),
             children: [
-              const Padding(
-                padding: EdgeInsets.only(bottom: 12),
+              Padding(
+                padding: const EdgeInsets.only(bottom: 12),
                 child: Text(
-                  'Supplier unit prices are needed to calculate a monetary estimate.',
-                  style: TextStyle(fontSize: 12, color: Colors.black54),
+                  AppLocalizations.of(context).message(
+                    'uiSupplierUnitPricesAreNeededToCalculateAMonetary',
+                  ),
+                  style: const TextStyle(fontSize: 12, color: Colors.black54),
                 ),
               ),
               for (var index = 0; index < _materials.length; index++)
@@ -244,11 +269,11 @@ class _GreenhouseMaterialsPageState extends State<GreenhouseMaterialsPage> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    material.name,
+                    _materialText(material, material.name),
                     style: const TextStyle(fontWeight: FontWeight.w700),
                   ),
                   Text(
-                    material.specification,
+                    _materialText(material, material.specification),
                     style: const TextStyle(fontSize: 12, color: Colors.black54),
                   ),
                 ],
@@ -265,7 +290,7 @@ class _GreenhouseMaterialsPageState extends State<GreenhouseMaterialsPage> {
                   FilteringTextInputFormatter.allow(RegExp(r'^\d*\.?\d{0,3}$')),
                 ],
                 decoration: InputDecoration(
-                  labelText: material.unit,
+                  labelText: _materialText(material, material.unit),
                   border: const OutlineInputBorder(),
                   isDense: true,
                 ),
@@ -286,15 +311,18 @@ class _GreenhouseMaterialsPageState extends State<GreenhouseMaterialsPage> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              widget.plan.irrigationMethod.label,
+              AppLocalizations.of(context)
+                  .inlineText(widget.plan.irrigationMethod.label),
               style: const TextStyle(fontWeight: FontWeight.w800),
             ),
             const SizedBox(height: 6),
             if (estimate.isQuantified)
               Text(
-                AppLocalizations.of(context).inlineText(
-                  '${estimate.lateralCount} laterals · ${estimate.lateralLengthMeters!.toStringAsFixed(1)} m · ${estimate.emitterCount} emitters',
-                ),
+                AppLocalizations.of(context).message('uiLateralsMEmitters', {
+                  'value0': estimate.lateralCount,
+                  'value1': estimate.lateralLengthMeters!.toStringAsFixed(1),
+                  'value2': estimate.emitterCount,
+                }),
               ),
             Text(
               estimate.assumptions,

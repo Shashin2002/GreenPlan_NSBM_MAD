@@ -99,26 +99,29 @@ class _AnimatedHeroSectionState extends State<AnimatedHeroSection>
           onPressed: () => Scaffold.of(scaffoldContext).openDrawer(),
         ),
       ),
-      title: const Row(
+      title: Row(
         children: [
-          Icon(Icons.eco, color: Color(0xFF9CE52E), size: 28),
-          SizedBox(width: 6),
+          const Icon(Icons.eco, color: Color(0xFF9CE52E), size: 28),
+          const SizedBox(width: 6),
           Flexible(
             child: Column(
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
+                const Text(
                   'GreenPlan',
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: TextStyle(fontSize: 21, fontWeight: FontWeight.w800),
+                  style: TextStyle(
+                    fontSize: 21,
+                    fontWeight: FontWeight.w800,
+                  ),
                 ),
                 Text(
-                  'Smart Greenhouse Farming',
+                  AppLocalizations.of(context).message('dashboardSubtitle'),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: TextStyle(fontSize: 9, color: Colors.white70),
+                  style: const TextStyle(fontSize: 9, color: Colors.white70),
                 ),
               ],
             ),
@@ -218,8 +221,8 @@ class _AnimatedHeroSectionState extends State<AnimatedHeroSection>
           ),
         ),
       IconButton(
-        tooltip: AppLocalizations.of(context)
-            .inlineText('Notifications unavailable'),
+        tooltip:
+            AppLocalizations.of(context).message('uiNotificationsUnavailable'),
         constraints: const BoxConstraints(minWidth: 40, minHeight: 40),
         padding: EdgeInsets.zero,
         icon: const Icon(Icons.notifications_outlined, color: Colors.white),
@@ -475,11 +478,13 @@ class _AnimatedHeroSectionState extends State<AnimatedHeroSection>
                     ),
                   ),
                   const SizedBox(height: 4),
-                  const Text(
-                    'Manage your greenhouse, monitor crops,\nand grow smarter with AI-powered support.',
+                  Text(
+                    AppLocalizations.of(context).message(
+                      'uiManageYourGreenhouseMonitorCropsAndGrowSmarterWith',
+                    ),
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
-                    style: TextStyle(
+                    style: const TextStyle(
                       color: Colors.white,
                       fontSize: 10,
                       height: 1.4,
@@ -539,8 +544,13 @@ class _AnimatedHeroSectionState extends State<AnimatedHeroSection>
                 ),
                 if (condition != null && condition.isNotEmpty)
                   Text(
-                    condition.split(' ').first,
-                    maxLines: 1,
+                    AppLocalizations.of(context).locale.languageCode == 'si'
+                        ? AppLocalizations.of(context).catalogText(condition)
+                        : condition.split(' ').first,
+                    maxLines:
+                        AppLocalizations.of(context).locale.languageCode == 'si'
+                            ? 3
+                            : 1,
                     overflow: TextOverflow.ellipsis,
                     style: const TextStyle(
                       fontSize: 9,

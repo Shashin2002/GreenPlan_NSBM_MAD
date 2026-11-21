@@ -64,13 +64,17 @@ class _SignupVerificationPageState extends State<SignupVerificationPage> {
 
   String get _maskedEmail {
     final parts = widget.email.split('@');
-    if (parts.length != 2 || parts.first.isEmpty) return 'your email address';
+    if (parts.length != 2 || parts.first.isEmpty) {
+      return AppLocalizations.of(context).message('deepYouremailaddress13b99c');
+    }
     return '${parts.first.substring(0, 1)}***@${parts.last}';
   }
 
   String get _maskedPhone {
     final value = widget.phoneNumber;
-    if (value.length < 7) return 'your mobile number';
+    if (value.length < 7) {
+      return AppLocalizations.of(context).message('deepYourmobilenumber70ac1b');
+    }
     return '${value.substring(0, 3)}••••${value.substring(value.length - 3)}';
   }
 
@@ -175,7 +179,7 @@ class _SignupVerificationPageState extends State<SignupVerificationPage> {
                   const SizedBox(height: 22),
                   Text(
                     AppLocalizations.of(context)
-                        .inlineText('STEP 2 OF 2 — ACCOUNT VERIFICATION'),
+                        .message('uiSTEPOFACCOUNTVERIFICATION'),
                     textAlign: TextAlign.center,
                     style: GoogleFonts.poppins(
                       color: const Color(0xFF527762),
@@ -186,8 +190,7 @@ class _SignupVerificationPageState extends State<SignupVerificationPage> {
                   ),
                   const SizedBox(height: 10),
                   Text(
-                    AppLocalizations.of(context)
-                        .inlineText('Verify your account'),
+                    AppLocalizations.of(context).message('uiVerifyYourAccount'),
                     textAlign: TextAlign.center,
                     style: GoogleFonts.poppins(
                       color: const Color(0xFF17452D),
@@ -197,8 +200,8 @@ class _SignupVerificationPageState extends State<SignupVerificationPage> {
                   ),
                   const SizedBox(height: 9),
                   Text(
-                    AppLocalizations.of(context).inlineText(
-                        "Choose how you'd like to verify your identity and secure your GreenPlan account."),
+                    AppLocalizations.of(context)
+                        .message('uiChooseHowYouDLikeToVerifyYourIdentity'),
                     textAlign: TextAlign.center,
                     style: GoogleFonts.poppins(
                       color: const Color(0xFF66776B),
@@ -209,11 +212,15 @@ class _SignupVerificationPageState extends State<SignupVerificationPage> {
                   const SizedBox(height: 28),
                   _VerificationCard(
                     key: const Key('email-verification-card'),
-                    semanticLabel: 'Verify with email at $_maskedEmail',
+                    semanticLabel: AppLocalizations.of(context).message(
+                      'deepVerifywithemailatvalue94622d',
+                      {'value0': _maskedEmail},
+                    ),
                     icon: Icons.email_outlined,
-                    title: 'Verify with Email',
-                    description:
-                        "We'll send a secure verification link to your email address.",
+                    title: AppLocalizations.of(context)
+                        .message('uiVerifyWithEmail'),
+                    description: AppLocalizations.of(context)
+                        .message('uiWeLlSendASecureVerificationLinkToYour'),
                     destination: _maskedEmail,
                     enabled: !_loading,
                     onTap: _sendEmail,
@@ -229,14 +236,17 @@ class _SignupVerificationPageState extends State<SignupVerificationPage> {
                       child: Column(
                         children: [
                           Text(
-                            AppLocalizations.of(context).inlineText(
-                                'Open the verification link in your email, then return here.'),
+                            AppLocalizations.of(context).message(
+                              'uiOpenTheVerificationLinkInYourEmailThenReturn',
+                            ),
                             textAlign: TextAlign.center,
                           ),
                           TextButton(
                             onPressed: _loading ? null : _confirmEmail,
-                            child: Text(AppLocalizations.of(context)
-                                .inlineText('I verified my email')),
+                            child: Text(
+                              AppLocalizations.of(context)
+                                  .message('uiIVerifiedMyEmail'),
+                            ),
                           ),
                         ],
                       ),
@@ -245,11 +255,16 @@ class _SignupVerificationPageState extends State<SignupVerificationPage> {
                   const SizedBox(height: 14),
                   _VerificationCard(
                     key: const Key('sms-verification-card'),
-                    semanticLabel: 'Verify with SMS at $_maskedPhone',
+                    semanticLabel: AppLocalizations.of(context).message(
+                      'deepVerifywithsmsatvalue2eb8a4',
+                      {'value0': _maskedPhone},
+                    ),
                     icon: Icons.sms_outlined,
-                    title: 'Verify with SMS',
-                    description:
-                        'Receive a verification code on your registered mobile number.',
+                    title:
+                        AppLocalizations.of(context).message('uiVerifyWithSMS'),
+                    description: AppLocalizations.of(context).message(
+                      'uiReceiveAVerificationCodeOnYourRegisteredMobileNumber',
+                    ),
                     destination: _maskedPhone,
                     enabled: !_loading,
                     onTap: _openPhoneVerification,
@@ -257,7 +272,7 @@ class _SignupVerificationPageState extends State<SignupVerificationPage> {
                   if (_message != null) ...[
                     const SizedBox(height: 16),
                     Text(
-                      _message!,
+                      AppLocalizations.of(context).catalogText(_message!),
                       textAlign: TextAlign.center,
                       style: const TextStyle(color: Colors.red),
                     ),
@@ -273,18 +288,19 @@ class _SignupVerificationPageState extends State<SignupVerificationPage> {
                   Row(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
-                      Icon(
+                      const Icon(
                         Icons.lock_outline,
                         size: 16,
                         color: Color(0xFF718278),
                       ),
-                      SizedBox(width: 7),
+                      const SizedBox(width: 7),
                       Flexible(
                         child: Text(
-                          AppLocalizations.of(context).inlineText(
-                              'Your account must be verified before you can sign in.'),
+                          AppLocalizations.of(context).message(
+                            'uiYourAccountMustBeVerifiedBeforeYouCanSign',
+                          ),
                           textAlign: TextAlign.center,
-                          style: TextStyle(
+                          style: const TextStyle(
                             color: Color(0xFF718278),
                             fontSize: 12,
                           ),

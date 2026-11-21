@@ -57,6 +57,7 @@ void main() {
     addTearDown(tester.view.resetDevicePixelRatio);
     await tester.pumpWidget(
       MaterialApp(
+        localizationsDelegates: const [AppLocalizations.delegate],
         home: Scaffold(
           body: HomeQuickActions(
             existingActions: List.generate(
@@ -92,6 +93,7 @@ void main() {
     addTearDown(tester.view.resetDevicePixelRatio);
     await tester.pumpWidget(
       MaterialApp(
+        localizationsDelegates: const [AppLocalizations.delegate],
         home: Scaffold(
           body: HomeQuickActions(
             referenceLayout: true,
@@ -166,6 +168,7 @@ void main() {
     addTearDown(tester.view.resetDevicePixelRatio);
     await tester.pumpWidget(
       MaterialApp(
+        localizationsDelegates: const [AppLocalizations.delegate],
         home: Scaffold(
           body: HomeQuickActions(
             referenceLayout: true,

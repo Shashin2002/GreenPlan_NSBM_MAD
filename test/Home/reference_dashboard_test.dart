@@ -16,6 +16,7 @@ void main() {
         var weatherOpened = false;
         await tester.pumpWidget(
           MaterialApp(
+            localizationsDelegates: const [AppLocalizations.delegate],
             builder: (context, child) => MediaQuery(
               data: MediaQuery.of(context)
                   .copyWith(textScaler: TextScaler.linear(scale)),

@@ -10,7 +10,7 @@ class AboutUsPage extends StatelessWidget {
   Widget build(BuildContext context) => Scaffold(
         backgroundColor: const Color(0xFFF7FAF7),
         appBar: AppBar(
-          title: Text(AppLocalizations.of(context).inlineText('About Us')),
+          title: Text(AppLocalizations.of(context).message('uiAboutUs')),
           backgroundColor: Colors.white,
           foregroundColor: _green,
           surfaceTintColor: Colors.transparent,
@@ -36,44 +36,58 @@ class AboutUsPage extends StatelessWidget {
                     ),
                   ),
                   const SizedBox(height: 16),
-                  Text(AppLocalizations.of(context).inlineText('GreenPlan'),
+                  Text(
+                    AppLocalizations.of(context).message('appName'),
                     textAlign: TextAlign.center,
-                    style: TextStyle(
+                    style: const TextStyle(
                       fontSize: 28,
                       fontWeight: FontWeight.w800,
                       color: _green,
                     ),
                   ),
                   const SizedBox(height: 6),
-                  Text(AppLocalizations.of(context).inlineText('Plan better. Grow with confidence.'),
+                  Text(
+                    AppLocalizations.of(context)
+                        .message('uiPlanBetterGrowWithConfidence'),
                     textAlign: TextAlign.center,
-                    style: TextStyle(color: Color(0xFF66776B)),
+                    style: const TextStyle(color: Color(0xFF66776B)),
                   ),
                   const SizedBox(height: 28),
                   _section(
-                      Icons.eco_outlined,
-                      'Our purpose',
-                      'GreenPlan brings everyday farm planning into one place, '
-                          'helping growers organise their work and make informed decisions.'),
+                    Icons.eco_outlined,
+                    AppLocalizations.of(context).message('uiOurPurpose'),
+                    AppLocalizations.of(context).message(
+                      'uiGreenPlanBringsEverydayFarmPlanningIntoOnePlaceHelping',
+                    ),
+                  ),
                   _section(
-                      Icons.agriculture_outlined,
-                      'Built for your farm',
-                      'Explore crops, plan tasks, check weather, record income and '
-                          'expenses, and review your farm performance.'),
+                    Icons.agriculture_outlined,
+                    AppLocalizations.of(context).message('uiBuiltForYourFarm'),
+                    AppLocalizations.of(context).message(
+                      'uiExploreCropsPlanTasksCheckWeatherRecordIncomeAnd',
+                    ),
+                  ),
                   _section(
-                      Icons.auto_awesome_outlined,
-                      'Support as you grow',
-                      'Crop health tools and an AI farming assistant help you '
-                          'explore growing questions alongside your farm information.'),
+                    Icons.auto_awesome_outlined,
+                    AppLocalizations.of(context).message('uiSupportAsYouGrow'),
+                    AppLocalizations.of(context).message(
+                      'uiCropHealthToolsAndAnAIFarmingAssistantHelp',
+                    ),
+                  ),
                   _section(
-                      Icons.groups_outlined,
-                      'The team behind GreenPlan',
-                      'Created by the GreenPlan development team, with a focus on '
-                          'practical tools for farming and greenhouse management.'),
+                    Icons.groups_outlined,
+                    AppLocalizations.of(context)
+                        .message('uiTheTeamBehindGreenPlan'),
+                    AppLocalizations.of(context).message(
+                      'uiCreatedByTheGreenPlanDevelopmentTeamWithAFocus',
+                    ),
+                  ),
                   const SizedBox(height: 8),
-                  Text(AppLocalizations.of(context).inlineText('Thank you for growing with GreenPlan.'),
+                  Text(
+                    AppLocalizations.of(context)
+                        .message('uiThankYouForGrowingWithGreenPlan'),
                     textAlign: TextAlign.center,
-                    style: TextStyle(
+                    style: const TextStyle(
                       color: _green,
                       fontWeight: FontWeight.w600,
                     ),

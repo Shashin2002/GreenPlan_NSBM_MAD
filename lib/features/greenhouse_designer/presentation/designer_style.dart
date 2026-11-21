@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:smart_gebere/l10n/app_localizations.dart';
 
 const designerGreen = Color(0xFF008C20);
 const designerDark = Color(0xFF004522);
@@ -133,11 +134,11 @@ class DesignerSteps extends StatelessWidget {
                     ),
                     const SizedBox(height: 7),
                     Text(
-                      const [
-                        'Basic\nSetup',
-                        'Layout &\nConfig',
-                        'Review\n& Cost',
-                        'Save &\nManage',
+                      [
+                        AppLocalizations.of(context).message('uiBasicSetup'),
+                        AppLocalizations.of(context).message('uiLayoutConfig'),
+                        AppLocalizations.of(context).message('uiReviewCost'),
+                        AppLocalizations.of(context).message('uiSaveManage'),
                       ][i],
                       textAlign: TextAlign.center,
                       style: TextStyle(
@@ -218,7 +219,8 @@ class DesignerWizardPage extends StatelessWidget {
                         if (onBack != null)
                           IconButton(
                             onPressed: onBack,
-                            tooltip: 'Back',
+                            tooltip:
+                                AppLocalizations.of(context).message('back'),
                             icon: const Icon(
                               Icons.arrow_back,
                               color: Colors.white,
@@ -230,21 +232,22 @@ class DesignerWizardPage extends StatelessWidget {
                           size: 35,
                         ),
                         const SizedBox(width: 6),
-                        const Expanded(
+                        Expanded(
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Text(
-                                'GreenPlan',
-                                style: TextStyle(
+                                AppLocalizations.of(context).message('appName'),
+                                style: const TextStyle(
                                   color: Colors.white,
                                   fontSize: 20,
                                   fontWeight: FontWeight.w800,
                                 ),
                               ),
                               Text(
-                                'Smart Greenhouse Farming',
-                                style: TextStyle(
+                                AppLocalizations.of(context)
+                                    .message('dashboardSubtitle'),
+                                style: const TextStyle(
                                   color: Color(0xFFC9E9C9),
                                   fontSize: 7,
                                 ),
@@ -276,7 +279,8 @@ class DesignerWizardPage extends StatelessWidget {
                                     if (onBack != null)
                                       IconButton(
                                         onPressed: onBack,
-                                        tooltip: 'Back',
+                                        tooltip: AppLocalizations.of(context)
+                                            .message('back'),
                                         icon: const Icon(
                                           Icons.arrow_back,
                                           size: 21,
@@ -441,7 +445,12 @@ class DesignerNextButton extends StatelessWidget {
           child: Row(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              Text(label),
+              Flexible(
+                child: Text(
+                  AppLocalizations.of(context).inlineText(label),
+                  textAlign: TextAlign.center,
+                ),
+              ),
               const SizedBox(width: 9),
               const Icon(Icons.arrow_forward, size: 19),
             ],
@@ -474,7 +483,7 @@ class DesignerActions extends StatelessWidget {
                 minimumSize: const Size(0, 46),
               ),
               icon: const Icon(Icons.arrow_back, size: 18),
-              label: const Text('Back'),
+              label: Text(AppLocalizations.of(context).message('back')),
             ),
           ),
           const SizedBox(width: 18),

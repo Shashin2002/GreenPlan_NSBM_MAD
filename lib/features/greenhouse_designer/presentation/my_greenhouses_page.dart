@@ -115,24 +115,33 @@ class _MyGreenhousesPageState extends State<MyGreenhousesPage> {
             ? null
             : result.plans.isEmpty
                 ? null
-                : 'Cloud data is unavailable. Showing saved device data '
-                    '(${result.errorCode}).';
+                : AppLocalizations.of(context).message(
+                    'uiCloudDataIsUnavailableShowingSavedDeviceData',
+                    {'value0': result.errorCode},
+                  );
         _loadError = result.errorCode != null && result.plans.isEmpty
-            ? 'Greenhouse data could not be loaded (${result.errorCode}).'
+            ? AppLocalizations.of(context).message(
+                'uiGreenhouseDataCouldNotBeLoaded',
+                {'value0': result.errorCode},
+              )
             : null;
       });
     } on FirebaseException catch (error) {
       if (!_isCurrentLoad(request)) return;
       setState(() {
         _isLoading = false;
-        _loadError = 'Greenhouse data could not be loaded (${error.code}).';
+        _loadError = AppLocalizations.of(context).message(
+          'uiGreenhouseDataCouldNotBeLoaded',
+          {'value0': error.code},
+        );
       });
     } on Object catch (error) {
       if (!_isCurrentLoad(request)) return;
       debugPrint('[MyGreenhouses] load failed: ${error.runtimeType}');
       setState(() {
         _isLoading = false;
-        _loadError = 'Saved greenhouse data could not be read.';
+        _loadError = AppLocalizations.of(context)
+            .message('uiSavedGreenhouseDataCouldNotBeRead');
       });
     }
   }
@@ -194,7 +203,8 @@ class _MyGreenhousesPageState extends State<MyGreenhousesPage> {
     await _loadPlans();
     if (!mounted || widget.ownerUid != ownerUid || failureCode == null) return;
     setState(() {
-      _syncWarning = 'Some changes still need cloud sync ($failureCode).';
+      _syncWarning = AppLocalizations.of(context)
+          .message('uiSomeChangesStillNeedCloudSync', {'value0': failureCode});
     });
   }
 
@@ -206,21 +216,21 @@ class _MyGreenhousesPageState extends State<MyGreenhousesPage> {
       context: context,
       builder: (context) => AlertDialog(
         title: Text(
-          AppLocalizations.of(context).inlineText('Delete greenhouse plan?'),
+          AppLocalizations.of(context).message('uiDeleteGreenhousePlan'),
         ),
         content: Text(
           AppLocalizations.of(context)
-              .inlineText('Delete “${plan.name}”? This cannot be undone.'),
+              .message('uiDeleteThisCannotBeUndone', {'value0': plan.name}),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(context).pop(false),
-            child: Text(AppLocalizations.of(context).inlineText('Cancel')),
+            child: Text(AppLocalizations.of(context).message('cancel')),
           ),
           FilledButton(
             onPressed: () => Navigator.of(context).pop(true),
             style: FilledButton.styleFrom(backgroundColor: Colors.red.shade700),
-            child: Text(AppLocalizations.of(context).inlineText('Delete')),
+            child: Text(AppLocalizations.of(context).message('delete')),
           ),
         ],
       ),
@@ -236,7 +246,8 @@ class _MyGreenhousesPageState extends State<MyGreenhousesPage> {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(
-            AppLocalizations.of(context).inlineText('Deleted ${plan.name}.'),
+            AppLocalizations.of(context)
+                .message('uiDeleted', {'value0': plan.name}),
           ),
         ),
       );
@@ -245,8 +256,10 @@ class _MyGreenhousesPageState extends State<MyGreenhousesPage> {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(
-            AppLocalizations.of(context)
-                .inlineText('Could not delete ${plan.name} (${error.code}).'),
+            AppLocalizations.of(context).message(
+              'uiCouldNotDelete',
+              {'value0': plan.name, 'value1': error.code},
+            ),
           ),
         ),
       );
@@ -256,7 +269,7 @@ class _MyGreenhousesPageState extends State<MyGreenhousesPage> {
         SnackBar(
           content: Text(
             AppLocalizations.of(context)
-                .inlineText('Could not delete ${plan.name}.'),
+                .message('uiCouldNotDeletee727d0', {'value0': plan.name}),
           ),
         ),
       );
@@ -650,7 +663,7 @@ class _GreenhousePlanCard extends StatelessWidget {
                         Text(
                           AppLocalizations.of(context).inlineText(
                               '${_irrigationLabel(plan, l10n)} · '
-                              '${plan.location.climateZone.label} · '
+                              '${AppLocalizations.of(context).inlineText(plan.location.climateZone.label)} · '
                               '${plan.location.latitude.toStringAsFixed(3)}, '
                               '${plan.location.longitude.toStringAsFixed(3)}'),
                           maxLines: 2,
@@ -668,7 +681,9 @@ class _GreenhousePlanCard extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.end,
                     children: [
                       _StatusBadge(
-                        label: isCompleted ? 'Completed' : 'Draft',
+                        label: isCompleted
+                            ? AppLocalizations.of(context).message('completed')
+                            : AppLocalizations.of(context).message('uiDraft'),
                         growing: isCompleted,
                       ),
                       const SizedBox(height: 6),
@@ -682,7 +697,7 @@ class _GreenhousePlanCard extends StatelessWidget {
                       ],
                       PopupMenuButton<String>(
                         tooltip: AppLocalizations.of(context)
-                            .inlineText('Plan actions'),
+                            .message('uiPlanActions'),
                         onSelected: (action) => switch (action) {
                           'view' => onTap(),
                           'edit' => onEdit(),
@@ -694,21 +709,21 @@ class _GreenhousePlanCard extends StatelessWidget {
                             value: 'view',
                             child: Text(
                               AppLocalizations.of(context)
-                                  .inlineText('View Plan Details'),
+                                  .message('uiViewPlanDetails'),
                             ),
                           ),
                           PopupMenuItem(
                             value: 'edit',
                             child: Text(
                               AppLocalizations.of(context)
-                                  .inlineText('Edit Plan'),
+                                  .message('uiEditPlan'),
                             ),
                           ),
                           PopupMenuItem(
                             value: 'delete',
                             child: Text(
                               AppLocalizations.of(context)
-                                  .inlineText('Delete Plan'),
+                                  .message('uiDeletePlan'),
                             ),
                           ),
                         ],
@@ -820,9 +835,10 @@ class _GreenhousePlanCard extends StatelessWidget {
                     text: '${plan.areaSquareMeters.toStringAsFixed(1)} '
                         '${l10n.squareMeters}',
                   ),
-                  const _DetailLabel(
+                  _DetailLabel(
                     icon: Icons.receipt_long_outlined,
-                    text: 'BOM cost unavailable',
+                    text: AppLocalizations.of(context)
+                        .message('uiBOMCostUnavailable'),
                   ),
                 ],
               ),

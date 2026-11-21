@@ -4,6 +4,7 @@ import 'package:smart_gebere/features/growing_operations/domain/fertilizer_feedi
 import 'package:smart_gebere/features/growing_operations/domain/fertilizer_mix_calculation.dart';
 import 'package:smart_gebere/features/growing_operations/domain/fertilizer_recipe.dart';
 import 'package:smart_gebere/features/growing_operations/presentation/fertilizer_schedule_widgets.dart';
+import 'package:smart_gebere/l10n/app_localizations.dart';
 
 void main() {
   FertilizerMixCalculation calculate(int plants, double water, double tank) =>
@@ -18,6 +19,7 @@ void main() {
   Future<void> open(WidgetTester tester, FertilizerMixCalculation c) async {
     await tester.pumpWidget(
       MaterialApp(
+        localizationsDelegates: const [AppLocalizations.delegate],
         home: Scaffold(
           body: SingleChildScrollView(
             child: Padding(
@@ -88,6 +90,7 @@ void main() {
     addTearDown(tester.view.resetDevicePixelRatio);
     await tester.pumpWidget(
       MaterialApp(
+        localizationsDelegates: const [AppLocalizations.delegate],
         builder: (_, child) => MediaQuery(
           data: const MediaQueryData(textScaler: TextScaler.linear(2)),
           child: child!,

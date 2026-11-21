@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
+import 'package:smart_gebere/l10n/app_localizations.dart';
 
 import '../domain/fertilizer_feeding_entry.dart';
 import '../domain/fertilizer_mix_calculation.dart';
 import 'fertilizer_ui_components.dart';
-import 'package:smart_gebere/l10n/app_localizations.dart';
 
 enum FeedingFilter {
   all('All'),
@@ -54,8 +54,11 @@ class FeedingBatchSummary extends StatelessWidget {
     final full = c.batches.where((b) => b.waterLitres == capacity).length;
     final partial =
         c.batches.last.waterLitres < capacity ? c.batches.last : null;
-    String amounts(FertilizerMixBatch b) =>
-        '${feedingNumber(b.waterLitres)} L water · ${feedingNumber(b.fertilizerGrams)} g fertilizer';
+    String amounts(FertilizerMixBatch b) => AppLocalizations.of(context)
+            .message('deepValuelwatervaluegfertilizerecda85', {
+          'value0': feedingNumber(b.waterLitres),
+          'value1': feedingNumber(b.fertilizerGrams),
+        });
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -66,33 +69,51 @@ class FeedingBatchSummary extends StatelessWidget {
             _metric(
               context,
               Icons.water_drop_outlined,
-              'Total water',
+              AppLocalizations.of(context).message('uiTotalWater'),
               '${feedingNumber(c.waterLitres)} L',
             ),
             _metric(
               context,
               Icons.science_outlined,
-              'Total fertilizer',
+              AppLocalizations.of(context).message('uiTotalFertilizer'),
               '${feedingNumber(c.fertilizerGrams)} g',
             ),
           ],
         ),
         const SizedBox(height: 12),
-        Text(AppLocalizations.of(context).inlineText('${c.totalBatches} ${c.totalBatches == 1 ? 'batch' : 'batches'} · ${c.additionalRefills} additional refills'),
+        Text(
+          AppLocalizations.of(context).message('uiAdditionalRefills', {
+            'value0': c.totalBatches,
+            'value1': AppLocalizations.of(context)
+                .catalogText(c.totalBatches == 1 ? 'batch' : 'batches'),
+            'value2': c.additionalRefills,
+          }),
           style: Theme.of(context).textTheme.titleSmall,
         ),
         if (c.totalBatches == 1)
-          Text(AppLocalizations.of(context).inlineText('One tank fill. No additional refills needed.'))
+          Text(
+            AppLocalizations.of(context)
+                .message('uiOneTankFillNoAdditionalRefillsNeeded'),
+          )
         else ...[
           if (full > 0)
-            Text(AppLocalizations.of(context).inlineText('$full full batches: ${amounts(c.batches.first)} each.')),
+            Text(
+              AppLocalizations.of(context).message(
+                'uiFullBatchesEach',
+                {'value0': full, 'value1': amounts(c.batches.first)},
+              ),
+            ),
           if (partial != null)
-            Text(AppLocalizations.of(context).inlineText('Final partial batch: ${amounts(partial)}.')),
+            Text(
+              AppLocalizations.of(context)
+                  .message('uiFinalPartialBatch', {'value0': amounts(partial)}),
+            ),
         ],
         ExpansionTile(
           tilePadding: EdgeInsets.zero,
           childrenPadding: const EdgeInsets.only(bottom: 8),
-          title: Text(AppLocalizations.of(context).inlineText('View batch details')),
+          title:
+              Text(AppLocalizations.of(context).message('uiViewBatchDetails')),
           expandedCrossAxisAlignment: CrossAxisAlignment.start,
           children: [
             SizedBox(
@@ -102,7 +123,12 @@ class FeedingBatchSummary extends StatelessWidget {
                 itemCount: c.batches.length,
                 itemBuilder: (_, i) => Padding(
                   padding: const EdgeInsets.symmetric(vertical: 8),
-                  child: Text(AppLocalizations.of(context).inlineText('Batch ${i + 1}: ${amounts(c.batches[i])}')),
+                  child: Text(
+                    AppLocalizations.of(context).message(
+                      'uiBatch',
+                      {'value0': i + 1, 'value1': amounts(c.batches[i])},
+                    ),
+                  ),
                 ),
               ),
             ),
@@ -157,11 +183,19 @@ class FeedingTimeDetails extends StatelessWidget {
   @override
   Widget build(BuildContext context) => ExpansionTile(
         tilePadding: EdgeInsets.zero,
-        title: Text(AppLocalizations.of(context).inlineText('Time details')),
+        title: Text(AppLocalizations.of(context).message('uiTimeDetails')),
         expandedCrossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(AppLocalizations.of(context).inlineText('Captured UTC offset: $offset minutes')),
-          Text(AppLocalizations.of(context).inlineText('UTC instant: ${date.toUtc().toIso8601String()}')),
+          Text(
+            AppLocalizations.of(context)
+                .message('uiCapturedUTCOffsetMinutes', {'value0': offset}),
+          ),
+          Text(
+            AppLocalizations.of(context).message(
+              'uiUTCInstant',
+              {'value0': date.toUtc().toIso8601String()},
+            ),
+          ),
           const SizedBox(height: 8),
         ],
       );

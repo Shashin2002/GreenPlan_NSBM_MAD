@@ -23,6 +23,8 @@ class _YieldPredictionPageState extends State<YieldPredictionPage>
   Map<String, dynamic>? _selectedCrop;
   bool _isLoading = true;
   bool _isPredicting = false;
+  bool _usesFallbackCopy = false;
+  bool _usesFallbackTiming = false;
   Map<String, dynamic>? _prediction;
 
   // Form controllers for manual entry
@@ -85,7 +87,11 @@ class _YieldPredictionPageState extends State<YieldPredictionPage>
   Future<void> _generatePrediction() async {
     if (_selectedCrop == null) return;
 
-    setState(() => _isPredicting = true);
+    setState(() {
+      _isPredicting = true;
+      _usesFallbackCopy = false;
+      _usesFallbackTiming = false;
+    });
 
     try {
       final apiKey = dotenv.env['GEMINI_API_KEY'] ?? '';
@@ -184,6 +190,7 @@ Keep JSON keys, enum values, units and numeric fields in the specified format.
         parsed['harvest_quality_prediction'] = qualityMatch?.group(1) ?? 'good';
         parsed['optimal_harvest_timing'] =
             timingMatch?.group(1) ?? 'At maturity';
+        _usesFallbackTiming = timingMatch?.group(1) == null;
 
         // Extract arrays
         final factorsMatch =
@@ -203,6 +210,8 @@ Keep JSON keys, enum values, units and numeric fields in the specified format.
         });
       } on Object {
         // Fallback prediction
+        _usesFallbackCopy = true;
+        _usesFallbackTiming = true;
         setState(() {
           _prediction = {
             'estimated_yield_min': landSize * 1500,
@@ -365,7 +374,9 @@ Keep JSON keys, enum values, units and numeric fields in the specified format.
                               ),
                               const SizedBox(width: 6),
                               Text(
-                                crop['name']?.toString() ?? 'Crop',
+                                crop['name']?.toString() ??
+                                    AppLocalizations.of(context)
+                                        .message('crop'),
                                 style: GoogleFonts.poppins(
                                   color: isSelected
                                       ? Colors.white
@@ -620,7 +631,9 @@ Keep JSON keys, enum values, units and numeric fields in the specified format.
                           fontSize: 12,
                         ),
                       ),
-                      Text(AppLocalizations.of(context).inlineText('${confidence.toStringAsFixed(0)}%'),
+                      Text(
+                        AppLocalizations.of(context)
+                            .inlineText('${confidence.toStringAsFixed(0)}%'),
                         style: GoogleFonts.poppins(
                           color: Colors.white,
                           fontWeight: FontWeight.bold,
@@ -681,7 +694,9 @@ Keep JSON keys, enum values, units and numeric fields in the specified format.
                       ),
                     ),
                     Text(
-                      quality.toString().toUpperCase(),
+                      AppLocalizations.of(context)
+                          .catalogText(quality.toString())
+                          .toUpperCase(),
                       style: GoogleFonts.poppins(
                         fontWeight: FontWeight.bold,
                         color: qualityColor,
@@ -728,7 +743,10 @@ Keep JSON keys, enum values, units and numeric fields in the specified format.
                     ),
                     const SizedBox(height: 4),
                     Text(
-                      timing.toString(),
+                      _usesFallbackTiming
+                          ? AppLocalizations.of(context)
+                              .catalogText(timing.toString())
+                          : timing.toString(),
                       style: GoogleFonts.poppins(
                         fontWeight: FontWeight.w500,
                         fontSize: 13,
@@ -765,7 +783,10 @@ Keep JSON keys, enum values, units and numeric fields in the specified format.
                           const SizedBox(width: 12),
                           Expanded(
                             child: Text(
-                              f.toString(),
+                              _usesFallbackCopy
+                                  ? AppLocalizations.of(context)
+                                      .catalogText(f.toString())
+                                  : f.toString(),
                               style: GoogleFonts.poppins(fontSize: 13),
                             ),
                           ),
@@ -805,7 +826,9 @@ Keep JSON keys, enum values, units and numeric fields in the specified format.
                           shape: BoxShape.circle,
                         ),
                         child: Center(
-                          child: Text(AppLocalizations.of(context).inlineText('${e.key + 1}'),
+                          child: Text(
+                            AppLocalizations.of(context)
+                                .inlineText('${e.key + 1}'),
                             style: GoogleFonts.poppins(
                               color: Colors.white,
                               fontSize: 12,
@@ -817,7 +840,10 @@ Keep JSON keys, enum values, units and numeric fields in the specified format.
                       const SizedBox(width: 12),
                       Expanded(
                         child: Text(
-                          e.value.toString(),
+                          _usesFallbackCopy
+                              ? AppLocalizations.of(context)
+                                  .catalogText(e.value.toString())
+                              : e.value.toString(),
                           style: GoogleFonts.poppins(fontSize: 13),
                         ),
                       ),
@@ -902,7 +928,8 @@ Keep JSON keys, enum values, units and numeric fields in the specified format.
                     ];
                     return PieChartSectionData(
                       value: (progress as num).toDouble(),
-                      title: '${e.value['name'] ?? 'Crop'}',
+                      title:
+                          '${e.value['name'] ?? AppLocalizations.of(context).message('crop')}',
                       color: colors[e.key % colors.length],
                       radius: 80,
                       titleStyle: GoogleFonts.poppins(
@@ -956,7 +983,8 @@ Keep JSON keys, enum values, units and numeric fields in the specified format.
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(
-                              crop['name']?.toString() ?? 'Crop',
+                              crop['name']?.toString() ??
+                                  AppLocalizations.of(context).message('crop'),
                               style: GoogleFonts.poppins(
                                 fontWeight: FontWeight.bold,
                                 fontSize: 16,
@@ -974,7 +1002,8 @@ Keep JSON keys, enum values, units and numeric fields in the specified format.
                           ],
                         ),
                       ),
-                      Text(AppLocalizations.of(context).inlineText('$progress%'),
+                      Text(
+                        AppLocalizations.of(context).inlineText('$progress%'),
                         style: GoogleFonts.poppins(
                           fontWeight: FontWeight.bold,
                           fontSize: 18,

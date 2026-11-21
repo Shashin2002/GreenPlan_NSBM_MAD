@@ -130,6 +130,7 @@ void main() {
     addTearDown(repo.dispose);
     await tester.pumpWidget(
       MaterialApp(
+        localizationsDelegates: const [AppLocalizations.delegate],
         home: _FailingNavigator(
           onGenerateRoute: (_) => MaterialPageRoute<void>(
             builder: (_) => FertilizerSchedulePage(repository: repo),
@@ -170,6 +171,7 @@ void main() {
       );
       await tester.pumpWidget(
         MaterialApp(
+          localizationsDelegates: const [AppLocalizations.delegate],
           home: FertilizerSchedulePage(
             repository: repo,
             designerRepository: designer,
@@ -253,7 +255,10 @@ void main() {
       final repo = _Repository()..loadError = failure;
       addTearDown(repo.dispose);
       await tester.pumpWidget(
-        MaterialApp(home: FertilizerSchedulePage(repository: repo)),
+        MaterialApp(
+          localizationsDelegates: const [AppLocalizations.delegate],
+          home: FertilizerSchedulePage(repository: repo),
+        ),
       );
       await tester.pumpAndSettle();
       expect(find.textContaining('No cloud-saved active crops'), findsNothing);
@@ -270,7 +275,10 @@ void main() {
     final repo = _Repository()..cropLoading = Completer<List<FeedingCrop>>();
     addTearDown(repo.dispose);
     await tester.pumpWidget(
-      MaterialApp(home: FertilizerSchedulePage(repository: repo)),
+      MaterialApp(
+        localizationsDelegates: const [AppLocalizations.delegate],
+        home: FertilizerSchedulePage(repository: repo),
+      ),
     );
     await tester.pump();
     expect(find.byType(CircularProgressIndicator), findsOneWidget);
@@ -286,6 +294,7 @@ void main() {
   }) async {
     await tester.pumpWidget(
       MaterialApp(
+        localizationsDelegates: const [AppLocalizations.delegate],
         theme: ThemeData(colorSchemeSeed: const Color(0xFF2E7D32)),
         builder: (context, child) => MediaQuery(
           data: MediaQuery.of(context)

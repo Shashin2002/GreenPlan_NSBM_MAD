@@ -60,26 +60,32 @@ class UnifiedDesignerDashboard extends StatelessWidget {
                   children: [
                     _ActionCard(
                       Icons.add,
-                      'New Greenhouse Plan',
-                      'Create a custom plan step by step.',
+                      AppLocalizations.of(context)
+                          .message('uiNewGreenhousePlan'),
+                      AppLocalizations.of(context)
+                          .message('uiCreateACustomPlanStepByStep'),
                       onNewPlan,
                     ),
                     _ActionCard(
                       Icons.folder_open_outlined,
-                      'My Plans',
-                      'View, edit and manage your saved plans.',
+                      AppLocalizations.of(context).message('uiMyPlans'),
+                      AppLocalizations.of(context)
+                          .message('uiViewEditAndManageYourSavedPlans'),
                       onMyPlans,
                     ),
                     _ActionCard(
                       Icons.layers_outlined,
-                      'Templates',
-                      'Start with a ready-made crop layout.',
+                      AppLocalizations.of(context).message('uiTemplates'),
+                      AppLocalizations.of(context)
+                          .message('uiStartWithAReadyMadeCropLayout'),
                       onTemplates,
                     ),
                     _ActionCard(
                       Icons.straighten,
-                      'Plan from Measurement',
-                      'Generate an editable plan from your land.',
+                      AppLocalizations.of(context)
+                          .message('uiPlanFromMeasurement'),
+                      AppLocalizations.of(context)
+                          .message('uiGenerateAnEditablePlanFromYourLand'),
                       onMeasurement,
                     ),
                   ],
@@ -118,7 +124,7 @@ class UnifiedDesignerDashboard extends StatelessWidget {
                   fit: BoxFit.scaleDown,
                   alignment: Alignment.centerLeft,
                   child: Text(
-                    AppLocalizations.of(context).inlineText('GreenPlan'),
+                    AppLocalizations.of(context).message('appName'),
                     style: const TextStyle(
                       color: Colors.white,
                       fontSize: 22,
@@ -157,7 +163,7 @@ class UnifiedDesignerDashboard extends StatelessWidget {
           ),
           const SizedBox(height: 30),
           Text(
-            AppLocalizations.of(context).inlineText('Greenhouse Designer'),
+            AppLocalizations.of(context).message('uiGreenhouseDesigner'),
             style: const TextStyle(
               color: Colors.white,
               fontSize: 27,
@@ -166,9 +172,8 @@ class UnifiedDesignerDashboard extends StatelessWidget {
           ),
           const SizedBox(height: 6),
           Text(
-            AppLocalizations.of(context).inlineText(
-              'Plan, design and get a ready-to-use greenhouse plan with layout, plant count and cost estimation.',
-            ),
+            AppLocalizations.of(context)
+                .message('uiPlanDesignAndGetAReadyToUseGreenhouse'),
             style: const TextStyle(color: Color(0xFFD9F4DF), height: 1.35),
           ),
           const Align(

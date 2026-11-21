@@ -109,8 +109,11 @@ class _GreenhouseSetupPageState extends State<GreenhouseSetupPage> {
         _nameController.text.trim().isEmpty ||
         _nameController.text.trim().length > 80) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Enter a valid plan name, crop and measurements.'),
+        SnackBar(
+          content: Text(
+            AppLocalizations.of(context)
+                .message('uiEnterAValidPlanNameCropAndMeasurements'),
+          ),
         ),
       );
       return;
@@ -122,8 +125,11 @@ class _GreenhouseSetupPageState extends State<GreenhouseSetupPage> {
       budgetThousandsLkr: budgetThousands,
     );
     if (error != null) {
-      ScaffoldMessenger.of(context)
-          .showSnackBar(SnackBar(content: Text(error)));
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(AppLocalizations.of(context).catalogText(error)),
+        ),
+      );
       return;
     }
     if (aisle == null ||
@@ -136,7 +142,7 @@ class _GreenhouseSetupPageState extends State<GreenhouseSetupPage> {
         SnackBar(
           content: Text(
             AppLocalizations.of(context)
-                .inlineText('Enter a valid aisle width and tier count.'),
+                .message('uiEnterAValidAisleWidthAndTierCount'),
           ),
         ),
       );
@@ -161,15 +167,15 @@ class _GreenhouseSetupPageState extends State<GreenhouseSetupPage> {
   Widget build(BuildContext context) => Form(
         key: _formKey,
         child: DesignerWizardPage(
-          title: 'New Greenhouse Plan',
+          title: AppLocalizations.of(context).message('uiNewGreenhousePlan'),
           step: 0,
           onBack: widget.onBack,
           footer: DesignerActions(onBack: widget.onBack, onNext: _continue),
           children: [
-            const DesignerHeading(
-              title: 'Basic Setup',
-              subtitle:
-                  'Enter the key details of your greenhouse plan and crop.',
+            DesignerHeading(
+              title: AppLocalizations.of(context).message('uiBasicSetup27c201'),
+              subtitle: AppLocalizations.of(context)
+                  .message('uiEnterTheKeyDetailsOfYourGreenhousePlanAnd'),
             ),
             DesignerField(
               label: '${_localizedLabel('Plan Name', 'Greenhouse name')} *',
@@ -182,9 +188,11 @@ class _GreenhouseSetupPageState extends State<GreenhouseSetupPage> {
                   isDense: true,
                 ),
                 validator: (value) => value == null || value.trim().isEmpty
-                    ? 'Enter a name for this greenhouse.'
+                    ? AppLocalizations.of(context)
+                        .message('uiEnterANameForThisGreenhouse')
                     : value.trim().length > 80
-                        ? 'Use 80 characters or fewer.'
+                        ? AppLocalizations.of(context)
+                            .message('uiUseCharactersOrFewer')
                         : null,
               ),
             ),
@@ -202,7 +210,9 @@ class _GreenhouseSetupPageState extends State<GreenhouseSetupPage> {
                           DropdownMenuItem(value: crop, child: Text(crop)),
                     )
                     .toList(),
-                validator: (value) => value == null ? 'Select a crop.' : null,
+                validator: (value) => value == null
+                    ? AppLocalizations.of(context).message('uiSelectACrop')
+                    : null,
                 onChanged: (value) => setState(() => _cropName = value),
               ),
             ),
@@ -211,7 +221,8 @@ class _GreenhouseSetupPageState extends State<GreenhouseSetupPage> {
               children: [
                 Expanded(
                   child: DesignerField(
-                    label: 'Length (m) *',
+                    label:
+                        AppLocalizations.of(context).message('uiLengthM21b92b'),
                     child: _numberField(
                       controller: _lengthController,
                       fieldKey: 'plan-length',
@@ -222,7 +233,8 @@ class _GreenhouseSetupPageState extends State<GreenhouseSetupPage> {
                 const SizedBox(width: 14),
                 Expanded(
                   child: DesignerField(
-                    label: 'Width (m) *',
+                    label:
+                        AppLocalizations.of(context).message('uiWidthM59902b'),
                     child: _numberField(
                       controller: _widthController,
                       fieldKey: 'plan-width',
@@ -237,7 +249,7 @@ class _GreenhouseSetupPageState extends State<GreenhouseSetupPage> {
               children: [
                 Expanded(
                   child: DesignerField(
-                    label: 'Height (m) *',
+                    label: AppLocalizations.of(context).message('uiHeightM'),
                     child: _numberField(
                       controller: _heightController,
                       fieldKey: 'plan-height',
@@ -248,7 +260,8 @@ class _GreenhouseSetupPageState extends State<GreenhouseSetupPage> {
                 const SizedBox(width: 14),
                 Expanded(
                   child: DesignerField(
-                    label: 'Aisle Width (m)',
+                    label:
+                        AppLocalizations.of(context).message('uiAisleWidthM'),
                     child: _numberField(
                       controller: _aisleController,
                       fieldKey: 'plan-aisle',
@@ -262,7 +275,7 @@ class _GreenhouseSetupPageState extends State<GreenhouseSetupPage> {
               widthFactor: .5,
               alignment: Alignment.centerLeft,
               child: DesignerField(
-                label: 'Tiers (Levels)',
+                label: AppLocalizations.of(context).message('uiTiersLevels'),
                 child: DropdownButtonFormField<int>(
                   initialValue: int.tryParse(_tiersController.text) ?? 1,
                   decoration: const InputDecoration(
@@ -284,13 +297,14 @@ class _GreenhouseSetupPageState extends State<GreenhouseSetupPage> {
             ),
             ExpansionTile(
               tilePadding: EdgeInsets.zero,
-              title: const Text(
-                'Additional settings',
-                style: TextStyle(fontSize: 13, color: designerGreen),
+              title: Text(
+                AppLocalizations.of(context).message('uiAdditionalSettings'),
+                style: const TextStyle(fontSize: 13, color: designerGreen),
               ),
               children: [
                 DesignerField(
-                  label: 'Planning budget (thousands of LKR)',
+                  label: AppLocalizations.of(context)
+                      .message('uiPlanningBudgetThousandsOfLKR'),
                   child: _numberField(
                     controller: _budgetController,
                     fieldKey: 'plan-budget',
@@ -298,14 +312,17 @@ class _GreenhouseSetupPageState extends State<GreenhouseSetupPage> {
                   ),
                 ),
                 DesignerField(
-                  label: AppLocalizations.of(context).inlineText('Orientation'),
+                  label: AppLocalizations.of(context).message('uiOrientation'),
                   child: DropdownButtonFormField<GreenhouseOrientation>(
                     initialValue: _orientation,
                     items: GreenhouseOrientation.values
                         .map(
                           (value) => DropdownMenuItem(
                             value: value,
-                            child: Text(value.label),
+                            child: Text(
+                              AppLocalizations.of(context)
+                                  .inlineText(value.label),
+                            ),
                           ),
                         )
                         .toList(),
@@ -345,7 +362,9 @@ class _GreenhouseSetupPageState extends State<GreenhouseSetupPage> {
         ),
         validator: (value) {
           final parsed = double.tryParse(value?.trim() ?? '');
-          return parsed == null || !parsed.isFinite ? 'Enter a number.' : null;
+          return parsed == null || !parsed.isFinite
+              ? AppLocalizations.of(context).message('uiEnterANumber')
+              : null;
         },
       );
 }

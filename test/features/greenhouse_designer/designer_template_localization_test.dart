@@ -44,15 +44,18 @@ void main() {
     await tester.ensureVisible(fruits);
     await tester.tap(fruits);
     await tester.pumpAndSettle();
-    expect(find.text('Tomato (Standard)'), findsNothing);
-    expect(find.text('More templates coming soon.'), findsOneWidget);
+    expect(find.text(l10n.catalogText('Tomato (Standard)')), findsNothing);
+    expect(
+      find.text(l10n.inlineText('More templates coming soon.')),
+      findsOneWidget,
+    );
 
     final vegetables =
         find.widgetWithText(ChoiceChip, l10n.inlineText('Vegetables'));
     await tester.ensureVisible(vegetables);
     await tester.tap(vegetables);
     await tester.pumpAndSettle();
-    expect(find.text('Tomato (Standard)'), findsOneWidget);
+    expect(find.text(l10n.catalogText('Tomato (Standard)')), findsOneWidget);
     final useTemplate = find
         .widgetWithText(OutlinedButton, l10n.inlineText('Use Template'))
         .first;

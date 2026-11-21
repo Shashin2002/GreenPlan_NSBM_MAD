@@ -1,9 +1,14 @@
 // ignore_for_file: avoid_escaping_inner_quotes
 
+import 'dart:async';
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:intl/date_symbol_data_local.dart';
 
+import 'arb_lookup.g.dart';
 import 'farming_calendar_strings.dart';
+import 'generated/app_localizations.dart';
 import 'inventory_barcode_strings.dart';
 
 /// In-repo localization following the app's existing translation structure.
@@ -31,7 +36,56 @@ class AppLocalizations {
 
   String get _lang => locale.languageCode;
 
+  late final GeneratedAppLocalizations _generated =
+      lookupGeneratedAppLocalizations(
+    supportedLocales.any((supported) => supported.languageCode == _lang)
+        ? locale
+        : const Locale('en'),
+  );
+
+  /// Resolves a full ARB message, keeping dynamic values separate from UI copy.
+  String message(String key, [Map<String, Object?> arguments = const {}]) =>
+      _generated.arbMessage(key, arguments) ?? text(key);
+
+  /// Country display copy only; callers keep the original ISO/name for storage.
+  String countryName(String isoCode, String fallback) {
+    final key = 'country${isoCode.toUpperCase()}';
+    return arbMessageKeys.contains(key) ? message(key) : fallback;
+  }
+
+  String feedingCount(int count) => message(
+        count == 1 ? 'feedingCountOne' : 'feedingCountMany',
+        {'count': count},
+      );
+
+  /// Looks up known application copy without rewriting arbitrary content.
+  String catalogText(String source) {
+    final key = arbSourceKeys[source];
+    return key == null ? source : message(key);
+  }
+
+  /// Localizes pure-domain validation results at the presentation boundary.
+  String? validationText(String? source) {
+    if (source == null) return null;
+    final exact = catalogText(source);
+    if (exact != source) return exact;
+    final invalid =
+        RegExp(r'^Enter a valid number for (.+)\.$').firstMatch(source);
+    if (invalid != null) {
+      return message(
+        'uiEnterAValidNumberFor',
+        {'field': catalogText(invalid[1]!)},
+      );
+    }
+    final required = RegExp(r'^Enter (.+)\.$').firstMatch(source);
+    return required == null
+        ? source
+        : message('uiEnter', {'field': catalogText(required[1]!)});
+  }
+
   String _t(String key) {
+    final arbValue = _generated.arbMessage(key, const {});
+    if (arbValue != null) return arbValue;
     // Prefer any translation in the requested language over English fallback.
     // This also keeps both feature catalogs available after merging.
     final value = farmingCalendarStrings[_lang]?[key] ??
@@ -50,6 +104,7 @@ class AppLocalizations {
   /// translation. New screen strings should be added to all supported locale
   /// catalogs before being used through this method.
   String text(String key) =>
+      _generated.arbMessage(key, const {}) ??
       inventoryBarcodeStrings[_lang]?[key] ??
       inventoryBarcodeStrings['en']?[key] ??
       _fertilizerValues[_lang]?[key] ??
@@ -60,6 +115,8 @@ class AppLocalizations {
   /// legacy copy table below.
   String inlineText(String source) {
     if (_lang != 'si') return source;
+    final arbKey = arbSourceKeys[source];
+    if (arbKey != null) return message(arbKey);
     for (final entry in _values['en']!.entries) {
       if (entry.value == source) {
         final translated = _values['si']?[entry.key];
@@ -195,7 +252,8 @@ class AppLocalizations {
     'Confirm scheduled time': 'නියමිත වේලාව තහවුරු කරන්න',
     'Continue to farm location': 'ගොවිපළ ස්ථානයට ඉදිරියට යන්න',
     'Continue to greenhouse design': 'හරිතාගාර සැලසුමට ඉදිරියට යන්න',
-    'Coordinate preview · not a live map': 'ඛණ්ඩාංක පෙරදසුන · සජීවී සිතියමක් නොවේ',
+    'Coordinate preview · not a live map':
+        'ඛණ්ඩාංක පෙරදසුන · සජීවී සිතියමක් නොවේ',
     'Could not delete record.': 'සටහන මකා දැමිය නොහැකි විය.',
     'Could not load greenhouse plans.': 'හරිතාගාර සැලසුම් පූරණය කළ නොහැකි විය.',
     'Could not load recipes. Check your connection and try again.':
@@ -203,8 +261,10 @@ class AppLocalizations {
     'Could not load your profile. Check your connection and retry.':
         'ඔබේ පැතිකඩ පූරණය කළ නොහැකි විය. සම්බන්ධතාව පරීක්ෂා කර නැවත උත්සාහ කරන්න.',
     'Could not open the image picker.': 'රූප තේරීම විවෘත කළ නොහැකි විය.',
-    'Could not save buyer. Please retry.': 'ගැනුම්කරු සුරැකිය නොහැකි විය. නැවත උත්සාහ කරන්න.',
-    'Could not save the record. Please retry.': 'සටහන සුරැකිය නොහැකි විය. නැවත උත්සාහ කරන්න.',
+    'Could not save buyer. Please retry.':
+        'ගැනුම්කරු සුරැකිය නොහැකි විය. නැවත උත්සාහ කරන්න.',
+    'Could not save the record. Please retry.':
+        'සටහන සුරැකිය නොහැකි විය. නැවත උත්සාහ කරන්න.',
     'Could not save. Please retry.': 'සුරැකිය නොහැකි විය. නැවත උත්සාහ කරන්න.',
     'Could not update tasks. Check your connection and try again.':
         'කාර්ය යාවත්කාලීන කළ නොහැකි විය. සම්බන්ධතාව පරීක්ෂා කර නැවත උත්සාහ කරන්න.',
@@ -232,7 +292,8 @@ class AppLocalizations {
     'Delete record?': 'සටහන මකා දමන්නද?',
     'Delete this recipe? This cannot be undone.':
         'මෙම වට්ටෝරුව මකා දමන්නද? මෙය ආපසු හැරවිය නොහැක.',
-    'Deletion pending cloud confirmation. ': 'මකා දැමීම වලාකුළෙන් තහවුරු වනතුරු රැඳී ඇත. ',
+    'Deletion pending cloud confirmation. ':
+        'මකා දැමීම වලාකුළෙන් තහවුරු වනතුරු රැඳී ඇත. ',
     'Deletion was not confirmed. Check your connection and retry.':
         'මකා දැමීම තහවුරු නොවීය. සම්බන්ධතාව පරීක්ෂා කර නැවත උත්සාහ කරන්න.',
     'Deletion was not confirmed. Your recipe is still shown; retry when ready.':
@@ -253,7 +314,8 @@ class AppLocalizations {
     'Enter Measurements': 'මිනුම් ඇතුළත් කරන්න',
     'Enter a valid aisle width and tier count.':
         'වලංගු මංතීරු පළලක් සහ තට්ටු ගණනක් ඇතුළත් කරන්න.',
-    'Enter a valid non-negative quantity.': 'ශූන්‍ය හෝ ධන ප්‍රමාණයක් ඇතුළත් කරන්න.',
+    'Enter a valid non-negative quantity.':
+        'ශූන්‍ය හෝ ධන ප්‍රමාණයක් ඇතුළත් කරන්න.',
     'Enter layout counts to preview positions.':
         'ස්ථාන පෙරදසුන් කිරීමට සැකැස්මේ ගණන් ඇතුළත් කරන්න.',
     'Enter positive values above to calculate your mix.':
@@ -276,9 +338,11 @@ class AppLocalizations {
     'Fertilizer Schedule': 'පොහොර කාලසටහන',
     'Fill in the details below to save this collection.':
         'මෙම අස්වනු එකතුව සුරැකීමට පහත විස්තර පුරවන්න.',
-    'Finish account verification to continue.': 'ඉදිරියට යාමට ගිණුම තහවුරු කරන්න.',
+    'Finish account verification to continue.':
+        'ඉදිරියට යාමට ගිණුම තහවුරු කරන්න.',
     'Finish': 'අවසන් කරන්න',
-    'Finishing only closes this preparation checklist. It does ': 'අවසන් කිරීමෙන් සූදානම් වීමේ පිරික්සුම් ලැයිස්තුව පමණක් වසයි. ',
+    'Finishing only closes this preparation checklist. It does ':
+        'අවසන් කිරීමෙන් සූදානම් වීමේ පිරික්සුම් ලැයිස්තුව පමණක් වසයි. ',
     'Fruits': 'පලතුරු',
     'Generate Bill of Materials': 'ද්‍රව්‍ය ලැයිස්තුව සාදන්න',
     'Generate Editable Plan': 'සංස්කරණය කළ හැකි සැලසුම සාදන්න',
@@ -296,7 +360,8 @@ class AppLocalizations {
     'Harvest reminders': 'අස්වනු මතක් කිරීම්',
     'How crop matches work': 'බෝග ගැළපීම් ක්‍රියා කරන ආකාරය',
     'I verified my email': 'මම මගේ ඊමේල් ලිපිනය තහවුරු කළා',
-    'Import an exported .vcf contacts file.': 'අපනයනය කළ .vcf සම්බන්ධතා ගොනුවක් ආයාත කරන්න.',
+    'Import an exported .vcf contacts file.':
+        'අපනයනය කළ .vcf සම්බන්ධතා ගොනුවක් ආයාත කරන්න.',
     'Import farm records': 'ගොවිපළ සටහන් ආයාත කරන්න',
     'Just saved': 'දැන් සුරැකූ',
     'Just saved is shown first.': 'දැන් සුරැකූ අයිතමය මුලින් පෙන්වයි.',
@@ -330,22 +395,26 @@ class AppLocalizations {
     'New photo selected': 'නව ඡායාරූපය තෝරා ඇත',
     'Next: Review & Cost': 'ඊළඟ: සමාලෝචනය සහ පිරිවැය',
     'No active crop has been entered.': 'සක්‍රිය බෝගයක් ඇතුළත් කර නැත.',
-    'No buyers yet. Tap + to add one.': 'තවම ගැනුම්කරුවන් නැත. එක් කිරීමට + තට්ටු කරන්න.',
+    'No buyers yet. Tap + to add one.':
+        'තවම ගැනුම්කරුවන් නැත. එක් කිරීමට + තට්ටු කරන්න.',
     'No cloud-saved active crops yet. Save a plan with an active crop in Designer, then return. Device-only plans must finish cloud sync first.':
         'වලාකුළේ සුරැකූ සක්‍රිය බෝග තවම නැත. සැලසුම්කරු තුළ සක්‍රිය බෝගයක් සහිත සැලසුමක් සුරකින්න, පසුව ආපසු එන්න. උපාංගයේ පමණක් ඇති සැලසුම් පළමුව වලාකුළ සමඟ සමමුහුර්ත විය යුතුය.',
     'No crops found': 'බෝග හමු නොවීය',
-    'No crops found. Try another search.': 'බෝග හමු නොවීය. වෙනත් සෙවුමක් උත්සාහ කරන්න.',
+    'No crops found. Try another search.':
+        'බෝග හමු නොවීය. වෙනත් සෙවුමක් උත්සාහ කරන්න.',
     'No feeding entries for this selection.': 'මෙම තේරීම සඳහා පෝෂක සටහන් නැත.',
     'No greenhouse plans yet': 'තවම හරිතාගාර සැලසුම් නැත',
     'No harvest records yet.': 'තවම අස්වනු සටහන් නැත.',
-    'No harvests or predictions for this month.': 'මෙම මාසය සඳහා අස්වනු හෝ අනාවැකි නැත.',
+    'No harvests or predictions for this month.':
+        'මෙම මාසය සඳහා අස්වනු හෝ අනාවැකි නැත.',
     'No matching greenhouse records.': 'ගැළපෙන හරිතාගාර සටහන් නැත.',
     'No outstanding payments.': 'හිඟ ගෙවීම් නැත.',
     'No photos attached to this harvest.': 'මෙම අස්වැන්නට ඡායාරූප අමුණා නැත.',
     'No previous crop cycles recorded.': 'පෙර බෝග චක්‍ර සටහන් කර නැත.',
     'No records have been entered.': 'සටහන් ඇතුළත් කර නැත.',
     'No reminders have been scheduled.': 'මතක් කිරීම් සැලසුම් කර නැත.',
-    'No sales recorded for this harvest.': 'මෙම අස්වැන්න සඳහා විකිණීම් සටහන් කර නැත.',
+    'No sales recorded for this harvest.':
+        'මෙම අස්වැන්න සඳහා විකිණීම් සටහන් කර නැත.',
     'No saved greenhouse plans yet. Create a plan to see it here.':
         'සුරැකූ හරිතාගාර සැලසුම් තවම නැත. මෙහි බැලීමට සැලසුමක් සාදන්න.',
     'No supplier cost or construction suitability has been inferred.':
@@ -354,7 +423,8 @@ class AppLocalizations {
     'Notifications unavailable': 'දැනුම්දීම් ලබා ගත නොහැක',
     'Observed score • edit in Farm plan. Recorded by you, not an automated diagnosis.':
         'නිරීක්ෂිත ලකුණ • ගොවිපළ සැලැස්මේ සංස්කරණය කරන්න. මෙය ඔබ සටහන් කළ එකකි; ස්වයංක්‍රීය රෝග විනිශ්චයක් නොවේ.',
-    'One tank fill. No additional refills needed.': 'ටැංකිය එක් වරක් පිරවීම ප්‍රමාණවත්ය. නැවත පිරවීම අවශ්‍ය නැත.',
+    'One tank fill. No additional refills needed.':
+        'ටැංකිය එක් වරක් පිරවීම ප්‍රමාණවත්ය. නැවත පිරවීම අවශ්‍ය නැත.',
     'Open Designer': 'සැලසුම්කරු විවෘත කරන්න',
     'Open mix calculator': 'මිශ්‍රණ ගණකය විවෘත කරන්න',
     'Open the verification link in your email, then return here.':
@@ -373,17 +443,20 @@ class AppLocalizations {
         'ඡායාරූපය ඉවත් කළා. ගබඩාව පිරිසිදු කිරීම පසුව ආරක්ෂිතව නැවත උත්සාහ කරනු ඇත.',
     'Plan a feeding using quantities from your approved plan or product label.':
         'අනුමත සැලසුමේ හෝ නිෂ්පාදන ලේබලයේ ප්‍රමාණ භාවිත කර පෝෂක යෙදීමක් සැලසුම් කරන්න.',
-    'Plan better. Grow with confidence.': 'වඩා හොඳින් සැලසුම් කර විශ්වාසයෙන් වගා කරන්න.',
+    'Plan better. Grow with confidence.':
+        'වඩා හොඳින් සැලසුම් කර විශ්වාසයෙන් වගා කරන්න.',
     'Plan from Measurement': 'මිනුම් අනුව සැලසුම් කරන්න',
     'Plan summary': 'සැලසුම් සාරාංශය',
     'Plan your greenhouse': 'ඔබේ හරිතාගාරය සැලසුම් කරන්න',
     'Plan your next feeding': 'ඊළඟ පෝෂක යෙදීම සැලසුම් කරන්න',
-    'Plan, design and track production': 'නිෂ්පාදනය සැලසුම් කර, නිර්මාණය කර, නිරීක්ෂණය කරන්න',
+    'Plan, design and track production':
+        'නිෂ්පාදනය සැලසුම් කර, නිර්මාණය කර, නිරීක්ෂණය කරන්න',
     'Planning assumptions': 'සැලසුම් උපකල්පන',
     'Planting layout': 'වගා සැකැස්ම',
     'Prepare for the next harvest': 'ඊළඟ අස්වැන්නට සූදානම් වන්න',
     'Prepare your fertilizer mix': 'ඔබේ පොහොර මිශ්‍රණය සකස් කරන්න',
-    'Prices are estimated market averages.': 'මිල ගණන් වෙළඳපොළ සාමාන්‍ය ඇස්තමේන්තු වේ.',
+    'Prices are estimated market averages.':
+        'මිල ගණන් වෙළඳපොළ සාමාන්‍ය ඇස්තමේන්තු වේ.',
     'Production actions': 'නිෂ්පාදන ක්‍රියා',
     'Read full notes': 'සම්පූර්ණ සටහන් කියවන්න',
     'Recent farm records': 'මෑත ගොවිපළ සටහන්',
@@ -400,7 +473,8 @@ class AppLocalizations {
         'සුරැකීමට පෙර ගණනය කළ ද්‍රව්‍ය ප්‍රමාණ සමාලෝචනය කරන්න. සැපයුම්කරුවන්ගේ ඒකක මිල සකසා නැති බැවින් සැලැස්ම මුදල් පිරිවැයක් අනුමාන නොකරයි.',
     'Review your land details and choose a setup that works for your farm.':
         'ඔබේ ඉඩමේ විස්තර සමාලෝචනය කර ගොවිපළට ගැළපෙන සැකසුමක් තෝරන්න.',
-    'Review your quantities before preparing each batch.': 'එක් එක් කාණ්ඩය සකස් කිරීමට පෙර ප්‍රමාණ සමාලෝචනය කරන්න.',
+    'Review your quantities before preparing each batch.':
+        'එක් එක් කාණ්ඩය සකස් කිරීමට පෙර ප්‍රමාණ සමාලෝචනය කරන්න.',
     'Save a recipe from the calculator to find it here.':
         'මෙහි සොයා ගැනීමට ගණකයෙන් වට්ටෝරුවක් සුරකින්න.',
     'Save as PDF': 'PDF ලෙස සුරකින්න',
@@ -413,11 +487,13 @@ class AppLocalizations {
     'Schedule greenhouse task': 'හරිතාගාර කාර්යයක් සැලසුම් කරන්න',
     'Season + climate compatibility': 'කන්නය සහ දේශගුණ ගැළපීම',
     'Select a crop before saving.': 'සුරැකීමට පෙර බෝගයක් තෝරන්න.',
-    'Select or add a greenhouse or plot.': 'හරිතාගාරයක් හෝ බිම් කොටසක් තෝරන්න හෝ එක් කරන්න.',
+    'Select or add a greenhouse or plot.':
+        'හරිතාගාරයක් හෝ බිම් කොටසක් තෝරන්න හෝ එක් කරන්න.',
     'Set a reminder for this prediction and choose when to be notified.':
         'මෙම අනාවැකිය සඳහා මතක් කිරීමක් සකසා දැනුම්දිය යුතු වේලාව තෝරන්න.',
     'Share list': 'ලැයිස්තුව බෙදාගන්න',
-    'Sign in to manage greenhouse plans.': 'හරිතාගාර සැලසුම් කළමනාකරණයට පුරනය වන්න.',
+    'Sign in to manage greenhouse plans.':
+        'හරිතාගාර සැලසුම් කළමනාකරණයට පුරනය වන්න.',
     'Start crop': 'බෝගය ආරම්භ කරන්න',
     'Start mixing': 'මිශ්‍ර කිරීම ආරම්භ කරන්න',
     'Starter values are placeholders. Review and change every count and spacing value before saving.':
@@ -426,13 +502,15 @@ class AppLocalizations {
     'Suggested suppliers': 'යෝජිත සැපයුම්කරුවන්',
     'Sync': 'සමමුහුර්ත කරන්න',
     'Templates': 'ආකෘති',
-    'Thank you for growing with GreenPlan.': 'GreenPlan සමඟ වගා කිරීම ගැන ස්තුතියි.',
+    'Thank you for growing with GreenPlan.':
+        'GreenPlan සමඟ වගා කිරීම ගැන ස්තුතියි.',
     'This also removes its linked sales from harvest analytics.':
         'මෙය අස්වනු විශ්ලේෂණයෙන් ඒ හා සම්බන්ධ විකිණීම් ද ඉවත් කරයි.',
     'This removes the demo ledger, including changes made while exploring it.':
         'මෙය නිරූපණ ගිණුම් සටහන් සහ එය භාවිත කරමින් කළ වෙනස්කම් මකා දමයි.',
     'Time details': 'වේලා විස්තර',
-    'Times shown in your device’s local time': 'වේලා ඔබේ උපාංගයේ දේශීය වේලාවෙන් පෙන්වයි',
+    'Times shown in your device’s local time':
+        'වේලා ඔබේ උපාංගයේ දේශීය වේලාවෙන් පෙන්වයි',
     'Upcoming tasks': 'ඉදිරි කාර්ය',
     'Use Template': 'ආකෘතිය භාවිත කරන්න',
     'Use device location (optional)': 'උපාංගයේ ස්ථානය භාවිත කරන්න (විකල්ප)',
@@ -451,13 +529,16 @@ class AppLocalizations {
         'ඔබේ ගිණුම වෙනස් වී ඇත. කාලසටහන නැවත විවෘත කිරීමට මුල් පිටුවට යන්න.',
     'Your account changed. Return to Home and open the calculator again.':
         'ඔබේ ගිණුම වෙනස් වී ඇත. මුල් පිටුවට ගොස් ගණකය නැවත විවෘත කරන්න.',
-    'Your account must be verified before you can sign in.': 'පුරනය වීමට පෙර ඔබේ ගිණුම තහවුරු කළ යුතුය.',
-    'Your completed harvests will appear here.': 'ඔබ සම්පූර්ණ කළ අස්වනු මෙහි පෙන්වනු ඇත.',
+    'Your account must be verified before you can sign in.':
+        'පුරනය වීමට පෙර ඔබේ ගිණුම තහවුරු කළ යුතුය.',
+    'Your completed harvests will appear here.':
+        'ඔබ සම්පූර්ණ කළ අස්වනු මෙහි පෙන්වනු ඇත.',
     'Your farm ledger is ready': 'ඔබේ ගොවිපළ ගිණුම් සටහන් සූදානම්',
     'Your greenhouse plan has been successfully created and saved.':
         'ඔබේ හරිතාගාර සැලසුම සාර්ථකව සාදා සුරැකුණි.',
     'Your greenhouses': 'ඔබේ හරිතාගාර',
-    'Your harvest changes have not been saved.': 'ඔබේ අස්වනු වෙනස්කම් සුරැකී නැත.',
+    'Your harvest changes have not been saved.':
+        'ඔබේ අස්වනු වෙනස්කම් සුරැකී නැත.',
     '★ Featured': '★ විශේෂාංගිත',
     'GreenPlan UI Preview': 'GreenPlan අතුරුමුහුණත් පෙරදසුන',
     'Preview only — no Firebase, Firestore, Storage, OTP, or network operations are used.':
@@ -467,7 +548,8 @@ class AppLocalizations {
     'Calendar': 'දින දර්ශනය',
     'GreenPlan — Bill of Materials': 'GreenPlan — ද්‍රව්‍ය ලැයිස්තුව',
     '12 × 6 m tunnel • 90 m²': 'මීටර් 12 × 6 උමං හරිතාගාරය • වර්ග මීටර් 90',
-    '22 line items • 3 suppliers suggested': 'ද්‍රව්‍ය පේළි 22 • සැපයුම්කරුවන් 3ක් යෝජිතයි',
+    '22 line items • 3 suppliers suggested':
+        'ද්‍රව්‍ය පේළි 22 • සැපයුම්කරුවන් 3ක් යෝජිතයි',
     'Est.': 'ඇස්තමේන්තුව',
     '3 nearby shops can supply these materials within 15 km. Tap to view contact and prices.':
         'කි.මී. 15ක් ඇතුළත ඇති වෙළඳසැල් 3කට මෙම ද්‍රව්‍ය සැපයිය හැකිය. සම්බන්ධතා සහ මිල බැලීමට තට්ටු කරන්න.',
@@ -486,21 +568,27 @@ class AppLocalizations {
     'TOTAL AMOUNT': 'මුළු ප්‍රමාණය',
     '+ Harvest': '+ අස්වනු',
     'Harvest': 'අස්වනු',
-    'No upcoming predictions. Record at least two harvests of the ': 'ඉදිරි අනාවැකි නැත. අවම වශයෙන් අස්වනු දෙකක් සටහන් කරන්න: ',
+    'No upcoming predictions. Record at least two harvests of the ':
+        'ඉදිරි අනාවැකි නැත. අවම වශයෙන් අස්වනු දෙකක් සටහන් කරන්න: ',
     'kg harvested': 'කිලෝග්‍රෑම් අස්වැන්න',
-    'Record at least two harvests of the same crop in a plot to ': 'අනාවැකියක් සෑදීමට එකම බිම් කොටසේ එකම බෝගයේ අස්වනු දෙකක්වත් සටහන් කරන්න: ',
-    'The estimate uses the recent collection intervals and ': 'ඇස්තමේන්තුව මෑත අස්වනු අතර කාල පරතර සහ ',
+    'Record at least two harvests of the same crop in a plot to ':
+        'අනාවැකියක් සෑදීමට එකම බිම් කොටසේ එකම බෝගයේ අස්වනු දෙකක්වත් සටහන් කරන්න: ',
+    'The estimate uses the recent collection intervals and ':
+        'ඇස්තමේන්තුව මෑත අස්වනු අතර කාල පරතර සහ ',
     '+ Add new plot': '+ නව බිම් කොටසක් එක් කරන්න',
     'The existing international number is preserved. Update it explicitly if it belongs to the new country.':
         'දැනට ඇති ජාත්‍යන්තර දුරකථන අංකය එලෙසම තබා ඇත. එය නව රටට අයත් නම් පැහැදිලිව යාවත්කාලීන කරන්න.',
     '°C': '°C',
-    'Saving a recipe or opening the checklist ': 'වට්ටෝරුවක් සුරැකීම හෝ පිරික්සුම් ලැයිස්තුව විවෘත කිරීම ',
+    'Saving a recipe or opening the checklist ':
+        'වට්ටෝරුවක් සුරැකීම හෝ පිරික්සුම් ලැයිස්තුව විවෘත කිරීම ',
     'g/L': 'ග්‍රෑම්/ලීටර්',
     '0.5 g/L': 'ග්‍රෑම්/ලීටර් 0.5',
     '4.0 g/L': 'ග්‍රෑම්/ලීටර් 4.0',
     'Last batch: ': 'අවසාන කාණ්ඩය: ',
-    'Recipe saving is unavailable until persistent storage ': 'ස්ථිර ගබඩාව සූදානම් වන තෙක් වට්ටෝරු සුරැකීම ලබා ගත නොහැක ',
-    'DEVELOPMENT PREVIEW | no inventory changes': 'සංවර්ධන පෙරදසුන | තොග වෙනස් නොවේ',
+    'Recipe saving is unavailable until persistent storage ':
+        'ස්ථිර ගබඩාව සූදානම් වන තෙක් වට්ටෝරු සුරැකීම ලබා ගත නොහැක ',
+    'DEVELOPMENT PREVIEW | no inventory changes':
+        'සංවර්ධන පෙරදසුන | තොග වෙනස් නොවේ',
     'Concentration: ': 'සාන්ද්‍රණය: ',
     'Designer': 'සැලසුම්කරු',
     'Add feeding': 'පෝෂක යෙදීම එක් කරන්න',
@@ -544,7 +632,8 @@ class AppLocalizations {
     'Crop name': 'බෝගයේ නම',
     'Save buyer details to speed up future sales.':
         'ඉදිරි විකිණීම් පහසු කිරීමට ගැනුම්කරුගේ විස්තර සුරකින්න.',
-    'Could not save sale. Please retry.': 'විකිණීම සුරැකිය නොහැකි විය. නැවත උත්සාහ කරන්න.',
+    'Could not save sale. Please retry.':
+        'විකිණීම සුරැකිය නොහැකි විය. නැවත උත්සාහ කරන්න.',
     'Record crop sales to track your farm income.':
         'ගොවිපළ ආදායම නිරීක්ෂණය කිරීමට බෝග විකිණීම් සටහන් කරන්න.',
     'Export analytics PDF': 'විශ්ලේෂණ PDF අපනයනය කරන්න',
@@ -564,7 +653,8 @@ class AppLocalizations {
     'Sales & payments': 'විකිණීම් සහ ගෙවීම්',
     'Harvest Detail': 'අස්වනු විස්තර',
     'Harvest Prediction': 'අස්වනු අනාවැකිය',
-    'Forecast based on your harvest history': 'ඔබේ අස්වනු ඉතිහාසය අනුව අනාවැකිය',
+    'Forecast based on your harvest history':
+        'ඔබේ අස්වනු ඉතිහාසය අනුව අනාවැකිය',
     'Not enough harvest history yet': 'තවම ප්‍රමාණවත් අස්වනු ඉතිහාසයක් නැත',
     'Why this date?': 'මෙම දිනය තෝරාගත්තේ ඇයි?',
     'Prediction timeline': 'අනාවැකි කාලසටහන',
@@ -584,7 +674,8 @@ class AppLocalizations {
     'Choose a photo that helps people recognise you.':
         'අන් අයට ඔබව හඳුනාගැනීමට උපකාර වන ඡායාරූපයක් තෝරන්න.',
     'Personal information': 'පුද්ගලික තොරතුරු',
-    'Keep your account details up to date.': 'ඔබේ ගිණුම් තොරතුරු යාවත්කාලීනව තබා ගන්න.',
+    'Keep your account details up to date.':
+        'ඔබේ ගිණුම් තොරතුරු යාවත්කාලීනව තබා ගන්න.',
     'Harvest reminder': 'අස්වනු මතක් කිරීම',
     'Keep or prepare this mix': 'මෙම මිශ්‍රණය සුරකින්න හෝ සකස් කරන්න',
     'Save your inputs for next time, or open the preparation checklist.':
@@ -594,7 +685,8 @@ class AppLocalizations {
     'Choose fertilizer': 'පොහොර තෝරන්න',
     'Select the product you are preparing.': 'ඔබ සකස් කරන නිෂ්පාදනය තෝරන්න.',
     'Mix rate': 'මිශ්‍රණ අනුපාතය',
-    'Slide to adjust grams per litre.': 'ලීටරයකට ග්‍රෑම් ප්‍රමාණය වෙනස් කිරීමට ස්ලයිඩරය ගෙන යන්න.',
+    'Slide to adjust grams per litre.':
+        'ලීටරයකට ග්‍රෑම් ප්‍රමාණය වෙනස් කිරීමට ස්ලයිඩරය ගෙන යන්න.',
     'Your mix': 'ඔබේ මිශ්‍රණය',
     'Results update when all setup values are valid.':
         'සැකසුමේ සියලු අගයන් වලංගු වූ විට ප්‍රතිඵල යාවත්කාලීන වේ.',
@@ -624,7 +716,8 @@ class AppLocalizations {
     'Greenhouse name': 'හරිතාගාරයේ නම',
     'e.g. North field greenhouse': 'උදා: උතුරු බිමේ හරිතාගාරය',
     'Main crop': 'ප්‍රධාන බෝගය',
-    'Budget is entered in thousands of LKR.': 'අයවැය රුපියල් දහස් ගණනින් ඇතුළත් කරයි.',
+    'Budget is entered in thousands of LKR.':
+        'අයවැය රුපියල් දහස් ගණනින් ඇතුළත් කරයි.',
     'Orientation': 'දිශානතිය',
     'Set up your greenhouse': 'ඔබේ හරිතාගාරය සකසන්න',
     'Enter your planned dimensions and budget. Estimates are planning aids, not construction specifications.':
@@ -642,6 +735,7 @@ class AppLocalizations {
   static Set<String> keysFor(Locale locale) {
     final values = _values[locale.languageCode] ?? _values['en']!;
     return Set.unmodifiable({
+      ...arbMessageKeys,
       ...values.keys,
       ...?inventoryBarcodeStrings[locale.languageCode]?.keys,
       ...?_fertilizerValues[locale.languageCode]?.keys,
@@ -1411,7 +1505,7 @@ class AppLocalizations {
       'settings': 'Settings',
       'confirmLogoutTitle': 'Sign out of GreenPlan?',
       'confirmLogoutBody':
-          "Are you sure you want to sign out? You'll need to log in again to access your greenhouses and saved plans.",
+          'Are you sure you want to sign out? You\'ll need to log in again to access your greenhouses and saved plans.',
       'cancel': 'Cancel',
       'createTask': 'Create Task',
       'createdTasks': 'Created Tasks',
@@ -1429,7 +1523,7 @@ class AppLocalizations {
       'signUp': 'Sign Up',
       'alreadyHaveAccount': 'Already have an account?',
       'login': 'Login',
-      'dontHaveAccount': "Don't have an account?",
+      'dontHaveAccount': 'Don\'t have an account?',
       'language': 'Language',
       'languageEnglish': 'English',
       'languageAmharic': 'Amharic',
@@ -1612,7 +1706,7 @@ class AppLocalizations {
       'forgotPassword': 'Forgot password?',
       'forgotPasswordHeading': 'Forgot your password?',
       'forgotPasswordDescription':
-          "Enter your email address and we'll send you a secure link to reset your password.",
+          'Enter your email address and we\'ll send you a secure link to reset your password.',
       'sendResetLink': 'Send Reset Link',
       'sending': 'Sending…',
       'backToLogin': 'Back to Login',
@@ -1620,7 +1714,7 @@ class AppLocalizations {
       'resetLinkSent': 'Reset link sent!',
       'accountCreatedSuccessfully': 'Account Created Successfully! 🎉',
       'accountCreatedDescription':
-          "Your GreenPlan account is ready. Let's set up your greenhouse next.",
+          'Your GreenPlan account is ready. Let\'s set up your greenhouse next.',
       'diseaseDetected': 'Disease Detected',
       'suggestedCare': 'Suggested Care',
       'higherYield': 'Higher Yield',
@@ -1935,7 +2029,7 @@ class AppLocalizations {
           'Personal profile setup is required before editing.',
       'profileSaveError':
           'Could not save your profile. Check your connection and try again.',
-      'innovateAgriculture': "Let's Innovate Our Agriculture!",
+      'innovateAgriculture': 'Let\'s Innovate Our Agriculture!',
       'modernFarmingDescription':
           'Embrace modern farming techniques and improve productivity.',
       'continue': 'Continue',
@@ -2039,7 +2133,7 @@ class AppLocalizations {
       'tipMentionLocationWeather': 'Mention your location and current weather',
       'tipProblemStarted': 'Tell me when the problem started',
       'tipCropStage': 'Specify the crop type and growth stage',
-      'tipTreatmentsTried': "List any treatments you've already tried",
+      'tipTreatmentsTried': 'List any treatments you\'ve already tried',
       'tipWidespread': 'Describe if the problem is widespread or localized',
       'unnamedField': 'Unnamed Field',
       'pointsCount': '{n} points',
@@ -3437,16 +3531,16 @@ class AppLocalizations {
     },
     'om': {
       'appName': 'GreenPlan',
-      'logout': "Ba'i",
-      'settings': "Qindaa'ina",
-      'confirmLogoutTitle': "Ba'uu Mirkaneessi",
-      'confirmLogoutBody': "Dhugumaan keessaa ba'uu barbaaddaa?",
+      'logout': 'Ba\'i',
+      'settings': 'Qindaa\'ina',
+      'confirmLogoutTitle': 'Ba\'uu Mirkaneessi',
+      'confirmLogoutBody': 'Dhugumaan keessaa ba\'uu barbaaddaa?',
       'cancel': 'Haqi',
       'createTask': 'Hojii Uumi',
       'createdTasks': 'Hojii Uumaman',
       'expectedEvents': 'Taateewwan Eegaman',
       'welcomeToApp': 'Baga nagaan gara GreenPlan dhuftan',
-      'tagline': "Qonnaan bultoota furmaata smart ta'een jabeessuu",
+      'tagline': 'Qonnaan bultoota furmaata smart ta\'een jabeessuu',
       'createAccount': 'Herrega Uumi',
       'firstName': 'Maqaa',
       'lastName': 'Maqaa Abbaa',
@@ -3455,7 +3549,7 @@ class AppLocalizations {
       'email': 'Iimeelii',
       'password': 'Jecha Darbii',
       'confirmPassword': 'Jecha Darbii Mirkaneessi',
-      'signUp': "Galmaa'i",
+      'signUp': 'Galmaa\'i',
       'alreadyHaveAccount': 'Herrega qabdaa?',
       'login': 'Seeni',
       'dontHaveAccount': 'Herrega hin qabduu?',
@@ -3463,13 +3557,13 @@ class AppLocalizations {
       'languageEnglish': 'English',
       'languageAmharic': 'Afaan Amaaraa',
       'languageAfanOromo': 'Afaan Oromo',
-      'save': "Olkaa'i",
+      'save': 'Olkaa\'i',
       'noCropData': 'Odeeffannoon midhaanii hin jiru.',
       'lookSchedule': 'Sagantaa Ilaali',
       'diseaseDetection': 'Sakatta’iinsa Dhukkuba',
       'fileManager': 'Faayila Filadhu',
       'camera': 'Kaameraa',
-      'detect': "Sakatta'i",
+      'detect': 'Sakatta\'i',
       'week': 'Torban',
       'days': 'Guyyoota',
       'noCropsFound': 'Midhaan hin argamne. Mee midhaan dabaluu.',
@@ -3481,11 +3575,11 @@ class AppLocalizations {
       'agree': 'Eeyyee',
       'disagree': 'Lakki',
       'ok': 'TOLE',
-      'uploadingPleaseWait': "Odeeffannoo olkaa'aa jira... Mee eegi",
-      'uploadSuccessTitle': "Milkaa'e ✅",
-      'uploadFailedTitle': "Olkaa'uun hin milkoofne ❌",
+      'uploadingPleaseWait': 'Odeeffannoo olkaa\'aa jira... Mee eegi',
+      'uploadSuccessTitle': 'Milkaa\'e ✅',
+      'uploadFailedTitle': 'Olkaa\'uun hin milkoofne ❌',
       'aiRespondIn': 'Afaan {language}tiin deebisi.',
-      'profileSaved': "Piroofaayiliin milkaa'inaan olkaa'ame!",
+      'profileSaved': 'Piroofaayiliin milkaa\'inaan olkaa\'ame!',
       'farmProfile': 'Piroofaayilii Qonnaa',
       'myProfile': 'My Profile',
       'myGreenhouses': 'Mana biqiltuu koo',
@@ -3521,15 +3615,15 @@ class AppLocalizations {
       'sprinkler': 'Sprinkler',
       'manualWatering': 'Harkaan obaasuu',
       'back': 'Deebi’i',
-      'basicInfo': "Odeeffannoo Bu'uuraa",
+      'basicInfo': 'Odeeffannoo Bu\'uuraa',
       'farmerName': 'Maqaa Qonnaan Bulaa',
       'location': 'Bakka',
       'region': 'Naannoo',
       'zone': 'Godina',
       'woreda': 'Aanaa',
       'kebele': 'Ganda',
-      'farmDetails': "Bal'ina Qonnaa",
-      'farmSizeHectares': "Bal'ina Lafa (Heektaara)",
+      'farmDetails': 'Bal\'ina Qonnaa',
+      'farmSizeHectares': 'Bal\'ina Lafa (Heektaara)',
       'soilType': 'Gosa Biyyee',
       'irrigationType': 'Gosa Jallisii',
       'hasWaterAccess': 'Bishaan Argachuu',
@@ -3539,7 +3633,7 @@ class AppLocalizations {
       'commercial': 'Daldalaa',
       'mixed': 'Makaa',
       'experience': 'Muuxannoo',
-      'usesChemicalFertilizers': "Xaa'oo Keemikaalaa Fayyadama",
+      'usesChemicalFertilizers': 'Xaa\'oo Keemikaalaa Fayyadama',
       'usesOrganic': 'Mala Orgaanikii Fayyadama',
       'crops': 'Midhaanota',
       'currentCrops': 'Midhaanota Ammaa',
@@ -3550,7 +3644,7 @@ class AppLocalizations {
       'nearestMarket': 'Gabaa Dhihoo',
       'distanceToMarketKm': 'Fageenya Gabaa (km)',
       'hasTransport': 'Geejjiba Qaba',
-      'saveProfile': "Piroofaayilii Olkaa'i",
+      'saveProfile': 'Piroofaayilii Olkaa\'i',
       'marketPrices': 'Gatii Gabaa',
       'currentPrices': 'Gatii Ammaa',
       'priceHistory': 'Seenaa Gatii',
@@ -3564,7 +3658,7 @@ class AppLocalizations {
       'weatherAlerts': 'Akeekkachiisa Qilleensaa',
       'farmingAdvice': 'Gorsa Qonnaa',
       'sevenDayForecast': 'Tilmaama Guyyaa 7',
-      'today': "Har'a",
+      'today': 'Har\'a',
       'farmRecords': 'Greenhouse Records',
       'records': 'Galmeewwan',
       'analytics': 'Xiinxala',
@@ -3575,7 +3669,7 @@ class AppLocalizations {
       'recordType': 'Gosa Galmee',
       'crop': 'Midhaan',
       'description': 'Ibsa',
-      'amount': "Baay'ina",
+      'amount': 'Baay\'ina',
       'category': 'Ramaddii',
       'quantity': 'Hamma',
       'date': 'Guyyaa',
@@ -3583,9 +3677,9 @@ class AppLocalizations {
       'required': 'Kutaan kun barbaachisaa dha',
       'totalExpenses': 'Baasii Waliigalaa',
       'totalIncome': 'Galii Waliigalaa',
-      'netProfit': "Bu'aa Qulqulluu",
-      'laborHours': "Sa'aatii Hojii",
-      'incomeByMonth': "Galii Ji'aan",
+      'netProfit': 'Bu\'aa Qulqulluu',
+      'laborHours': 'Sa\'aatii Hojii',
+      'incomeByMonth': 'Galii Ji\'aan',
       'harvestByCrop': 'Oomisha Midhaaniin',
       'expensesByCategory': 'Baasii Ramaddiiin',
       'noDataForAnalytics': 'Xiinxalaaf odeeffannoon hin jiru',
@@ -3615,13 +3709,13 @@ class AppLocalizations {
       'clearLocalDataDesc': 'Odeeffannoo kuufame meeshaa irraa haqi',
       'deleteAccount': 'Herrega Haqi',
       'deleteAccountDesc': 'Herrega fi odeeffannoo hunda yeroo hundaaf haqi',
-      'deleteAccountWarning': "Gocha kana deebisuu hin danda'amu!",
+      'deleteAccountWarning': 'Gocha kana deebisuu hin danda\'amu!',
       'clear': 'Haqi',
       'clearLocalDataConfirm':
           'Kun odeeffannoo kuufame hunda ni haqa. Itti fufi?',
       'localDataCleared': 'Kuusaan naannoo haqame',
       'exportingData': 'Odeeffannoo kee ergaa jira...',
-      'dataExported': "Odeeffannoon milkaa'inaan ergame",
+      'dataExported': 'Odeeffannoon milkaa\'inaan ergame',
       'errorDeletingAccount': 'Herrega haquurratti dogoggora',
       'consentInfo': 'Odeeffannoo fi Walii Galtee',
       'dataWeCollect': 'Odeeffannoo Walitti Qabnu',
@@ -3636,16 +3730,16 @@ class AppLocalizations {
       'termsOfService': 'Haala Tajaajilaa',
       'close': 'Cufi',
       // Disease Detection Enhanced
-      'diseaseDetails': "Bal'ina Dhukkuba",
+      'diseaseDetails': 'Bal\'ina Dhukkuba',
       'confidence': 'Amantaa',
-      'high': "Ol'aanaa",
+      'high': 'Ol\'aanaa',
       'medium': 'Giddu-galeessa',
       'low': 'Gadi-aanaa',
       'unknown': 'Hin beekamne',
-      'shareResults': "Bu'aa Qoodi",
-      'saveToHistory': "Seenaa keessa Olkaa'i",
-      'detectionHistory': "Seenaa Sakatta'iinsa",
-      'noHistoryYet': "Ammas seenaan sakatta'iinsaa hin jiru",
+      'shareResults': 'Bu\'aa Qoodi',
+      'saveToHistory': 'Seenaa keessa Olkaa\'i',
+      'detectionHistory': 'Seenaa Sakatta\'iinsa',
+      'noHistoryYet': 'Ammas seenaan sakatta\'iinsaa hin jiru',
       'clearHistory': 'Seenaa Haqi',
       'deleteEntry': 'Galmee Haqi',
       'healthy': 'Fayyaa',
@@ -3655,45 +3749,45 @@ class AppLocalizations {
       'modelNotInitialized':
           'Moodelli hin eegalamne. Furtuu API kee mirkaneessi.',
       'analyzing': 'Xiinxalaa jira...',
-      'retryAnalysis': "Xiinxala Irradeebi'i",
-      'viewDetails': "Bal'ina Ilaali",
+      'retryAnalysis': 'Xiinxala Irradeebi\'i',
+      'viewDetails': 'Bal\'ina Ilaali',
       'confirm': 'Mirkaneessi',
       'gallery': 'Gaalaarii',
       'takePhoto': 'Suuraa Kaasi',
       'chooseSource': 'Madda Suuraa Filadhu',
-      'recentDetections': "Sakatta'iinsa Dhihoo",
+      'recentDetections': 'Sakatta\'iinsa Dhihoo',
       'noDiseasesFound': 'Dhukkubni hin argamne',
       'plantHealthy': 'Biqiltuun kee fayyaa fakkaata!',
-      'tapToAnalyze': "Xiinxaluuf Sakatta'i tuqi",
-      'resultsSaved': "Bu'aan seenaa keessa olkaa'ame",
+      'tapToAnalyze': 'Xiinxaluuf Sakatta\'i tuqi',
+      'resultsSaved': 'Bu\'aan seenaa keessa olkaa\'ame',
       'historyCleared': 'Seenaan haqame',
       // Crop Planning Enhanced
       'timeline': 'Sarara Yeroo',
-      'progress': "Fooyya'iinsa",
+      'progress': 'Fooyya\'iinsa',
       'overview': 'Haala Waliigalaa',
       'currentWeek': 'Torban Ammaa',
       'upcomingTasks': 'Hojii Dhufaa',
       'completedTasks': 'Hojii Xumurame',
       'pendingTasks': 'Hojii Eegaa Jiru',
       'markComplete': 'Akka Xumurametti Mallatteessi',
-      'taskDetails': "Bal'ina Hojii",
+      'taskDetails': 'Bal\'ina Hojii',
       'startDate': 'Guyyaa Jalqabaa',
       'endDate': 'Guyyaa Xumuraa',
-      'plantingProgress': "Fooyya'iinsa Dhaabbii",
-      'weekProgress': "Fooyya'iinsa Torbanaa",
+      'plantingProgress': 'Fooyya\'iinsa Dhaabbii',
+      'weekProgress': 'Fooyya\'iinsa Torbanaa',
       'noTasksYet': 'Ammas hojiin hin jiru',
       'generatePlan': 'Karoora Uumi',
-      'regeneratePlan': "Karoora Irra deebi'ii Uumi",
-      'savePlan': "Karoora Olkaa'i",
-      'planSaved': "Karoorri milkaa'inaan olkaa'ame!",
-      'viewCalendar': "Kalaa'andarii Ilaali",
+      'regeneratePlan': 'Karoora Irra deebi\'ii Uumi',
+      'savePlan': 'Karoora Olkaa\'i',
+      'planSaved': 'Karoorri milkaa\'inaan olkaa\'ame!',
+      'viewCalendar': 'Kalaa\'andarii Ilaali',
       'weekOf': 'Torban kan',
       'tasksForWeek': 'Hojii Torbanaa',
-      'cropCalendar': "Kalaa'andarii Midhaanii",
+      'cropCalendar': 'Kalaa\'andarii Midhaanii',
       'farmingStage': 'Sadarkaa Qonnaa',
       'estimatedDuration': 'Turmaata Tilmaamame',
       'weeks': 'torbanota',
-      'ready': "Qophaa'e",
+      'ready': 'Qophaa\'e',
       'inProgress': 'Hojjatamaa Jira',
       'completed': 'Xumuurame',
       'notStarted': 'Hin eegalamne',
@@ -4673,7 +4767,7 @@ class AppLocalizations {
           'Personal profile setup is required before editing.',
       'profileSaveError':
           'Could not save your profile. Check your connection and try again.',
-      'innovateAgriculture': "Let's Innovate Our Agriculture!",
+      'innovateAgriculture': 'Let\'s Innovate Our Agriculture!',
       'modernFarmingDescription':
           'Embrace modern farming techniques and improve productivity.',
       'continue': 'தொடரவும்',
@@ -4767,7 +4861,7 @@ class AppLocalizations {
       'tipMentionLocationWeather': 'Mention your location and current weather',
       'tipProblemStarted': 'Tell me when the problem started',
       'tipCropStage': 'Specify the crop type and growth stage',
-      'tipTreatmentsTried': "List any treatments you've already tried",
+      'tipTreatmentsTried': 'List any treatments you\'ve already tried',
       'tipWidespread': 'Describe if the problem is widespread or localized',
       'unnamedField': 'Unnamed Field',
       'pointsCount': '{n} points',
@@ -4827,6 +4921,9 @@ class _AppLocalizationsDelegate
 
   @override
   Future<AppLocalizations> load(Locale locale) {
+    // The bundled initializer registers symbols synchronously. Keep the existing
+    // synchronous delegate behavior while its completion future is scheduled.
+    unawaited(initializeDateFormatting(locale.languageCode));
     return SynchronousFuture<AppLocalizations>(AppLocalizations(locale));
   }
 

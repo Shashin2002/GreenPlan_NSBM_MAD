@@ -475,8 +475,10 @@ class _PrivacyPageState extends State<PrivacyPage> {
         context: context,
         builder: (context) => AlertDialog(
           title: Text(AppLocalizations.of(context).privacyPolicy),
-          content: const SingleChildScrollView(
-            child: Text(_privacyPolicyText),
+          content: SingleChildScrollView(
+            child: Text(
+              AppLocalizations.of(context).catalogText(_privacyPolicyText),
+            ),
           ),
           actions: [
             TextButton(
@@ -495,8 +497,10 @@ class _PrivacyPageState extends State<PrivacyPage> {
         context: context,
         builder: (context) => AlertDialog(
           title: Text(AppLocalizations.of(context).termsOfService),
-          content: const SingleChildScrollView(
-            child: Text(_termsOfServiceText),
+          content: SingleChildScrollView(
+            child: Text(
+              AppLocalizations.of(context).catalogText(_termsOfServiceText),
+            ),
           ),
           actions: [
             TextButton(

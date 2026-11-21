@@ -47,7 +47,7 @@ class GreenPlanHeader extends StatelessWidget {
               ),
               const Icon(Icons.eco, color: Color(0xFF98E611), size: 35),
               const SizedBox(width: 4),
-              const Expanded(
+              Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
@@ -57,25 +57,29 @@ class GreenPlanHeader extends StatelessWidget {
                         TextSpan(
                           children: [
                             TextSpan(
-                              text: 'Green',
-                              style: TextStyle(color: Colors.white),
+                              text: AppLocalizations.of(context)
+                                  .message('uiGreen'),
+                              style: const TextStyle(color: Colors.white),
                             ),
                             TextSpan(
-                              text: 'Plan',
-                              style: TextStyle(color: Color(0xFFA9E600)),
+                              text: AppLocalizations.of(context)
+                                  .message('uiPlan'),
+                              style: const TextStyle(
+                                color: Color(0xFFA9E600),
+                              ),
                             ),
                           ],
                         ),
-                        style: TextStyle(
+                        style: const TextStyle(
                           fontSize: 24,
                           fontWeight: FontWeight.w800,
                         ),
                       ),
                     ),
                     Text(
-                      'Smart Greenhouse Farming',
+                      AppLocalizations.of(context).message('dashboardSubtitle'),
                       maxLines: 1,
-                      style: TextStyle(color: Colors.white, fontSize: 9),
+                      style: const TextStyle(color: Colors.white, fontSize: 9),
                     ),
                   ],
                 ),

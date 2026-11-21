@@ -3,6 +3,8 @@ import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:timezone/data/latest.dart' as timezone_data;
 import 'package:timezone/timezone.dart' as timezone;
 
+import '../../../l10n/app_localizations.dart';
+import '../../../settings/app_settings.dart';
 import 'harvest_models.dart';
 
 class HarvestNotificationService {
@@ -42,20 +44,23 @@ class HarvestNotificationService {
       await cancel(reminder.id);
       return;
     }
+    final settings = await AppSettings.load();
+    final l10n = AppLocalizations(settings.locale);
     await _plugin.zonedSchedule(
       id: _notificationId(reminder.id),
-      title: reminder.activityTitle ?? 'Harvest reminder',
+      title: reminder.activityTitle ?? l10n.inlineText('Harvest reminder'),
       body: '${reminder.cropType} • ${reminder.plotName}',
       scheduledDate:
           timezone.TZDateTime.from(reminder.remindAt, timezone.local),
-      notificationDetails: const NotificationDetails(
+      notificationDetails: NotificationDetails(
         android: AndroidNotificationDetails(
           'harvest_reminders',
-          'Harvest reminders',
-          channelDescription: 'Reminders for predicted collection dates',
+          l10n.inlineText('Harvest reminders'),
+          channelDescription:
+              l10n.inlineText('Reminders for predicted collection dates'),
         ),
-        iOS: DarwinNotificationDetails(),
-        macOS: DarwinNotificationDetails(),
+        iOS: const DarwinNotificationDetails(),
+        macOS: const DarwinNotificationDetails(),
       ),
       androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
     );

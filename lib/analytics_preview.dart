@@ -1,4 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:smart_gebere/l10n/app_localizations.dart';
+
 import 'features/finance/finance_page.dart';
 import 'features/finance/finance_store.dart';
 
@@ -13,8 +16,16 @@ Future<void> main() async {
   store.dispose();
   runApp(
     MaterialApp(
+      supportedLocales: const [Locale('en'), Locale('si', 'LK'), Locale('ta')],
+      localizationsDelegates: const [
+        AppLocalizations.delegate,
+        GlobalMaterialLocalizations.delegate,
+        GlobalWidgetsLocalizations.delegate,
+        GlobalCupertinoLocalizations.delegate,
+      ],
       debugShowCheckedModeBanner: false,
-      title: 'GreenPlan Analytics Preview',
+      onGenerateTitle: (context) =>
+          AppLocalizations.of(context).message('uiGreenPlanAnalyticsPreview'),
       theme: ThemeData(useMaterial3: true, fontFamily: 'Arial'),
       home: const FinancePage(owner: 'analytics-preview', dashboardOnly: true),
     ),

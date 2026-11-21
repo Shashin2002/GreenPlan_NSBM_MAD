@@ -92,7 +92,12 @@ class _DashboardYieldSummaryState extends State<DashboardYieldSummary> {
                           const Icon(Icons.grass, color: Color(0xFF118B38)),
                           const SizedBox(width: 8),
                           Expanded(child: Text(entry.key)),
-                          Text('${entry.value.toStringAsFixed(1)} kg'),
+                          Text(
+                            AppLocalizations.of(context).message(
+                              'uiKg',
+                              {'value0': entry.value.toStringAsFixed(1)},
+                            ),
+                          ),
                         ],
                       ),
                     ),

@@ -2,13 +2,12 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_markdown/flutter_markdown.dart';
 import 'package:provider/provider.dart';
+import 'package:smart_gebere/l10n/app_localizations.dart';
 
 import '../../core/models/knowledge_article.dart';
 import '../../core/services/connectivity_service.dart';
 import '../../core/services/offline_storage.dart';
-import '../../l10n/app_localizations.dart';
 import '../../settings/app_settings.dart';
-import 'package:smart_gebere/l10n/app_localizations.dart';
 import 'data/sri_lanka_knowledge_articles.dart';
 
 class KnowledgeBasePage extends StatefulWidget {
@@ -91,12 +90,29 @@ class _KnowledgeBasePageState extends State<KnowledgeBasePage> {
   List<KnowledgeArticle> get _filteredArticles {
     final langCode =
         Provider.of<AppSettings>(context, listen: false).locale.languageCode;
-    return KnowledgeBaseCatalog.filter(
+    final matches = KnowledgeBaseCatalog.filter(
       articles: _articles,
       query: _searchQuery,
       category: _selectedCategory,
       languageCode: langCode,
     );
+    if (langCode != 'si' || _searchQuery.trim().isEmpty) return matches;
+    final l10n = AppLocalizations.of(context);
+    final query = _searchQuery.trim().toLowerCase();
+    return KnowledgeBaseCatalog.filter(
+      articles: _articles,
+      category: _selectedCategory,
+    )
+        .where(
+          (article) =>
+              matches.contains(article) ||
+              [
+                l10n.catalogText(article.titleEn),
+                l10n.catalogText(article.summaryEn),
+                l10n.catalogText(article.contentEn),
+              ].any((text) => text.toLowerCase().contains(query)),
+        )
+        .toList();
   }
 
   @override
@@ -294,8 +310,9 @@ class _KnowledgeBasePageState extends State<KnowledgeBasePage> {
                         color: Colors.amber,
                         borderRadius: BorderRadius.circular(10),
                       ),
-                      child: Text(AppLocalizations.of(context).inlineText('★ Featured'),
-                        style: TextStyle(
+                      child: Text(
+                        AppLocalizations.of(context).message('uiFeatured'),
+                        style: const TextStyle(
                           fontSize: 10,
                           fontWeight: FontWeight.bold,
                         ),
@@ -304,7 +321,8 @@ class _KnowledgeBasePageState extends State<KnowledgeBasePage> {
 
                   // Title
                   Text(
-                    article.getTitle(langCode),
+                    AppLocalizations.of(context)
+                        .catalogText(article.getTitle(langCode)),
                     style: const TextStyle(
                       fontSize: 18,
                       fontWeight: FontWeight.bold,
@@ -315,7 +333,8 @@ class _KnowledgeBasePageState extends State<KnowledgeBasePage> {
                   const SizedBox(height: 8),
                   if (article.summaryEn.isNotEmpty) ...[
                     Text(
-                      article.summaryEn,
+                      AppLocalizations.of(context)
+                          .catalogText(article.summaryEn),
                       style: TextStyle(color: Colors.grey[700], height: 1.4),
                       maxLines: 3,
                       overflow: TextOverflow.ellipsis,
@@ -336,7 +355,8 @@ class _KnowledgeBasePageState extends State<KnowledgeBasePage> {
                           borderRadius: BorderRadius.circular(8),
                         ),
                         child: Text(
-                          article.category.displayName,
+                          AppLocalizations.of(context)
+                              .catalogText(article.category.displayName),
                           style: const TextStyle(
                             color: Color(0xFF00695C),
                             fontSize: 12,
@@ -346,7 +366,9 @@ class _KnowledgeBasePageState extends State<KnowledgeBasePage> {
                       const Spacer(),
                       Icon(Icons.visibility, size: 16, color: Colors.grey[400]),
                       const SizedBox(width: 4),
-                      Text(AppLocalizations.of(context).inlineText('${article.viewCount}'),
+                      Text(
+                        AppLocalizations.of(context)
+                            .inlineText('${article.viewCount}'),
                         style: TextStyle(color: Colors.grey[400], fontSize: 12),
                       ),
                     ],
@@ -367,7 +389,8 @@ class _KnowledgeBasePageState extends State<KnowledgeBasePage> {
                           color: Colors.grey[200],
                           borderRadius: BorderRadius.circular(10),
                         ),
-                        child: Text(AppLocalizations.of(context).inlineText('#$tag'),
+                        child: Text(
+                          AppLocalizations.of(context).inlineText('#$tag'),
                           style:
                               TextStyle(fontSize: 10, color: Colors.grey[600]),
                         ),
@@ -440,7 +463,8 @@ class ArticleDetailPage extends StatelessWidget {
             foregroundColor: Colors.white,
             flexibleSpace: FlexibleSpaceBar(
               title: Text(
-                article.getTitle(langCode),
+                AppLocalizations.of(context)
+                    .catalogText(article.getTitle(langCode)),
                 style: const TextStyle(fontSize: 16),
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
@@ -493,7 +517,8 @@ class ArticleDetailPage extends StatelessWidget {
                           borderRadius: BorderRadius.circular(20),
                         ),
                         child: Text(
-                          article.category.displayName,
+                          AppLocalizations.of(context)
+                              .catalogText(article.category.displayName),
                           style: const TextStyle(
                             color: Colors.white,
                             fontSize: 12,
@@ -526,7 +551,8 @@ class ArticleDetailPage extends StatelessWidget {
                           color: Colors.grey[200],
                           borderRadius: BorderRadius.circular(20),
                         ),
-                        child: Text(AppLocalizations.of(context).inlineText('#$tag'),
+                        child: Text(
+                          AppLocalizations.of(context).inlineText('#$tag'),
                           style: TextStyle(color: Colors.grey[700]),
                         ),
                       );
@@ -536,7 +562,8 @@ class ArticleDetailPage extends StatelessWidget {
 
                   // Content (Markdown)
                   MarkdownBody(
-                    data: article.getContent(langCode),
+                    data: AppLocalizations.of(context)
+                        .catalogText(article.getContent(langCode)),
                     styleSheet: MarkdownStyleSheet(
                       h1: const TextStyle(
                         fontSize: 24,

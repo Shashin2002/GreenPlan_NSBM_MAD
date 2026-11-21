@@ -5,6 +5,7 @@ import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
 import 'package:printing/printing.dart';
 import 'package:share_plus/share_plus.dart';
+import 'package:smart_gebere/core/export/localized_pdf.dart';
 import 'package:smart_gebere/l10n/app_localizations.dart';
 
 /// Bill of Materials screen for the greenhouse designer flow.
@@ -27,7 +28,7 @@ class _BillOfMaterialsPageState extends State<BillOfMaterialsPage> {
 
   final List<_BomSection> _sections = [
     _BomSection(
-      title: 'Structure & covering',
+      title: 'Structure & Covering',
       icon: Icons.home_work_outlined,
       items: [
         _BomItem(
@@ -57,7 +58,7 @@ class _BillOfMaterialsPageState extends State<BillOfMaterialsPage> {
       ],
     ),
     _BomSection(
-      title: 'Irrigation system',
+      title: 'Irrigation System',
       icon: Icons.water_drop_outlined,
       items: [
         _BomItem('Main PVC pipes', '25 mm • 18 m • 2 lines', 9000, Icons.water),
@@ -72,7 +73,7 @@ class _BillOfMaterialsPageState extends State<BillOfMaterialsPage> {
       ],
     ),
     _BomSection(
-      title: 'Growing setup',
+      title: 'Growing Setup',
       icon: Icons.grass_outlined,
       items: [
         _BomItem(
@@ -111,14 +112,37 @@ class _BillOfMaterialsPageState extends State<BillOfMaterialsPage> {
   }
 
   Future<Uint8List> _buildPdf(PdfPageFormat format) async {
+    final l10n = AppLocalizations.of(context);
+    Future<pw.Widget> pdfCell(
+      String text, {
+      bool bold = false,
+      pw.TextAlign align = pw.TextAlign.left,
+    }) async {
+      return pw.Padding(
+        padding: const pw.EdgeInsets.symmetric(horizontal: 6, vertical: 6),
+        child: await localizedPdfText(
+          l10n.catalogText(text),
+          locale: l10n.locale,
+          maxWidth: 120,
+          fontSize: 9,
+          bold: bold,
+          align: align,
+        ),
+      );
+    }
+
     final document = pw.Document();
     final rows = <pw.TableRow>[
       pw.TableRow(
         decoration: const pw.BoxDecoration(color: PdfColor.fromInt(0xFFEAF4EC)),
         children: [
-          _pdfCell('Material', bold: true),
-          _pdfCell('Specification', bold: true),
-          _pdfCell('Estimated price', bold: true, align: pw.TextAlign.right),
+          await pdfCell('Material', bold: true),
+          await pdfCell('Specification', bold: true),
+          await pdfCell(
+            'Estimated price',
+            bold: true,
+            align: pw.TextAlign.right,
+          ),
         ],
       ),
     ];
@@ -129,9 +153,9 @@ class _BillOfMaterialsPageState extends State<BillOfMaterialsPage> {
           decoration:
               const pw.BoxDecoration(color: PdfColor.fromInt(0xFFF3F6F2)),
           children: [
-            _pdfCell(section.title, bold: true),
-            _pdfCell(''),
-            _pdfCell(
+            await pdfCell(section.title, bold: true),
+            await pdfCell(''),
+            await pdfCell(
               _money(
                 section.items.fold<double>(0, (sum, item) => sum + item.price),
               ),
@@ -145,30 +169,50 @@ class _BillOfMaterialsPageState extends State<BillOfMaterialsPage> {
         rows.add(
           pw.TableRow(
             children: [
-              _pdfCell(item.name),
-              _pdfCell(item.detail),
-              _pdfCell(_money(item.price), align: pw.TextAlign.right),
+              await pdfCell(item.name),
+              await pdfCell(item.detail),
+              await pdfCell(_money(item.price), align: pw.TextAlign.right),
             ],
           ),
         );
       }
     }
 
+    final heading = await localizedPdfText(
+      l10n.message('exportBomTitle'),
+      locale: l10n.locale,
+      fontSize: 20,
+      bold: true,
+    );
+    final dimensions = await localizedPdfText(
+      l10n.message('exportBomSize'),
+      locale: l10n.locale,
+      fontSize: 10,
+    );
+    final total = await localizedPdfText(
+      l10n.message(
+        'exportEstimatedTotal',
+        {'value': _money(totalEstimatedCost)},
+      ),
+      locale: l10n.locale,
+      fontSize: 14,
+      bold: true,
+      align: pw.TextAlign.right,
+    );
+    final prices = await localizedPdfText(
+      l10n.message('exportEstimatedPrices'),
+      locale: l10n.locale,
+      fontSize: 9,
+      align: pw.TextAlign.right,
+    );
     document.addPage(
       pw.MultiPage(
         pageFormat: format,
         margin: const pw.EdgeInsets.all(32),
         build: (context) => [
-          pw.Text(
-            'GreenPlan — Bill of Materials',
-            style: const pw.TextStyle(
-                fontSize: 20, fontWeight: pw.FontWeight.bold),
-          ),
+          heading,
           pw.SizedBox(height: 4),
-          pw.Text(
-            '12 × 6 m tunnel • 90 m²',
-            style: const pw.TextStyle(fontSize: 10, color: PdfColors.grey700),
-          ),
+          dimensions,
           pw.SizedBox(height: 18),
           pw.Table(
             border: pw.TableBorder.all(color: PdfColors.grey300, width: .5),
@@ -182,42 +226,17 @@ class _BillOfMaterialsPageState extends State<BillOfMaterialsPage> {
           pw.SizedBox(height: 16),
           pw.Align(
             alignment: pw.Alignment.centerRight,
-            child: pw.Text(
-              'Estimated total: ${_money(totalEstimatedCost)}',
-              style: const pw.TextStyle(
-                  fontSize: 14, fontWeight: pw.FontWeight.bold),
-            ),
+            child: total,
           ),
           pw.SizedBox(height: 5),
           pw.Align(
             alignment: pw.Alignment.centerRight,
-            child: pw.Text(
-              'Prices are estimated market averages.',
-              style: const pw.TextStyle(fontSize: 9, color: PdfColors.grey700),
-            ),
+            child: prices,
           ),
         ],
       ),
     );
     return document.save();
-  }
-
-  pw.Widget _pdfCell(
-    String text, {
-    bool bold = false,
-    pw.TextAlign align = pw.TextAlign.left,
-  }) {
-    return pw.Padding(
-      padding: const pw.EdgeInsets.symmetric(horizontal: 6, vertical: 6),
-      child: pw.Text(
-        text,
-        textAlign: align,
-        style: pw.TextStyle(
-          fontSize: 9,
-          fontWeight: bold ? pw.FontWeight.bold : pw.FontWeight.normal,
-        ),
-      ),
-    );
   }
 
   Future<void> _saveAsPdf() async {
@@ -227,38 +246,55 @@ class _BillOfMaterialsPageState extends State<BillOfMaterialsPage> {
         onLayout: _buildPdf,
       );
     } catch (error) {
-      if (mounted) _message('Could not open the PDF print dialog: $error');
+      if (mounted) {
+        _message(
+          AppLocalizations.of(context)
+              .message('uiCouldNotOpenThePDFPrintDialog', {'value0': error}),
+        );
+      }
     }
   }
 
   Future<void> _shareList() async {
+    final l10n = AppLocalizations.of(context);
     final buffer = StringBuffer()
-      ..writeln('GreenPlan — Bill of Materials')
-      ..writeln('12 × 6 m tunnel • 90 m²')
+      ..writeln(l10n.message('exportBomTitle'))
+      ..writeln(l10n.message('exportBomSize'))
       ..writeln();
     for (final section in _sections) {
       buffer.writeln(
-        '${section.title} — ${_money(section.items.fold<double>(0, (sum, item) => sum + item.price))}',
+        '${l10n.catalogText(section.title)} — ${_money(section.items.fold<double>(0, (sum, item) => sum + item.price))}',
       );
       for (final item in section.items) {
-        buffer
-            .writeln('• ${item.name} (${item.detail}): ${_money(item.price)}');
+        buffer.writeln(
+          '• ${l10n.catalogText(item.name)} (${l10n.catalogText(item.detail)}): ${_money(item.price)}',
+        );
       }
       buffer.writeln();
     }
-    buffer.writeln('Estimated total: ${_money(totalEstimatedCost)}');
-    buffer.writeln('Prices are estimated market averages.');
+    buffer.writeln(
+      l10n.message(
+        'exportEstimatedTotal',
+        {'value': _money(totalEstimatedCost)},
+      ),
+    );
+    buffer.writeln(l10n.message('exportEstimatedPrices'));
 
     try {
       final box = context.findRenderObject() as RenderBox?;
       await Share.share(
         buffer.toString(),
-        subject: 'GreenPlan Bill of Materials',
+        subject: l10n.message('exportBomTitle'),
         sharePositionOrigin:
             box == null ? null : box.localToGlobal(Offset.zero) & box.size,
       );
     } catch (error) {
-      if (mounted) _message('Could not open the share sheet: $error');
+      if (mounted) {
+        _message(
+          AppLocalizations.of(context)
+              .message('uiCouldNotOpenTheShareSheet', {'value0': error}),
+        );
+      }
     }
   }
 
@@ -270,7 +306,11 @@ class _BillOfMaterialsPageState extends State<BillOfMaterialsPage> {
       context: context,
       builder: (dialogContext) => AlertDialog(
         title: Text(
-            AppLocalizations.of(context).inlineText('Edit ${item.name} price')),
+          AppLocalizations.of(context).message(
+            'uiEditPrice',
+            {'value0': AppLocalizations.of(context).catalogText(item.name)},
+          ),
+        ),
         content: Form(
           key: formKey,
           child: TextFormField(
@@ -279,14 +319,17 @@ class _BillOfMaterialsPageState extends State<BillOfMaterialsPage> {
             keyboardType: const TextInputType.numberWithOptions(decimal: true),
             decoration: InputDecoration(
               labelText:
-                  AppLocalizations.of(context).inlineText('Estimated price'),
+                  AppLocalizations.of(context).message('uiEstimatedPrice'),
               prefixText: 'Rs. ',
-              border: OutlineInputBorder(),
+              border: const OutlineInputBorder(),
             ),
             validator: (value) {
               final parsed =
                   double.tryParse((value ?? '').replaceAll(',', '').trim());
-              if (parsed == null || parsed < 0) return 'Enter a valid amount';
+              if (parsed == null || parsed < 0) {
+                return AppLocalizations.of(context)
+                    .message('uiEnterAValidAmount');
+              }
               return null;
             },
           ),
@@ -294,7 +337,7 @@ class _BillOfMaterialsPageState extends State<BillOfMaterialsPage> {
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(dialogContext),
-            child: Text(AppLocalizations.of(context).inlineText('Cancel')),
+            child: Text(AppLocalizations.of(context).message('cancel')),
           ),
           FilledButton(
             onPressed: () {
@@ -305,7 +348,7 @@ class _BillOfMaterialsPageState extends State<BillOfMaterialsPage> {
                 );
               }
             },
-            child: Text(AppLocalizations.of(context).inlineText('Save price')),
+            child: Text(AppLocalizations.of(context).message('uiSavePrice')),
           ),
         ],
       ),
@@ -330,28 +373,29 @@ class _BillOfMaterialsPageState extends State<BillOfMaterialsPage> {
         backgroundColor: const Color(0xFFF7F8F5),
         surfaceTintColor: Colors.transparent,
         leading: IconButton(
-          tooltip: AppLocalizations.of(context).inlineText('Back to design'),
+          tooltip: AppLocalizations.of(context).message('uiBackToDesign'),
           icon: const Icon(Icons.arrow_back),
           onPressed: () => Navigator.maybePop(context),
         ),
         titleSpacing: 0,
         title: Row(
           children: [
-            Icon(Icons.eco, color: _green, size: 22),
-            SizedBox(width: 8),
+            const Icon(Icons.eco, color: _green, size: 22),
+            const SizedBox(width: 8),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    AppLocalizations.of(context)
-                        .inlineText('Bill of Materials'),
-                    style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700),
+                    AppLocalizations.of(context).message('uiBillOfMaterials'),
+                    style: const TextStyle(
+                      fontSize: 18,
+                      fontWeight: FontWeight.w700,
+                    ),
                   ),
                   Text(
-                    AppLocalizations.of(context)
-                        .inlineText('12 × 6 m tunnel • 90 m²'),
-                    style: TextStyle(fontSize: 12, color: Colors.black54),
+                    AppLocalizations.of(context).message('uiMTunnelM'),
+                    style: const TextStyle(fontSize: 12, color: Colors.black54),
                   ),
                 ],
               ),
@@ -360,11 +404,13 @@ class _BillOfMaterialsPageState extends State<BillOfMaterialsPage> {
         ),
         actions: [
           IconButton(
-            tooltip: AppLocalizations.of(context)
-                .inlineText('Export bill of materials'),
+            tooltip:
+                AppLocalizations.of(context).message('uiExportBillOfMaterials'),
             icon: const Icon(Icons.file_download_outlined),
-            onPressed: () =>
-                _message('Export is ready to connect to your PDF workflow.'),
+            onPressed: () => _message(
+              AppLocalizations.of(context)
+                  .message('uiExportIsReadyToConnectToYourPDFWorkflow'),
+            ),
           ),
           const SizedBox(width: 4),
         ],
@@ -400,8 +446,8 @@ class _BillOfMaterialsPageState extends State<BillOfMaterialsPage> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            AppLocalizations.of(context).inlineText('ESTIMATED TOTAL'),
-            style: TextStyle(
+            AppLocalizations.of(context).message('uiESTIMATEDTOTAL'),
+            style: const TextStyle(
               color: Colors.white70,
               fontSize: 11,
               letterSpacing: 1.2,
@@ -424,15 +470,17 @@ class _BillOfMaterialsPageState extends State<BillOfMaterialsPage> {
           const SizedBox(height: 4),
           Text(
             AppLocalizations.of(context)
-                .inlineText('22 line items • 3 suppliers suggested'),
-            style: TextStyle(color: Colors.white70, fontSize: 13),
+                .message('uiLineItemsSuppliersSuggested'),
+            style: const TextStyle(color: Colors.white70, fontSize: 13),
           ),
           const SizedBox(height: 16),
           Wrap(
             spacing: 8,
             runSpacing: 8,
             children: [
-              _summaryChip('Within budget ✓'),
+              _summaryChip(
+                AppLocalizations.of(context).message('uiWithinBudget'),
+              ),
               _summaryChip('12 × 6 m'),
             ],
           ),
@@ -471,7 +519,7 @@ class _BillOfMaterialsPageState extends State<BillOfMaterialsPage> {
               const SizedBox(width: 8),
               Expanded(
                 child: Text(
-                  section.title,
+                  AppLocalizations.of(context).inlineText(section.title),
                   style: const TextStyle(
                     color: _ink,
                     fontSize: 16,
@@ -530,7 +578,7 @@ class _BillOfMaterialsPageState extends State<BillOfMaterialsPage> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  item.name,
+                  AppLocalizations.of(context).catalogText(item.name),
                   style: const TextStyle(
                     color: _ink,
                     fontSize: 13,
@@ -539,7 +587,7 @@ class _BillOfMaterialsPageState extends State<BillOfMaterialsPage> {
                 ),
                 const SizedBox(height: 3),
                 Text(
-                  item.detail,
+                  AppLocalizations.of(context).catalogText(item.detail),
                   style: const TextStyle(color: Colors.black54, fontSize: 11.5),
                 ),
               ],
@@ -571,11 +619,12 @@ class _BillOfMaterialsPageState extends State<BillOfMaterialsPage> {
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   Text(
-                    AppLocalizations.of(context).inlineText('Est.'),
-                    style: TextStyle(color: Colors.black45, fontSize: 10),
+                    AppLocalizations.of(context).message('uiEst'),
+                    style: const TextStyle(color: Colors.black45, fontSize: 10),
                   ),
                   Tooltip(
-                    message: 'Estimated market average. Tap the price to edit.',
+                    message: AppLocalizations.of(context)
+                        .message('uiEstimatedMarketAverageTapThePriceToEdit'),
                     child: IconButton(
                       visualDensity: VisualDensity.compact,
                       constraints:
@@ -587,7 +636,9 @@ class _BillOfMaterialsPageState extends State<BillOfMaterialsPage> {
                         color: Colors.black45,
                       ),
                       onPressed: () => _message(
-                        'Estimated market average. Tap the price to edit.',
+                        AppLocalizations.of(context).message(
+                          'uiEstimatedMarketAverageTapThePriceToEdit',
+                        ),
                       ),
                     ),
                   ),
@@ -606,36 +657,40 @@ class _BillOfMaterialsPageState extends State<BillOfMaterialsPage> {
       borderRadius: BorderRadius.circular(16),
       child: InkWell(
         borderRadius: BorderRadius.circular(16),
-        onTap: () => _message('Supplier contacts and prices will appear here.'),
+        onTap: () => _message(
+          AppLocalizations.of(context)
+              .message('uiSupplierContactsAndPricesWillAppearHere'),
+        ),
         child: Padding(
-          padding: EdgeInsets.all(16),
+          padding: const EdgeInsets.all(16),
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Icon(
+              const Icon(
                 Icons.shopping_cart_outlined,
                 color: Color(0xFF9A5B18),
                 size: 23,
               ),
-              SizedBox(width: 12),
+              const SizedBox(width: 12),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
                       AppLocalizations.of(context)
-                          .inlineText('Suggested suppliers'),
-                      style: TextStyle(
+                          .message('uiSuggestedSuppliers'),
+                      style: const TextStyle(
                         color: _ink,
                         fontSize: 14,
                         fontWeight: FontWeight.w700,
                       ),
                     ),
-                    SizedBox(height: 5),
+                    const SizedBox(height: 5),
                     Text(
-                      AppLocalizations.of(context).inlineText(
-                          '3 nearby shops can supply these materials within 15 km. Tap to view contact and prices.'),
-                      style: TextStyle(
+                      AppLocalizations.of(context).message(
+                        'uiNearbyShopsCanSupplyTheseMaterialsWithinKmTap',
+                      ),
+                      style: const TextStyle(
                         color: Color(0xFF65594B),
                         fontSize: 12,
                         height: 1.4,
@@ -644,8 +699,8 @@ class _BillOfMaterialsPageState extends State<BillOfMaterialsPage> {
                   ],
                 ),
               ),
-              SizedBox(width: 5),
-              Icon(Icons.chevron_right, color: Color(0xFF9A5B18)),
+              const SizedBox(width: 5),
+              const Icon(Icons.chevron_right, color: Color(0xFF9A5B18)),
             ],
           ),
         ),
@@ -667,8 +722,8 @@ class _BillOfMaterialsPageState extends State<BillOfMaterialsPage> {
                 child: OutlinedButton.icon(
                   onPressed: _saveAsPdf,
                   icon: const Icon(Icons.picture_as_pdf_outlined, size: 18),
-                  label: Text(
-                      AppLocalizations.of(context).inlineText('Save as PDF')),
+                  label:
+                      Text(AppLocalizations.of(context).message('uiSaveAsPDF')),
                   style: OutlinedButton.styleFrom(
                     foregroundColor: _green,
                     side: const BorderSide(color: _green),
@@ -681,8 +736,8 @@ class _BillOfMaterialsPageState extends State<BillOfMaterialsPage> {
                 child: FilledButton.icon(
                   onPressed: _shareList,
                   icon: const Icon(Icons.share_outlined, size: 18),
-                  label: Text(
-                      AppLocalizations.of(context).inlineText('Share list')),
+                  label:
+                      Text(AppLocalizations.of(context).message('uiShareList')),
                   style: FilledButton.styleFrom(
                     backgroundColor: _darkGreen,
                     foregroundColor: Colors.white,

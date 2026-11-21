@@ -1,11 +1,11 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:smart_gebere/l10n/app_localizations.dart';
 import 'package:uuid/uuid.dart';
 
 import 'data/harvest_models.dart';
 import 'data/harvest_notification_service.dart';
 import 'data/harvest_repository.dart';
-import 'package:smart_gebere/l10n/app_localizations.dart';
 
 Future<void> showHarvestReminders(
   BuildContext context, {
@@ -51,13 +51,17 @@ class _HarvestRemindersDialogState extends State<_HarvestRemindersDialog> {
     final leadTime = await showDialog<int>(
       context: context,
       builder: (context) => SimpleDialog(
-        title:
-            Text(AppLocalizations.of(context).inlineText('Reminder lead time')),
+        title: Text(AppLocalizations.of(context).message('uiReminderLeadTime')),
         children: [
           for (final days in [0, 1, 2, 3])
             SimpleDialogOption(
               onPressed: () => Navigator.pop(context, days),
-              child: Text(days == 0 ? 'On harvest day' : '$days day(s) before'),
+              child: Text(
+                days == 0
+                    ? AppLocalizations.of(context).message('uiOnHarvestDay')
+                    : AppLocalizations.of(context)
+                        .message('uiDaySBefore', {'value0': days}),
+              ),
             ),
         ],
       ),
@@ -72,7 +76,10 @@ class _HarvestRemindersDialogState extends State<_HarvestRemindersDialog> {
     );
     final remindAt = date.subtract(Duration(days: leadTime));
     if (!remindAt.isAfter(DateTime.now())) {
-      setState(() => _error = 'Choose a future reminder time.');
+      setState(
+        () => _error =
+            AppLocalizations.of(context).message('uiChooseAFutureReminderTime'),
+      );
       return;
     }
     final id = const Uuid().v4();
@@ -106,13 +113,20 @@ class _HarvestRemindersDialogState extends State<_HarvestRemindersDialog> {
       } on Object catch (error) {
         if (mounted) {
           setState(
-            () => _error =
-                'Reminder saved, but its device notification could not be updated: $error',
+            () => _error = AppLocalizations.of(context).message(
+              'uiReminderSavedButItsDeviceNotificationCouldNotBe',
+              {'value0': error},
+            ),
           );
         }
       }
     } on Object catch (error) {
-      if (mounted) setState(() => _error = 'Unable to save reminder: $error');
+      if (mounted) {
+        setState(
+          () => _error = AppLocalizations.of(context)
+              .message('uiUnableToSaveReminder', {'value0': error}),
+        );
+      }
     } finally {
       if (mounted) setState(() => _saving = false);
     }
@@ -120,16 +134,19 @@ class _HarvestRemindersDialogState extends State<_HarvestRemindersDialog> {
 
   @override
   Widget build(BuildContext context) => AlertDialog(
-        title:
-            Text(AppLocalizations.of(context).inlineText('Harvest reminders')),
+        title: Text(AppLocalizations.of(context).message('uiHarvestReminders')),
         content: SizedBox(
           width: 420,
           child: StreamBuilder<List<HarvestReminder>>(
             stream: _repository.watchReminders(),
             builder: (context, snapshot) {
               if (snapshot.hasError) {
-                return Text(AppLocalizations.of(context)
-                    .inlineText('Could not load reminders: ${snapshot.error}'));
+                return Text(
+                  AppLocalizations.of(context).message(
+                    'uiCouldNotLoadReminders',
+                    {'value0': snapshot.error},
+                  ),
+                );
               }
               if (!snapshot.hasData) {
                 return const Center(child: CircularProgressIndicator());
@@ -141,16 +158,19 @@ class _HarvestRemindersDialogState extends State<_HarvestRemindersDialog> {
                 children: [
                   if (reminders.isEmpty)
                     Padding(
-                      padding: EdgeInsets.symmetric(vertical: 16),
-                      child: Text(AppLocalizations.of(context)
-                          .inlineText('No reminders have been scheduled.')),
+                      padding: const EdgeInsets.symmetric(vertical: 16),
+                      child: Text(
+                        AppLocalizations.of(context)
+                            .message('uiNoRemindersHaveBeenScheduled'),
+                      ),
                     ),
                   for (final reminder in reminders)
                     ListTile(
                       contentPadding: EdgeInsets.zero,
                       title: Text(
                         AppLocalizations.of(context).inlineText(
-                            '${reminder.cropType} • ${reminder.plotName}'),
+                          '${reminder.cropType} • ${reminder.plotName}',
+                        ),
                       ),
                       subtitle: Text(
                         AppLocalizations.of(context)
@@ -171,7 +191,7 @@ class _HarvestRemindersDialogState extends State<_HarvestRemindersDialog> {
                           ),
                           IconButton(
                             tooltip: AppLocalizations.of(context)
-                                .inlineText('Delete reminder'),
+                                .message('uiDeleteReminder'),
                             onPressed: _saving
                                 ? null
                                 : () async {
@@ -183,8 +203,11 @@ class _HarvestRemindersDialogState extends State<_HarvestRemindersDialog> {
                                     } on Object catch (error) {
                                       if (mounted) {
                                         setState(() {
-                                          _error =
-                                              'Unable to delete reminder: $error';
+                                          _error = AppLocalizations.of(context)
+                                              .message(
+                                            'uiUnableToDeleteReminder',
+                                            {'value0': error},
+                                          );
                                         });
                                       }
                                     }
@@ -209,9 +232,10 @@ class _HarvestRemindersDialogState extends State<_HarvestRemindersDialog> {
                       Theme.of(context).platform == TargetPlatform.windows ||
                       Theme.of(context).platform == TargetPlatform.macOS)
                     Text(
-                      AppLocalizations.of(context).inlineText(
-                          'Device notifications are available on Android and iOS.'),
-                      style: TextStyle(fontSize: 12),
+                      AppLocalizations.of(context).message(
+                        'uiDeviceNotificationsAreAvailableOnAndroidAndIOS',
+                      ),
+                      style: const TextStyle(fontSize: 12),
                     ),
                 ],
               );
@@ -221,13 +245,12 @@ class _HarvestRemindersDialogState extends State<_HarvestRemindersDialog> {
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context),
-            child: Text(AppLocalizations.of(context).inlineText('Close')),
+            child: Text(AppLocalizations.of(context).message('close')),
           ),
           FilledButton.icon(
             onPressed: _saving ? null : _addReminder,
             icon: const Icon(Icons.add_alarm),
-            label:
-                Text(AppLocalizations.of(context).inlineText('Add reminder')),
+            label: Text(AppLocalizations.of(context).message('uiAddReminder')),
           ),
         ],
       );

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:smart_gebere/l10n/app_localizations.dart';
 
 /// Compact GreenPlan brand mark used by the Chamoth-owned entry screens.
 class GreenPlanLogo extends StatelessWidget {
@@ -9,7 +10,7 @@ class GreenPlanLogo extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Semantics(
-      label: 'GreenPlan logo',
+      label: AppLocalizations.of(context).message('uiGreenPlanLogo'),
       image: true,
       child: Container(
         width: size,

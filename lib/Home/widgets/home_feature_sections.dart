@@ -204,7 +204,9 @@ const homeFeatureEntries = <HomeFeatureEntry>[
 ];
 
 String _featureLabel(AppLocalizations l, String key) =>
-    AppLocalizations.keysFor(l.locale).contains(key) ? l.text(key) : key;
+    AppLocalizations.keysFor(l.locale).contains(key)
+        ? l.text(key)
+        : l.catalogText(key);
 
 class HomeQuickActions extends StatefulWidget {
   const HomeQuickActions({
@@ -229,6 +231,7 @@ class _HomeQuickActionsState extends State<HomeQuickActions> {
   Widget build(BuildContext context) {
     final l = Localizations.of<AppLocalizations>(context, AppLocalizations) ??
         AppLocalizations(const Locale('en'));
+    final extraLabelHeight = l.locale.languageCode == 'si' ? 16.0 : 0.0;
     final available = homeFeatureEntries.where((entry) => entry.isEnabled);
     final unavailable = homeFeatureEntries.where((entry) => !entry.isEnabled);
     final visibleEntries = widget.referenceLayout
@@ -291,9 +294,10 @@ class _HomeQuickActionsState extends State<HomeQuickActions> {
               for (final action in widget.existingActions)
                 SizedBox(
                   width: cardWidth,
-                  height:
-                      (82.0 + (widget.referenceLayout || _showAll ? 36 : 10)) *
-                          MediaQuery.textScalerOf(context).scale(1),
+                  height: (82.0 +
+                          extraLabelHeight +
+                          (widget.referenceLayout || _showAll ? 36 : 10)) *
+                      MediaQuery.textScalerOf(context).scale(1),
                   child: _QuickActionCard(
                     label: action.label,
                     icon: action.icon,
@@ -304,13 +308,14 @@ class _HomeQuickActionsState extends State<HomeQuickActions> {
               for (final entry in visibleEntries)
                 SizedBox(
                   width: cardWidth,
-                  height:
-                      (82.0 + (widget.referenceLayout || _showAll ? 36 : 10)) *
-                          MediaQuery.textScalerOf(context).scale(1),
+                  height: (82.0 +
+                          extraLabelHeight +
+                          (widget.referenceLayout || _showAll ? 36 : 10)) *
+                      MediaQuery.textScalerOf(context).scale(1),
                   child: _QuickActionCard(
                     label: _featureLabel(
                       l,
-                      const <String, String>{
+                      <String, String>{
                             'My Greenhouses': 'myGreenhouses',
                             'Crop Advisor': 'cropAdvisor',
                             'Crop Library': 'cropLibrary',
@@ -338,12 +343,13 @@ class _HomeQuickActionsState extends State<HomeQuickActions> {
                   SizedBox(
                     width: cardWidth,
                     height: (82.0 +
+                            extraLabelHeight +
                             (widget.referenceLayout || _showAll ? 36 : 10)) *
                         MediaQuery.textScalerOf(context).scale(1),
                     child: _QuickActionCard(
                       label: _featureLabel(
                         l,
-                        const <String, String>{
+                        <String, String>{
                               'My Greenhouses': 'myGreenhouses',
                               'Crop Advisor': 'cropAdvisor',
                               'Crop Library': 'cropLibrary',
@@ -399,8 +405,14 @@ class _QuickActionCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final enabled = onTap != null;
-    final semanticLabel =
-        enabled ? label : '$label. Coming soon. ${disabledReason ?? ''}';
+    final semanticLabel = enabled
+        ? label
+        : AppLocalizations.of(context)
+            .message('homeUnavailableActionSemantics', {
+            'label': label,
+            'reason':
+                AppLocalizations.of(context).catalogText(disabledReason ?? ''),
+          });
     return Semantics(
       key: cardKey,
       button: true,
@@ -409,7 +421,12 @@ class _QuickActionCard extends StatelessWidget {
       onTap: onTap,
       excludeSemantics: true,
       child: Tooltip(
-        message: enabled ? label : 'Coming soon. $disabledReason',
+        message: enabled
+            ? label
+            : AppLocalizations.of(context).message('uiComingSoon63e356', {
+                'value0': AppLocalizations.of(context)
+                    .catalogText(disabledReason ?? ''),
+              }),
         child: Material(
           color: Colors.white,
           elevation: 2,
@@ -442,13 +459,17 @@ class _QuickActionCard extends StatelessWidget {
                       color: enabled ? Colors.grey[700] : Colors.grey[500],
                     ),
                     textAlign: TextAlign.center,
-                    maxLines: 2,
+                    maxLines:
+                        Localizations.localeOf(context).languageCode == 'si'
+                            ? 4
+                            : 2,
                     softWrap: true,
                     overflow: TextOverflow.ellipsis,
                   ),
                   if (!enabled)
-                    Text(AppLocalizations.of(context).inlineText('Coming soon'),
-                      style: TextStyle(fontSize: 8, color: Colors.grey),
+                    Text(
+                      AppLocalizations.of(context).message('uiComingSoon'),
+                      style: const TextStyle(fontSize: 8, color: Colors.grey),
                       textAlign: TextAlign.center,
                     ),
                 ],

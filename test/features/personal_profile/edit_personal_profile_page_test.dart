@@ -202,7 +202,10 @@ void main() {
       ),
     );
     await tester.pumpWidget(
-      MaterialApp(home: EditPersonalProfilePage(repository: fake)),
+      MaterialApp(
+        localizationsDelegates: const [AppLocalizations.delegate],
+        home: EditPersonalProfilePage(repository: fake),
+      ),
     );
     await tester.pump();
 
@@ -257,6 +260,7 @@ void main() {
     );
     await tester.pumpWidget(
       MaterialApp(
+        localizationsDelegates: const [AppLocalizations.delegate],
         home: EditPersonalProfilePage(
           repository:
               FakeProfileGateway(null, profileStream: controller.stream),
@@ -336,7 +340,10 @@ void main() {
     );
 
     await tester.pumpWidget(
-      MaterialApp(home: EditPersonalProfilePage(repository: fake)),
+      MaterialApp(
+        localizationsDelegates: const [AppLocalizations.delegate],
+        home: EditPersonalProfilePage(repository: fake),
+      ),
     );
     await tester.pump();
 
@@ -375,6 +382,7 @@ void main() {
     final photos = FakePhotoGateway();
     await tester.pumpWidget(
       MaterialApp(
+        localizationsDelegates: const [AppLocalizations.delegate],
         home: EditPersonalProfilePage(
           repository: profile,
           photoGateway: photos,
@@ -406,6 +414,7 @@ void main() {
     final photos = FakePhotoGateway();
     await tester.pumpWidget(
       MaterialApp(
+        localizationsDelegates: const [AppLocalizations.delegate],
         home: EditPersonalProfilePage(
           repository: FakeProfileGateway(
             const PersonalProfile(
@@ -447,6 +456,7 @@ void main() {
     );
     await tester.pumpWidget(
       MaterialApp(
+        localizationsDelegates: const [AppLocalizations.delegate],
         home: EditPersonalProfilePage(
           repository: FakeProfileGateway(
             const PersonalProfile(
@@ -486,6 +496,7 @@ void main() {
     final photos = FakePhotoGateway();
     await tester.pumpWidget(
       MaterialApp(
+        localizationsDelegates: const [AppLocalizations.delegate],
         home: EditPersonalProfilePage(
           repository: FakeProfileGateway(
             const PersonalProfile(
@@ -524,6 +535,7 @@ void main() {
     final photos = FakePhotoGateway();
     await tester.pumpWidget(
       MaterialApp(
+        localizationsDelegates: const [AppLocalizations.delegate],
         home: EditPersonalProfilePage(
           repository: FakeProfileGateway(
             const PersonalProfile(
@@ -559,6 +571,7 @@ void main() {
     final photos = FakePhotoGateway(completeReplacementImmediately: false);
     await tester.pumpWidget(
       MaterialApp(
+        localizationsDelegates: const [AppLocalizations.delegate],
         home: EditPersonalProfilePage(
           repository: FakeProfileGateway(
             const PersonalProfile(

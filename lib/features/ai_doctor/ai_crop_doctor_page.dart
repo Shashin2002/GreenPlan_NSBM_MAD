@@ -127,7 +127,10 @@ class _AICropDoctorPageState extends State<AICropDoctorPage>
 
       if (apiKey.isEmpty) {
         debugPrint('[AICropDoctor] No API key found in environment');
-        _showError('AI service not configured. Please check your API key.');
+        _showError(
+          AppLocalizations.of(context)
+              .message('uiAIServiceNotConfiguredPleaseCheckYourAPIKey'),
+        );
         return;
       }
 
@@ -163,7 +166,10 @@ class _AICropDoctorPageState extends State<AICropDoctorPage>
       );
     } on Object catch (e) {
       debugPrint('[AICropDoctor] Error initializing AI: $e');
-      _showError('Failed to initialize AI. Please check your connection.');
+      _showError(
+        AppLocalizations.of(context)
+            .message('uiFailedToInitializeAIPleaseCheckYourConnection'),
+      );
     }
   }
 
@@ -181,6 +187,7 @@ class _AICropDoctorPageState extends State<AICropDoctorPage>
   }
 
   Future<void> _sendMessage(String text, {XFile? image}) async {
+    final operationL10n = AppLocalizations.of(context);
     if (text.trim().isEmpty && image == null) return;
     if (_isLoading) return;
     if (_speech.isListening) {
@@ -209,7 +216,7 @@ class _AICropDoctorPageState extends State<AICropDoctorPage>
           )
           ..add(
             ChatMessage(
-              text: greeting,
+              text: operationL10n.catalogText(greeting),
               isUser: false,
               timestamp: DateTime.now(),
             ),
@@ -320,7 +327,7 @@ $languageInstruction
         final result = await _streamReply(content.single);
         response = result.isNotEmpty
             ? result
-            : 'I could not analyze the image. Please try again with a clearer photo.';
+            : operationL10n.message('deepIcouldnotanalyzetheimage45c7eb');
       } else {
         // Enhanced text-based query with context
         final enhancedPrompt = '''
@@ -347,7 +354,7 @@ $languageInstruction
         final result = await _streamReply(Content.text(enhancedPrompt));
         response = result.isNotEmpty
             ? result
-            : 'I could not process your request. Please try again.';
+            : operationL10n.message('deepIcouldnotprocessyourrequest3d5645');
       }
 
       if (!mounted) return;
@@ -394,32 +401,33 @@ $languageInstruction
         // session with a copy of completed history so the next send can run.
         final history = _chatSession?.history.toList();
         _chatSession = _model?.startChat(history: history);
-        errorMessage = 'The AI reply is taking too long. Please try again.';
+        errorMessage = AppLocalizations.of(context)
+            .message('uiTheAIReplyIsTakingTooLongPleaseTry');
       } else if (errorStr.contains('503') ||
           errorStr.contains('high demand') ||
           errorStr.contains('unavailable')) {
-        errorMessage =
-            'The AI provider is busy. Retries were unsuccessful. Please try again shortly.';
+        errorMessage = AppLocalizations.of(context)
+            .message('uiTheAIProviderIsBusyRetriesWereUnsuccessfulPlease');
       } else if (errorStr.contains('api key') ||
           errorStr.contains('permission') ||
           errorStr.contains('403')) {
-        errorMessage =
-            'AI access was rejected. Check the API key and its project permissions.';
+        errorMessage = AppLocalizations.of(context)
+            .message('uiAIAccessWasRejectedCheckTheAPIKeyAnd');
       } else if (errorStr.contains('network') ||
           errorStr.contains('connection')) {
-        errorMessage =
-            '📶 No internet connection. Please check your network and try again.';
+        errorMessage = AppLocalizations.of(context)
+            .message('uiNoInternetConnectionPleaseCheckYourNetworkAndTry');
       } else if (errorStr.contains('quota') || errorStr.contains('limit')) {
-        errorMessage =
-            '⚠️ Service temporarily unavailable. Please try again later.';
+        errorMessage = AppLocalizations.of(context)
+            .message('uiServiceTemporarilyUnavailablePleaseTryAgainLater');
       } else if (errorStr.contains('not found') ||
           errorStr.contains('not supported')) {
         // Try fallback model
         await _tryFallbackModel();
         return;
       } else {
-        errorMessage =
-            '❌ Something went wrong. Please try again or rephrase your question.';
+        errorMessage = AppLocalizations.of(context)
+            .message('uiSomethingWentWrongPleaseTryAgainOrRephraseYour');
       }
 
       if (mounted) {
@@ -499,8 +507,9 @@ $languageInstruction
         setState(() {
           _messages.add(
             ChatMessage(
-              text:
-                  '🔄 Reconnected to AI service. Please try your question again.',
+              text: AppLocalizations.of(context).message(
+                'uiReconnectedToAIServicePleaseTryYourQuestionAgain',
+              ),
               isUser: false,
               timestamp: DateTime.now(),
             ),
@@ -514,7 +523,8 @@ $languageInstruction
         setState(() {
           _messages.add(
             ChatMessage(
-              text: '❌ AI service unavailable. Please try again later.',
+              text: AppLocalizations.of(context)
+                  .message('uiAIServiceUnavailablePleaseTryAgainLater'),
               isUser: false,
               timestamp: DateTime.now(),
               isError: true,
@@ -539,6 +549,8 @@ $languageInstruction
   }
 
   Future<void> _pickImage(ImageSource source) async {
+    final operationL10n = AppLocalizations.of(context);
+
     try {
       final image = await _picker.pickImage(
         source: source,
@@ -552,7 +564,10 @@ $languageInstruction
       }
     } on Object catch (e) {
       debugPrint('[AICropDoctor] Image picker error: $e');
-      _showError('Could not access camera/gallery. Please check permissions.');
+      _showError(
+        operationL10n
+            .message('uiCouldNotAccessCameraGalleryPleaseCheckPermissions'),
+      );
     }
   }
 
@@ -600,7 +615,7 @@ $languageInstruction
               children: [
                 _buildImageSourceOption(
                   icon: Icons.camera_alt,
-                  label: 'Camera',
+                  label: AppLocalizations.of(context).message('camera'),
                   color: const Color(0xFF4CAF50),
                   onTap: () {
                     Navigator.pop(context);
@@ -609,7 +624,7 @@ $languageInstruction
                 ),
                 _buildImageSourceOption(
                   icon: Icons.photo_library,
-                  label: 'Gallery',
+                  label: AppLocalizations.of(context).message('gallery'),
                   color: const Color(0xFF2196F3),
                   onTap: () {
                     Navigator.pop(context);
@@ -752,13 +767,13 @@ $languageInstruction
               children: [
                 if (Navigator.of(context).canPop())
                   IconButton(
-                    tooltip: 'Back',
+                    tooltip: AppLocalizations.of(context).message('back'),
                     onPressed: () => Navigator.pop(context),
                     icon: const Icon(Icons.arrow_back, color: Colors.white),
                   ),
                 const Icon(Icons.eco, color: Color(0xFFAAEF1E), size: 32),
                 const SizedBox(width: 6),
-                const Expanded(
+                Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
@@ -766,23 +781,29 @@ $languageInstruction
                         TextSpan(
                           children: [
                             TextSpan(
-                              text: 'Green',
-                              style: TextStyle(color: Colors.white),
+                              text: AppLocalizations.of(context)
+                                  .message('uiGreen'),
+                              style: const TextStyle(color: Colors.white),
                             ),
                             TextSpan(
-                              text: 'Plan',
-                              style: TextStyle(color: Color(0xFFAAED1F)),
+                              text: AppLocalizations.of(context)
+                                  .message('uiPlan'),
+                              style: const TextStyle(
+                                color: Color(0xFFAAED1F),
+                              ),
                             ),
                           ],
                         ),
-                        style: TextStyle(
+                        style: const TextStyle(
                           fontSize: 24,
                           fontWeight: FontWeight.w800,
                         ),
                       ),
                       Text(
-                        'Smart Greenhouse Farming',
-                        style: TextStyle(color: Colors.white, fontSize: 8),
+                        AppLocalizations.of(context)
+                            .message('dashboardSubtitle'),
+                        style:
+                            const TextStyle(color: Colors.white, fontSize: 8),
                       ),
                     ],
                   ),
@@ -801,7 +822,7 @@ $languageInstruction
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        'AI Crop Doctor',
+                        AppLocalizations.of(context).message('aiCropDoctor'),
                         style: TextStyle(
                           color: Colors.white,
                           fontSize:
@@ -809,16 +830,19 @@ $languageInstruction
                           fontWeight: FontWeight.w700,
                         ),
                       ),
-                      const Text(
-                        'Your greenhouse & crop health assistant',
-                        style: TextStyle(color: Colors.white, fontSize: 10),
+                      Text(
+                        AppLocalizations.of(context)
+                            .message('uiYourGreenhouseCropHealthAssistant'),
+                        style:
+                            const TextStyle(color: Colors.white, fontSize: 10),
                       ),
                     ],
                   ),
                 ),
                 if (widget.onNotifications != null)
                   IconButton(
-                    tooltip: 'Notifications',
+                    tooltip:
+                        AppLocalizations.of(context).message('notifications'),
                     onPressed: widget.onNotifications,
                     icon: const Icon(
                       Icons.notifications_none,
@@ -844,27 +868,43 @@ $languageInstruction
                     PopupMenuItem(
                       value: 'new',
                       enabled: !_isLoading,
-                      child: const Text('New conversation'),
+                      child: Text(
+                        AppLocalizations.of(context)
+                            .message('uiNewConversation'),
+                      ),
                     ),
-                    const PopupMenuItem(
+                    PopupMenuItem(
                       value: 'tools',
-                      child: Text('Farm tools'),
+                      child: Text(
+                        AppLocalizations.of(context).message('uiFarmTools'),
+                      ),
                     ),
-                    const PopupMenuItem(
+                    PopupMenuItem(
                       value: 'tips',
-                      child: Text('Photo diagnosis tips'),
+                      child: Text(
+                        AppLocalizations.of(context)
+                            .message('uiPhotoDiagnosisTips'),
+                      ),
                     ),
-                    const PopupMenuItem(
+                    PopupMenuItem(
                       value: 'language:en',
-                      child: Text('Reply in English'),
+                      child: Text(
+                        AppLocalizations.of(context)
+                            .message('uiReplyInEnglish'),
+                      ),
                     ),
-                    const PopupMenuItem(
+                    PopupMenuItem(
                       value: 'language:si',
-                      child: Text('Reply in Sinhala'),
+                      child: Text(
+                        AppLocalizations.of(context)
+                            .message('uiReplyInSinhala'),
+                      ),
                     ),
-                    const PopupMenuItem(
+                    PopupMenuItem(
                       value: 'language:ta',
-                      child: Text('Reply in Tamil'),
+                      child: Text(
+                        AppLocalizations.of(context).message('uiReplyInTamil'),
+                      ),
                     ),
                   ],
                 ),
@@ -903,9 +943,10 @@ $languageInstruction
                         ),
                         if (MediaQuery.sizeOf(context).width > 440) ...[
                           const SizedBox(width: 8),
-                          const Text(
-                            'Photo /\nUpload',
-                            style: TextStyle(
+                          Text(
+                            AppLocalizations.of(context)
+                                .message('uiPhotoUpload'),
+                            style: const TextStyle(
                               fontWeight: FontWeight.w700,
                               color: advisorInk,
                             ),
@@ -937,8 +978,11 @@ $languageInstruction
                           textCapitalization: TextCapitalization.sentences,
                           decoration: InputDecoration(
                             hintText: _listening
-                                ? 'Listening?'
-                                : 'Ask about crops, greenhouse, irrigation, or upload a plant photo?',
+                                ? AppLocalizations.of(context)
+                                    .message('uiListening')
+                                : AppLocalizations.of(context).message(
+                                    'uiAskAboutCropsGreenhouseIrrigationOrUploadAPlant',
+                                  ),
                             hintStyle: const TextStyle(
                               fontSize: 12,
                               color: Color(0xFF737887),
@@ -951,8 +995,10 @@ $languageInstruction
                       IconButton(
                         key: const Key('advisor-microphone'),
                         tooltip: _listening
-                            ? 'Stop listening'
-                            : 'Dictate a question',
+                            ? AppLocalizations.of(context)
+                                .message('uiStopListening')
+                            : AppLocalizations.of(context)
+                                .message('uiDictateAQuestion'),
                         onPressed: _isLoading ? null : _toggleListening,
                         icon: Icon(
                           _listening
@@ -969,7 +1015,7 @@ $languageInstruction
               const SizedBox(width: 8),
               IconButton.filled(
                 key: const Key('advisor-send'),
-                tooltip: 'Send question',
+                tooltip: AppLocalizations.of(context).message('uiSendQuestion'),
                 style: IconButton.styleFrom(
                   backgroundColor: const Color(0xFF0DA000),
                   padding: const EdgeInsets.all(13),
@@ -1019,7 +1065,9 @@ $languageInstruction
         if (mounted) {
           setState(() => _listening = false);
           _showError(
-            'Voice input could not start. Check microphone permission or type your question.',
+            AppLocalizations.of(context).message(
+              'uiVoiceInputCouldNotStartCheckMicrophonePermissionOr',
+            ),
           );
         }
       };
@@ -1030,7 +1078,8 @@ $languageInstruction
       if (!mounted) return;
       if (!ready) {
         _showError(
-          'Voice input is unavailable on this device. You can type or upload a photo.',
+          AppLocalizations.of(context)
+              .message('uiVoiceInputIsUnavailableOnThisDeviceYouCan'),
         );
         return;
       }
@@ -1052,7 +1101,10 @@ $languageInstruction
     } on Object {
       if (mounted) {
         setState(() => _listening = false);
-        _showError('Microphone unavailable. Please type your question.');
+        _showError(
+          AppLocalizations.of(context)
+              .message('uiMicrophoneUnavailablePleaseTypeYourQuestion'),
+        );
       }
     }
   }
@@ -1077,17 +1129,21 @@ $languageInstruction
             height: MediaQuery.sizeOf(context).height * .7,
             child: ListView(
               children: [
-                const ListTile(
+                ListTile(
                   title: Text(
-                    'Your GreenPlan tools',
-                    style: TextStyle(fontWeight: FontWeight.bold),
+                    AppLocalizations.of(context)
+                        .message('uiYourGreenPlanTools'),
+                    style: const TextStyle(fontWeight: FontWeight.bold),
                   ),
                 ),
                 for (final tool in AdvisorTool.values
                     .where((tool) => tool != AdvisorTool.prices))
                   ListTile(
                     leading: Icon(advisorToolIcon(tool), color: advisorGreen),
-                    title: Text(advisorToolLabel(tool)),
+                    title: Text(
+                      AppLocalizations.of(context)
+                          .catalogText(advisorToolLabel(tool)),
+                    ),
                     trailing: const Icon(Icons.chevron_right),
                     onTap: () {
                       Navigator.pop(sheetContext);

@@ -296,7 +296,8 @@ Respond in $language.
     } on Object catch (e) {
       if (!mounted) return;
       setState(() {
-        errorMessage = 'Error fetching data: $e';
+        errorMessage = AppLocalizations.of(context)
+            .message('uiErrorFetchingData', {'value0': e});
         isLoading = false;
       });
     }
@@ -406,8 +407,9 @@ Respond in $language.
       if (user == null) {
         if (mounted) Navigator.pop(context);
         _showSuccessPopup(
-          'No authenticated user found. Please log in and try again.',
-          'Authentication Error',
+          AppLocalizations.of(context)
+              .message('uiNoAuthenticatedUserFoundPleaseLogInAndTry'),
+          AppLocalizations.of(context).message('uiAuthenticationError'),
         );
         return;
       }
@@ -448,7 +450,7 @@ Respond in $language.
     } on Object catch (e) {
       if (mounted) Navigator.pop(context);
       _showSuccessPopup(
-        'Failed to store data due to an error. Please try again later.\nError: $e',
+        l10n.message('uiFailedToStoreDataDueToAnErrorPlease', {'value0': e}),
         l10n.uploadFailedTitle,
       );
     }

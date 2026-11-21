@@ -68,10 +68,14 @@ class _GreenhouseLocationPageState extends State<GreenhouseLocationPage> {
   }
 
   Future<void> _useDeviceLocation() async {
+    final operationL10n = AppLocalizations.of(context);
+
     setState(() => _isLocating = true);
     try {
       if (!await Geolocator.isLocationServiceEnabled()) {
-        _showMessage('Location services are turned off.');
+        _showMessage(
+          operationL10n.message('uiLocationServicesAreTurnedOff'),
+        );
         return;
       }
       var permission = await Geolocator.checkPermission();
@@ -81,7 +85,9 @@ class _GreenhouseLocationPageState extends State<GreenhouseLocationPage> {
       if (permission == LocationPermission.denied ||
           permission == LocationPermission.deniedForever) {
         _showMessage(
-          'Location permission is unavailable. You can enter coordinates manually.',
+          operationL10n.message(
+            'uiLocationPermissionIsUnavailableYouCanEnterCoordinatesManually',
+          ),
         );
         return;
       }
@@ -98,7 +104,8 @@ class _GreenhouseLocationPageState extends State<GreenhouseLocationPage> {
       });
     } on Object {
       _showMessage(
-        'Could not read device location. You can enter coordinates manually.',
+        AppLocalizations.of(context)
+            .message('uiCouldNotReadDeviceLocationYouCanEnterCoordinates'),
       );
     } finally {
       if (mounted) setState(() => _isLocating = false);
@@ -127,7 +134,10 @@ class _GreenhouseLocationPageState extends State<GreenhouseLocationPage> {
       if (mounted) setState(() => _currentWeather = weather);
     } on Object {
       if (mounted) {
-        _showMessage('Current conditions are unavailable. Try again later.');
+        _showMessage(
+          AppLocalizations.of(context)
+              .message('uiCurrentConditionsAreUnavailableTryAgainLater'),
+        );
       }
     } finally {
       if (mounted) setState(() => _isLoadingWeather = false);
@@ -135,6 +145,8 @@ class _GreenhouseLocationPageState extends State<GreenhouseLocationPage> {
   }
 
   Future<void> _selectLandPhoto() async {
+    final operationL10n = AppLocalizations.of(context);
+
     try {
       final image = await ImagePicker().pickImage(
         source: ImageSource.gallery,
@@ -145,7 +157,7 @@ class _GreenhouseLocationPageState extends State<GreenhouseLocationPage> {
       final bytes = await image.readAsBytes();
       if (bytes.length > 512 * 1024) {
         _showMessage(
-          'Choose a photo smaller than 512 KB so it can be saved on this device.',
+          operationL10n.message('uiChooseAPhotoSmallerThanKBSoItCan'),
         );
         return;
       }
@@ -153,7 +165,9 @@ class _GreenhouseLocationPageState extends State<GreenhouseLocationPage> {
         setState(() => _photoPreview = base64Encode(bytes));
       }
     } on Object {
-      _showMessage('Could not read that photo. Please choose another one.');
+      _showMessage(
+        operationL10n.message('uiCouldNotReadThatPhotoPleaseChooseAnotherOne'),
+      );
     }
   }
 
@@ -184,15 +198,19 @@ class _GreenhouseLocationPageState extends State<GreenhouseLocationPage> {
     if (!mounted) return;
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
-      ..showSnackBar(SnackBar(content: Text(message)));
+      ..showSnackBar(
+        SnackBar(
+          content: Text(AppLocalizations.of(context).catalogText(message)),
+        ),
+      );
   }
 
   @override
   Widget build(BuildContext context) => Scaffold(
         backgroundColor: const Color(0xFFF4F8F1),
         appBar: AppBar(
-          title: Text(AppLocalizations.of(context)
-              .inlineText('New greenhouse · 2 of 3')),
+          title:
+              Text(AppLocalizations.of(context).message('uiNewGreenhouseOf')),
           leading: IconButton(
             onPressed: widget.onBack,
             icon: const Icon(Icons.arrow_back),
@@ -209,7 +227,7 @@ class _GreenhouseLocationPageState extends State<GreenhouseLocationPage> {
                   padding: const EdgeInsets.all(20),
                   children: [
                     Text(
-                      AppLocalizations.of(context).inlineText('Farm location'),
+                      AppLocalizations.of(context).message('uiFarmLocation'),
                       style:
                           Theme.of(context).textTheme.headlineSmall?.copyWith(
                                 color: const Color(0xFF205F2C),
@@ -218,8 +236,9 @@ class _GreenhouseLocationPageState extends State<GreenhouseLocationPage> {
                     ),
                     const SizedBox(height: 6),
                     Text(
-                      AppLocalizations.of(context).inlineText(
-                          'Choose a climate zone and water source. Coordinates can be entered manually; device location is optional.'),
+                      AppLocalizations.of(context).message(
+                        'uiChooseAClimateZoneAndWaterSourceCoordinatesCan',
+                      ),
                     ),
                     const SizedBox(height: 18),
                     _coordinatePreview(),
@@ -233,8 +252,10 @@ class _GreenhouseLocationPageState extends State<GreenhouseLocationPage> {
                               child: CircularProgressIndicator(strokeWidth: 2),
                             )
                           : const Icon(Icons.my_location),
-                      label: Text(AppLocalizations.of(context)
-                          .inlineText('Use device location (optional)')),
+                      label: Text(
+                        AppLocalizations.of(context)
+                            .message('uiUseDeviceLocationOptional'),
+                      ),
                     ),
                     const SizedBox(height: 14),
                     Row(
@@ -242,7 +263,8 @@ class _GreenhouseLocationPageState extends State<GreenhouseLocationPage> {
                         Expanded(
                           child: _coordinateField(
                             controller: _latitudeController,
-                            label: 'Latitude',
+                            label: AppLocalizations.of(context)
+                                .message('uiLatitude'),
                             minimum: -90,
                             maximum: 90,
                           ),
@@ -251,7 +273,8 @@ class _GreenhouseLocationPageState extends State<GreenhouseLocationPage> {
                         Expanded(
                           child: _coordinateField(
                             controller: _longitudeController,
-                            label: 'Longitude',
+                            label: AppLocalizations.of(context)
+                                .message('uiLongitude'),
                             minimum: -180,
                             maximum: 180,
                           ),
@@ -263,16 +286,21 @@ class _GreenhouseLocationPageState extends State<GreenhouseLocationPage> {
                       initialValue: _climateZone,
                       decoration: InputDecoration(
                         labelText: AppLocalizations.of(context)
-                            .inlineText('Climate zone (selected by you)'),
-                        border: OutlineInputBorder(),
+                            .message('uiClimateZoneSelectedByYou'),
+                        border: const OutlineInputBorder(),
                       ),
-                      validator: (value) =>
-                          value == null ? 'Select a climate zone.' : null,
+                      validator: (value) => value == null
+                          ? AppLocalizations.of(context)
+                              .message('uiSelectAClimateZone')
+                          : null,
                       items: GreenhouseClimateZone.values
                           .map(
                             (zone) => DropdownMenuItem<GreenhouseClimateZone>(
                               value: zone,
-                              child: Text(zone.label),
+                              child: Text(
+                                AppLocalizations.of(context)
+                                    .inlineText(zone.label),
+                              ),
                             ),
                           )
                           .toList(),
@@ -285,16 +313,21 @@ class _GreenhouseLocationPageState extends State<GreenhouseLocationPage> {
                       initialValue: _waterSource,
                       decoration: InputDecoration(
                         labelText: AppLocalizations.of(context)
-                            .inlineText('Water source'),
-                        border: OutlineInputBorder(),
+                            .message('uiWaterSource'),
+                        border: const OutlineInputBorder(),
                       ),
-                      validator: (value) =>
-                          value == null ? 'Select a water source.' : null,
+                      validator: (value) => value == null
+                          ? AppLocalizations.of(context)
+                              .message('uiSelectAWaterSource')
+                          : null,
                       items: GreenhouseWaterSource.values
                           .map(
                             (source) => DropdownMenuItem<GreenhouseWaterSource>(
                               value: source,
-                              child: Text(source.label),
+                              child: Text(
+                                AppLocalizations.of(context)
+                                    .inlineText(source.label),
+                              ),
                             ),
                           )
                           .toList(),
@@ -310,8 +343,10 @@ class _GreenhouseLocationPageState extends State<GreenhouseLocationPage> {
                     FilledButton.icon(
                       onPressed: _continue,
                       icon: const Icon(Icons.arrow_forward),
-                      label: Text(AppLocalizations.of(context)
-                          .inlineText('Continue to greenhouse design')),
+                      label: Text(
+                        AppLocalizations.of(context)
+                            .message('uiContinueToGreenhouseDesign'),
+                      ),
                       style: FilledButton.styleFrom(
                         backgroundColor: const Color(0xFF2E7D32),
                         padding: const EdgeInsets.symmetric(vertical: 16),
@@ -336,12 +371,16 @@ class _GreenhouseLocationPageState extends State<GreenhouseLocationPage> {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Icon(Icons.place_outlined, size: 38, color: Color(0xFF2E7D32)),
-              SizedBox(height: 6),
+              const Icon(
+                Icons.place_outlined,
+                size: 38,
+                color: Color(0xFF2E7D32),
+              ),
+              const SizedBox(height: 6),
               Text(
                 AppLocalizations.of(context)
-                    .inlineText('Coordinate preview · not a live map'),
-                style: TextStyle(color: Color(0xFF526B54)),
+                    .message('uiCoordinatePreviewNotALiveMap'),
+                style: const TextStyle(color: Color(0xFF526B54)),
               ),
             ],
           ),
@@ -370,7 +409,10 @@ class _GreenhouseLocationPageState extends State<GreenhouseLocationPage> {
               !parsed.isFinite ||
               parsed < minimum ||
               parsed > maximum) {
-            return 'Enter a value from $minimum to $maximum.';
+            return AppLocalizations.of(context).message(
+              'uiEnterAValueFromTo',
+              {'value0': minimum, 'value1': maximum},
+            );
           }
           return null;
         },
@@ -390,9 +432,8 @@ class _GreenhouseLocationPageState extends State<GreenhouseLocationPage> {
               children: [
                 Expanded(
                   child: Text(
-                    AppLocalizations.of(context)
-                        .inlineText('Current conditions'),
-                    style: TextStyle(fontWeight: FontWeight.w700),
+                    AppLocalizations.of(context).message('uiCurrentConditions'),
+                    style: const TextStyle(fontWeight: FontWeight.w700),
                   ),
                 ),
                 TextButton(
@@ -403,29 +444,32 @@ class _GreenhouseLocationPageState extends State<GreenhouseLocationPage> {
                           height: 16,
                           child: CircularProgressIndicator(strokeWidth: 2),
                         )
-                      : Text(
-                          AppLocalizations.of(context).inlineText('Refresh')),
+                      : Text(AppLocalizations.of(context).message('uiRefresh')),
                 ),
               ],
             ),
             Text(
               temperature is num && condition is String
                   ? '${temperature.toStringAsFixed(1)} °C · $condition'
-                  : 'Not loaded',
+                  : AppLocalizations.of(context).message('uiNotLoaded'),
             ),
             Text(
-              AppLocalizations.of(context).inlineText(
-                  'Open-Meteo current reading at these coordinates; not a climate average.'),
-              style: TextStyle(fontSize: 12, color: Colors.black54),
+              AppLocalizations.of(context)
+                  .message('uiOpenMeteoCurrentReadingAtTheseCoordinatesNotA'),
+              style: const TextStyle(fontSize: 12, color: Colors.black54),
             ),
             const SizedBox(height: 8),
             Wrap(
               spacing: 16,
               children: [
-                Text(AppLocalizations.of(context)
-                    .inlineText('Annual rainfall: unavailable')),
-                Text(AppLocalizations.of(context)
-                    .inlineText('Elevation: unavailable')),
+                Text(
+                  AppLocalizations.of(context)
+                      .message('uiAnnualRainfallUnavailable'),
+                ),
+                Text(
+                  AppLocalizations.of(context)
+                      .message('uiElevationUnavailable'),
+                ),
               ],
             ),
           ],
@@ -454,13 +498,17 @@ class _GreenhouseLocationPageState extends State<GreenhouseLocationPage> {
               const SizedBox(width: 12),
               Expanded(
                 child: Text(
-                  AppLocalizations.of(context).inlineText(
-                      'Land photo preview\nSaved on this device only; not uploaded to Firestore.'),
+                  AppLocalizations.of(context)
+                      .message('uiLandPhotoPreviewSavedOnThisDeviceOnlyNot'),
                 ),
               ),
               TextButton(
                 onPressed: _selectLandPhoto,
-                child: Text(_photoPreview == null ? 'Add' : 'Change'),
+                child: Text(
+                  _photoPreview == null
+                      ? AppLocalizations.of(context).message('add')
+                      : AppLocalizations.of(context).message('uiChange'),
+                ),
               ),
             ],
           ),

@@ -16,7 +16,7 @@ class GreenhousePlanSuccessPage extends StatelessWidget {
   final VoidCallback onAnother;
   @override
   Widget build(BuildContext context) => DesignerWizardPage(
-        title: 'New Greenhouse Plan',
+        title: AppLocalizations.of(context).message('uiNewGreenhousePlan'),
         step: 3,
         onBack: onDetails,
         children: [
@@ -73,14 +73,14 @@ class GreenhousePlanSuccessPage extends StatelessWidget {
             ),
           ),
           Text(
-            AppLocalizations.of(context).inlineText('Greenhouse Plan Created!'),
+            AppLocalizations.of(context).message('uiGreenhousePlanCreated'),
             textAlign: TextAlign.center,
             style: const TextStyle(fontSize: 23, fontWeight: FontWeight.w800),
           ),
           const SizedBox(height: 10),
           Text(
-            AppLocalizations.of(context).inlineText(
-              'Your greenhouse plan has been successfully created and saved.',
+            AppLocalizations.of(context).message(
+              'uiYourGreenhousePlanHasBeenSuccessfullyCreatedAndSaved',
             ),
             textAlign: TextAlign.center,
             style: const TextStyle(fontSize: 14, height: 1.5),
@@ -122,7 +122,10 @@ class GreenhousePlanSuccessPage extends StatelessWidget {
                         children: [
                           _stat(
                             Icons.grass,
-                            '${plan.layout.plantCount} Plants',
+                            AppLocalizations.of(context).message(
+                              'uiPlantsc06efd',
+                              {'value0': plan.layout.plantCount},
+                            ),
                           ),
                           _stat(
                             Icons.grid_view,
@@ -138,7 +141,7 @@ class GreenhousePlanSuccessPage extends StatelessWidget {
           ),
           const SizedBox(height: 26),
           DesignerNextButton(
-            label: AppLocalizations.of(context).inlineText('View Plan Details'),
+            label: AppLocalizations.of(context).message('uiViewPlanDetails'),
             onPressed: onDetails,
           ),
           const SizedBox(height: 12),
@@ -149,7 +152,7 @@ class GreenhousePlanSuccessPage extends StatelessWidget {
             ),
             icon: const Icon(Icons.add, size: 19),
             label: Text(
-              AppLocalizations.of(context).inlineText('Create Another Plan'),
+              AppLocalizations.of(context).message('uiCreateAnotherPlan'),
             ),
           ),
           const SizedBox(height: 16),

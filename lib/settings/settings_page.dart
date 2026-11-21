@@ -1,10 +1,3 @@
-import 'package:smart_gebere/settings/settings_card.dart';
-import 'package:smart_gebere/settings/about_us_page.dart';
-import 'package:smart_gebere/settings/settings_change_password_dialog.dart';
-import 'package:smart_gebere/settings/app_settings.dart';
-import 'package:smart_gebere/settings/measurement_unit.dart';
-import 'package:smart_gebere/auth/login/login.dart';
-import 'package:smart_gebere/l10n/app_localizations.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -17,6 +10,7 @@ import 'package:smart_gebere/features/personal_profile/edit_personal_profile_pag
 import 'package:smart_gebere/l10n/app_localizations.dart';
 import 'package:smart_gebere/settings/about_us_page.dart';
 import 'package:smart_gebere/settings/app_settings.dart';
+import 'package:smart_gebere/settings/measurement_unit.dart';
 import 'package:smart_gebere/settings/settings_card.dart';
 import 'package:smart_gebere/settings/settings_change_password_dialog.dart';
 import 'package:smart_gebere/utils/theme/popup_theme.dart';
@@ -316,8 +310,10 @@ class _SettingsPageState extends State<SettingsPage>
                         ],
                         onChanged: (value) async {
                           if (value == null) return;
-                          setState(() => _measurementUnit =
-                              MeasurementUnit.fromStorage(value));
+                          setState(
+                            () => _measurementUnit =
+                                MeasurementUnit.fromStorage(value),
+                          );
                           await _saveSetting('measurement_unit', value);
                         },
                       ),
@@ -372,7 +368,8 @@ class _SettingsPageState extends State<SettingsPage>
                           title: l10n.text('reminderTime'),
                           subtitle: l10n.text('setDailyReminderTime'),
                           trailing: Text(
-                            '8:00 AM',
+                            AppLocalizations.of(context)
+                                .message('deepAm164499'),
                             style: GoogleFonts.poppins(
                               color: const Color(0xFF2E7D32),
                               fontWeight: FontWeight.w600,
@@ -456,8 +453,8 @@ class _SettingsPageState extends State<SettingsPage>
                     const SizedBox(height: 24),
                     _buildSectionHeader(
                       '🔒',
-                      'Privacy & Security',
-                      'Data protection',
+                      AppLocalizations.of(context).message('uiPrivacySecurity'),
+                      AppLocalizations.of(context).message('uiDataProtection'),
                     ),
                     _buildSettingsCard([
                       _buildSwitchTile(
@@ -551,8 +548,10 @@ class _SettingsPageState extends State<SettingsPage>
                     _buildSettingsCard([
                       _buildNavigationTile(
                         icon: Icons.groups_outlined,
-                        title: 'About Us',
-                        subtitle: 'Meet GreenPlan and our purpose',
+                        title:
+                            AppLocalizations.of(context).message('uiAboutUs'),
+                        subtitle: AppLocalizations.of(context)
+                            .message('uiMeetGreenPlanAndOurPurpose'),
                         onTap: () => Navigator.push<void>(
                           context,
                           MaterialPageRoute<void>(
@@ -666,14 +665,14 @@ class _SettingsPageState extends State<SettingsPage>
         ),
       ),
       title: Text(
-        user?.displayName ?? 'Farmer',
+        user?.displayName ?? AppLocalizations.of(context).message('farmer'),
         style: GoogleFonts.poppins(
           fontWeight: FontWeight.w600,
           fontSize: 16,
         ),
       ),
       subtitle: Text(
-        user?.email ?? 'Not signed in',
+        user?.email ?? AppLocalizations.of(context).message('uiNotSignedIn'),
         style: GoogleFonts.poppins(
           color: Colors.grey[500],
           fontSize: 13,

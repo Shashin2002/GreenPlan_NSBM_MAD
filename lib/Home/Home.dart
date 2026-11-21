@@ -211,20 +211,24 @@ class _Home_ScreenState extends State<Home_Screen>
     if (email != null && email.isNotEmpty) return email;
     final authEmail = user?.email?.trim();
     if (authEmail != null && authEmail.isNotEmpty) return authEmail;
-    return 'Farmer';
+    return AppLocalizations.of(context).catalogText('Farmer');
   }
 
   Future<void> _showNotificationsUnavailable() async {
     await showDialog<void>(
       context: context,
       builder: (context) => AlertDialog(
-        title: Text(AppLocalizations.of(context).inlineText('Notifications unavailable')),
-        content: Text(AppLocalizations.of(context).inlineText('GreenPlan does not currently have a notification inbox or unread-notification service.'),
+        title: Text(
+          AppLocalizations.of(context).message('uiNotificationsUnavailable'),
+        ),
+        content: Text(
+          AppLocalizations.of(context)
+              .message('uiGreenPlanDoesNotCurrentlyHaveANotificationInboxOr'),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context),
-            child: Text(AppLocalizations.of(context).inlineText('Close')),
+            child: Text(AppLocalizations.of(context).message('close')),
           ),
         ],
       ),
@@ -399,7 +403,7 @@ class _Home_ScreenState extends State<Home_Screen>
         onNotifications: () => _openNotifications(l10n.farmerName),
         unreadCount: _inbox.unreadCount,
         onDesigner: () => _selectPrimaryDestination(1),
-  );
+      );
 
   // ===================== HOME PAGE =====================
   Widget _buildHomePage(
@@ -792,7 +796,8 @@ class _Home_ScreenState extends State<Home_Screen>
                     strokeWidth: 5,
                   ),
                 ),
-                Text(AppLocalizations.of(context).inlineText('$progress%'),
+                Text(
+                  AppLocalizations.of(context).inlineText('$progress%'),
                   style: GoogleFonts.poppins(
                     color: Colors.white,
                     fontWeight: FontWeight.bold,

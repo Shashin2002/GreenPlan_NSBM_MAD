@@ -393,7 +393,10 @@ class _FieldMappingPageState extends State<FieldMappingPage>
                 ),
                 const SizedBox(height: 4),
                 if (_currentPosition != null)
-                  Text(AppLocalizations.of(context).inlineText('${_currentPosition!.latitude.toStringAsFixed(6)}, ${_currentPosition!.longitude.toStringAsFixed(6)}'),
+                  Text(
+                    AppLocalizations.of(context).inlineText(
+                      '${_currentPosition!.latitude.toStringAsFixed(6)}, ${_currentPosition!.longitude.toStringAsFixed(6)}',
+                    ),
                     style: GoogleFonts.poppins(
                       color: Colors.white,
                       fontSize: 14,
@@ -559,7 +562,14 @@ class _FieldMappingPageState extends State<FieldMappingPage>
                   ),
                 ),
                 items: _soilTypes
-                    .map((s) => DropdownMenuItem(value: s, child: Text(s)))
+                    .map(
+                      (s) => DropdownMenuItem(
+                        value: s,
+                        child: Text(
+                          AppLocalizations.of(context).catalogText(s),
+                        ),
+                      ),
+                    )
                     .toList(),
                 onChanged: (v) => setState(() => _soilType = v!),
               ),
@@ -585,7 +595,7 @@ class _FieldMappingPageState extends State<FieldMappingPage>
                   _buildStatItem(
                     icon: Icons.place,
                     value: '${_fieldPoints.length}',
-                    label: 'Points',
+                    label: AppLocalizations.of(context).message('uiPoints'),
                   ),
                   Container(
                     width: 1,
@@ -597,7 +607,7 @@ class _FieldMappingPageState extends State<FieldMappingPage>
                     value: _calculatedArea != null
                         ? _calculatedArea!.toStringAsFixed(2)
                         : '--',
-                    label: 'Hectares',
+                    label: AppLocalizations.of(context).message('hectares'),
                   ),
                   Container(
                     width: 1,
@@ -609,7 +619,7 @@ class _FieldMappingPageState extends State<FieldMappingPage>
                     value: _calculatedArea != null
                         ? (_calculatedArea! * 2.471).toStringAsFixed(2)
                         : '--',
-                    label: 'Acres',
+                    label: AppLocalizations.of(context).message('acres'),
                   ),
                 ],
               ),
@@ -812,7 +822,8 @@ class _FieldMappingPageState extends State<FieldMappingPage>
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  field['name']?.toString() ?? 'Unnamed Field',
+                  field['name']?.toString() ??
+                      AppLocalizations.of(context).message('unnamedField'),
                   style: GoogleFonts.poppins(
                     fontWeight: FontWeight.bold,
                     fontSize: 16,
@@ -824,7 +835,8 @@ class _FieldMappingPageState extends State<FieldMappingPage>
                     Icon(Icons.grass, size: 14, color: Colors.grey[600]),
                     const SizedBox(width: 4),
                     Text(
-                      field['soilType']?.toString() ?? 'Unknown',
+                      field['soilType']?.toString() ??
+                          AppLocalizations.of(context).message('unknown'),
                       style: GoogleFonts.poppins(
                         color: Colors.grey[600],
                         fontSize: 12,

@@ -161,12 +161,17 @@ class _AgendaContentState extends State<_AgendaContent> {
                 padding: const EdgeInsets.only(bottom: 24),
                 children: [
                   HarvestAppHeader(
-                    title: _fertilizer ? 'Fertilizer Schedule' : 'Reminders',
+                    title: _fertilizer
+                        ? AppLocalizations.of(context)
+                            .message('uiFertilizerSchedule')
+                        : AppLocalizations.of(context).message('fcReminders'),
                     subtitle: _fertilizer
                         ? selected == null
-                            ? 'Plan healthy growth, one feeding at a time'
+                            ? AppLocalizations.of(context)
+                                .message('uiPlanHealthyGrowthOneFeedingAtATime')
                             : _subjectLabel(selected)
-                        : 'Never miss a farm activity',
+                        : AppLocalizations.of(context)
+                            .message('uiNeverMissAFarmActivity'),
                     onBack: () => Navigator.maybePop(context),
                   ),
                   Center(
@@ -182,9 +187,10 @@ class _AgendaContentState extends State<_AgendaContent> {
                               const SizedBox(height: 12),
                               _growthStages(data, selected, now),
                               const SizedBox(height: 18),
-                              const Text(
-                                'Your Feeding Plan',
-                                style: TextStyle(
+                              Text(
+                                AppLocalizations.of(context)
+                                    .message('uiYourFeedingPlan'),
+                                style: const TextStyle(
                                   color: HarvestUi.greenDark,
                                   fontWeight: FontWeight.w800,
                                   fontSize: 16,
@@ -239,12 +245,16 @@ class _AgendaContentState extends State<_AgendaContent> {
                                     fontWeight: FontWeight.w800,
                                   ),
                                 ),
-                                label: const Text('View Full Growth Plan'),
+                                label: Text(
+                                  AppLocalizations.of(context)
+                                      .message('uiViewFullGrowthPlan'),
+                                ),
                               ),
                               const SizedBox(height: 8),
                             ],
                             HarvestPrimaryButton(
-                              label: 'Add Activity',
+                              label:
+                                  AppLocalizations.of(context).message('fcAdd'),
                               icon: Icons.add_rounded,
                               onPressed: loading ? null : () => _add(data),
                             ),
@@ -271,7 +281,7 @@ class _AgendaContentState extends State<_AgendaContent> {
         initialValue: selectedId,
         isExpanded: true,
         decoration: InputDecoration(
-          labelText: 'Crop / Plan',
+          labelText: AppLocalizations.of(context).message('uiCropPlan'),
           prefixIcon: const Icon(Icons.eco_outlined, color: HarvestUi.green),
           filled: true,
           fillColor: Colors.white,
@@ -287,9 +297,11 @@ class _AgendaContentState extends State<_AgendaContent> {
           ),
         ),
         items: [
-          const DropdownMenuItem(
+          DropdownMenuItem(
             value: '',
-            child: Text('All crops and plans'),
+            child: Text(
+              AppLocalizations.of(context).message('uiAllCropsAndPlans'),
+            ),
           ),
           for (final subject in subjects)
             DropdownMenuItem(
@@ -384,12 +396,14 @@ class _AgendaContentState extends State<_AgendaContent> {
     final elapsed =
         firstDay == null ? 0 : today.difference(firstDay).inDays + 1;
     final caption = current != null
-        ? 'Current Stage'
+        ? AppLocalizations.of(context).message('deepCurrentstage9f5c51')
         : next != null
-            ? 'Next Stage'
+            ? AppLocalizations.of(context).message('deepNextstage8d911e')
             : stages.isNotEmpty
-                ? 'Last Saved Stage'
-                : 'Growth Stages';
+                ? AppLocalizations.of(context)
+                    .message('deepLastsavedstagedeb6f7')
+                : AppLocalizations.of(context)
+                    .message('deepGrowthstagesa68541');
     return HarvestCard(
       radius: 16,
       padding: const EdgeInsets.all(14),
@@ -414,8 +428,10 @@ class _AgendaContentState extends State<_AgendaContent> {
                     Text(
                       active?.label ??
                           (subject == null
-                              ? 'Choose a crop or plan'
-                              : 'No growth stages saved'),
+                              ? AppLocalizations.of(context)
+                                  .message('uiChooseACropOrPlan')
+                              : AppLocalizations.of(context)
+                                  .message('uiNoGrowthStagesSaved')),
                       key: const Key('fertilizer-current-stage'),
                       style: const TextStyle(
                         color: HarvestUi.greenDark,
@@ -430,7 +446,7 @@ class _AgendaContentState extends State<_AgendaContent> {
                 const SizedBox(width: 8),
                 HarvestBadge(
                   label:
-                      '${DateFormat('MMM d').format(active.start)} – ${DateFormat('MMM d').format(active.end)}',
+                      '${DateFormat('MMM d', Localizations.localeOf(context).languageCode).format(active.start)} – ${DateFormat('MMM d', Localizations.localeOf(context).languageCode).format(active.end)}',
                 ),
               ],
             ],
@@ -444,10 +460,24 @@ class _AgendaContentState extends State<_AgendaContent> {
             const SizedBox(height: 6),
             Text(
               elapsed < 1
-                  ? 'Starts ${DateFormat('MMM d').format(firstDay!)}'
+                  ? AppLocalizations.of(context).message('uiStarts', {
+                      'value0': DateFormat(
+                        'MMM d',
+                        Localizations.localeOf(context).languageCode,
+                      ).format(firstDay!),
+                    })
                   : elapsed > totalDays
-                      ? 'Saved growth schedule ended ${DateFormat('MMM d').format(lastDay!)}'
-                      : 'Day $elapsed of $totalDays in the saved schedule',
+                      ? AppLocalizations.of(context)
+                          .message('uiSavedGrowthScheduleEnded', {
+                          'value0': DateFormat(
+                            'MMM d',
+                            Localizations.localeOf(context).languageCode,
+                          ).format(lastDay!),
+                        })
+                      : AppLocalizations.of(context).message(
+                          'uiDayOfInTheSavedSchedule',
+                          {'value0': elapsed, 'value1': totalDays},
+                        ),
               style: const TextStyle(color: HarvestUi.muted, fontSize: 10),
             ),
             const SizedBox(height: 12),
@@ -486,9 +516,10 @@ class _AgendaContentState extends State<_AgendaContent> {
             ),
           ] else ...[
             const SizedBox(height: 8),
-            const Text(
-              'Stages appear here when your crop growth plan has a saved schedule.',
-              style: TextStyle(color: HarvestUi.muted, fontSize: 12),
+            Text(
+              AppLocalizations.of(context)
+                  .message('uiStagesAppearHereWhenYourCropGrowthPlanHas'),
+              style: const TextStyle(color: HarvestUi.muted, fontSize: 12),
             ),
           ],
         ],
@@ -551,15 +582,21 @@ class _AgendaContentState extends State<_AgendaContent> {
   String _dueLabel(FarmingActivity item) {
     if (item.endDate != null &&
         calendarDay(item.date) != calendarDay(item.endDate!)) {
-      return '${DateFormat('MMM d').format(item.date)} – ${DateFormat('MMM d').format(item.endDate!)}';
+      return '${DateFormat('MMM d', Localizations.localeOf(context).languageCode).format(item.date)} – ${DateFormat('MMM d', Localizations.localeOf(context).languageCode).format(item.endDate!)}';
     }
     if (calendarDay(item.date) == calendarDay(DateTime.now())) {
       return item.allDay
           ? 'Today'
-          : 'Today ${DateFormat.jm().format(item.date)}';
+          : AppLocalizations.of(context).message('deepTodayvalue99951a', {
+              'value0':
+                  DateFormat.jm(Localizations.localeOf(context).languageCode)
+                      .format(item.date),
+            });
     }
-    return DateFormat(item.allDay ? 'MMM d' : 'MMM d · h:mm a')
-        .format(item.date);
+    return DateFormat(
+      item.allDay ? 'MMM d' : 'MMM d · h:mm a',
+      Localizations.localeOf(context).languageCode,
+    ).format(item.date);
   }
 
   Widget _feedingCard(
@@ -662,20 +699,22 @@ class _AgendaContentState extends State<_AgendaContent> {
                 HarvestBadge(label: _dueLabel(item)),
                 HarvestBadge(
                   label: item.completed
-                      ? 'Completed'
+                      ? AppLocalizations.of(context).message('completed')
                       : item.status(now) == 'calendarOverdue'
-                          ? 'Overdue'
-                          : 'Planned feeding',
+                          ? AppLocalizations.of(context)
+                              .message('dashboardOverdue')
+                          : AppLocalizations.of(context)
+                              .message('uiPlannedFeeding'),
                   color: item.completed ? HarvestUi.green : HarvestUi.amber,
                   backgroundColor: item.completed
                       ? HarvestUi.greenLight
                       : const Color(0xFFFFF5E5),
                 ),
                 if (item.hasReminder)
-                  const HarvestBadge(
-                    label: 'Reminder on',
-                    color: Color(0xFF3275AA),
-                    backgroundColor: Color(0xFFEDF5FC),
+                  HarvestBadge(
+                    label: AppLocalizations.of(context).message('uiReminderOn'),
+                    color: const Color(0xFF3275AA),
+                    backgroundColor: const Color(0xFFEDF5FC),
                   ),
               ],
             ),
@@ -758,7 +797,9 @@ class _AgendaContentState extends State<_AgendaContent> {
 
   Widget _completionButton(FarmingActivity item) => IconButton(
         key: Key('agenda-complete-${item.id}'),
-        tooltip: item.completed ? 'Reopen activity' : 'Mark as completed',
+        tooltip: item.completed
+            ? AppLocalizations.of(context).message('fcReopen')
+            : AppLocalizations.of(context).message('uiMarkAsCompleted'),
         onPressed: _updating.contains(item.id) ? null : () => _toggle(item),
         icon: _updating.contains(item.id)
             ? const SizedBox(
@@ -812,15 +853,19 @@ class _AgendaContentState extends State<_AgendaContent> {
               size: 20,
             ),
             const SizedBox(width: 9),
-            const Expanded(
+            Expanded(
               child: Text(
-                'Some activities could not be loaded.',
-                style: TextStyle(color: Color(0xFF82521B), fontSize: 12),
+                AppLocalizations.of(context)
+                    .message('uiSomeActivitiesCouldNotBeLoaded'),
+                style: const TextStyle(
+                  color: Color(0xFF82521B),
+                  fontSize: 12,
+                ),
               ),
             ),
             TextButton(
               onPressed: () => setState(_connect),
-              child: const Text('Retry'),
+              child: Text(AppLocalizations.of(context).message('retry')),
             ),
           ],
         ),
@@ -837,8 +882,9 @@ class _AgendaContentState extends State<_AgendaContent> {
             const SizedBox(height: 8),
             Text(
               _fertilizer
-                  ? 'No feedings in this view'
-                  : 'You are all caught up',
+                  ? AppLocalizations.of(context)
+                      .message('uiNoFeedingsInThisView')
+                  : AppLocalizations.of(context).message('uiYouAreAllCaughtUp'),
               style: const TextStyle(
                 color: HarvestUi.greenDark,
                 fontWeight: FontWeight.w800,
@@ -846,10 +892,11 @@ class _AgendaContentState extends State<_AgendaContent> {
               ),
             ),
             const SizedBox(height: 6),
-            const Text(
-              'Choose another filter or add an activity to your calendar.',
+            Text(
+              AppLocalizations.of(context)
+                  .message('uiChooseAnotherFilterOrAddAnActivityToYour'),
               textAlign: TextAlign.center,
-              style: TextStyle(color: HarvestUi.muted, fontSize: 12),
+              style: const TextStyle(color: HarvestUi.muted, fontSize: 12),
             ),
           ],
         ),
@@ -873,9 +920,11 @@ class _AgendaContentState extends State<_AgendaContent> {
         } on Object {
           if (mounted && widget.lease.isCurrent) {
             ScaffoldMessenger.of(context).showSnackBar(
-              const SnackBar(
+              SnackBar(
                 content: Text(
-                  'Activity saved. Device notification could not be updated.',
+                  AppLocalizations.of(context).message(
+                    'uiActivitySavedDeviceNotificationCouldNotBeUpdated',
+                  ),
                 ),
               ),
             );
@@ -909,8 +958,11 @@ class _AgendaContentState extends State<_AgendaContent> {
     if (!widget.lease.isCurrent) return;
     if (data.subjects.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Create a crop or greenhouse plan first.'),
+        SnackBar(
+          content: Text(
+            AppLocalizations.of(context)
+                .message('uiCreateACropOrGreenhousePlanFirst'),
+          ),
         ),
       );
       return;
@@ -935,9 +987,11 @@ class _AgendaContentState extends State<_AgendaContent> {
             } on Object {
               if (mounted && widget.lease.isCurrent) {
                 ScaffoldMessenger.of(context).showSnackBar(
-                  const SnackBar(
+                  SnackBar(
                     content: Text(
-                      'Activity saved. Device notification could not be scheduled.',
+                      AppLocalizations.of(context).message(
+                        'uiActivitySavedDeviceNotificationCouldNotBeScheduled',
+                      ),
                     ),
                   ),
                 );

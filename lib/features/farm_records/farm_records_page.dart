@@ -78,7 +78,8 @@ class _FarmRecordsPageState extends State<FarmRecordsPage> {
       if (mounted) {
         setState(() {
           _loading = false;
-          _error = 'Could not load greenhouse records.';
+          _error = AppLocalizations.of(context)
+              .message('uiCouldNotLoadGreenhouseRecords');
         });
       }
     }
@@ -105,7 +106,7 @@ class _FarmRecordsPageState extends State<FarmRecordsPage> {
     if (_plans.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(
         content: Text(AppLocalizations.of(context)
-            .inlineText('Create a greenhouse plan before adding a record.')),
+            .message('uiCreateAGreenhousePlanBeforeAddingARecord')),
       ));
       return;
     }
@@ -125,14 +126,14 @@ class _FarmRecordsPageState extends State<FarmRecordsPage> {
       await _load();
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-            content: Text(
-                AppLocalizations.of(context).inlineText('Record saved.'))));
+            content:
+                Text(AppLocalizations.of(context).message('uiRecordSaved'))));
       }
     } on Object {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(SnackBar(
           content: Text(AppLocalizations.of(context)
-              .inlineText('Could not save the record. Please retry.')),
+              .message('uiCouldNotSaveTheRecordPleaseRetry')),
         ));
       }
     }
@@ -142,17 +143,17 @@ class _FarmRecordsPageState extends State<FarmRecordsPage> {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: Text(AppLocalizations.of(context).inlineText('Delete record?')),
-        content: Text(AppLocalizations.of(context).inlineText(
-            'Delete “${record.displayTitle}”? This cannot be undone.')),
+        title: Text(AppLocalizations.of(context).message('recordsDeleteTitle')),
+        content: Text(AppLocalizations.of(context).message(
+            'uiDeleteThisCannotBeUndone', {'value0': record.displayTitle})),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context, false),
-            child: Text(AppLocalizations.of(context).inlineText('Cancel')),
+            child: Text(AppLocalizations.of(context).message('cancel')),
           ),
           FilledButton(
             onPressed: () => Navigator.pop(context, true),
-            child: Text(AppLocalizations.of(context).inlineText('Delete')),
+            child: Text(AppLocalizations.of(context).message('delete')),
           ),
         ],
       ),
@@ -165,7 +166,7 @@ class _FarmRecordsPageState extends State<FarmRecordsPage> {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(SnackBar(
             content: Text(AppLocalizations.of(context)
-                .inlineText('Could not delete record.'))));
+                .message('uiCouldNotDeleteRecord'))));
       }
     }
   }
@@ -228,28 +229,28 @@ class _FarmRecordsPageState extends State<FarmRecordsPage> {
     if (_error != null) {
       return Center(
         child: Column(mainAxisSize: MainAxisSize.min, children: [
-          Text(_error!),
+          Text(AppLocalizations.of(context).inlineText(_error!)),
           TextButton(
               onPressed: _load,
-              child: Text(AppLocalizations.of(context).inlineText('Retry'))),
+              child: Text(AppLocalizations.of(context).message('retry'))),
         ]),
       );
     }
     if (_plans.isEmpty) {
       return Center(
         child: Padding(
-          padding: EdgeInsets.all(28),
+          padding: const EdgeInsets.all(28),
           child: Column(mainAxisSize: MainAxisSize.min, children: [
-            Icon(Icons.warehouse_outlined, size: 64, color: Color(0xFF198754)),
-            SizedBox(height: 12),
+            const Icon(Icons.warehouse_outlined,
+                size: 64, color: Color(0xFF198754)),
+            const SizedBox(height: 12),
+            Text(AppLocalizations.of(context).message('uiNoGreenhousePlansYet'),
+                style:
+                    const TextStyle(fontSize: 20, fontWeight: FontWeight.bold)),
+            const SizedBox(height: 8),
             Text(
                 AppLocalizations.of(context)
-                    .inlineText('No greenhouse plans yet'),
-                style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold)),
-            SizedBox(height: 8),
-            Text(
-                AppLocalizations.of(context).inlineText(
-                    'Create a plan before recording greenhouse activity.'),
+                    .message('uiCreateAPlanBeforeRecordingGreenhouseActivity'),
                 textAlign: TextAlign.center),
           ]),
         ),
@@ -291,7 +292,8 @@ class _FarmRecordsPageState extends State<FarmRecordsPage> {
             ),
             ...RecordType.values.map(
               (type) => ChoiceChip(
-                label: Text(type.displayName),
+                label: Text(
+                    AppLocalizations.of(context).inlineText(type.displayName)),
                 selected: _selectedType == type,
                 onSelected: (_) => setState(() => _selectedType = type),
               ),
@@ -303,10 +305,10 @@ class _FarmRecordsPageState extends State<FarmRecordsPage> {
         const SizedBox(height: 12),
         if (_visibleRecords.isEmpty)
           Padding(
-            padding: EdgeInsets.all(32),
+            padding: const EdgeInsets.all(32),
             child: Center(
-                child: Text(AppLocalizations.of(context)
-                    .inlineText('No matching greenhouse records.'))),
+                child:
+                    Text(AppLocalizations.of(context).message('recordsEmpty'))),
           )
         else
           ..._visibleRecords.map(_recordCard),
@@ -321,9 +323,11 @@ class _FarmRecordsPageState extends State<FarmRecordsPage> {
             record.date.year == now.year && record.date.month == now.month)
         .length;
     return Row(children: [
-      _summaryTile('Total records', '${_records.length}'),
+      _summaryTile(AppLocalizations.of(context).message('uiTotalRecords'),
+          '${_records.length}'),
       const SizedBox(width: 10),
-      _summaryTile('This month', '$thisMonth'),
+      _summaryTile(
+          AppLocalizations.of(context).message('uiThisMonth'), '$thisMonth'),
     ]);
   }
 
@@ -352,7 +356,7 @@ class _FarmRecordsPageState extends State<FarmRecordsPage> {
             .where((plan) => plan.id == record.greenhousePlanId)
             .map((plan) => plan.name)
             .firstOrNull ??
-        'Legacy / unlinked record';
+        AppLocalizations.of(context).message('deepLegacyunlinkedrecordbf84fc');
     return Card(
       child: ListTile(
         leading: CircleAvatar(
@@ -392,10 +396,11 @@ class _FarmRecordsPageState extends State<FarmRecordsPage> {
           itemBuilder: (_) => [
             PopupMenuItem(
                 value: 'edit',
-                child: Text(AppLocalizations.of(context).inlineText('Edit'))),
+                child:
+                    Text(AppLocalizations.of(context).message('recordsEdit'))),
             PopupMenuItem(
                 value: 'delete',
-                child: Text(AppLocalizations.of(context).inlineText('Delete'))),
+                child: Text(AppLocalizations.of(context).message('delete'))),
           ],
         ),
       ),
@@ -440,18 +445,17 @@ class GreenhouseRecordDetailsPage extends StatelessWidget {
   Widget build(BuildContext context) => Scaffold(
         backgroundColor: const Color(0xFFF2FAF4),
         appBar: AppBar(
-          title:
-              Text(AppLocalizations.of(context).inlineText('Record Details')),
+          title: Text(AppLocalizations.of(context).message('recordsDetails')),
           backgroundColor: const Color(0xFF0B4C2C),
           foregroundColor: Colors.white,
           actions: [
             IconButton(
-              tooltip: AppLocalizations.of(context).inlineText('Edit record'),
+              tooltip: AppLocalizations.of(context).message('uiEditRecord'),
               onPressed: onEdit,
               icon: const Icon(Icons.edit_outlined),
             ),
             IconButton(
-              tooltip: AppLocalizations.of(context).inlineText('Delete record'),
+              tooltip: AppLocalizations.of(context).message('uiDeleteRecord'),
               onPressed: onDelete,
               icon: const Icon(Icons.delete_outline),
             ),
@@ -463,18 +467,31 @@ class GreenhouseRecordDetailsPage extends StatelessWidget {
             Text(record.displayTitle,
                 style: Theme.of(context).textTheme.headlineSmall),
             const SizedBox(height: 18),
-            _detail(context, Icons.warehouse_outlined, 'Greenhouse',
+            _detail(
+                context,
+                Icons.warehouse_outlined,
+                AppLocalizations.of(context).message('recordsGreenhouse'),
                 greenhouseName),
-            _detail(context, Icons.category_outlined, 'Category',
-                record.type.displayName),
-            _detail(context, Icons.calendar_today_outlined, 'Date',
+            _detail(
+                context,
+                Icons.category_outlined,
+                AppLocalizations.of(context).message('category'),
+                AppLocalizations.of(context)
+                    .inlineText(record.type.displayName)),
+            _detail(
+                context,
+                Icons.calendar_today_outlined,
+                AppLocalizations.of(context).message('date'),
                 '${record.date.day}/${record.date.month}/${record.date.year}'),
             if (record.quantity != null)
-              _detail(context, Icons.straighten_outlined, 'Quantity',
+              _detail(
+                  context,
+                  Icons.straighten_outlined,
+                  AppLocalizations.of(context).message('quantity'),
                   '${record.quantity} ${record.unit ?? ''}'.trim()),
             const SizedBox(height: 14),
-            Text(AppLocalizations.of(context).inlineText('Notes'),
-                style: TextStyle(fontWeight: FontWeight.bold)),
+            Text(AppLocalizations.of(context).message('notes'),
+                style: const TextStyle(fontWeight: FontWeight.bold)),
             const SizedBox(height: 6),
             Text(record.description),
             if (record.notes?.trim().isNotEmpty == true) ...[
@@ -543,8 +560,8 @@ class _GreenhouseRecordFormState extends State<GreenhouseRecordForm> {
   Widget build(BuildContext context) => Scaffold(
         appBar: AppBar(
           title: Text(widget.initial == null
-              ? 'Add Greenhouse Record'
-              : 'Edit Greenhouse Record'),
+              ? AppLocalizations.of(context).message('uiAddGreenhouseRecord')
+              : AppLocalizations.of(context).message('uiEditGreenhouseRecord')),
           backgroundColor: const Color(0xFF0B4C2C),
           foregroundColor: Colors.white,
         ),
@@ -554,8 +571,8 @@ class _GreenhouseRecordFormState extends State<GreenhouseRecordForm> {
             DropdownButtonFormField<String>(
               value: _planId,
               decoration: InputDecoration(
-                  labelText:
-                      AppLocalizations.of(context).inlineText('Greenhouse')),
+                  labelText: AppLocalizations.of(context)
+                      .message('recordsGreenhouse')),
               items: widget.plans
                   .map((plan) =>
                       DropdownMenuItem(value: plan.id, child: Text(plan.name)))
@@ -566,11 +583,12 @@ class _GreenhouseRecordFormState extends State<GreenhouseRecordForm> {
             DropdownButtonFormField<RecordType>(
               value: _type,
               decoration: InputDecoration(
-                  labelText:
-                      AppLocalizations.of(context).inlineText('Category')),
+                  labelText: AppLocalizations.of(context).message('category')),
               items: RecordType.values
                   .map((type) => DropdownMenuItem(
-                      value: type, child: Text(type.displayName)))
+                      value: type,
+                      child: Text(AppLocalizations.of(context)
+                          .inlineText(type.displayName))))
                   .toList(),
               onChanged: (value) => setState(() => _type = value!),
             ),
@@ -579,9 +597,9 @@ class _GreenhouseRecordFormState extends State<GreenhouseRecordForm> {
                 controller: _title,
                 decoration: InputDecoration(
                     labelText:
-                        AppLocalizations.of(context).inlineText('Title')),
+                        AppLocalizations.of(context).message('recordsTitle')),
                 validator: (value) => value == null || value.trim().isEmpty
-                    ? 'Enter a title'
+                    ? AppLocalizations.of(context).message('uiEnterATitle')
                     : null),
             const SizedBox(height: 14),
             TextFormField(
@@ -589,9 +607,10 @@ class _GreenhouseRecordFormState extends State<GreenhouseRecordForm> {
                 maxLines: 3,
                 decoration: InputDecoration(
                     labelText: AppLocalizations.of(context)
-                        .inlineText('Description / notes')),
+                        .message('uiDescriptionNotes')),
                 validator: (value) => value == null || value.trim().isEmpty
-                    ? 'Enter a description'
+                    ? AppLocalizations.of(context)
+                        .message('uiEnterADescription')
                     : null),
             const SizedBox(height: 14),
             TextFormField(
@@ -599,11 +618,10 @@ class _GreenhouseRecordFormState extends State<GreenhouseRecordForm> {
                 keyboardType: TextInputType.number,
                 decoration: InputDecoration(
                     labelText: AppLocalizations.of(context)
-                        .inlineText('Quantity (optional)'))),
+                        .message('uiQuantityOptional'))),
             ListTile(
               leading: const Icon(Icons.calendar_today_outlined),
-              title:
-                  Text(AppLocalizations.of(context).inlineText('Record date')),
+              title: Text(AppLocalizations.of(context).message('recordsDate')),
               subtitle: Text(AppLocalizations.of(context)
                   .inlineText('${_date.day}/${_date.month}/${_date.year}')),
               onTap: () async {
@@ -620,7 +638,9 @@ class _GreenhouseRecordFormState extends State<GreenhouseRecordForm> {
               onPressed: _saving ? null : _submit,
               style: FilledButton.styleFrom(
                   backgroundColor: const Color(0xFF138A36)),
-              child: Text(_saving ? 'Saving…' : 'Save Record'),
+              child: Text(_saving
+                  ? AppLocalizations.of(context).message('fcSaving')
+                  : AppLocalizations.of(context).message('recordsSave')),
             ),
           ]),
         ),

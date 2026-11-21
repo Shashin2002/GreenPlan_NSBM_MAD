@@ -94,20 +94,21 @@ class AuthSessionGate extends StatelessWidget {
             }
 
             if (snapshot.hasError) {
-              return const Scaffold(
+              return Scaffold(
                 body: Center(
                   child: Padding(
-                    padding: EdgeInsets.all(24),
+                    padding: const EdgeInsets.all(24),
                     child: Column(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        Icon(
+                        const Icon(
                           Icons.error_outline,
                           size: 48,
                         ),
-                        SizedBox(height: 12),
+                        const SizedBox(height: 12),
                         Text(
-                          'Unable to check authentication status.',
+                          AppLocalizations.of(context)
+                              .message('uiUnableToCheckAuthenticationStatus'),
                           textAlign: TextAlign.center,
                         ),
                       ],
@@ -180,12 +181,13 @@ class AuthSessionGate extends StatelessWidget {
                     readiness.uid == user.uid;
 
             if (verificationPending) {
-              return const Scaffold(
+              return Scaffold(
                 body: Center(
                   child: Padding(
-                    padding: EdgeInsets.all(24),
+                    padding: const EdgeInsets.all(24),
                     child: Text(
-                      'Finish account verification to continue.',
+                      AppLocalizations.of(context)
+                          .message('uiFinishAccountVerificationToContinue'),
                       textAlign: TextAlign.center,
                     ),
                   ),

@@ -79,6 +79,8 @@ class _GreenhouseDesignPageState extends State<GreenhouseDesignPage> {
   }
 
   Future<void> _confirmCropSchedule(String name, int suggestedDuration) async {
+    final operationL10n = AppLocalizations.of(context);
+
     final durationController =
         TextEditingController(text: suggestedDuration.toString());
     var plantedAt = DateTime.now();
@@ -87,7 +89,8 @@ class _GreenhouseDesignPageState extends State<GreenhouseDesignPage> {
       builder: (context) => StatefulBuilder(
         builder: (context, setDialogState) => AlertDialog(
           title: Text(
-            AppLocalizations.of(context).inlineText('Start $name cycle'),
+            AppLocalizations.of(context)
+                .message('uiStartCycle', {'value0': name}),
           ),
           content: Column(
             mainAxisSize: MainAxisSize.min,
@@ -98,9 +101,10 @@ class _GreenhouseDesignPageState extends State<GreenhouseDesignPage> {
                 keyboardType: TextInputType.number,
                 inputFormatters: [FilteringTextInputFormatter.digitsOnly],
                 decoration: InputDecoration(
-                  labelText: AppLocalizations.of(context)
-                      .inlineText('Planned duration'),
-                  suffixText: 'days',
+                  labelText:
+                      AppLocalizations.of(context).message('uiPlannedDuration'),
+                  suffixText:
+                      AppLocalizations.of(context).message('deepDays5548ae'),
                 ),
               ),
               const SizedBox(height: 12),
@@ -118,9 +122,10 @@ class _GreenhouseDesignPageState extends State<GreenhouseDesignPage> {
                 },
                 icon: const Icon(Icons.calendar_today),
                 label: Text(
-                  AppLocalizations.of(context).inlineText(
-                    'Planted: ${MaterialLocalizations.of(context).formatMediumDate(plantedAt)}',
-                  ),
+                  AppLocalizations.of(context).message('uiPlanted', {
+                    'value0': MaterialLocalizations.of(context)
+                        .formatMediumDate(plantedAt),
+                  }),
                 ),
               ),
             ],
@@ -128,12 +133,11 @@ class _GreenhouseDesignPageState extends State<GreenhouseDesignPage> {
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(context, false),
-              child: Text(AppLocalizations.of(context).inlineText('Cancel')),
+              child: Text(AppLocalizations.of(context).message('cancel')),
             ),
             FilledButton(
               onPressed: () => Navigator.pop(context, true),
-              child:
-                  Text(AppLocalizations.of(context).inlineText('Start crop')),
+              child: Text(AppLocalizations.of(context).message('uiStartCrop')),
             ),
           ],
         ),
@@ -143,7 +147,9 @@ class _GreenhouseDesignPageState extends State<GreenhouseDesignPage> {
     durationController.dispose();
     if (selected != true) return;
     if (duration == null || duration < 1 || duration > 1500) {
-      _showMessage('Enter a crop duration from 1 to 1500 days.');
+      _showMessage(
+        operationL10n.message('uiEnterACropDurationFromToDays'),
+      );
       return;
     }
 
@@ -190,7 +196,10 @@ class _GreenhouseDesignPageState extends State<GreenhouseDesignPage> {
         tiers == null ||
         spacing == null ||
         rowSpacing == null) {
-      _showMessage('Enter valid layout counts and spacing.');
+      _showMessage(
+        AppLocalizations.of(context)
+            .message('uiEnterValidLayoutCountsAndSpacing'),
+      );
       return;
     }
     final layout = GreenhouseLayout(
@@ -233,25 +242,34 @@ class _GreenhouseDesignPageState extends State<GreenhouseDesignPage> {
   void _showMessage(String message) {
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
-      ..showSnackBar(SnackBar(content: Text(message)));
+      ..showSnackBar(
+        SnackBar(
+          content: Text(AppLocalizations.of(context).catalogText(message)),
+        ),
+      );
   }
 
   @override
   Widget build(BuildContext context) => Form(
         key: _formKey,
         child: DesignerWizardPage(
-          title: 'Layout & Configuration',
+          title: AppLocalizations.of(context).message('uiLayoutConfiguration'),
           step: 1,
           onBack: widget.onBack,
           footer: DesignerActions(onBack: widget.onBack, onNext: _continue),
           children: [
-            const DesignerHeading(
-              title: 'Layout & Configuration',
-              subtitle: 'Design the planting layout and growing setup.',
+            DesignerHeading(
+              title:
+                  AppLocalizations.of(context).message('uiLayoutConfiguration'),
+              subtitle: AppLocalizations.of(context)
+                  .message('uiDesignThePlantingLayoutAndGrowingSetup'),
               icon: Icons.dashboard_customize_outlined,
             ),
             Text(
-              'Length: ${_plan.lengthMeters.toStringAsFixed(1)} m',
+              AppLocalizations.of(context).message(
+                'uiLengthM07719a',
+                {'value0': _plan.lengthMeters.toStringAsFixed(1)},
+              ),
               textAlign: TextAlign.center,
               style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700),
             ),
@@ -260,8 +278,11 @@ class _GreenhouseDesignPageState extends State<GreenhouseDesignPage> {
               children: [
                 Expanded(
                   child: Semantics(
-                    label:
-                        'Planting layout: $_plantCount positions across ${_tiersController.text} tiers',
+                    label: AppLocalizations.of(context)
+                        .message('uiPlantingLayoutPositionsAcrossTiers', {
+                      'value0': _plantCount,
+                      'value1': _tiersController.text,
+                    }),
                     child: SizedBox(
                       height: 154,
                       child: CustomPaint(
@@ -277,7 +298,10 @@ class _GreenhouseDesignPageState extends State<GreenhouseDesignPage> {
                 ),
                 const SizedBox(width: 10),
                 Text(
-                  'Width:\n${_plan.widthMeters.toStringAsFixed(1)} m',
+                  AppLocalizations.of(context).message(
+                    'uiWidthMa0b650',
+                    {'value0': _plan.widthMeters.toStringAsFixed(1)},
+                  ),
                   style: const TextStyle(
                     fontSize: 12,
                     fontWeight: FontWeight.w700,
@@ -291,12 +315,19 @@ class _GreenhouseDesignPageState extends State<GreenhouseDesignPage> {
               spacing: 20,
               runSpacing: 8,
               children: [
-                const Row(
+                Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    Icon(Icons.circle, size: 13, color: Color(0xFF67BF21)),
-                    SizedBox(width: 5),
-                    Text('Plant position', style: TextStyle(fontSize: 11)),
+                    const Icon(
+                      Icons.circle,
+                      size: 13,
+                      color: Color(0xFF67BF21),
+                    ),
+                    const SizedBox(width: 5),
+                    Text(
+                      AppLocalizations.of(context).message('uiPlantPosition'),
+                      style: const TextStyle(fontSize: 11),
+                    ),
                   ],
                 ),
                 Row(
@@ -309,7 +340,10 @@ class _GreenhouseDesignPageState extends State<GreenhouseDesignPage> {
                     ),
                     const SizedBox(width: 5),
                     Text(
-                      'Aisle (${_plan.aisleWidthMeters} m)',
+                      AppLocalizations.of(context).message(
+                        'uiAisleM',
+                        {'value0': _plan.aisleWidthMeters},
+                      ),
                       style: const TextStyle(fontSize: 11),
                     ),
                   ],
@@ -319,7 +353,7 @@ class _GreenhouseDesignPageState extends State<GreenhouseDesignPage> {
             const SizedBox(height: 20),
             _pair(
               DesignerField(
-                label: 'Plant Spacing (m)',
+                label: AppLocalizations.of(context).message('uiPlantSpacingM'),
                 child: _compactField(
                   _plantSpacingController,
                   'layout-spacing',
@@ -327,7 +361,7 @@ class _GreenhouseDesignPageState extends State<GreenhouseDesignPage> {
                 ),
               ),
               DesignerField(
-                label: 'Rows',
+                label: AppLocalizations.of(context).message('uiRows'),
                 child: _compactField(
                   _rowsController,
                   'layout-rows',
@@ -337,7 +371,7 @@ class _GreenhouseDesignPageState extends State<GreenhouseDesignPage> {
             ),
             _pair(
               DesignerField(
-                label: 'Columns',
+                label: AppLocalizations.of(context).message('uiColumns'),
                 child: _compactField(
                   _columnsController,
                   'layout-columns',
@@ -345,7 +379,7 @@ class _GreenhouseDesignPageState extends State<GreenhouseDesignPage> {
                 ),
               ),
               DesignerField(
-                label: 'Tiers',
+                label: AppLocalizations.of(context).message('uiTiers'),
                 child: _compactField(
                   _tiersController,
                   'layout-tiers',
@@ -357,7 +391,7 @@ class _GreenhouseDesignPageState extends State<GreenhouseDesignPage> {
               builder: (context, constraints) {
                 final irrigation = DesignerField(
                   label: AppLocalizations.of(context)
-                      .inlineText('Irrigation method'),
+                      .message('uiIrrigationMethod'),
                   child: DropdownButtonFormField<GreenhouseIrrigationMethod>(
                     initialValue: _irrigationMethod,
                     isExpanded: true,
@@ -375,7 +409,10 @@ class _GreenhouseDesignPageState extends State<GreenhouseDesignPage> {
                         .map(
                           (method) => DropdownMenuItem(
                             value: method,
-                            child: Text(method.label),
+                            child: Text(
+                              AppLocalizations.of(context)
+                                  .inlineText(method.label),
+                            ),
                           ),
                         )
                         .toList(),
@@ -388,7 +425,7 @@ class _GreenhouseDesignPageState extends State<GreenhouseDesignPage> {
                 );
                 final system = DesignerField(
                   label:
-                      AppLocalizations.of(context).inlineText('Growing system'),
+                      AppLocalizations.of(context).message('uiGrowingSystem'),
                   child: DropdownButtonFormField<String>(
                     initialValue: _growingSystem,
                     isExpanded: true,
@@ -418,7 +455,8 @@ class _GreenhouseDesignPageState extends State<GreenhouseDesignPage> {
               },
             ),
             Text(
-              '$_plantCount total plant positions',
+              AppLocalizations.of(context)
+                  .message('uiTotalPlantPositions', {'value0': _plantCount}),
               style: const TextStyle(
                 fontSize: 12,
                 fontWeight: FontWeight.w700,
@@ -426,19 +464,20 @@ class _GreenhouseDesignPageState extends State<GreenhouseDesignPage> {
               ),
             ),
             const SizedBox(height: 8),
-            const Text(
-              'Preview shows one tier; large grids are simplified.',
-              style: TextStyle(fontSize: 10, color: Colors.black54),
+            Text(
+              AppLocalizations.of(context)
+                  .message('uiPreviewShowsOneTierLargeGridsAreSimplified'),
+              style: const TextStyle(fontSize: 10, color: Colors.black54),
             ),
             ExpansionTile(
               tilePadding: EdgeInsets.zero,
-              title: const Text(
-                'Growing details',
-                style: TextStyle(fontSize: 13, color: designerGreen),
+              title: Text(
+                AppLocalizations.of(context).message('uiGrowingDetails'),
+                style: const TextStyle(fontSize: 13, color: designerGreen),
               ),
               children: [
                 DesignerField(
-                  label: 'Row spacing (m)',
+                  label: AppLocalizations.of(context).message('uiRowSpacingM'),
                   child: _compactField(
                     _rowSpacingController,
                     'layout-row-spacing',
@@ -493,7 +532,7 @@ class _GreenhouseDesignPageState extends State<GreenhouseDesignPage> {
               ? int.tryParse(value ?? '')
               : double.tryParse(value ?? '');
           return parsed == null || !parsed.isFinite || parsed <= 0
-              ? 'Enter a positive number.'
+              ? AppLocalizations.of(context).message('uiEnterAPositiveNumber')
               : null;
         },
       );
@@ -583,7 +622,7 @@ class _StructureCard extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                AppLocalizations.of(context).inlineText('Structure preview'),
+                AppLocalizations.of(context).message('uiStructurePreview'),
                 style:
                     const TextStyle(fontWeight: FontWeight.w800, fontSize: 17),
               ),
@@ -613,8 +652,10 @@ class _StructureCard extends StatelessWidget {
                 ),
               ),
               Text(
-                AppLocalizations.of(context)
-                    .inlineText('Orientation: ${orientation.label}'),
+                AppLocalizations.of(context).message('uiOrientationf30e2a', {
+                  'value0': AppLocalizations.of(context)
+                      .inlineText(orientation.label),
+                }),
               ),
               Text(suggestion.reason),
               const SizedBox(height: 6),
@@ -687,15 +728,26 @@ class _CropCycleCard extends StatelessWidget {
             backgroundColor: Color(0xFFE4EFE1),
             child: Icon(Icons.grass, color: Color(0xFF2E7D32)),
           ),
-          title: Text(crop?.name ?? 'No active crop'),
+          title: Text(
+            crop?.name ?? AppLocalizations.of(context).message('noActiveCrop'),
+          ),
           subtitle: Text(
             crop == null
-                ? 'Select a crop and enter its dates.'
-                : 'Planted ${MaterialLocalizations.of(context).formatMediumDate(crop!.plantedAt)} · ${crop!.durationDays} days',
+                ? AppLocalizations.of(context)
+                    .message('uiSelectACropAndEnterItsDates')
+                : AppLocalizations.of(context).message('uiPlantedDays', {
+                    'value0': MaterialLocalizations.of(context)
+                        .formatMediumDate(crop!.plantedAt),
+                    'value1': crop!.durationDays,
+                  }),
           ),
           trailing: TextButton(
             onPressed: onSelect,
-            child: Text(crop == null ? 'Select crop' : 'Change'),
+            child: Text(
+              crop == null
+                  ? AppLocalizations.of(context).message('uiSelectCrop')
+                  : AppLocalizations.of(context).message('uiChange'),
+            ),
           ),
         ),
       );
@@ -716,14 +768,24 @@ class _EstimateSummary extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              AppLocalizations.of(context).inlineText('Planning assumptions'),
+              AppLocalizations.of(context).message('uiPlanningAssumptions'),
               style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 17),
             ),
             const SizedBox(height: 8),
             Text(
               irrigation.isQuantified
-                  ? '${irrigation.lateralCount} laterals · ${irrigation.lateralLengthMeters!.toStringAsFixed(1)} m total · ${irrigation.emitterCount} emitters'
-                  : '${irrigation.method.label}: no equipment count estimated',
+                  ? AppLocalizations.of(context)
+                      .message('uiLateralsMTotalEmitters', {
+                      'value0': irrigation.lateralCount,
+                      'value1':
+                          irrigation.lateralLengthMeters!.toStringAsFixed(1),
+                      'value2': irrigation.emitterCount,
+                    })
+                  : AppLocalizations.of(context)
+                      .message('uiNoEquipmentCountEstimated', {
+                      'value0': AppLocalizations.of(context)
+                          .inlineText(irrigation.method.label),
+                    }),
             ),
             const SizedBox(height: 4),
             Text(
@@ -732,9 +794,8 @@ class _EstimateSummary extends StatelessWidget {
             ),
             const SizedBox(height: 8),
             Text(
-              AppLocalizations.of(context).inlineText(
-                'Budget is the grower-entered amount; no supplier prices or yield forecasts are inferred.',
-              ),
+              AppLocalizations.of(context)
+                  .message('uiBudgetIsTheGrowerEnteredAmountNoSupplierPrices'),
               style: const TextStyle(fontSize: 12, color: Colors.black54),
             ),
           ],

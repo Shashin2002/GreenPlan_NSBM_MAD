@@ -270,7 +270,12 @@ class _FarmProfilePageState extends State<_FarmProfileForm> {
     } on Object {
       if (mounted && widget.lease.isCurrent) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Could not save the farm profile.')),
+          SnackBar(
+            content: Text(
+              AppLocalizations.of(context)
+                  .message('uiCouldNotSaveTheFarmProfile'),
+            ),
+          ),
         );
       }
     } finally {
@@ -579,7 +584,7 @@ class _FarmProfilePageState extends State<_FarmProfileForm> {
           child: Text(
             itemLabels != null && idx < itemLabels.length
                 ? itemLabels[idx]
-                : item,
+                : AppLocalizations.of(context).catalogText(item),
           ),
         );
       }).toList(),
@@ -614,7 +619,7 @@ class _FarmProfilePageState extends State<_FarmProfileForm> {
           children: options.map((option) {
             final isSelected = selected.contains(option);
             return FilterChip(
-              label: Text(option),
+              label: Text(AppLocalizations.of(context).catalogText(option)),
               selected: isSelected,
               onSelected: (sel) {
                 final newList = List<String>.from(selected);

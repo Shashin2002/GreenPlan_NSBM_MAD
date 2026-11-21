@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:smart_gebere/features/finance/finance_forms.dart';
 import 'package:smart_gebere/features/finance/finance_page.dart';
 import 'package:smart_gebere/features/finance/finance_store.dart';
+import 'package:smart_gebere/l10n/app_localizations.dart';
 
 void main() {
   setUp(() => SharedPreferences.setMockInitialValues({}));
@@ -24,6 +26,12 @@ void main() {
       tester.view.physicalSize = size;
       await tester.pumpWidget(
         MaterialApp(
+          localizationsDelegates: const [
+            AppLocalizations.delegate,
+            GlobalMaterialLocalizations.delegate,
+            GlobalWidgetsLocalizations.delegate,
+            GlobalCupertinoLocalizations.delegate,
+          ],
           home: SaleForm(store: store, sale: store.sales.first),
         ),
       );
@@ -39,7 +47,17 @@ void main() {
         reason: '${size.width}px sale form',
       );
       await tester.pumpWidget(const SizedBox.shrink());
-      await tester.pumpWidget(MaterialApp(home: BuyerForm(store: store)));
+      await tester.pumpWidget(
+        MaterialApp(
+          localizationsDelegates: const [
+            AppLocalizations.delegate,
+            GlobalMaterialLocalizations.delegate,
+            GlobalWidgetsLocalizations.delegate,
+            GlobalCupertinoLocalizations.delegate,
+          ],
+          home: BuyerForm(store: store),
+        ),
+      );
       await tester.pumpAndSettle();
       await tester.scrollUntilVisible(
         find.text('Save buyer'),
@@ -72,6 +90,12 @@ void main() {
       for (final income in [true, false]) {
         await tester.pumpWidget(
           MaterialApp(
+            localizationsDelegates: const [
+              AppLocalizations.delegate,
+              GlobalMaterialLocalizations.delegate,
+              GlobalWidgetsLocalizations.delegate,
+              GlobalCupertinoLocalizations.delegate,
+            ],
             home: Builder(
               builder: (context) => Scaffold(
                 body: TextButton(
@@ -139,6 +163,12 @@ void main() {
       tester.view.physicalSize = size;
       await tester.pumpWidget(
         MaterialApp(
+          localizationsDelegates: const [
+            AppLocalizations.delegate,
+            GlobalMaterialLocalizations.delegate,
+            GlobalWidgetsLocalizations.delegate,
+            GlobalCupertinoLocalizations.delegate,
+          ],
           home: Scaffold(
             body: const FinancePage(
               owner: 'responsive-test',
@@ -183,6 +213,12 @@ void main() {
       (tester) async {
     await tester.pumpWidget(
       const MaterialApp(
+        localizationsDelegates: [
+          AppLocalizations.delegate,
+          GlobalMaterialLocalizations.delegate,
+          GlobalWidgetsLocalizations.delegate,
+          GlobalCupertinoLocalizations.delegate,
+        ],
         home: FinancePage(owner: 'dashboard-test', dashboardOnly: true),
       ),
     );
@@ -199,8 +235,17 @@ void main() {
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
-    await tester
-        .pumpWidget(const MaterialApp(home: FinancePage(owner: 'test')));
+    await tester.pumpWidget(
+      const MaterialApp(
+        localizationsDelegates: [
+          AppLocalizations.delegate,
+          GlobalMaterialLocalizations.delegate,
+          GlobalWidgetsLocalizations.delegate,
+          GlobalCupertinoLocalizations.delegate,
+        ],
+        home: FinancePage(owner: 'test'),
+      ),
+    );
     await tester.pumpAndSettle();
     expect(find.text('Your farm performance'), findsOneWidget);
     for (final filter in ['This month', 'Season', 'Year', 'This week']) {
@@ -217,7 +262,17 @@ void main() {
     SharedPreferences.setMockInitialValues({});
     final store = FinanceStore('test');
     await store.load();
-    await tester.pumpWidget(MaterialApp(home: BuyerForm(store: store)));
+    await tester.pumpWidget(
+      MaterialApp(
+        localizationsDelegates: const [
+          AppLocalizations.delegate,
+          GlobalMaterialLocalizations.delegate,
+          GlobalWidgetsLocalizations.delegate,
+          GlobalCupertinoLocalizations.delegate,
+        ],
+        home: BuyerForm(store: store),
+      ),
+    );
     await tester.scrollUntilVisible(
       find.text('Save buyer'),
       500,
@@ -248,8 +303,17 @@ void main() {
     await store.load();
     await store.seedDemo();
     final sale = store.sales.first;
-    await tester
-        .pumpWidget(MaterialApp(home: SaleForm(store: store, sale: sale)));
+    await tester.pumpWidget(
+      MaterialApp(
+        localizationsDelegates: const [
+          AppLocalizations.delegate,
+          GlobalMaterialLocalizations.delegate,
+          GlobalWidgetsLocalizations.delegate,
+          GlobalCupertinoLocalizations.delegate,
+        ],
+        home: SaleForm(store: store, sale: sale),
+      ),
+    );
     await tester.ensureVisible(find.byType(TextFormField).first);
     await tester.enterText(find.byType(TextFormField).first, '9');
     await tester.pumpAndSettle();

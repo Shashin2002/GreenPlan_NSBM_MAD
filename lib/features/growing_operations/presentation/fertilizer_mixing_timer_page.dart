@@ -214,8 +214,9 @@ class _FertilizerMixingTimerPageState extends State<FertilizerMixingTimerPage> {
         children: [
           _sectionHeading(
             icon: Icons.science_outlined,
-            title: 'Mix Details',
-            subtitle: 'Current mix configuration for this session.',
+            title: AppLocalizations.of(context).message('uiMixDetails'),
+            subtitle: AppLocalizations.of(context)
+                .message('uiCurrentMixConfigurationForThisSession'),
           ),
           const SizedBox(height: 18),
           Container(
@@ -288,7 +289,7 @@ class _FertilizerMixingTimerPageState extends State<FertilizerMixingTimerPage> {
                     width: tileWidth,
                     child: _quantityTile(
                       icon: Icons.spa_outlined,
-                      label: 'Plants',
+                      label: AppLocalizations.of(context).message('uiPlants'),
                       value: NumberFormat('#,##0').format(params.plantCount),
                     ),
                   ),
@@ -296,7 +297,8 @@ class _FertilizerMixingTimerPageState extends State<FertilizerMixingTimerPage> {
                     width: tileWidth,
                     child: _quantityTile(
                       icon: Icons.water_drop_outlined,
-                      label: 'Water per plant',
+                      label: AppLocalizations.of(context)
+                          .message('uiWaterPerPlant'),
                       value: '${number.format(params.waterPerPlantMl)} ml',
                     ),
                   ),
@@ -331,8 +333,15 @@ class _FertilizerMixingTimerPageState extends State<FertilizerMixingTimerPage> {
     final batch = widget.calculation.batches[batchIndex];
     final number = NumberFormat('#,##0.##');
     final rows = [
-      'Measure ${number.format(batch.waterLitres)} L of water for Batch ${batchIndex + 1}.',
-      'Add ${number.format(batch.fertilizerGrams)} g of ${widget.productName}.',
+      AppLocalizations.of(context)
+          .message('deepMeasurevaluelofwaterfor70b913', {
+        'value0': number.format(batch.waterLitres),
+        'value1': batchIndex + 1,
+      }),
+      AppLocalizations.of(context).message('deepAddvaluegofvalue68e623', {
+        'value0': number.format(batch.fertilizerGrams),
+        'value1': widget.productName,
+      }),
       l10n.text('fertilizerTimerInstructions'),
     ];
     const icons = [
@@ -346,8 +355,9 @@ class _FertilizerMixingTimerPageState extends State<FertilizerMixingTimerPage> {
         children: [
           _sectionHeading(
             icon: Icons.checklist_rounded,
-            title: 'Mixing Steps',
-            subtitle: 'Follow these steps while the timer is running.',
+            title: AppLocalizations.of(context).message('uiMixingSteps'),
+            subtitle: AppLocalizations.of(context)
+                .message('uiFollowTheseStepsWhileTheTimerIsRunning'),
           ),
           const SizedBox(height: 18),
           for (var index = 0; index < rows.length; index++)
@@ -446,51 +456,59 @@ class _FertilizerMixingTimerPageState extends State<FertilizerMixingTimerPage> {
                         color: Color(0xFFFCFEFC),
                         shape: BoxShape.circle,
                       ),
-                      child: Column(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          const Icon(
-                            Icons.science_outlined,
-                            color: FertilizerUiTheme.primary,
-                            size: 34,
-                          ),
-                          const SizedBox(height: 5),
-                          Text(
-                            stateLabel,
-                            textAlign: TextAlign.center,
-                            style: const TextStyle(
-                              color: Color(0xFF16452B),
-                              fontWeight: FontWeight.w700,
-                            ),
-                          ),
-                          const SizedBox(height: 8),
-                          Semantics(
-                            liveRegion: true,
-                            label: l10n.text('fertilizerTimerElapsed'),
-                            child: FittedBox(
-                              fit: BoxFit.scaleDown,
-                              child: Text(
-                                complete
-                                    ? '00:00'
-                                    : _formatTime(_timer.remaining),
-                                key: const Key('mixing-timer-countdown'),
-                                style: TextStyle(
-                                  color: FertilizerUiTheme.darkGreen,
-                                  fontSize: diameter * 0.23,
-                                  fontWeight: FontWeight.w800,
-                                  fontFamily: 'monospace',
+                      child: FittedBox(
+                        fit: BoxFit.scaleDown,
+                        child: SizedBox(
+                          width: diameter - 40,
+                          child: Column(
+                            mainAxisSize: MainAxisSize.min,
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              const Icon(
+                                Icons.science_outlined,
+                                color: FertilizerUiTheme.primary,
+                                size: 34,
+                              ),
+                              const SizedBox(height: 5),
+                              Text(
+                                l10n.catalogText(stateLabel),
+                                textAlign: TextAlign.center,
+                                style: const TextStyle(
+                                  color: Color(0xFF16452B),
+                                  fontWeight: FontWeight.w700,
                                 ),
                               ),
-                            ),
+                              const SizedBox(height: 8),
+                              Semantics(
+                                liveRegion: true,
+                                label: l10n.text('fertilizerTimerElapsed'),
+                                child: FittedBox(
+                                  fit: BoxFit.scaleDown,
+                                  child: Text(
+                                    complete
+                                        ? '00:00'
+                                        : _formatTime(_timer.remaining),
+                                    key: const Key('mixing-timer-countdown'),
+                                    style: TextStyle(
+                                      color: FertilizerUiTheme.darkGreen,
+                                      fontSize: diameter * 0.23,
+                                      fontWeight: FontWeight.w800,
+                                      fontFamily: 'monospace',
+                                    ),
+                                  ),
+                                ),
+                              ),
+                              Text(
+                                AppLocalizations.of(context)
+                                    .message('uiTimeRemaining'),
+                                style: const TextStyle(
+                                  color: Color(0xFF6C7780),
+                                  fontWeight: FontWeight.w600,
+                                ),
+                              ),
+                            ],
                           ),
-                          const Text(
-                            'Time Remaining',
-                            style: TextStyle(
-                              color: Color(0xFF6C7780),
-                              fontWeight: FontWeight.w600,
-                            ),
-                          ),
-                        ],
+                        ),
                       ),
                     ),
                   ],
@@ -613,23 +631,30 @@ class _FertilizerMixingTimerPageState extends State<FertilizerMixingTimerPage> {
             LayoutBuilder(
               builder: (context, constraints) {
                 final count =
-                    '${_timer.completedSteps} of ${_timer.stepCount} batches';
+                    AppLocalizations.of(context).message('uiOfBatches', {
+                  'value0': _timer.completedSteps,
+                  'value1': _timer.stepCount,
+                });
                 if (constraints.maxWidth < 480 ||
                     MediaQuery.textScalerOf(context).scale(16) > 22) {
                   return Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      const Row(
+                      Row(
                         children: [
-                          Icon(
+                          const Icon(
                             Icons.layers_outlined,
                             color: FertilizerUiTheme.primary,
                             size: 25,
                           ),
-                          SizedBox(width: 10),
-                          Text(
-                            'Batch Progress',
-                            style: TextStyle(fontWeight: FontWeight.w700),
+                          const SizedBox(width: 10),
+                          Expanded(
+                            child: Text(
+                              AppLocalizations.of(context)
+                                  .message('uiBatchProgress350ba2'),
+                              style:
+                                  const TextStyle(fontWeight: FontWeight.w700),
+                            ),
                           ),
                         ],
                       ),
@@ -652,10 +677,11 @@ class _FertilizerMixingTimerPageState extends State<FertilizerMixingTimerPage> {
                       size: 25,
                     ),
                     const SizedBox(width: 10),
-                    const Expanded(
+                    Expanded(
                       child: Text(
-                        'Batch Progress',
-                        style: TextStyle(fontWeight: FontWeight.w700),
+                        AppLocalizations.of(context)
+                            .message('uiBatchProgress350ba2'),
+                        style: const TextStyle(fontWeight: FontWeight.w700),
                       ),
                     ),
                     Text(
@@ -671,7 +697,8 @@ class _FertilizerMixingTimerPageState extends State<FertilizerMixingTimerPage> {
               children: [
                 Expanded(
                   child: Semantics(
-                    label: 'Batch progress',
+                    label:
+                        AppLocalizations.of(context).message('uiBatchProgress'),
                     value: '${(progress * 100).round()}%',
                     child: LinearProgressIndicator(
                       value: progress,
@@ -715,7 +742,8 @@ class _FertilizerMixingTimerPageState extends State<FertilizerMixingTimerPage> {
           children: [
             FertilizerPageBanner(
               title: l10n.text('fertilizerMixingTimer'),
-              subtitle: 'Follow the guided timer to mix each batch accurately.',
+              subtitle: AppLocalizations.of(context)
+                  .message('uiFollowTheGuidedTimerToMixEachBatchAccurately'),
               icon: Icons.timer_outlined,
             ),
             Expanded(
@@ -832,11 +860,16 @@ class _FertilizerMixingTimerPageState extends State<FertilizerMixingTimerPage> {
                                         size: 22,
                                       ),
                                       const SizedBox(width: 8),
-                                      Text(
-                                        'Total Batches: ${_timer.stepCount}',
-                                        style: const TextStyle(
-                                          color: FertilizerUiTheme.darkGreen,
-                                          fontWeight: FontWeight.w700,
+                                      Flexible(
+                                        child: Text(
+                                          AppLocalizations.of(context).message(
+                                            'uiTotalBatches',
+                                            {'value0': _timer.stepCount},
+                                          ),
+                                          style: const TextStyle(
+                                            color: FertilizerUiTheme.darkGreen,
+                                            fontWeight: FontWeight.w700,
+                                          ),
                                         ),
                                       ),
                                     ],

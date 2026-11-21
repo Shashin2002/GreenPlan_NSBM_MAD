@@ -111,7 +111,8 @@ class _LanguageOption extends StatelessWidget {
   Widget build(BuildContext context) => Semantics(
         button: true,
         selected: selected,
-        label: '$label language',
+        label: AppLocalizations.of(context)
+            .message('uiLanguage', {'value0': label}),
         child: Material(
           color: selected ? const Color(0xFFF0FFF1) : Colors.white,
           borderRadius: BorderRadius.circular(20),

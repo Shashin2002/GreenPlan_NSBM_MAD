@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
+import 'package:smart_gebere/l10n/app_localizations.dart';
 
 const financeGreen = Color(0xFF2C8032);
 const financeInk = Color(0xFF195D25);
@@ -76,10 +77,10 @@ class FinanceCard extends StatelessWidget {
       );
 }
 
-Widget financeTitle(String title) => Padding(
+Widget financeTitle(BuildContext context, String title) => Padding(
       padding: const EdgeInsets.only(top: 10, bottom: 12),
       child: Text(
-        title,
+        AppLocalizations.of(context).inlineText(title),
         style: const TextStyle(
           fontSize: 18,
           fontWeight: FontWeight.w800,
@@ -87,10 +88,10 @@ Widget financeTitle(String title) => Padding(
         ),
       ),
     );
-Widget financeLabel(String label) => Padding(
+Widget financeLabel(BuildContext context, String label) => Padding(
       padding: const EdgeInsets.only(bottom: 10, top: 8),
       child: Text(
-        label.toUpperCase(),
+        AppLocalizations.of(context).inlineText(label).toUpperCase(),
         style: const TextStyle(
           fontSize: 11,
           fontWeight: FontWeight.w700,
@@ -99,6 +100,7 @@ Widget financeLabel(String label) => Padding(
       ),
     );
 Widget financeButton(
+  BuildContext context,
   String label,
   VoidCallback? onPressed, {
   bool outlined = false,
@@ -118,7 +120,7 @@ Widget financeButton(
                 ),
               ),
               child: Text(
-                label,
+                AppLocalizations.of(context).inlineText(label),
                 style: const TextStyle(fontWeight: FontWeight.w800),
               ),
             )
@@ -141,7 +143,7 @@ Widget financeButton(
                     child: FittedBox(
                       fit: BoxFit.scaleDown,
                       child: Text(
-                        label,
+                        AppLocalizations.of(context).inlineText(label),
                         style: const TextStyle(fontWeight: FontWeight.w800),
                       ),
                     ),
@@ -150,9 +152,14 @@ Widget financeButton(
               ),
             ),
     );
-InputDecoration financeInput(String hint, {Widget? prefix, String? suffix}) =>
+InputDecoration financeInput(
+  BuildContext context,
+  String hint, {
+  Widget? prefix,
+  String? suffix,
+}) =>
     InputDecoration(
-      hintText: hint,
+      hintText: AppLocalizations.of(context).inlineText(hint),
       hintStyle: const TextStyle(color: financeMuted, fontSize: 14),
       filled: true,
       fillColor: financeBackground,
@@ -337,13 +344,15 @@ class FinanceFormShell extends StatelessWidget {
                               foregroundColor: financeGreen,
                             ),
                             onPressed: () => Navigator.pop(context),
-                            tooltip: closeButton ? 'Close' : 'Back',
+                            tooltip: closeButton
+                                ? AppLocalizations.of(context).message('close')
+                                : AppLocalizations.of(context).message('back'),
                             icon: Icon(
                               closeButton ? Icons.close : Icons.arrow_back,
                             ),
                           ),
                           Text(
-                            trailing,
+                            AppLocalizations.of(context).catalogText(trailing),
                             style: const TextStyle(
                               color: Color(0xFF737D8F),
                               fontSize: 12,
@@ -354,7 +363,7 @@ class FinanceFormShell extends StatelessWidget {
                       ),
                       const SizedBox(height: 24),
                       Text(
-                        title,
+                        AppLocalizations.of(context).inlineText(title),
                         style: TextStyle(
                           color: financeInk,
                           fontSize: titleFontSize,

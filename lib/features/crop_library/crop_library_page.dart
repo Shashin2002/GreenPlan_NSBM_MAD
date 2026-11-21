@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:smart_gebere/features/crop_recommendation/crop_recommendation_page.dart';
 import 'package:smart_gebere/features/harvest/data/harvest_models.dart';
 import 'package:smart_gebere/features/harvest/data/harvest_repository.dart';
-import 'package:smart_gebere/features/crop_recommendation/crop_recommendation_page.dart';
 import 'package:smart_gebere/l10n/app_localizations.dart';
 
 class CropLibraryPage extends StatefulWidget {
@@ -198,6 +197,7 @@ class _CropLibraryPageState extends State<CropLibraryPage> {
           item.difficulty,
           item.variety,
           item.guide,
+          isCustom: crop.isCustom,
         );
       }
       return _CropItem(
@@ -210,15 +210,25 @@ class _CropLibraryPageState extends State<CropLibraryPage> {
         '—',
         crop.name,
         'This crop was added to your personal Crop Library.',
+        isCustom: crop.isCustom,
       );
     }).toList();
     return crops.where((crop) {
       final matchesCategory = _category == 'All' || crop.category == _category;
       final matchesSearch =
-          crop.name.toLowerCase().contains(_query.toLowerCase());
+          crop.name.toLowerCase().contains(_query.toLowerCase()) ||
+              _cropName(crop).toLowerCase().contains(_query.toLowerCase());
       return matchesCategory && matchesSearch;
     }).toList();
   }
+
+  String _cropName(_CropItem crop) => crop.isCustom
+      ? crop.name
+      : AppLocalizations.of(context).catalogText(crop.name);
+
+  String _cropVariety(_CropItem crop) => crop.isCustom
+      ? crop.variety
+      : AppLocalizations.of(context).catalogText(crop.variety);
 
   @override
   Widget build(BuildContext context) {
@@ -233,16 +243,20 @@ class _CropLibraryPageState extends State<CropLibraryPage> {
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    Text(AppLocalizations.of(context).inlineText(
-                        'Could not load Crop Library: ${snapshot.error}')),
+                    Text(
+                      AppLocalizations.of(context).message(
+                        'uiCouldNotLoadCropLibrary',
+                        {'value0': snapshot.error},
+                      ),
+                    ),
                     const SizedBox(height: 8),
                     FilledButton(
                       onPressed: () => setState(() {
                         _cropStream =
                             HarvestRepository.instance.watchCropLibrary();
                       }),
-                      child: Text(
-                          AppLocalizations.of(context).inlineText('Retry')),
+                      child:
+                          Text(AppLocalizations.of(context).message('retry')),
                     ),
                   ],
                 ),
@@ -292,7 +306,10 @@ class _CropLibraryPageState extends State<CropLibraryPage> {
                           ],
                           if (recommendations.isNotEmpty) ...[
                             const SizedBox(height: 26),
-                            _sectionTitle('Recommended for you'),
+                            _sectionTitle(
+                              AppLocalizations.of(context)
+                                  .message('uiRecommendedForYou'),
+                            ),
                             const SizedBox(height: 12),
                             GridView.builder(
                               shrinkWrap: true,
@@ -317,17 +334,22 @@ class _CropLibraryPageState extends State<CropLibraryPage> {
                           ],
                           if (more.isNotEmpty) ...[
                             const SizedBox(height: 26),
-                            _sectionTitle('More crops'),
+                            _sectionTitle(
+                              AppLocalizations.of(context)
+                                  .message('uiMoreCrops'),
+                            ),
                             const SizedBox(height: 12),
                             _moreCrops(more),
                           ],
                           if (crops.isEmpty)
                             Padding(
-                              padding: EdgeInsets.symmetric(vertical: 60),
+                              padding: const EdgeInsets.symmetric(vertical: 60),
                               child: Center(
-                                child: Text(AppLocalizations.of(context)
-                                    .inlineText(
-                                        'No crops found. Try another search.')),
+                                child: Text(
+                                  AppLocalizations.of(context).message(
+                                    'uiNoCropsFoundTryAnotherSearch',
+                                  ),
+                                ),
                               ),
                             ),
                           const SizedBox(height: 16),
@@ -362,8 +384,8 @@ class _CropLibraryPageState extends State<CropLibraryPage> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  AppLocalizations.of(context).inlineText('Crop Library'),
-                  style: TextStyle(
+                  AppLocalizations.of(context).message('cropLibrary'),
+                  style: const TextStyle(
                     fontSize: 26,
                     fontWeight: FontWeight.w800,
                     color: Color(0xFF205F2C),
@@ -371,7 +393,7 @@ class _CropLibraryPageState extends State<CropLibraryPage> {
                 ),
                 Text(
                   AppLocalizations.of(context)
-                      .inlineText('$count crops to explore'),
+                      .message('uiCropsToExplore', {'value0': count}),
                   style:
                       const TextStyle(fontSize: 15, color: Color(0xFF70AC7D)),
                 ),
@@ -382,8 +404,8 @@ class _CropLibraryPageState extends State<CropLibraryPage> {
             color: Colors.white,
             borderRadius: BorderRadius.circular(20),
             child: IconButton(
-              tooltip: AppLocalizations.of(context)
-                  .inlineText('Crop recommendations'),
+              tooltip:
+                  AppLocalizations.of(context).message('uiCropRecommendations'),
               onPressed: () => Navigator.push(
                 context,
                 MaterialPageRoute<void>(
@@ -400,8 +422,7 @@ class _CropLibraryPageState extends State<CropLibraryPage> {
         controller: _searchController,
         onChanged: (value) => setState(() => _query = value),
         decoration: InputDecoration(
-          hintText:
-              AppLocalizations.of(context).inlineText('Search crop name...'),
+          hintText: AppLocalizations.of(context).message('uiSearchCropName'),
           hintStyle: const TextStyle(
             color: Color(0xFF9CA5B3),
             fontWeight: FontWeight.w600,
@@ -459,19 +480,20 @@ class _CropLibraryPageState extends State<CropLibraryPage> {
       );
 
   String _categoryLabel(String category) {
+    final label = AppLocalizations.of(context).catalogText(category);
     switch (category) {
       case 'Fruits':
-        return '🍅 Fruits';
+        return '🍅 $label';
       case 'Leafy':
-        return '🥬 Leafy';
+        return '🥬 $label';
       case 'Herbs':
-        return '🌿 Herbs';
+        return '🌿 $label';
       case 'Spices':
-        return '🌶️ Spices';
+        return '🌶️ $label';
       case 'Other':
-        return 'Other';
+        return label;
       default:
-        return 'All';
+        return AppLocalizations.of(context).catalogText('All');
     }
   }
 
@@ -489,9 +511,8 @@ class _CropLibraryPageState extends State<CropLibraryPage> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                AppLocalizations.of(context)
-                    .inlineText('TOP MATCH IN THIS LIST'),
-                style: TextStyle(
+                AppLocalizations.of(context).message('uiTOPMATCHINTHISLIST'),
+                style: const TextStyle(
                   color: Color(0xFFD6EBD8),
                   fontSize: 12,
                   fontWeight: FontWeight.w700,
@@ -507,8 +528,9 @@ class _CropLibraryPageState extends State<CropLibraryPage> {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          AppLocalizations.of(context)
-                              .inlineText('${crop.name} — ${crop.variety}'),
+                          AppLocalizations.of(context).catalogText(
+                            '${_cropName(crop)} — ${_cropVariety(crop)}',
+                          ),
                           style: const TextStyle(
                             color: Colors.white,
                             fontSize: 17,
@@ -516,8 +538,10 @@ class _CropLibraryPageState extends State<CropLibraryPage> {
                           ),
                         ),
                         Text(
-                          AppLocalizations.of(context).inlineText(
-                              '${crop.match}% match • ${crop.days}-day cycle'),
+                          AppLocalizations.of(context).message(
+                            'uiMatchDayCycle',
+                            {'value0': crop.match, 'value1': crop.days},
+                          ),
                           style: const TextStyle(
                             color: Color(0xFFC5E1C8),
                             fontSize: 13,
@@ -568,7 +592,7 @@ class _CropLibraryPageState extends State<CropLibraryPage> {
                 ),
                 const Spacer(),
                 Text(
-                  crop.name,
+                  _cropName(crop),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: const TextStyle(
@@ -579,8 +603,11 @@ class _CropLibraryPageState extends State<CropLibraryPage> {
                 ),
                 const SizedBox(height: 3),
                 Text(
-                  AppLocalizations.of(context)
-                      .inlineText('${crop.days} days • ${crop.note}'),
+                  AppLocalizations.of(context).message('uiDaysd8740f', {
+                    'value0': crop.days,
+                    'value1':
+                        AppLocalizations.of(context).inlineText(crop.note),
+                  }),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: const TextStyle(
@@ -593,11 +620,15 @@ class _CropLibraryPageState extends State<CropLibraryPage> {
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
                     _matchBadge(crop.match),
-                    Text(
-                      crop.difficulty,
-                      style: const TextStyle(
-                        fontSize: 11,
-                        color: Color(0xFF9CA5B3),
+                    Flexible(
+                      child: Text(
+                        AppLocalizations.of(context)
+                            .inlineText(crop.difficulty),
+                        textAlign: TextAlign.end,
+                        style: const TextStyle(
+                          fontSize: 11,
+                          color: Color(0xFF9CA5B3),
+                        ),
                       ),
                     ),
                   ],
@@ -674,8 +705,11 @@ class _CropLibraryPageState extends State<CropLibraryPage> {
                                 ),
                               ),
                               Text(
-                                AppLocalizations.of(context).inlineText(
-                                    '${crops[i].days} days • ${crops[i].match}% match'),
+                                AppLocalizations.of(context)
+                                    .message('uiDaysMatch', {
+                                  'value0': crops[i].days,
+                                  'value1': crops[i].match,
+                                }),
                                 style: const TextStyle(
                                   fontSize: 12,
                                   color: Color(0xFF9CA5B3),
@@ -707,14 +741,17 @@ class _CropLibraryPageState extends State<CropLibraryPage> {
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(AppLocalizations.of(context).inlineText('💡'),
-                style: TextStyle(fontSize: 21)),
-            SizedBox(width: 12),
+            Text(
+              AppLocalizations.of(context).inlineText('💡'),
+              style: const TextStyle(fontSize: 21),
+            ),
+            const SizedBox(width: 12),
             Expanded(
               child: Text(
-                AppLocalizations.of(context).inlineText(
-                    'Match scores are starter estimates based on crop growing needs. Tap any crop to see its growing guide.'),
-                style: TextStyle(
+                AppLocalizations.of(context).message(
+                  'uiMatchScoresAreStarterEstimatesBasedOnCropGrowing',
+                ),
+                style: const TextStyle(
                   color: Color(0xFFB65F10),
                   fontSize: 12,
                   height: 1.5,
@@ -766,7 +803,7 @@ class _CropLibraryPageState extends State<CropLibraryPage> {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          crop.name,
+                          _cropName(crop),
                           style: const TextStyle(
                             fontSize: 23,
                             fontWeight: FontWeight.w800,
@@ -774,8 +811,10 @@ class _CropLibraryPageState extends State<CropLibraryPage> {
                           ),
                         ),
                         Text(
-                          AppLocalizations.of(context).inlineText(
-                              '${crop.variety} · ${crop.days}-day cycle'),
+                          AppLocalizations.of(context).message(
+                            'uiDayCycle',
+                            {'value0': _cropVariety(crop), 'value1': crop.days},
+                          ),
                           style: const TextStyle(color: Color(0xFF8A978D)),
                         ),
                       ],
@@ -789,8 +828,11 @@ class _CropLibraryPageState extends State<CropLibraryPage> {
                   _matchBadge(crop.match),
                   const SizedBox(width: 8),
                   Text(
-                    AppLocalizations.of(context).inlineText(
-                        'climate match · ${crop.difficulty} to grow'),
+                    AppLocalizations.of(context)
+                        .message('uiClimateMatchToGrow', {
+                      'value0': AppLocalizations.of(context)
+                          .inlineText(crop.difficulty),
+                    }),
                     style:
                         const TextStyle(color: Color(0xFF77827A), fontSize: 12),
                   ),
@@ -798,8 +840,8 @@ class _CropLibraryPageState extends State<CropLibraryPage> {
               ),
               const SizedBox(height: 20),
               Text(
-                AppLocalizations.of(context).inlineText('Growing guide'),
-                style: TextStyle(
+                AppLocalizations.of(context).message('uiGrowingGuide'),
+                style: const TextStyle(
                   fontSize: 17,
                   fontWeight: FontWeight.w800,
                   color: Color(0xFF205F2C),
@@ -807,7 +849,7 @@ class _CropLibraryPageState extends State<CropLibraryPage> {
               ),
               const SizedBox(height: 8),
               Text(
-                crop.guide,
+                AppLocalizations.of(context).inlineText(crop.guide),
                 style: const TextStyle(
                   fontSize: 14,
                   height: 1.55,
@@ -832,8 +874,9 @@ class _CropLibraryPageState extends State<CropLibraryPage> {
                   ),
                   label: Text(
                     widget.onCropSelected == null
-                        ? 'Got it'
-                        : 'Use crop in this greenhouse',
+                        ? AppLocalizations.of(context).message('uiGotIt')
+                        : AppLocalizations.of(context)
+                            .message('uiUseCropInThisGreenhouse'),
                   ),
                   style: FilledButton.styleFrom(
                     backgroundColor: _green,
@@ -859,8 +902,9 @@ class _CropItem {
     this.note,
     this.difficulty,
     this.variety,
-    this.guide,
-  );
+    this.guide, {
+    this.isCustom = false,
+  });
   final String name;
   final String emoji;
   final String category;
@@ -870,4 +914,5 @@ class _CropItem {
   final String difficulty;
   final String variety;
   final String guide;
+  final bool isCustom;
 }

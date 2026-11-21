@@ -168,12 +168,16 @@ class _EditPersonalProfilePageState extends State<EditPersonalProfilePage> {
     final phone = value?.trim() ?? '';
     if (phone.isEmpty) {
       return _originalPhone?.trim().isNotEmpty ?? false
-          ? 'Phone number is required to replace the saved number.'
+          ? AppLocalizations.of(context)
+              .message('uiPhoneNumberIsRequiredToReplaceTheSavedNumber')
           : null;
     }
     if (!_phoneChanged) return null;
     final country = _country;
-    if (country == null) return 'Select a country before updating the phone.';
+    if (country == null) {
+      return AppLocalizations.of(context)
+          .message('uiSelectACountryBeforeUpdatingThePhone');
+    }
     try {
       CountryPhone.normalize(country: country, input: phone);
       return null;
@@ -227,13 +231,16 @@ class _EditPersonalProfilePageState extends State<EditPersonalProfilePage> {
     } on TimeoutException {
       if (mounted) {
         setState(
-          () => _error =
-              'Photo selection timed out. Check your connection and try again.',
+          () => _error = AppLocalizations.of(context)
+              .message('uiPhotoSelectionTimedOutCheckYourConnectionAndTry'),
         );
       }
     } on Object {
       if (mounted) {
-        setState(() => _error = 'Could not read that image. Try another file.');
+        setState(
+          () => _error = AppLocalizations.of(context)
+              .message('uiCouldNotReadThatImageTryAnotherFile'),
+        );
       }
     } finally {
       if (mounted) setState(() => _photoBusy = false);
@@ -291,8 +298,9 @@ class _EditPersonalProfilePageState extends State<EditPersonalProfilePage> {
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
               content: Text(
-                AppLocalizations.of(context).inlineText(
-                    'Photo removed. Storage cleanup will be retried safely later.'),
+                AppLocalizations.of(context).message(
+                  'uiPhotoRemovedStorageCleanupWillBeRetriedSafelyLater',
+                ),
               ),
             ),
           );
@@ -307,7 +315,7 @@ class _EditPersonalProfilePageState extends State<EditPersonalProfilePage> {
       if (mounted) {
         setState(
           () => _error =
-              'Could not save your profile. Check your connection and try again.',
+              AppLocalizations.of(context).message('profileSaveFailed'),
         );
       }
     } finally {
@@ -320,6 +328,18 @@ class _EditPersonalProfilePageState extends State<EditPersonalProfilePage> {
       context: context,
       showPhoneCode: true,
       searchAutofocus: true,
+      countryListTheme: CountryListThemeData(
+        inputDecoration: InputDecoration(
+          labelText: AppLocalizations.of(context).message('countrySearch'),
+          hintText: AppLocalizations.of(context).message('countrySearch'),
+          prefixIcon: const Icon(Icons.search),
+          border: OutlineInputBorder(
+            borderSide: BorderSide(
+              color: const Color(0xFF8C98A8).withValues(alpha: 0.2),
+            ),
+          ),
+        ),
+      ),
       onSelect: (country) {
         setState(() {
           _country = country;
@@ -343,16 +363,17 @@ class _EditPersonalProfilePageState extends State<EditPersonalProfilePage> {
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       Text(
-                        AppLocalizations.of(context).inlineText(
-                            'Could not load your profile. Check your connection and retry.'),
+                        AppLocalizations.of(context).message(
+                          'uiCouldNotLoadYourProfileCheckYourConnectionAnd',
+                        ),
                         textAlign: TextAlign.center,
                       ),
                       const SizedBox(height: 12),
                       OutlinedButton(
                         key: const Key('retry-profile-load'),
                         onPressed: _retryProfileLoad,
-                        child: Text(
-                            AppLocalizations.of(context).inlineText('Retry')),
+                        child:
+                            Text(AppLocalizations.of(context).message('retry')),
                       ),
                     ],
                   ),
@@ -366,10 +387,10 @@ class _EditPersonalProfilePageState extends State<EditPersonalProfilePage> {
             if (profile == null) {
               return Center(
                 child: Padding(
-                  padding: EdgeInsets.all(24),
+                  padding: const EdgeInsets.all(24),
                   child: Text(
-                    AppLocalizations.of(context).inlineText(
-                        'Personal profile setup is required before editing.'),
+                    AppLocalizations.of(context)
+                        .message('profileSetupRequired'),
                   ),
                 ),
               );
@@ -386,15 +407,19 @@ class _EditPersonalProfilePageState extends State<EditPersonalProfilePage> {
                       _buildHeader(context),
                       const SizedBox(height: 24),
                       _ProfileSection(
-                        title: 'Profile photo',
-                        subtitle:
-                            'Choose a photo that helps people recognise you.',
+                        title: AppLocalizations.of(context)
+                            .message('uiProfilePhoto'),
+                        subtitle: AppLocalizations.of(context).message(
+                          'uiChooseAPhotoThatHelpsPeopleRecogniseYou',
+                        ),
                         child: _buildPhotoEditor(profile),
                       ),
                       const SizedBox(height: 22),
                       _ProfileSection(
-                        title: 'Personal information',
-                        subtitle: 'Keep your account details up to date.',
+                        title: AppLocalizations.of(context)
+                            .message('uiPersonalInformation'),
+                        subtitle: AppLocalizations.of(context)
+                            .message('uiKeepYourAccountDetailsUpToDate'),
                         child: Column(
                           children: [
                             _buildTextField(
@@ -404,12 +429,14 @@ class _EditPersonalProfilePageState extends State<EditPersonalProfilePage> {
                                 'firstNameLabel',
                                 'First name',
                               ),
-                              hint: 'Enter your first name',
+                              hint: AppLocalizations.of(context)
+                                  .message('uiEnterYourFirstName'),
                               icon: Icons.person_outline,
                               textCapitalization: TextCapitalization.words,
                               validator: (value) =>
                                   value == null || value.trim().isEmpty
-                                      ? 'First name is required'
+                                      ? AppLocalizations.of(context)
+                                          .message('firstNameRequired')
                                       : null,
                             ),
                             const SizedBox(height: 18),
@@ -420,12 +447,14 @@ class _EditPersonalProfilePageState extends State<EditPersonalProfilePage> {
                                 'lastNameLabel',
                                 'Last name',
                               ),
-                              hint: 'Enter your last name',
+                              hint: AppLocalizations.of(context)
+                                  .message('uiEnterYourLastName'),
                               icon: Icons.person_outline,
                               textCapitalization: TextCapitalization.words,
                               validator: (value) =>
                                   value == null || value.trim().isEmpty
-                                      ? 'Last name is required'
+                                      ? AppLocalizations.of(context)
+                                          .message('lastNameRequired')
                                       : null,
                             ),
                             const SizedBox(height: 18),
@@ -436,7 +465,8 @@ class _EditPersonalProfilePageState extends State<EditPersonalProfilePage> {
                                 'Email address',
                                 'மின்னஞ்சல்',
                               ),
-                              hint: 'Email address',
+                              hint: AppLocalizations.of(context)
+                                  .message('emailAddress'),
                               icon: Icons.email_outlined,
                               readOnly: true,
                             ),
@@ -445,17 +475,23 @@ class _EditPersonalProfilePageState extends State<EditPersonalProfilePage> {
                             const SizedBox(height: 18),
                             _buildTextField(
                               controller: _phone,
-                              label: 'Phone number',
-                              hint:
-                                  _country?.example ?? 'Select a country first',
+                              label: AppLocalizations.of(context)
+                                  .message('uiPhoneNumber'),
+                              hint: _country?.example ??
+                                  AppLocalizations.of(context)
+                                      .message('selectCountryFirst'),
                               icon: Icons.phone_outlined,
                               keyboardType: TextInputType.phone,
                               prefixText: _country == null
                                   ? null
                                   : '+${_country!.phoneCode} ',
                               helperText: _countryChanged && !_phoneChanged
-                                  ? 'Country changed. Your saved phone number will remain unchanged until you edit it.'
-                                  : 'Enter a national number; it is saved in E.164 format.',
+                                  ? AppLocalizations.of(context).message(
+                                      'uiCountryChangedYourSavedPhoneNumberWillRemainUnchanged',
+                                    )
+                                  : AppLocalizations.of(context).message(
+                                      'uiEnterANationalNumberItIsSavedInE',
+                                    ),
                               validator: _validatePhone,
                             ),
                             const SizedBox(height: 18),
@@ -466,13 +502,16 @@ class _EditPersonalProfilePageState extends State<EditPersonalProfilePage> {
                                 'profileProvince',
                                 'Province',
                               ),
-                              hint: 'e.g. Western Province',
+                              hint: AppLocalizations.of(context)
+                                  .message('uiEGWesternProvince'),
                               icon: Icons.map_outlined,
                               textCapitalization: TextCapitalization.words,
-                              validator: (value) => value != null &&
-                                      value.trim().length > 80
-                                  ? 'Province must be 80 characters or fewer'
-                                  : null,
+                              validator: (value) =>
+                                  value != null && value.trim().length > 80
+                                      ? AppLocalizations.of(context).message(
+                                          'uiProvinceMustBeCharactersOrFewer',
+                                        )
+                                      : null,
                             ),
                             const SizedBox(height: 18),
                             _buildTextField(
@@ -482,13 +521,16 @@ class _EditPersonalProfilePageState extends State<EditPersonalProfilePage> {
                                 'profileDistrict',
                                 'District',
                               ),
-                              hint: 'e.g. Colombo',
+                              hint: AppLocalizations.of(context)
+                                  .message('uiEGColombo'),
                               icon: Icons.location_city_outlined,
                               textCapitalization: TextCapitalization.words,
-                              validator: (value) => value != null &&
-                                      value.trim().length > 80
-                                  ? 'District must be 80 characters or fewer'
-                                  : null,
+                              validator: (value) =>
+                                  value != null && value.trim().length > 80
+                                      ? AppLocalizations.of(context).message(
+                                          'uiDistrictMustBeCharactersOrFewer',
+                                        )
+                                      : null,
                             ),
                             const SizedBox(height: 18),
                             _buildTextField(
@@ -498,13 +540,15 @@ class _EditPersonalProfilePageState extends State<EditPersonalProfilePage> {
                                 'profileCity',
                                 'City or town',
                               ),
-                              hint: 'Optional',
+                              hint: AppLocalizations.of(context)
+                                  .message('profileOptional'),
                               icon: Icons.location_on_outlined,
                               textCapitalization: TextCapitalization.words,
-                              validator: (value) =>
-                                  value != null && value.trim().length > 80
-                                      ? 'City must be 80 characters or fewer'
-                                      : null,
+                              validator: (value) => value != null &&
+                                      value.trim().length > 80
+                                  ? AppLocalizations.of(context)
+                                      .message('uiCityMustBeCharactersOrFewer')
+                                  : null,
                             ),
                             const SizedBox(height: 18),
                             _buildTextField(
@@ -514,13 +558,16 @@ class _EditPersonalProfilePageState extends State<EditPersonalProfilePage> {
                                 'profileAddress',
                                 'Address',
                               ),
-                              hint: 'Optional',
+                              hint: AppLocalizations.of(context)
+                                  .message('profileOptional'),
                               icon: Icons.home_outlined,
                               textCapitalization: TextCapitalization.words,
-                              validator: (value) => value != null &&
-                                      value.trim().length > 180
-                                  ? 'Address must be 180 characters or fewer'
-                                  : null,
+                              validator: (value) =>
+                                  value != null && value.trim().length > 180
+                                      ? AppLocalizations.of(context).message(
+                                          'uiAddressMustBeCharactersOrFewer',
+                                        )
+                                      : null,
                             ),
                           ],
                         ),
@@ -529,10 +576,11 @@ class _EditPersonalProfilePageState extends State<EditPersonalProfilePage> {
                           !_phoneChanged &&
                           (_originalPhone?.startsWith('+') ?? false))
                         Padding(
-                          padding: EdgeInsets.only(top: 8),
+                          padding: const EdgeInsets.only(top: 8),
                           child: Text(
-                            AppLocalizations.of(context).inlineText(
-                                'The existing international number is preserved. Update it explicitly if it belongs to the new country.'),
+                            AppLocalizations.of(context).message(
+                              'uiTheExistingInternationalNumberIsPreservedUpdateItExplicitly',
+                            ),
                           ),
                         ),
                       if (_error != null) ...[
@@ -571,7 +619,8 @@ class _EditPersonalProfilePageState extends State<EditPersonalProfilePage> {
                                   _localized(
                                     context,
                                     'saveChanges',
-                                    'Save Changes',
+                                    AppLocalizations.of(context)
+                                        .message('saveChanges'),
                                   ),
                                   style: GoogleFonts.poppins(
                                     fontSize: 16,
@@ -603,7 +652,7 @@ class _EditPersonalProfilePageState extends State<EditPersonalProfilePage> {
           color: Colors.white,
           shape: const CircleBorder(),
           child: IconButton(
-            tooltip: AppLocalizations.of(context).inlineText('Back'),
+            tooltip: AppLocalizations.of(context).message('back'),
             onPressed: () => Navigator.maybePop(context),
             icon: const Icon(
               Icons.arrow_back_rounded,
@@ -613,7 +662,11 @@ class _EditPersonalProfilePageState extends State<EditPersonalProfilePage> {
         ),
         const SizedBox(height: 18),
         Text(
-          _localized(context, 'editProfile', 'Edit Profile'),
+          _localized(
+            context,
+            'editProfile',
+            AppLocalizations.of(context).message('editProfile'),
+          ),
           style: GoogleFonts.poppins(
             color: const Color(0xFF17452D),
             fontSize: 27,
@@ -622,8 +675,8 @@ class _EditPersonalProfilePageState extends State<EditPersonalProfilePage> {
         ),
         const SizedBox(height: 6),
         Text(
-          AppLocalizations.of(context).inlineText(
-              'Manage your personal information and profile photo.'),
+          AppLocalizations.of(context)
+              .message('uiManageYourPersonalInformationAndProfilePhoto'),
           style: GoogleFonts.poppins(
             color: const Color(0xFF66776B),
             fontSize: 14,
@@ -637,18 +690,26 @@ class _EditPersonalProfilePageState extends State<EditPersonalProfilePage> {
   Widget _buildCountryField() => FormField<Country>(
         key: _countryFieldKey,
         initialValue: _country,
-        validator: (value) =>
-            value == null ? 'Select the country for this profile' : null,
+        validator: (value) => value == null
+            ? AppLocalizations.of(context)
+                .message('uiSelectTheCountryForThisProfile')
+            : null,
         builder: (field) => Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            _fieldLabel('Country'),
+            _fieldLabel(AppLocalizations.of(context).message('country')),
             const SizedBox(height: 7),
             Semantics(
               button: true,
               label: _country == null
-                  ? 'Select country'
-                  : 'Country ${_country!.name}, plus ${_country!.phoneCode}',
+                  ? AppLocalizations.of(context).message('selectCountry')
+                  : AppLocalizations.of(context).message('uiCountryPlus', {
+                      'value0': AppLocalizations.of(context).countryName(
+                        _country!.countryCode,
+                        _country!.name,
+                      ),
+                      'value1': _country!.phoneCode,
+                    }),
               child: InkWell(
                 key: const Key('profile-country-selector'),
                 borderRadius: BorderRadius.circular(14),
@@ -661,8 +722,8 @@ class _EditPersonalProfilePageState extends State<EditPersonalProfilePage> {
                   ),
                   child: Text(
                     _country == null
-                        ? 'Select country'
-                        : '${_country!.flagEmoji} ${_country!.name} (+${_country!.phoneCode})',
+                        ? AppLocalizations.of(context).message('selectCountry')
+                        : '${_country!.flagEmoji} ${AppLocalizations.of(context).countryName(_country!.countryCode, _country!.name)} (+${_country!.phoneCode})',
                     style: GoogleFonts.poppins(fontSize: 14),
                   ),
                 ),
@@ -788,8 +849,11 @@ class _EditPersonalProfilePageState extends State<EditPersonalProfilePage> {
         Semantics(
           image: true,
           label: preview != null
-              ? 'New profile photo preview'
-              : 'Current profile photo for ${profile.displayName}',
+              ? AppLocalizations.of(context).message('uiNewProfilePhotoPreview')
+              : AppLocalizations.of(context).message(
+                  'uiCurrentProfilePhotoFor',
+                  {'value0': profile.displayName},
+                ),
           child: Container(
             padding: const EdgeInsets.all(4),
             decoration: const BoxDecoration(
@@ -814,7 +878,7 @@ class _EditPersonalProfilePageState extends State<EditPersonalProfilePage> {
           Padding(
             padding: const EdgeInsets.only(bottom: 10),
             child: Text(
-              AppLocalizations.of(context).inlineText('New photo selected'),
+              AppLocalizations.of(context).message('uiNewPhotoSelected'),
               style: GoogleFonts.poppins(
                 color: const Color(0xFF1F5D3B),
                 fontSize: 13,
@@ -838,7 +902,7 @@ class _EditPersonalProfilePageState extends State<EditPersonalProfilePage> {
                     )
                   : const Icon(Icons.camera_alt_outlined),
               label:
-                  Text(AppLocalizations.of(context).inlineText('Change Photo')),
+                  Text(AppLocalizations.of(context).message('uiChangePhoto')),
             ),
             if (preview != null)
               TextButton(
@@ -849,8 +913,9 @@ class _EditPersonalProfilePageState extends State<EditPersonalProfilePage> {
                           _selectedPhotoBytes = null;
                           _selectedPhotoType = null;
                         }),
-                child: Text(AppLocalizations.of(context)
-                    .inlineText('Cancel selection')),
+                child: Text(
+                  AppLocalizations.of(context).message('uiCancelSelection'),
+                ),
               ),
             if (stored)
               TextButton.icon(
@@ -863,8 +928,8 @@ class _EditPersonalProfilePageState extends State<EditPersonalProfilePage> {
                           _selectedPhotoType = null;
                         }),
                 icon: const Icon(Icons.delete_outline),
-                label: Text(
-                    AppLocalizations.of(context).inlineText('Remove Photo')),
+                label:
+                    Text(AppLocalizations.of(context).message('uiRemovePhoto')),
               ),
           ],
         ),

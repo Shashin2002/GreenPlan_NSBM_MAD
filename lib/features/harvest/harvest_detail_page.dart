@@ -27,7 +27,12 @@ class HarvestDetailPage extends StatelessWidget {
               stream: HarvestRepository.instance.watchHarvests(),
               builder: (context, snapshot) {
                 if (snapshot.hasError) {
-                  return _state('Could not load harvest: ${snapshot.error}');
+                  return _state(
+                    AppLocalizations.of(context).message(
+                      'uiCouldNotLoadHarvest',
+                      {'value0': snapshot.error},
+                    ),
+                  );
                 }
                 final records = snapshot.data;
                 if (records == null) {
@@ -41,12 +46,13 @@ class HarvestDetailPage extends StatelessWidget {
                         harvest;
                 if (current == null) {
                   return _state(
-                    'This harvest is no longer available.',
+                    AppLocalizations.of(context)
+                        .message('uiThisHarvestIsNoLongerAvailable'),
                     action: TextButton(
                       onPressed: () => Navigator.of(context).maybePop(),
                       child: Text(
                         AppLocalizations.of(context)
-                            .inlineText('Back to calendar'),
+                            .message('uiBackToCalendar'),
                       ),
                     ),
                   );
@@ -85,8 +91,10 @@ class HarvestDetailPage extends StatelessWidget {
         builder: (context, buyersSnapshot) {
           if (salesSnapshot.hasError || buyersSnapshot.hasError) {
             return _state(
-              'Could not load sale details: '
-              '${salesSnapshot.error ?? buyersSnapshot.error}',
+              AppLocalizations.of(context).message(
+                'uiCouldNotLoadSaleDetails',
+                {'value0': salesSnapshot.error ?? buyersSnapshot.error},
+              ),
             );
           }
           final sales = (salesSnapshot.data ?? [])
@@ -114,9 +122,9 @@ class HarvestDetailPage extends StatelessWidget {
             padding: const EdgeInsets.only(bottom: 24),
             children: [
               HarvestAppHeader(
-                title: 'Harvest Detail',
+                title: AppLocalizations.of(context).message('uiHarvestDetail'),
                 subtitle:
-                    '${DateFormat.yMMMd().format(record.dateTime)} • ${DateFormat.jm().format(record.dateTime)}',
+                    '${DateFormat.yMMMd(Localizations.localeOf(context).languageCode).format(record.dateTime)} • ${DateFormat.jm(Localizations.localeOf(context).languageCode).format(record.dateTime)}',
                 onBack: () => Navigator.of(context).maybePop(),
                 trailing: Row(
                   mainAxisSize: MainAxisSize.min,
@@ -127,7 +135,7 @@ class HarvestDetailPage extends StatelessWidget {
                     ),
                     PopupMenuButton<String>(
                       tooltip: AppLocalizations.of(context)
-                          .inlineText('Harvest actions'),
+                          .message('uiHarvestActions'),
                       onSelected: (action) {
                         if (action == 'delete') _deleteHarvest(context, record);
                       },
@@ -136,7 +144,7 @@ class HarvestDetailPage extends StatelessWidget {
                           value: 'delete',
                           child: Text(
                             AppLocalizations.of(context)
-                                .inlineText('Delete harvest'),
+                                .message('uiDeleteHarvest'),
                           ),
                         ),
                       ],
@@ -150,7 +158,7 @@ class HarvestDetailPage extends StatelessWidget {
                   children: [
                     _hero(context, record, totalSold, buyer, totalRevenue),
                     const SizedBox(height: 16),
-                    _statsGrid(record),
+                    _statsGrid(context, record),
                     const SizedBox(height: 20),
                     _photosSection(context, record.photoUrls),
                     const SizedBox(height: 20),
@@ -211,7 +219,7 @@ class HarvestDetailPage extends StatelessWidget {
                 ),
                 const SizedBox(width: 8),
                 Text(
-                  AppLocalizations.of(context).inlineText('kg harvested'),
+                  AppLocalizations.of(context).message('uiKgHarvested'),
                   style: const TextStyle(
                     color: Colors.white,
                     fontSize: 16,
@@ -223,9 +231,11 @@ class HarvestDetailPage extends StatelessWidget {
           ),
           const SizedBox(height: 5),
           Text(
-            AppLocalizations.of(context).inlineText(
-                '${record.crates} ${record.crates == 1 ? 'crate' : 'crates'} • '
-                'Grade ${record.grade.isEmpty ? '—' : record.grade}'),
+            AppLocalizations.of(context).message('uiGrade', {
+              'value0': record.crates,
+              'value1': record.crates == 1 ? 'crate' : 'crates',
+              'value2': record.grade.isEmpty ? '—' : record.grade,
+            }),
             style: const TextStyle(color: Colors.white, fontSize: 11),
           ),
           const SizedBox(height: 15),
@@ -233,21 +243,28 @@ class HarvestDetailPage extends StatelessWidget {
             children: [
               Expanded(
                 child: _HeroStat(
-                  label: 'VALUE',
-                  value: value > 0 ? _money(value) : 'Not set',
+                  label: AppLocalizations.of(context).message('uiVALUE'),
+                  value: value > 0
+                      ? _money(value)
+                      : AppLocalizations.of(context)
+                          .message('deepNotset93039e'),
                 ),
               ),
               const SizedBox(width: 8),
               Expanded(
                 child: _HeroStat(
-                  label: 'BUYER',
-                  value: buyer?.name ?? (totalSold > 0 ? 'Recorded' : '—'),
+                  label: AppLocalizations.of(context).message('uiBUYER'),
+                  value: buyer?.name ??
+                      (totalSold > 0
+                          ? AppLocalizations.of(context)
+                              .message('deepRecordedd5383e')
+                          : '—'),
                 ),
               ),
               const SizedBox(width: 8),
               Expanded(
                 child: _HeroStat(
-                  label: 'SOLD',
+                  label: AppLocalizations.of(context).message('uiSOLD'),
                   value: '${totalSold.toStringAsFixed(1)} kg',
                 ),
               ),
@@ -258,21 +275,24 @@ class HarvestDetailPage extends StatelessWidget {
     );
   }
 
-  Widget _statsGrid(Harvest record) {
+  Widget _statsGrid(BuildContext context, Harvest record) {
     final stats = [
       (
-        label: 'HARVEST WEIGHT',
+        label: AppLocalizations.of(context).message('uiHARVESTWEIGHT'),
         value: '${record.weightKg.toStringAsFixed(1)} kg'
       ),
-      (label: 'CRATES USED', value: '${record.crates} units'),
       (
-        label: 'AVG PER PLANT',
-        value: record.avgPerPlantGrams > 0
-            ? '${record.avgPerPlantGrams.toStringAsFixed(0)} g'
-            : 'Not recorded',
+        label: AppLocalizations.of(context).message('uiCRATESUSED'),
+        value: '${record.crates} units'
       ),
       (
-        label: 'QUALITY GRADE',
+        label: AppLocalizations.of(context).message('uiAVGPERPLANT'),
+        value: record.avgPerPlantGrams > 0
+            ? '${record.avgPerPlantGrams.toStringAsFixed(0)} g'
+            : AppLocalizations.of(context).message('deepNotrecorded305cc3'),
+      ),
+      (
+        label: AppLocalizations.of(context).message('uiQUALITYGRADE'),
         value: record.grade.isEmpty ? record.quality : record.grade,
       ),
     ];
@@ -311,12 +331,14 @@ class HarvestDetailPage extends StatelessWidget {
 
   Widget _photosSection(BuildContext context, List<String> urls) => Column(
         children: [
-          const HarvestSectionHeading(title: 'Photos'),
+          HarvestSectionHeading(
+            title: AppLocalizations.of(context).message('uiPhotos'),
+          ),
           if (urls.isEmpty)
             HarvestCard(
               child: Text(
                 AppLocalizations.of(context)
-                    .inlineText('No photos attached to this harvest.'),
+                    .message('uiNoPhotosAttachedToThisHarvest'),
                 style: const TextStyle(color: HarvestUi.muted, fontSize: 12),
               ),
             )
@@ -425,11 +447,13 @@ class HarvestDetailPage extends StatelessWidget {
   Widget _notesSection(BuildContext context, Harvest record) => Column(
         children: [
           HarvestSectionHeading(
-            title: AppLocalizations.of(context).inlineText('Notes'),
+            title: AppLocalizations.of(context).message('notes'),
           ),
           HarvestCard(
             child: Text(
-              record.notes.isEmpty ? 'No notes added.' : record.notes,
+              record.notes.isEmpty
+                  ? AppLocalizations.of(context).message('uiNoNotesAdded')
+                  : record.notes,
               style: const TextStyle(
                 color: Color(0xFF526C54),
                 fontSize: 12,
@@ -458,7 +482,10 @@ class HarvestDetailPage extends StatelessWidget {
         visible.length;
     return Column(
       children: [
-        const HarvestSectionHeading(title: 'Compare to recent harvests'),
+        HarvestSectionHeading(
+          title:
+              AppLocalizations.of(context).message('uiCompareToRecentHarvests'),
+        ),
         HarvestCard(
           child: Column(
             children: [
@@ -488,7 +515,9 @@ class HarvestDetailPage extends StatelessWidget {
                             ),
                             const SizedBox(height: 6),
                             Text(
-                              DateFormat.MMMd().format(visible[index].dateTime),
+                              DateFormat.MMMd(
+                                Localizations.localeOf(context).languageCode,
+                              ).format(visible[index].dateTime),
                               style: const TextStyle(
                                 color: HarvestUi.muted,
                                 fontSize: 9,
@@ -507,9 +536,10 @@ class HarvestDetailPage extends StatelessWidget {
               Align(
                 alignment: Alignment.centerLeft,
                 child: Text(
-                  AppLocalizations.of(context)
-                      .inlineText('Average ${avg.toStringAsFixed(1)} kg • '
-                          'Current ${record.weightKg.toStringAsFixed(1)} kg'),
+                  AppLocalizations.of(context).message('uiAverageKgCurrentKg', {
+                    'value0': avg.toStringAsFixed(1),
+                    'value1': record.weightKg.toStringAsFixed(1),
+                  }),
                   style: const TextStyle(
                     color: HarvestUi.muted,
                     fontSize: 10,
@@ -532,7 +562,7 @@ class HarvestDetailPage extends StatelessWidget {
       Column(
         children: [
           HarvestSectionHeading(
-            title: 'Sales & payments',
+            title: AppLocalizations.of(context).message('uiSalesPayments'),
             action: 'Record sale',
             onAction: () => _recordSale(context, record, buyers),
           ),
@@ -543,7 +573,7 @@ class HarvestDetailPage extends StatelessWidget {
                     padding: const EdgeInsets.symmetric(vertical: 12),
                     child: Text(
                       AppLocalizations.of(context)
-                          .inlineText('No sales recorded for this harvest.'),
+                          .message('uiNoSalesRecordedForThisHarvest'),
                       style:
                           const TextStyle(color: HarvestUi.muted, fontSize: 12),
                     ),
@@ -590,10 +620,14 @@ class HarvestDetailPage extends StatelessWidget {
                 ),
                 const SizedBox(height: 4),
                 Text(
-                  AppLocalizations.of(context).inlineText(
-                      '${DateFormat.MMMd().format(sale.date)} • '
-                      '${sale.weightKg.toStringAsFixed(1)} kg @ '
-                      '${_money(sale.pricePerKg)}/kg • ${sale.paymentMethod}'),
+                  AppLocalizations.of(context).message('uiKgKg', {
+                    'value0': DateFormat.MMMd(
+                      Localizations.localeOf(context).languageCode,
+                    ).format(sale.date),
+                    'value1': sale.weightKg.toStringAsFixed(1),
+                    'value2': _money(sale.pricePerKg),
+                    'value3': sale.paymentMethod,
+                  }),
                   style: const TextStyle(color: HarvestUi.muted, fontSize: 9),
                 ),
               ],
@@ -611,7 +645,8 @@ class HarvestDetailPage extends StatelessWidget {
                 ),
               ),
               HarvestBadge(
-                label: sale.paymentStatus,
+                label: AppLocalizations.of(context)
+                    .catalogText(sale.paymentStatus),
                 color: sale.paymentStatus == 'Paid now'
                     ? HarvestUi.green
                     : const Color(0xFF8A6A00),
@@ -630,14 +665,14 @@ class HarvestDetailPage extends StatelessWidget {
         children: [
           Expanded(
             child: HarvestOutlineButton(
-              label: AppLocalizations.of(context).inlineText('Add buyer'),
+              label: AppLocalizations.of(context).message('uiAddBuyer'),
               onPressed: () => _addBuyer(context),
             ),
           ),
           const SizedBox(width: 10),
           Expanded(
             child: HarvestPrimaryButton(
-              label: 'Edit harvest',
+              label: AppLocalizations.of(context).message('uiEditHarvest'),
               onPressed: () => Navigator.of(context).pushReplacement(
                 MaterialPageRoute<void>(
                   builder: (_) => LogHarvestPage(harvest: record),
@@ -660,7 +695,7 @@ class HarvestDetailPage extends StatelessWidget {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(
-              AppLocalizations.of(context).inlineText('Buyer saved.'),
+              AppLocalizations.of(context).message('uiBuyerSaved'),
             ),
           ),
         );
@@ -671,7 +706,7 @@ class HarvestDetailPage extends StatelessWidget {
           SnackBar(
             content: Text(
               AppLocalizations.of(context)
-                  .inlineText('Could not save buyer: $error'),
+                  .message('uiCouldNotSaveBuyer', {'value0': error}),
             ),
           ),
         );
@@ -683,7 +718,9 @@ class HarvestDetailPage extends StatelessWidget {
     try {
       await HarvestReportService.shareHarvests(
         [record],
-        title: '${record.cropType} harvest report',
+        localizations: AppLocalizations.of(context),
+        title: AppLocalizations.of(context)
+            .message('uiHarvestReport', {'value0': record.cropType}),
       );
     } on Object catch (error) {
       if (context.mounted) {
@@ -691,7 +728,7 @@ class HarvestDetailPage extends StatelessWidget {
           SnackBar(
             content: Text(
               AppLocalizations.of(context)
-                  .inlineText('Could not export report: $error'),
+                  .message('uiCouldNotExportReport', {'value0': error}),
             ),
           ),
         );
@@ -703,16 +740,16 @@ class HarvestDetailPage extends StatelessWidget {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: Text(AppLocalizations.of(context).inlineText('Delete harvest?')),
+        title:
+            Text(AppLocalizations.of(context).message('uiDeleteHarvestc22db5')),
         content: Text(
-          AppLocalizations.of(context).inlineText(
-            'This also removes its linked sales from harvest analytics.',
-          ),
+          AppLocalizations.of(context)
+              .message('uiThisAlsoRemovesItsLinkedSalesFromHarvestAnalytics'),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context, false),
-            child: Text(AppLocalizations.of(context).inlineText('Cancel')),
+            child: Text(AppLocalizations.of(context).message('cancel')),
           ),
           FilledButton(
             style: FilledButton.styleFrom(
@@ -720,7 +757,7 @@ class HarvestDetailPage extends StatelessWidget {
               foregroundColor: GreenPlanPopupTheme.error,
             ),
             onPressed: () => Navigator.pop(context, true),
-            child: Text(AppLocalizations.of(context).inlineText('Delete')),
+            child: Text(AppLocalizations.of(context).message('delete')),
           ),
         ],
       ),
@@ -735,7 +772,7 @@ class HarvestDetailPage extends StatelessWidget {
           SnackBar(
             content: Text(
               AppLocalizations.of(context)
-                  .inlineText('Could not delete harvest: $error'),
+                  .message('uiCouldNotDeleteHarvest', {'value0': error}),
             ),
           ),
         );
@@ -767,7 +804,7 @@ class HarvestDetailPage extends StatelessWidget {
           SnackBar(
             content: Text(
               AppLocalizations.of(context)
-                  .inlineText('Could not record sale: $error'),
+                  .message('uiCouldNotRecordSale', {'value0': error}),
             ),
           ),
         );
@@ -806,7 +843,7 @@ class _BuyerDialogState extends State<_BuyerDialog> {
 
   @override
   Widget build(BuildContext context) => AlertDialog(
-        title: Text(AppLocalizations.of(context).inlineText('Add buyer')),
+        title: Text(AppLocalizations.of(context).message('uiAddBuyer')),
         content: SingleChildScrollView(
           child: Column(
             mainAxisSize: MainAxisSize.min,
@@ -816,26 +853,25 @@ class _BuyerDialogState extends State<_BuyerDialog> {
                 onChanged: (_) => setState(() {}),
                 decoration: InputDecoration(
                   labelText:
-                      AppLocalizations.of(context).inlineText('Buyer name'),
+                      AppLocalizations.of(context).message('uiBuyerName'),
                 ),
               ),
               TextField(
                 controller: _phone,
                 decoration: InputDecoration(
-                  labelText: AppLocalizations.of(context).inlineText('Phone'),
+                  labelText: AppLocalizations.of(context).message('phone'),
                 ),
               ),
               TextField(
                 controller: _location,
                 decoration: InputDecoration(
-                  labelText:
-                      AppLocalizations.of(context).inlineText('Location'),
+                  labelText: AppLocalizations.of(context).message('location'),
                 ),
               ),
               TextField(
                 controller: _notes,
                 decoration: InputDecoration(
-                  labelText: AppLocalizations.of(context).inlineText('Notes'),
+                  labelText: AppLocalizations.of(context).message('notes'),
                 ),
               ),
             ],
@@ -844,7 +880,7 @@ class _BuyerDialogState extends State<_BuyerDialog> {
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context),
-            child: Text(AppLocalizations.of(context).inlineText('Cancel')),
+            child: Text(AppLocalizations.of(context).message('cancel')),
           ),
           FilledButton(
             onPressed: _name.text.trim().isEmpty
@@ -860,7 +896,7 @@ class _BuyerDialogState extends State<_BuyerDialog> {
                         notes: _notes.text.trim(),
                       ),
                     ),
-            child: Text(AppLocalizations.of(context).inlineText('Save buyer')),
+            child: Text(AppLocalizations.of(context).message('uiSaveBuyer')),
           ),
         ],
       );
@@ -898,7 +934,7 @@ class _SaleDialogState extends State<_SaleDialog> {
 
   @override
   Widget build(BuildContext context) => AlertDialog(
-        title: Text(AppLocalizations.of(context).inlineText('Record sale')),
+        title: Text(AppLocalizations.of(context).message('uiRecordSale')),
         content: SingleChildScrollView(
           child: Column(
             mainAxisSize: MainAxisSize.min,
@@ -906,7 +942,7 @@ class _SaleDialogState extends State<_SaleDialog> {
               DropdownButtonFormField<String>(
                 initialValue: _buyerId,
                 decoration: InputDecoration(
-                  labelText: AppLocalizations.of(context).inlineText('Buyer'),
+                  labelText: AppLocalizations.of(context).message('uiBuyer'),
                 ),
                 items: widget.buyers
                     .map(
@@ -924,8 +960,7 @@ class _SaleDialogState extends State<_SaleDialog> {
                   decimal: true,
                 ),
                 decoration: InputDecoration(
-                  labelText:
-                      AppLocalizations.of(context).inlineText('Weight (kg)'),
+                  labelText: AppLocalizations.of(context).message('uiWeightKg'),
                 ),
               ),
               TextField(
@@ -935,26 +970,26 @@ class _SaleDialogState extends State<_SaleDialog> {
                 ),
                 decoration: InputDecoration(
                   labelText:
-                      AppLocalizations.of(context).inlineText('Price per kg'),
+                      AppLocalizations.of(context).message('uiPricePerKg'),
                 ),
               ),
               DropdownButtonFormField<String>(
                 initialValue: _status,
                 decoration: InputDecoration(
                   labelText:
-                      AppLocalizations.of(context).inlineText('Payment status'),
+                      AppLocalizations.of(context).message('uiPaymentStatus'),
                 ),
                 items: [
                   DropdownMenuItem(
                     value: 'Pending',
                     child: Text(
-                      AppLocalizations.of(context).inlineText('Pending'),
+                      AppLocalizations.of(context).message('uiPending'),
                     ),
                   ),
                   DropdownMenuItem(
                     value: 'Paid now',
                     child: Text(
-                      AppLocalizations.of(context).inlineText('Paid'),
+                      AppLocalizations.of(context).message('uiPaid'),
                     ),
                   ),
                 ],
@@ -965,25 +1000,25 @@ class _SaleDialogState extends State<_SaleDialog> {
                 initialValue: _method,
                 decoration: InputDecoration(
                   labelText:
-                      AppLocalizations.of(context).inlineText('Payment method'),
+                      AppLocalizations.of(context).message('uiPaymentMethod'),
                 ),
                 items: [
                   DropdownMenuItem(
                     value: 'Cash',
                     child: Text(
-                      AppLocalizations.of(context).inlineText('Cash'),
+                      AppLocalizations.of(context).message('uiCash'),
                     ),
                   ),
                   DropdownMenuItem(
                     value: 'Bank transfer',
                     child: Text(
-                      AppLocalizations.of(context).inlineText('Bank transfer'),
+                      AppLocalizations.of(context).message('uiBankTransfer'),
                     ),
                   ),
                   DropdownMenuItem(
-                    value: 'Other',
+                    value: AppLocalizations.of(context).message('uiOther'),
                     child: Text(
-                      AppLocalizations.of(context).inlineText('Other'),
+                      AppLocalizations.of(context).message('uiOther'),
                     ),
                   ),
                 ],
@@ -995,7 +1030,7 @@ class _SaleDialogState extends State<_SaleDialog> {
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context),
-            child: Text(AppLocalizations.of(context).inlineText('Cancel')),
+            child: Text(AppLocalizations.of(context).message('cancel')),
           ),
           FilledButton(
             onPressed: _buyerId == null
@@ -1018,7 +1053,7 @@ class _SaleDialogState extends State<_SaleDialog> {
                       ),
                     );
                   },
-            child: Text(AppLocalizations.of(context).inlineText('Save sale')),
+            child: Text(AppLocalizations.of(context).message('uiSaveSale')),
           ),
         ],
       );

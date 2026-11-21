@@ -383,7 +383,12 @@ class _LoginLanguageSelector extends StatelessWidget {
       alignment: WrapAlignment.center,
       spacing: 8,
       children: [
-        _chip(context, code: 'en', label: 'EN', selected: selected == 'en'),
+        _chip(
+          context,
+          code: 'en',
+          label: AppLocalizations.of(context).message('uiEN'),
+          selected: selected == 'en',
+        ),
         _chip(context, code: 'si', label: 'සිං', selected: selected == 'si'),
         _chip(context, code: 'ta', label: 'தமிழ்', selected: selected == 'ta'),
       ],

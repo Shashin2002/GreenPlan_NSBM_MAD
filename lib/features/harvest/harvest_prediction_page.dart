@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
+import 'package:smart_gebere/l10n/app_localizations.dart';
 
 import 'data/harvest_models.dart';
 import 'data/harvest_prediction_engine.dart';
@@ -7,7 +8,6 @@ import 'data/harvest_repository.dart';
 import 'harvest_reminders.dart';
 import 'harvest_ui.dart';
 import 'log_harvest_page.dart';
-import 'package:smart_gebere/l10n/app_localizations.dart';
 
 class HarvestPredictionPage extends StatefulWidget {
   const HarvestPredictionPage({super.key});
@@ -32,7 +32,10 @@ class _HarvestPredictionPageState extends State<HarvestPredictionPage> {
             builder: (context, snapshot) {
               if (snapshot.hasError) {
                 return _message(
-                  'Could not load harvest history: ${snapshot.error}',
+                  AppLocalizations.of(context).message(
+                    'uiCouldNotLoadHarvestHistory',
+                    {'value0': snapshot.error},
+                  ),
                 );
               }
               if (!snapshot.hasData) {
@@ -54,8 +57,10 @@ class _HarvestPredictionPageState extends State<HarvestPredictionPage> {
                 padding: const EdgeInsets.only(bottom: 24),
                 children: [
                   HarvestAppHeader(
-                    title: 'Harvest Prediction',
-                    subtitle: 'Forecast based on your harvest history',
+                    title: AppLocalizations.of(context)
+                        .message('uiHarvestPrediction'),
+                    subtitle: AppLocalizations.of(context)
+                        .message('uiForecastBasedOnYourHarvestHistory'),
                     onBack: () => Navigator.of(context).maybePop(),
                   ),
                   Padding(
@@ -104,15 +109,17 @@ class _HarvestPredictionPageState extends State<HarvestPredictionPage> {
             items: [
               DropdownMenuItem<String>(
                 value: _allForecastsKey,
-                child: Text(AppLocalizations.of(context)
-                    .inlineText('All crops and plots')),
+                child: Text(
+                  AppLocalizations.of(context).message('uiAllCropsAndPlots'),
+                ),
               ),
               for (final forecast in forecasts)
                 DropdownMenuItem<String>(
                   value: forecast.key,
                   child: Text(
                     AppLocalizations.of(context).inlineText(
-                        '${forecast.plotName} • ${forecast.cropType}'),
+                      '${forecast.plotName} • ${forecast.cropType}',
+                    ),
                     overflow: TextOverflow.ellipsis,
                   ),
                 ),
@@ -140,15 +147,17 @@ class _HarvestPredictionPageState extends State<HarvestPredictionPage> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const HarvestSectionHeading(
-              title: 'Not enough harvest history yet',
+            HarvestSectionHeading(
+              title: AppLocalizations.of(context)
+                  .message('uiNotEnoughHarvestHistoryYet'),
             ),
             Text(
-              AppLocalizations.of(context).inlineText(
-                      'Record at least two harvests of the same crop in a plot to ') +
-                  'calculate a cycle interval and estimated yield. Predictions '
-                      'will update as your records change.',
-              style: TextStyle(
+              AppLocalizations.of(context)
+                      .message('uiRecordAtLeastTwoHarvestsOfTheSameCrop') +
+                  AppLocalizations.of(context).message(
+                    'uiCalculateACycleIntervalAndEstimatedYieldPredictionsWill',
+                  ),
+              style: const TextStyle(
                 color: Color(0xFF526C54),
                 fontSize: 12,
                 height: 1.45,
@@ -156,7 +165,7 @@ class _HarvestPredictionPageState extends State<HarvestPredictionPage> {
             ),
             const SizedBox(height: 14),
             HarvestPrimaryButton(
-              label: 'Log a harvest',
+              label: AppLocalizations.of(context).message('uiLogAHarvest'),
               onPressed: () => Navigator.of(context).push(
                 MaterialPageRoute<void>(
                   builder: (_) => const LogHarvestPage(),
@@ -173,13 +182,16 @@ class _HarvestPredictionPageState extends State<HarvestPredictionPage> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const HarvestSmallCaps(
-            'NEXT HARVEST PREDICTED',
+          HarvestSmallCaps(
+            AppLocalizations.of(context).message('uiNEXTHARVESTPREDICTED'),
             color: Colors.white,
           ),
           const SizedBox(height: 10),
           Text(
-            days <= 0 ? 'Due now' : '$days days',
+            days <= 0
+                ? AppLocalizations.of(context).message('uiDueNow')
+                : AppLocalizations.of(context)
+                    .message('uiDays', {'value0': days}),
             style: const TextStyle(
               color: Colors.white,
               fontSize: 42,
@@ -189,7 +201,8 @@ class _HarvestPredictionPageState extends State<HarvestPredictionPage> {
           ),
           const SizedBox(height: 5),
           Text(
-            DateFormat.yMMMMd().format(forecast.nextDate),
+            DateFormat.yMMMMd(Localizations.localeOf(context).languageCode)
+                .format(forecast.nextDate),
             style: const TextStyle(
               color: Colors.white,
               fontSize: 16,
@@ -198,9 +211,10 @@ class _HarvestPredictionPageState extends State<HarvestPredictionPage> {
           ),
           const SizedBox(height: 7),
           Text(
-            AppLocalizations.of(context).inlineText(
-                    'Confidence ${forecast.confidence}% • based on ') +
-                '${forecast.sampleCount} harvests',
+            AppLocalizations.of(context).message('harvestForecastConfidence', {
+              'confidence': forecast.confidence,
+              'count': forecast.sampleCount,
+            }),
             style: const TextStyle(color: Colors.white, fontSize: 11),
           ),
           const SizedBox(height: 14),
@@ -212,7 +226,10 @@ class _HarvestPredictionPageState extends State<HarvestPredictionPage> {
                     '${forecast.cropEmoji ?? '🌱'} ${forecast.plotName} • ${forecast.cropType}',
               ),
               _HeroPill(
-                label: 'Est. ${forecast.averageYieldKg.toStringAsFixed(1)} kg',
+                label: AppLocalizations.of(context).message(
+                  'uiEstKg',
+                  {'value0': forecast.averageYieldKg.toStringAsFixed(1)},
+                ),
               ),
             ],
           ),
@@ -223,17 +240,22 @@ class _HarvestPredictionPageState extends State<HarvestPredictionPage> {
 
   Widget _whySection(HarvestForecast forecast) => Column(
         children: [
-          const HarvestSectionHeading(title: 'Why this date?'),
+          HarvestSectionHeading(
+            title: AppLocalizations.of(context).message('uiWhyThisDate'),
+          ),
           HarvestCard(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  AppLocalizations.of(context).inlineText(
-                          'The estimate uses the recent collection intervals and ') +
-                      'average yield for ${forecast.cropType} in ${forecast.plotName}. '
-                          'Confidence reflects the number and consistency of saved '
-                          'harvests; new records recalculate the forecast.',
+                  AppLocalizations.of(context).message(
+                        'uiTheEstimateUsesTheRecentCollectionIntervalsAnd',
+                      ) +
+                      AppLocalizations.of(context).message(
+                          'uiAverageYieldForInConfidenceReflectsTheNumberAnd', {
+                        'value0': forecast.cropType,
+                        'value1': forecast.plotName,
+                      }),
                   style: const TextStyle(
                     color: Color(0xFF526C54),
                     fontSize: 12,
@@ -245,14 +267,16 @@ class _HarvestPredictionPageState extends State<HarvestPredictionPage> {
                   children: [
                     Expanded(
                       child: HarvestStatTile(
-                        label: 'AVG INTERVAL',
+                        label: AppLocalizations.of(context)
+                            .message('uiAVGINTERVAL'),
                         value: '${forecast.intervalDays} d',
                       ),
                     ),
                     const SizedBox(width: 8),
                     Expanded(
                       child: HarvestStatTile(
-                        label: 'AVG YIELD',
+                        label:
+                            AppLocalizations.of(context).message('uiAVGYIELD'),
                         value:
                             '${forecast.averageYieldKg.toStringAsFixed(1)} kg',
                       ),
@@ -260,7 +284,8 @@ class _HarvestPredictionPageState extends State<HarvestPredictionPage> {
                     const SizedBox(width: 8),
                     Expanded(
                       child: HarvestStatTile(
-                        label: 'SAMPLES',
+                        label:
+                            AppLocalizations.of(context).message('uiSAMPLES'),
                         value: '${forecast.sampleCount}',
                       ),
                     ),
@@ -281,9 +306,10 @@ class _HarvestPredictionPageState extends State<HarvestPredictionPage> {
     final shown = entries.take(8).toList();
     return Column(
       children: [
-        const HarvestSectionHeading(
-          title: 'Prediction timeline',
-          subtitle: 'Based on recorded harvest cycles',
+        HarvestSectionHeading(
+          title: AppLocalizations.of(context).message('uiPredictionTimeline'),
+          subtitle: AppLocalizations.of(context)
+              .message('uiBasedOnRecordedHarvestCycles'),
         ),
         HarvestCard(
           child: Column(
@@ -316,7 +342,9 @@ class _HarvestPredictionPageState extends State<HarvestPredictionPage> {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            DateFormat.MMMd().format(shown[index].date),
+                            DateFormat.MMMd(
+                              Localizations.localeOf(context).languageCode,
+                            ).format(shown[index].date),
                             style: const TextStyle(
                               color: HarvestUi.greenDark,
                               fontWeight: FontWeight.w800,
@@ -326,7 +354,8 @@ class _HarvestPredictionPageState extends State<HarvestPredictionPage> {
                           const SizedBox(height: 3),
                           Text(
                             AppLocalizations.of(context).inlineText(
-                                    '${shown[index].forecast.cropEmoji ?? '🌱'} ') +
+                                  '${shown[index].forecast.cropEmoji ?? '🌱'} ',
+                                ) +
                                 '${shown[index].forecast.plotName} • '
                                     '${shown[index].forecast.cropType}',
                             style: const TextStyle(
@@ -338,8 +367,12 @@ class _HarvestPredictionPageState extends State<HarvestPredictionPage> {
                       ),
                     ),
                     HarvestBadge(
-                      label:
-                          '${shown[index].forecast.averageYieldKg.toStringAsFixed(1)} kg',
+                      label: AppLocalizations.of(context).message('uiKg', {
+                        'value0': shown[index]
+                            .forecast
+                            .averageYieldKg
+                            .toStringAsFixed(1),
+                      }),
                       color:
                           index == 0 ? Colors.white : const Color(0xFF68796A),
                       backgroundColor: index == 0
@@ -375,7 +408,10 @@ class _HarvestPredictionPageState extends State<HarvestPredictionPage> {
     final accuracy = HarvestPredictionEngine.historicalAccuracy(harvests);
     return Column(
       children: [
-        const HarvestSectionHeading(title: 'Historical forecast accuracy'),
+        HarvestSectionHeading(
+          title: AppLocalizations.of(context)
+              .message('uiHistoricalForecastAccuracy'),
+        ),
         HarvestCard(
           child: Row(
             children: [
@@ -384,10 +420,13 @@ class _HarvestPredictionPageState extends State<HarvestPredictionPage> {
               Expanded(
                 child: Text(
                   accuracy == null
-                      ? 'Accuracy will be calculated after a forecast can be '
-                          'compared with a later harvest.'
-                      : 'Back-tested date and yield estimates matched '
-                          '${accuracy.toStringAsFixed(0)}% across available cycles.',
+                      ? AppLocalizations.of(context).message(
+                          'uiAccuracyWillBeCalculatedAfterAForecastCanBe',
+                        )
+                      : AppLocalizations.of(context).message(
+                          'uiBackTestedDateAndYieldEstimatesMatchedAcrossAvailable',
+                          {'value0': accuracy.toStringAsFixed(0)},
+                        ),
                   style: const TextStyle(
                     color: Color(0xFF526C54),
                     fontSize: 12,
@@ -428,17 +467,17 @@ class _HarvestPredictionPageState extends State<HarvestPredictionPage> {
           children: [
             Row(
               children: [
-                Icon(
+                const Icon(
                   Icons.notifications_active_outlined,
                   color: Colors.white,
                   size: 30,
                 ),
-                SizedBox(width: 11),
+                const SizedBox(width: 11),
                 Expanded(
                   child: Text(
                     AppLocalizations.of(context)
-                        .inlineText('Prepare for the next harvest'),
-                    style: TextStyle(
+                        .message('uiPrepareForTheNextHarvest'),
+                    style: const TextStyle(
                       color: Colors.white,
                       fontSize: 14,
                       fontWeight: FontWeight.w800,
@@ -449,9 +488,9 @@ class _HarvestPredictionPageState extends State<HarvestPredictionPage> {
             ),
             const SizedBox(height: 10),
             Text(
-              AppLocalizations.of(context).inlineText(
-                  'Set a reminder for this prediction and choose when to be notified.'),
-              style: TextStyle(
+              AppLocalizations.of(context)
+                  .message('uiSetAReminderForThisPredictionAndChooseWhen'),
+              style: const TextStyle(
                 color: Color(0xD9FFFFFF),
                 fontSize: 11,
                 height: 1.4,
@@ -459,7 +498,7 @@ class _HarvestPredictionPageState extends State<HarvestPredictionPage> {
             ),
             const SizedBox(height: 14),
             HarvestPrimaryButton(
-              label: 'Manage reminders',
+              label: AppLocalizations.of(context).message('uiManageReminders'),
               backgroundColor: Colors.white,
               foregroundColor: HarvestUi.green,
               onPressed: () {

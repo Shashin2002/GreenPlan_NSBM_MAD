@@ -147,22 +147,24 @@ class ReferenceDashboard extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      const Text.rich(
+                      Text.rich(
                         TextSpan(
                           children: [
                             TextSpan(
-                              text: 'Green',
-                              style: TextStyle(color: Colors.white),
+                              text: AppLocalizations.of(context)
+                                  .message('uiGreen'),
+                              style: const TextStyle(color: Colors.white),
                             ),
                             TextSpan(
-                              text: 'Plan',
-                              style: TextStyle(
+                              text: AppLocalizations.of(context)
+                                  .message('uiPlan'),
+                              style: const TextStyle(
                                 color: Color(0xFFB1E629),
                               ),
                             ),
                           ],
                         ),
-                        style: TextStyle(
+                        style: const TextStyle(
                           fontSize: 24,
                           fontWeight: FontWeight.w800,
                         ),
@@ -280,7 +282,8 @@ class ReferenceDashboard extends StatelessWidget {
 
   Widget _weatherPanel(BuildContext context) => Semantics(
         button: true,
-        label: '${_l(context).currentWeather}, $temperature, $condition',
+        label:
+            '${_l(context).currentWeather}, $temperature, ${_l(context).catalogText(condition)}',
         child: Material(
           borderRadius: BorderRadius.circular(14),
           color: const Color(0xFF187D2B),
@@ -378,8 +381,8 @@ class ReferenceDashboard extends StatelessWidget {
                       ],
                     ),
                   Text(
-                    condition,
-                    maxLines: 1,
+                    _l(context).catalogText(condition),
+                    maxLines: _l(context).locale.languageCode == 'si' ? 2 : 1,
                     overflow: TextOverflow.ellipsis,
                     style: const TextStyle(color: Colors.white, fontSize: 12),
                   ),

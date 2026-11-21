@@ -67,14 +67,27 @@ class _SavedRecipesState extends State<SavedFertilizerRecipesPage> {
         scrollable: true,
         title: Text(
           AppLocalizations.of(context)
-              .inlineText('Delete this recipe? This cannot be undone.'),
+              .message('uiDeleteThisRecipeThisCannotBeUndone'),
         ),
-        content: Text('${recipe.displayName}\n'
-            '${recipe.parameters.plantCount} plants, '
-            '${NumberFormat('#,##0.##').format(recipe.parameters.waterPerPlantMl)} ml per plant\n'
-            '${recipe.parameters.concentrationGramsPerLitre} g/L, '
-            '${NumberFormat('#,##0.##').format(recipe.parameters.tankCapacityLitres)} L tank\n'
-            '${recipe.hasPendingWrites ? 'Save pending cloud confirmation' : 'Saved ${DateFormat.yMMMd().add_jm().format(recipe.savedAt.toLocal())}'}'),
+        content: Text(
+          AppLocalizations.of(context).message('uiPlantsMlPerPlantGLLTank', {
+            'value0': recipe.displayName,
+            'value1': recipe.parameters.plantCount,
+            'value2': NumberFormat('#,##0.##')
+                .format(recipe.parameters.waterPerPlantMl),
+            'value3': recipe.parameters.concentrationGramsPerLitre,
+            'value4': NumberFormat('#,##0.##')
+                .format(recipe.parameters.tankCapacityLitres),
+            'value5': recipe.hasPendingWrites
+                ? AppLocalizations.of(context)
+                    .catalogText('Save pending cloud confirmation')
+                : AppLocalizations.of(context).message('uiSaved', {
+                    'value0': DateFormat.yMMMd(
+                      Localizations.localeOf(context).languageCode,
+                    ).add_jm().format(recipe.savedAt.toLocal()),
+                  }),
+          }),
+        ),
         actions: [
           TextButton(
             key: const Key('cancel-delete-recipe'),
@@ -86,7 +99,7 @@ class _SavedRecipesState extends State<SavedFertilizerRecipesPage> {
               decisionMade = true;
               Navigator.of(dialogContext).pop(false);
             },
-            child: Text(AppLocalizations.of(context).inlineText('Cancel')),
+            child: Text(AppLocalizations.of(context).message('cancel')),
           ),
           FilledButton(
             key: const Key('confirm-delete-recipe'),
@@ -99,7 +112,7 @@ class _SavedRecipesState extends State<SavedFertilizerRecipesPage> {
               decisionMade = true;
               Navigator.of(dialogContext).pop(_canAct);
             },
-            child: Text(AppLocalizations.of(context).inlineText('Delete')),
+            child: Text(AppLocalizations.of(context).message('delete')),
           ),
         ],
       ),
@@ -118,8 +131,10 @@ class _SavedRecipesState extends State<SavedFertilizerRecipesPage> {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(
-            AppLocalizations.of(context)
-                .inlineText('${recipe.displayName} recipe deleted from cloud.'),
+            AppLocalizations.of(context).message(
+              'uiRecipeDeletedFromCloud',
+              {'value0': recipe.displayName},
+            ),
           ),
         ),
       );
@@ -128,11 +143,13 @@ class _SavedRecipesState extends State<SavedFertilizerRecipesPage> {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(
-            AppLocalizations.of(context)
-                .inlineText('Could not delete ${recipe.displayName} recipe.'),
+            AppLocalizations.of(context).message(
+              'uiCouldNotDeleteRecipe',
+              {'value0': recipe.displayName},
+            ),
           ),
           action: SnackBarAction(
-            label: AppLocalizations.of(context).inlineText('Retry'),
+            label: AppLocalizations.of(context).message('retry'),
             onPressed: () => _confirmDeletion(recipe),
           ),
         ),
@@ -214,12 +231,14 @@ class _SavedRecipesState extends State<SavedFertilizerRecipesPage> {
                   controller: _searchController,
                   onChanged: (value) => setState(() => _searchQuery = value),
                   decoration: InputDecoration(
-                    hintText: 'Search recipes...',
+                    hintText:
+                        AppLocalizations.of(context).message('uiSearchRecipes'),
                     prefixIcon: const Icon(Icons.search_rounded),
                     suffixIcon: _searchQuery.isEmpty
                         ? null
                         : IconButton(
-                            tooltip: 'Clear search',
+                            tooltip: AppLocalizations.of(context)
+                                .message('clearSearch'),
                             onPressed: () {
                               _searchController.clear();
                               setState(() => _searchQuery = '');
@@ -246,22 +265,30 @@ class _SavedRecipesState extends State<SavedFertilizerRecipesPage> {
               const SizedBox(width: 10),
               PopupMenuButton<_RecipeFilter>(
                 key: const Key('recipe-filter-button'),
-                tooltip: 'Filter recipes',
+                tooltip:
+                    AppLocalizations.of(context).message('uiFilterRecipes'),
                 initialValue: _filter,
                 onSelected: (value) => setState(() => _filter = value),
                 icon: const Icon(Icons.tune_rounded),
-                itemBuilder: (context) => const [
+                itemBuilder: (context) => [
                   PopupMenuItem(
                     value: _RecipeFilter.all,
-                    child: Text('All recipes'),
+                    child: Text(
+                      AppLocalizations.of(context).message('uiAllRecipes'),
+                    ),
                   ),
                   PopupMenuItem(
                     value: _RecipeFilter.pending,
-                    child: Text('Pending confirmation'),
+                    child: Text(
+                      AppLocalizations.of(context)
+                          .message('uiPendingConfirmation'),
+                    ),
                   ),
                   PopupMenuItem(
                     value: _RecipeFilter.confirmed,
-                    child: Text('Cloud confirmed'),
+                    child: Text(
+                      AppLocalizations.of(context).message('uiCloudConfirmed'),
+                    ),
                   ),
                 ],
               ),
@@ -271,7 +298,8 @@ class _SavedRecipesState extends State<SavedFertilizerRecipesPage> {
             key: const Key('create-new-recipe-button'),
             onPressed: _canAct ? _createRecipe : null,
             icon: const Icon(Icons.add_rounded),
-            label: const Text('Create New Recipe'),
+            label:
+                Text(AppLocalizations.of(context).message('uiCreateNewRecipe')),
             style: FilledButton.styleFrom(
               backgroundColor: const Color(0xFF078B08),
               foregroundColor: Colors.white,
@@ -350,11 +378,17 @@ class _SavedRecipesState extends State<SavedFertilizerRecipesPage> {
             children: [
               _fact(
                 Icons.spa_outlined,
-                '${NumberFormat('#,##0').format(recipe.parameters.plantCount)} plants',
+                AppLocalizations.of(context).message('uiPlants83183f', {
+                  'value0': NumberFormat('#,##0')
+                      .format(recipe.parameters.plantCount),
+                }),
               ),
               _fact(
                 Icons.science_outlined,
-                '${NumberFormat('#,##0.##').format(recipe.parameters.waterPerPlantMl)} ml / plant',
+                AppLocalizations.of(context).message('uiMlPlant', {
+                  'value0': NumberFormat('#,##0.##')
+                      .format(recipe.parameters.waterPerPlantMl),
+                }),
               ),
               _fact(
                 Icons.water_drop_outlined,
@@ -362,7 +396,10 @@ class _SavedRecipesState extends State<SavedFertilizerRecipesPage> {
               ),
               _fact(
                 Icons.inventory_2_outlined,
-                '${NumberFormat('#,##0.##').format(recipe.parameters.tankCapacityLitres)} L tank',
+                AppLocalizations.of(context).message('uiLTank', {
+                  'value0': NumberFormat('#,##0.##')
+                      .format(recipe.parameters.tankCapacityLitres),
+                }),
               ),
             ],
           ),
@@ -377,8 +414,13 @@ class _SavedRecipesState extends State<SavedFertilizerRecipesPage> {
               Flexible(
                 child: Text(
                   recipe.hasPendingWrites
-                      ? 'Pending cloud confirmation'
-                      : 'Saved ${DateFormat.yMMMd().add_jm().format(recipe.savedAt.toLocal())}',
+                      ? AppLocalizations.of(context)
+                          .message('uiPendingCloudConfirmation')
+                      : AppLocalizations.of(context).message('uiSaved', {
+                          'value0': DateFormat.yMMMd(
+                            Localizations.localeOf(context).languageCode,
+                          ).add_jm().format(recipe.savedAt.toLocal()),
+                        }),
                   style: const TextStyle(color: Color(0xFF526575)),
                 ),
               ),
@@ -418,8 +460,7 @@ class _SavedRecipesState extends State<SavedFertilizerRecipesPage> {
                 ? null
                 : () => Navigator.of(context).pop(recipe),
             icon: const Icon(Icons.open_in_new_rounded),
-            label:
-                Text(AppLocalizations.of(context).inlineText('Reopen recipe')),
+            label: Text(AppLocalizations.of(context).message('uiReopenRecipe')),
             style: OutlinedButton.styleFrom(
               foregroundColor: const Color(0xFF096323),
               side: const BorderSide(color: Color(0xFF087C20)),
@@ -436,10 +477,13 @@ class _SavedRecipesState extends State<SavedFertilizerRecipesPage> {
             label: Text(
               listing.deletions[recipe.id] ==
                       FertilizerRecipeDeletionState.failed
-                  ? 'Retry delete'
-                  : 'Delete recipe',
-              semanticsLabel: 'Delete ${recipe.displayName} recipe for '
-                  '${recipe.parameters.plantCount} plants',
+                  ? AppLocalizations.of(context).message('uiRetryDelete')
+                  : AppLocalizations.of(context).message('uiDeleteRecipe'),
+              semanticsLabel: AppLocalizations.of(context)
+                  .message('uiDeleteRecipeForPlants', {
+                'value0': recipe.displayName,
+                'value1': recipe.parameters.plantCount,
+              }),
             ),
             style: OutlinedButton.styleFrom(
               foregroundColor: const Color(0xFFCE2118),
@@ -455,15 +499,18 @@ class _SavedRecipesState extends State<SavedFertilizerRecipesPage> {
                 LinearProgressIndicator(
                   key: Key('deleting-${recipe.id}'),
                   color: const Color(0xFF2E7D32),
-                  semanticsLabel: 'Deleting ${recipe.displayName} recipe',
+                  semanticsLabel: AppLocalizations.of(context).message(
+                    'uiDeletingRecipe',
+                    {'value0': recipe.displayName},
+                  ),
                 ),
                 const SizedBox(height: 6),
                 Semantics(
                   liveRegion: true,
                   child: Text(
-                    AppLocalizations.of(context)
-                        .inlineText('Deletion pending cloud confirmation. '
-                            'If offline, it will wait for reconnection.'),
+                    AppLocalizations.of(context).message(
+                      'uiDeletionPendingCloudConfirmationIfOfflineItWillWait',
+                    ),
                   ),
                 ),
                 const SizedBox(height: 8),
@@ -475,8 +522,8 @@ class _SavedRecipesState extends State<SavedFertilizerRecipesPage> {
                   child: Padding(
                     padding: const EdgeInsets.only(bottom: 8),
                     child: Text(
-                      AppLocalizations.of(context).inlineText(
-                        'Deletion was not confirmed. Your recipe is still shown; retry when ready.',
+                      AppLocalizations.of(context).message(
+                        'uiDeletionWasNotConfirmedYourRecipeIsStillShown',
                       ),
                       style: const TextStyle(color: Color(0xFFB3261E)),
                     ),
@@ -593,9 +640,10 @@ class _SavedRecipesState extends State<SavedFertilizerRecipesPage> {
           child: Column(
             children: [
               FertilizerPageBanner(
-                title: AppLocalizations.of(context).inlineText('Saved recipes'),
-                subtitle:
-                    'Your saved fertilizer mix recipes. Reopen to use, adjust, or start mixing.',
+                title: AppLocalizations.of(context).message('uiSavedRecipes'),
+                subtitle: AppLocalizations.of(context).message(
+                  'uiYourSavedFertilizerMixRecipesReopenToUseAdjust',
+                ),
                 icon: Icons.bookmark_outline_rounded,
               ),
               Expanded(
@@ -604,8 +652,8 @@ class _SavedRecipesState extends State<SavedFertilizerRecipesPage> {
                         child: Padding(
                           padding: const EdgeInsets.all(24),
                           child: Text(
-                            AppLocalizations.of(context).inlineText(
-                              'Your account changed. Return to Home and open the calculator again.',
+                            AppLocalizations.of(context).message(
+                              'uiYourAccountChangedReturnToHomeAndOpenThe',
                             ),
                           ),
                         ),
@@ -622,8 +670,8 @@ class _SavedRecipesState extends State<SavedFertilizerRecipesPage> {
                                   mainAxisSize: MainAxisSize.min,
                                   children: [
                                     Text(
-                                      AppLocalizations.of(context).inlineText(
-                                        'Could not load recipes. Check your connection and try again.',
+                                      AppLocalizations.of(context).message(
+                                        'uiCouldNotLoadRecipesCheckYourConnectionAndTry',
                                       ),
                                       textAlign: TextAlign.center,
                                     ),
@@ -638,7 +686,7 @@ class _SavedRecipesState extends State<SavedFertilizerRecipesPage> {
                                       ),
                                       child: Text(
                                         AppLocalizations.of(context)
-                                            .inlineText('Retry'),
+                                            .message('retry'),
                                       ),
                                     ),
                                   ],
@@ -647,9 +695,10 @@ class _SavedRecipesState extends State<SavedFertilizerRecipesPage> {
                             );
                           }
                           if (!snapshot.hasData) {
-                            return const Center(
+                            return Center(
                               child: CircularProgressIndicator(
-                                semanticsLabel: 'Loading recipes',
+                                semanticsLabel: AppLocalizations.of(context)
+                                    .message('uiLoadingRecipes'),
                               ),
                             );
                           }
@@ -669,8 +718,12 @@ class _SavedRecipesState extends State<SavedFertilizerRecipesPage> {
                                   const SizedBox(height: 26),
                                   Text(
                                     listing.isFromCache
-                                        ? 'Showing cached recipes. This list may be incomplete until you reconnect.'
-                                        : 'Recipes from your account. Reopen to review or adjust the mix.',
+                                        ? AppLocalizations.of(context).message(
+                                            'uiShowingCachedRecipesThisListMayBeIncompleteUntil',
+                                          )
+                                        : AppLocalizations.of(context).message(
+                                            'uiRecipesFromYourAccountReopenToReviewOrAdjust',
+                                          ),
                                     style: const TextStyle(
                                       color: Color(0xFF425A47),
                                       height: 1.5,
@@ -683,14 +736,29 @@ class _SavedRecipesState extends State<SavedFertilizerRecipesPage> {
                                               _searchQuery.isEmpty &&
                                               _filter == _RecipeFilter.all
                                           ? (listing.isFromCache
-                                              ? 'No cached recipes available.'
-                                              : 'No saved recipes yet.')
-                                          : 'No recipes match your search.',
+                                              ? AppLocalizations.of(context)
+                                                  .message(
+                                                  'uiNoCachedRecipesAvailable',
+                                                )
+                                              : AppLocalizations.of(context)
+                                                  .message(
+                                                  'uiNoSavedRecipesYet',
+                                                ))
+                                          : AppLocalizations.of(context)
+                                              .message(
+                                              'uiNoRecipesMatchYourSearch',
+                                            ),
                                       listing.recipes.isEmpty &&
                                               _searchQuery.isEmpty &&
                                               _filter == _RecipeFilter.all
-                                          ? 'Save a mix from the calculator to find it here.'
-                                          : 'Try another search or filter to see more recipes.',
+                                          ? AppLocalizations.of(context)
+                                              .message(
+                                              'uiSaveAMixFromTheCalculatorToFindIt',
+                                            )
+                                          : AppLocalizations.of(context)
+                                              .message(
+                                              'uiTryAnotherSearchOrFilterToSeeMoreRecipes',
+                                            ),
                                     ),
                                   for (final recipe in recipes) ...[
                                     _recipeCard(recipe, listing),

@@ -150,6 +150,7 @@ void main() {
     String? selected;
     await tester.pumpWidget(
       MaterialApp(
+        localizationsDelegates: const [AppLocalizations.delegate],
         home: Scaffold(
           body: SingleChildScrollView(
             child: AdvisorWelcome(
@@ -172,15 +173,12 @@ void main() {
     expect(selected, 'Is my tomato plant showing a disease?');
   });
 
-  test('farm tools have routes while photo action is handled inline',
-      () {
+  test('farm tools have routes while photo action is handled inline', () {
     for (final tool in AdvisorTool.values) {
       expect(advisorToolLabel(tool), isNotEmpty);
       expect(
         advisorFeaturePage(tool, ownerUid: 'owner'),
-        tool == AdvisorTool.cropHealth
-            ? isNull
-            : isA<Widget>(),
+        tool == AdvisorTool.cropHealth ? isNull : isA<Widget>(),
       );
     }
   });

@@ -10,6 +10,7 @@ import 'package:smart_gebere/core/config/service_environment.dart';
 import 'package:smart_gebere/core/services/connectivity_service.dart';
 import 'package:smart_gebere/core/services/offline_storage.dart';
 import 'package:smart_gebere/l10n/app_localizations.dart';
+import 'package:smart_gebere/l10n/country_localizations.dart';
 import 'package:smart_gebere/l10n/fallback_localizations.dart';
 import 'package:smart_gebere/settings/app_settings.dart';
 import 'package:smart_gebere/stream/stream_provider.dart';
@@ -101,6 +102,7 @@ class GreenPlanApp extends StatelessWidget {
       supportedLocales: AppLocalizations.supportedLocales,
       localizationsDelegates: const [
         AppLocalizations.delegate,
+        SinhalaCountryLocalizations.delegate,
         GlobalMaterialLocalizations.delegate,
         GlobalWidgetsLocalizations.delegate,
         GlobalCupertinoLocalizations.delegate,
@@ -129,15 +131,15 @@ class UnsupportedFirebasePlatformApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return MaterialApp(
-      title: 'GreenPlan platform not configured',
-      theme: TAppTheme.lightTheme,
-      home: _StartupMessagePage(
-        title: 'Platform not configured',
-        message:
-            'Firebase startup is currently configured for Android and Web.',
-        details: 'Firebase options are not configured for ${platform.name}. '
-            'Add this platform with FlutterFire before running GreenPlan.',
+    return _LocalizedStartupApp(
+      builder: (context) => _StartupMessagePage(
+        title: AppLocalizations.of(context).message('uiPlatformNotConfigured'),
+        message: AppLocalizations.of(context)
+            .message('uiFirebaseStartupIsCurrentlyConfiguredForAndroidAndWeb'),
+        details: AppLocalizations.of(context).message(
+          'startupPlatformDetails',
+          {'platform': platform.name},
+        ),
       ),
     );
   }
@@ -148,18 +150,50 @@ class StartupFailureApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return MaterialApp(
-      title: 'GreenPlan startup error',
-      theme: TAppTheme.lightTheme,
-      home: const _StartupMessagePage(
-        title: 'GreenPlan could not start',
-        message:
-            'Application initialization failed. Check the approved Firebase '
-            'configuration and local device setup.',
-        details: 'See the Flutter startup error log for details.',
+    return _LocalizedStartupApp(
+      builder: (context) => _StartupMessagePage(
+        title: AppLocalizations.of(context).message('uiGreenPlanCouldNotStart'),
+        message: AppLocalizations.of(context).message(
+          'uiApplicationInitializationFailedCheckTheApprovedFirebaseConfigurationAnd',
+        ),
+        details: AppLocalizations.of(context).message('startupLogDetails'),
       ),
     );
   }
+}
+
+/// Startup failures occur before the normal settings provider is installed.
+class _LocalizedStartupApp extends StatefulWidget {
+  const _LocalizedStartupApp({required this.builder});
+  final WidgetBuilder builder;
+
+  @override
+  State<_LocalizedStartupApp> createState() => _LocalizedStartupAppState();
+}
+
+class _LocalizedStartupAppState extends State<_LocalizedStartupApp> {
+  late final Future<AppSettings> _settings = AppSettings.load();
+
+  @override
+  Widget build(BuildContext context) => FutureBuilder<AppSettings>(
+        future: _settings,
+        builder: (context, snapshot) => MaterialApp(
+          title: 'GreenPlan',
+          theme: TAppTheme.lightTheme,
+          locale: snapshot.data?.locale ?? const Locale('en'),
+          supportedLocales: AppLocalizations.supportedLocales,
+          localizationsDelegates: const [
+            AppLocalizations.delegate,
+            GlobalMaterialLocalizations.delegate,
+            GlobalWidgetsLocalizations.delegate,
+            GlobalCupertinoLocalizations.delegate,
+            FallbackMaterialLocalizationsDelegate(),
+            FallbackWidgetsLocalizationsDelegate(),
+            FallbackCupertinoLocalizationsDelegate(),
+          ],
+          home: Builder(builder: widget.builder),
+        ),
+      );
 }
 
 class _StartupMessagePage extends StatelessWidget {
@@ -186,7 +220,8 @@ class _StartupMessagePage extends StatelessWidget {
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(AppLocalizations.of(context).inlineText('GreenPlan'),
+                  Text(
+                    AppLocalizations.of(context).message('appName'),
                     style: Theme.of(context).textTheme.headlineMedium,
                   ),
                   const SizedBox(height: 24),

@@ -232,7 +232,10 @@ class _WeekDetailPageState extends State<WeekDetailPage>
                             ),
                             const SizedBox(height: 12),
                             Text(
-                              stage,
+                              widget.week['stage'] == null
+                                  ? AppLocalizations.of(context)
+                                      .catalogText(stage)
+                                  : stage,
                               style: GoogleFonts.poppins(
                                 fontSize: 28,
                                 fontWeight: FontWeight.bold,
@@ -393,7 +396,8 @@ class _WeekDetailPageState extends State<WeekDetailPage>
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
                         Text(
-                          data['day'].toString(),
+                          AppLocalizations.of(context)
+                              .catalogText(data['day'].toString()),
                           style: GoogleFonts.poppins(
                             fontSize: 13,
                             fontWeight: FontWeight.bold,
@@ -409,7 +413,9 @@ class _WeekDetailPageState extends State<WeekDetailPage>
                         Row(
                           mainAxisAlignment: MainAxisAlignment.center,
                           children: [
-                            Text(AppLocalizations.of(context).inlineText('${data['min_temp']}°'),
+                            Text(
+                              AppLocalizations.of(context)
+                                  .inlineText('${data['min_temp']}°'),
                               style: GoogleFonts.poppins(
                                 fontSize: 12,
                                 color: Colors.blue[700],
@@ -420,7 +426,9 @@ class _WeekDetailPageState extends State<WeekDetailPage>
                               ' / ',
                               style: TextStyle(color: Colors.grey[400]),
                             ),
-                            Text(AppLocalizations.of(context).inlineText('${data['max_temp']}°'),
+                            Text(
+                              AppLocalizations.of(context)
+                                  .inlineText('${data['max_temp']}°'),
                               style: GoogleFonts.poppins(
                                 fontSize: 12,
                                 color: Colors.orange[700],
@@ -514,7 +522,9 @@ class _WeekDetailPageState extends State<WeekDetailPage>
                       backgroundColor: Colors.grey[200],
                       valueColor: AlwaysStoppedAnimation<Color>(accentColor),
                     ),
-                    Text(AppLocalizations.of(context).inlineText('${(progress * 100).toInt()}%'),
+                    Text(
+                      AppLocalizations.of(context)
+                          .inlineText('${(progress * 100).toInt()}%'),
                       style: GoogleFonts.poppins(
                         fontSize: 11,
                         fontWeight: FontWeight.bold,
@@ -687,7 +697,7 @@ class _WeekDetailPageState extends State<WeekDetailPage>
                   const SizedBox(width: 12),
                   Expanded(
                     child: Text(
-                      tip,
+                      AppLocalizations.of(context).catalogText(tip),
                       style: GoogleFonts.poppins(
                         color: Colors.white.withValues(alpha: 0.95),
                         fontSize: 13,

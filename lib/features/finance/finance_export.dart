@@ -2,11 +2,17 @@ import 'dart:convert';
 import 'dart:typed_data';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/foundation.dart' show kIsWeb;
+import 'package:flutter/widgets.dart' show Locale;
+import 'package:smart_gebere/core/export/localized_pdf.dart';
 import 'finance_file_stub.dart' if (dart.library.io) 'finance_file_native.dart';
 
-Future<bool> saveFinanceFile(String name, List<int> bytes) async {
+Future<bool> saveFinanceFile(
+  String name,
+  List<int> bytes, {
+  String dialogTitle = 'Export GreenPlan report',
+}) async {
   final path = await FilePicker.platform.saveFile(
-    dialogTitle: 'Export GreenPlan report',
+    dialogTitle: dialogTitle,
     fileName: name,
     type: FileType.custom,
     allowedExtensions: [name.split('.').last],
@@ -20,6 +26,14 @@ Future<bool> saveFinanceFile(String name, List<int> bytes) async {
 
 String csvCell(Object? value) =>
     '"${(value ?? '').toString().replaceAll('"', '""')}"';
+
+Future<List<int>> financeLocalizedPdf(
+  List<String> lines,
+  Locale locale,
+) async =>
+    locale.languageCode == 'si'
+        ? localizedTextPdf(lines, locale: locale)
+        : financePdf(lines);
 
 /// Small standards-compliant text PDF, with pagination and escaped text.
 List<int> financePdf(List<String> lines) {

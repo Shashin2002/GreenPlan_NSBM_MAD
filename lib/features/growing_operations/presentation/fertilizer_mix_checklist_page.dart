@@ -83,10 +83,9 @@ class _FertilizerMixChecklistPageState
 
   Widget _mixSummaryCard(FertilizerMixCalculation calculation) => _card([
         _heading(
-          'Your Mix',
-          AppLocalizations.of(context).inlineText(
-            'Review your quantities before preparing each batch.',
-          ),
+          AppLocalizations.of(context).message('uiYourMix'),
+          AppLocalizations.of(context)
+              .message('uiReviewYourQuantitiesBeforePreparingEachBatch'),
           Icons.science_outlined,
         ),
         const SizedBox(height: 16),
@@ -115,7 +114,7 @@ class _FertilizerMixChecklistPageState
               Expanded(
                 child: Text(
                   AppLocalizations.of(context)
-                      .inlineText('Product: ${widget.productName}'),
+                      .message('uiProduct', {'value0': widget.productName}),
                   style: GoogleFonts.poppins(
                     color: const Color(0xFF123C20),
                     fontSize: 17,
@@ -135,8 +134,10 @@ class _FertilizerMixChecklistPageState
             border: Border.all(color: const Color(0xFFDDEBDD)),
           ),
           child: Text(
-            AppLocalizations.of(context).inlineText('Concentration: '
-                '${_number(calculation.parameters.concentrationGramsPerLitre)} g/L'),
+            AppLocalizations.of(context).message('uiConcentrationGL411ea6', {
+              'value0':
+                  _number(calculation.parameters.concentrationGramsPerLitre),
+            }),
             style: const TextStyle(
               color: _dark,
               fontWeight: FontWeight.w700,
@@ -145,17 +146,30 @@ class _FertilizerMixChecklistPageState
         ),
         const SizedBox(height: 12),
         _summaryFacts([
-          'Total water: ${_number(calculation.waterLitres)} L',
-          'Total fertilizer: ${_number(calculation.fertilizerGrams)} g',
-          'Total batches: ${calculation.totalBatches}',
-          'Additional refills: ${calculation.additionalRefills}',
+          AppLocalizations.of(context).message(
+            'uiTotalWaterL',
+            {'value0': _number(calculation.waterLitres)},
+          ),
+          AppLocalizations.of(context).message(
+            'uiTotalFertilizerG',
+            {'value0': _number(calculation.fertilizerGrams)},
+          ),
+          AppLocalizations.of(context).message(
+            'uiTotalBatchesac1648',
+            {'value0': calculation.totalBatches},
+          ),
+          AppLocalizations.of(context).message(
+            'uiAdditionalRefills9d1991',
+            {'value0': calculation.additionalRefills},
+          ),
         ]),
       ]);
 
   Widget _timerCard(AppLocalizations l10n) => _card([
         _heading(
-          'Preparation Timer',
-          'Set a per-batch timer using the product label, or check each step manually.',
+          AppLocalizations.of(context).message('uiPreparationTimer'),
+          AppLocalizations.of(context)
+              .message('uiSetAPerBatchTimerUsingTheProductLabel'),
           Icons.timer_outlined,
         ),
         const SizedBox(height: 18),
@@ -288,8 +302,9 @@ class _FertilizerMixChecklistPageState
     required bool wide,
   }) {
     final fraction = _completedSteps.length / steps.length;
-    final count = AppLocalizations.of(context).inlineText(
-      '${_completedSteps.length} of ${steps.length} steps checked',
+    final count = AppLocalizations.of(context).message(
+      'uiOfStepsChecked',
+      {'value0': _completedSteps.length, 'value1': steps.length},
     );
     return _card([
       if (wide)
@@ -297,8 +312,9 @@ class _FertilizerMixChecklistPageState
           children: [
             Expanded(
               child: _heading(
-                'Preparation Checklist',
-                'Follow the steps below to prepare your fertilizer mix.',
+                AppLocalizations.of(context).message('uiPreparationChecklist'),
+                AppLocalizations.of(context)
+                    .message('uiFollowTheStepsBelowToPrepareYourFertilizerMix'),
                 Icons.checklist_rounded,
               ),
             ),
@@ -314,8 +330,9 @@ class _FertilizerMixChecklistPageState
         )
       else ...[
         _heading(
-          'Preparation Checklist',
-          'Follow the steps below to prepare your fertilizer mix.',
+          AppLocalizations.of(context).message('uiPreparationChecklist'),
+          AppLocalizations.of(context)
+              .message('uiFollowTheStepsBelowToPrepareYourFertilizerMix'),
           Icons.checklist_rounded,
         ),
         const SizedBox(height: 8),
@@ -335,7 +352,8 @@ class _FertilizerMixChecklistPageState
         children: [
           Expanded(
             child: Semantics(
-              label: 'Preparation progress',
+              label:
+                  AppLocalizations.of(context).message('uiPreparationProgress'),
               value: '${(fraction * 100).round()}%',
               child: LinearProgressIndicator(
                 minHeight: 10,
@@ -370,19 +388,21 @@ class _FertilizerMixChecklistPageState
           color: const Color(0xFFFFF4D8),
           borderRadius: BorderRadius.circular(16),
         ),
-        child: const Row(
+        child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Icon(
+            const Icon(
               Icons.info_outline_rounded,
               color: Color(0xFF9B6B00),
               size: 24,
             ),
-            SizedBox(width: 12),
+            const SizedBox(width: 12),
             Expanded(
               child: Text(
-                'Finishing only closes this preparation checklist. It does not record application, change stock or complete a task. Going back leaves the checklist unfinished.',
-                style: TextStyle(height: 1.45),
+                AppLocalizations.of(context).message(
+                  'uiFinishingOnlyClosesThisPreparationChecklistItDoesNot',
+                ),
+                style: const TextStyle(height: 1.45),
               ),
             ),
           ],
@@ -401,7 +421,8 @@ class _FertilizerMixChecklistPageState
               RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
         ),
         icon: const Icon(Icons.check_rounded),
-        label: Text(AppLocalizations.of(context).inlineText('Finish')),
+        label:
+            Text(AppLocalizations.of(context).message('fertilizerTimerDone')),
       ),
     ]);
   }
@@ -504,16 +525,21 @@ class _FertilizerMixChecklistPageState
     final calculation = widget.calculation;
     final l10n = AppLocalizations.of(context);
     final steps = [
-      'Read the ${widget.productName} product label and confirm the '
-          'entered concentration of '
-          '${_number(calculation.parameters.concentrationGramsPerLitre)} g/L '
-          'is suitable for your crop and setup.',
+      AppLocalizations.of(context)
+          .message('deepReadthevalueproductlabelandaf4a3e', {
+        'value0': widget.productName,
+        'value1': _number(calculation.parameters.concentrationGramsPerLitre),
+      }),
       for (var index = 0; index < calculation.batches.length; index++)
-        'Batch ${index + 1}: measure '
-            '${_number(calculation.batches[index].waterLitres)} L of water and '
-            '${_number(calculation.batches[index].fertilizerGrams)} g of '
-            '${widget.productName}.',
-      'Follow the product label for handling and preparing each batch.',
+        AppLocalizations.of(context)
+            .message('deepBatchvaluemeasurevaluelofa74ad9', {
+          'value0': index + 1,
+          'value1': _number(calculation.batches[index].waterLitres),
+          'value2': _number(calculation.batches[index].fertilizerGrams),
+          'value3': widget.productName,
+        }),
+      AppLocalizations.of(context)
+          .message('deepFollowtheproductlabelforhandlinge234f3'),
     ];
     final complete = _completedSteps.length == steps.length;
 
@@ -523,10 +549,9 @@ class _FertilizerMixChecklistPageState
         child: Column(
           children: [
             FertilizerPageBanner(
-              title:
-                  AppLocalizations.of(context).inlineText('Mixing checklist'),
-              subtitle:
-                  'Review your mix, set a timer, and follow the step-by-step preparation.',
+              title: AppLocalizations.of(context).message('uiMixingChecklist'),
+              subtitle: AppLocalizations.of(context)
+                  .message('uiReviewYourMixSetATimerAndFollowThe'),
               icon: Icons.checklist_rounded,
             ),
             Expanded(
@@ -545,8 +570,8 @@ class _FertilizerMixChecklistPageState
                             borderRadius: BorderRadius.circular(12),
                           ),
                           child: Text(
-                            AppLocalizations.of(context).inlineText(
-                              'DEVELOPMENT PREVIEW | no inventory changes',
+                            AppLocalizations.of(context).message(
+                              'uiDEVELOPMENTPREVIEWNoInventoryChanges',
                             ),
                           ),
                         ),

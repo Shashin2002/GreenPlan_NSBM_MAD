@@ -136,7 +136,8 @@ class _CropDetailPageState extends State<CropDetailPage>
               ),
               actions: [
                 IconButton(
-                  tooltip: AppLocalizations.of(context).inlineText('Fertilizer Schedule'),
+                  tooltip: AppLocalizations.of(context)
+                      .message('uiFertilizerSchedule'),
                   icon: const Icon(Icons.event_note, color: Colors.white),
                   onPressed: () {
                     final uid = FirebaseAuth.instance.currentUser?.uid;
@@ -243,19 +244,22 @@ class _CropDetailPageState extends State<CropDetailPage>
                                 _buildHeaderStat(
                                   icon: Icons.calendar_today,
                                   value: '$daysSincePlanted',
-                                  label: 'days',
+                                  label: AppLocalizations.of(context)
+                                      .message('deepDays5548ae'),
                                 ),
                                 const SizedBox(width: 20),
                                 _buildHeaderStat(
                                   icon: Icons.layers,
                                   value: '${weeks.length}',
-                                  label: 'weeks',
+                                  label: AppLocalizations.of(context)
+                                      .message('weeks'),
                                 ),
                                 const SizedBox(width: 20),
                                 _buildHeaderStat(
                                   icon: Icons.trending_up,
                                   value: '$progressPercentage%',
-                                  label: 'progress',
+                                  label: AppLocalizations.of(context)
+                                      .message('deepProgress5aaf89'),
                                 ),
                               ],
                             ),
@@ -421,7 +425,8 @@ class _CropDetailPageState extends State<CropDetailPage>
                     Column(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        Text(AppLocalizations.of(context).inlineText('$progress%'),
+                        Text(
+                          AppLocalizations.of(context).inlineText('$progress%'),
                           style: GoogleFonts.poppins(
                             fontSize: 24,
                             fontWeight: FontWeight.bold,
@@ -495,7 +500,8 @@ class _CropDetailPageState extends State<CropDetailPage>
       children: [
         Icon(icon, color: Colors.white70, size: 16),
         const SizedBox(width: 8),
-        Text(AppLocalizations.of(context).inlineText('$label: '),
+        Text(
+          AppLocalizations.of(context).inlineText('$label: '),
           style: GoogleFonts.poppins(color: Colors.white70, fontSize: 12),
         ),
         Text(
@@ -518,7 +524,9 @@ class _CropDetailPageState extends State<CropDetailPage>
     required bool isCurrentWeek,
     required bool isExpanded,
   }) {
-    final stage = week['stage']?.toString() ?? 'Stage ${index + 1}';
+    final stage = week['stage']?.toString() ??
+        AppLocalizations.of(context)
+            .message('deepStagevalued7ed12', {'value0': index + 1});
     final stageColor = _getStageColor(stage);
     final stageIcon = _getStageIcon(stage);
     final tasks = week['tasks'] as List<dynamic>? ?? [];
@@ -578,7 +586,8 @@ class _CropDetailPageState extends State<CropDetailPage>
                       ],
                     ),
                     child: Center(
-                      child: Text(AppLocalizations.of(context).inlineText('${index + 1}'),
+                      child: Text(
+                        AppLocalizations.of(context).inlineText('${index + 1}'),
                         style: GoogleFonts.poppins(
                           color: Colors.white,
                           fontSize: 20,
@@ -757,7 +766,9 @@ class _CropDetailPageState extends State<CropDetailPage>
                                 shape: BoxShape.circle,
                               ),
                               child: Center(
-                                child: Text(AppLocalizations.of(context).inlineText('${entry.key + 1}'),
+                                child: Text(
+                                  AppLocalizations.of(context)
+                                      .inlineText('${entry.key + 1}'),
                                   style: GoogleFonts.poppins(
                                     fontSize: 11,
                                     fontWeight: FontWeight.bold,

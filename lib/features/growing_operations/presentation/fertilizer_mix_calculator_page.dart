@@ -121,15 +121,22 @@ class _FertilizerMixCalculatorPageState
   }
 
   FertilizerMixParameters? get _parameters {
-    if (FertilizerMixValidator.plantCount(_plantsController.text) != null ||
-        FertilizerMixValidator.positiveDecimal(
-              _waterPerPlantController.text,
-              fieldName: 'water per plant',
+    if (AppLocalizations.of(context).validationText(
+              FertilizerMixValidator.plantCount(_plantsController.text),
             ) !=
             null ||
-        FertilizerMixValidator.positiveDecimal(
-              _tankCapacityController.text,
-              fieldName: 'tank capacity',
+        AppLocalizations.of(context).validationText(
+              FertilizerMixValidator.positiveDecimal(
+                _waterPerPlantController.text,
+                fieldName: 'water per plant',
+              ),
+            ) !=
+            null ||
+        AppLocalizations.of(context).validationText(
+              FertilizerMixValidator.positiveDecimal(
+                _tankCapacityController.text,
+                fieldName: 'tank capacity',
+              ),
             ) !=
             null) {
       return null;
@@ -181,14 +188,16 @@ class _FertilizerMixCalculatorPageState
 
       _showMessage(
         widget.isDevelopmentPreview
-            ? 'Recipe saved in this demo session.'
-            : 'Recipe saved to cloud.',
+            ? AppLocalizations.of(context)
+                .message('uiRecipeSavedInThisDemoSession')
+            : AppLocalizations.of(context).message('uiRecipeSavedToCloud'),
       );
     } on Object {
       if (!mounted || !_sessionActive) return;
 
       _showMessage(
-        'Could not save the recipe. Please try again.',
+        AppLocalizations.of(context)
+            .message('uiCouldNotSaveTheRecipePleaseTryAgain'),
         isError: true,
       );
     } finally {
@@ -267,16 +276,15 @@ class _FertilizerMixCalculatorPageState
       return Scaffold(
         appBar: AppBar(
           title: Text(
-            AppLocalizations.of(context).inlineText('Mix Calculator'),
+            AppLocalizations.of(context).message('mixCalculator'),
           ),
         ),
         body: Center(
           child: Padding(
             padding: const EdgeInsets.all(24),
             child: Text(
-              AppLocalizations.of(context).inlineText(
-                'Your account changed. Return to Home and open the calculator again.',
-              ),
+              AppLocalizations.of(context)
+                  .message('uiYourAccountChangedReturnToHomeAndOpenThe'),
             ),
           ),
         ),
@@ -302,18 +310,20 @@ class _FertilizerMixCalculatorPageState
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
                     FertilizerPageBanner(
-                      title: AppLocalizations.of(context)
-                          .inlineText('Mix Calculator'),
-                      subtitle:
-                          'Calculate the right fertilizer mix, water, and batches for your crops.',
+                      title:
+                          AppLocalizations.of(context).message('mixCalculator'),
+                      subtitle: AppLocalizations.of(context).message(
+                        'uiCalculateTheRightFertilizerMixWaterAndBatchesFor',
+                      ),
                       icon: Icons.science_outlined,
                     ),
                     if (widget.isDevelopmentPreview) ...[
                       const SizedBox(height: 16),
-                      const _InfoNote(
+                      _InfoNote(
                         icon: Icons.science_outlined,
-                        text: 'DEVELOPMENT PREVIEW | demo values; recipes stay '
-                            'in this session.',
+                        text: AppLocalizations.of(context).message(
+                          'uiDEVELOPMENTPREVIEWDemoValuesRecipesStayInThisSession',
+                        ),
                       ),
                     ],
                     const SizedBox(height: 16),
@@ -349,11 +359,14 @@ class _FertilizerMixCalculatorPageState
                               child: Column(
                                 crossAxisAlignment: CrossAxisAlignment.stretch,
                                 children: [
-                                  const _SectionHeading(
+                                  _SectionHeading(
                                     icon: Icons.bookmarks_outlined,
-                                    title: 'Keep or prepare this mix',
+                                    title: AppLocalizations.of(context)
+                                        .message('uiKeepOrPrepareThisMix'),
                                     subtitle:
-                                        'Save your inputs for next time, or open the preparation checklist.',
+                                        AppLocalizations.of(context).message(
+                                      'uiSaveYourInputsForNextTimeOrOpenThe',
+                                    ),
                                   ),
                                   const SizedBox(height: 20),
                                   _buildActions(),
@@ -362,9 +375,9 @@ class _FertilizerMixCalculatorPageState
                             ),
                             const SizedBox(height: 14),
                             Text(
-                              AppLocalizations.of(context).inlineText(
-                                  'Saving a recipe or opening the checklist '
-                                  'does not deduct inventory.'),
+                              AppLocalizations.of(context).message(
+                                'uiSavingARecipeOrOpeningTheChecklistDoesNot',
+                              ),
                               textAlign: TextAlign.center,
                               style: const TextStyle(
                                 color: _muted,
@@ -453,7 +466,7 @@ class _FertilizerMixCalculatorPageState
               children: [
                 Text(
                   AppLocalizations.of(context)
-                      .inlineText('Prepare your fertilizer mix'),
+                      .message('uiPrepareYourFertilizerMix'),
                   style: GoogleFonts.poppins(
                     color: Colors.white,
                     fontSize: 18,
@@ -463,11 +476,14 @@ class _FertilizerMixCalculatorPageState
                 const SizedBox(height: 6),
                 Text(
                   calculation == null
-                      ? 'Enter your setup to calculate fertilizer, water '
-                          'and tank batches.'
-                      : '${_formatNumber(calculation.fertilizerGrams)} g '
-                          'fertilizer in '
-                          '${_formatNumber(calculation.waterLitres)} L water',
+                      ? AppLocalizations.of(context).message(
+                          'uiEnterYourSetupToCalculateFertilizerWaterAndTank',
+                        )
+                      : AppLocalizations.of(context)
+                          .message('uiGFertilizerInLWater', {
+                          'value0': _formatNumber(calculation.fertilizerGrams),
+                          'value1': _formatNumber(calculation.waterLitres),
+                        }),
                   style: const TextStyle(
                     color: Colors.white,
                     fontSize: 14,
@@ -477,7 +493,7 @@ class _FertilizerMixCalculatorPageState
                 const SizedBox(height: 4),
                 Text(
                   AppLocalizations.of(context)
-                      .inlineText('Grams, litres & per-plant doses'),
+                      .message('uiGramsLitresPerPlantDoses'),
                   style: const TextStyle(
                     color: Colors.white70,
                     fontSize: 12,
@@ -497,10 +513,11 @@ class _FertilizerMixCalculatorPageState
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          const _SectionHeading(
+          _SectionHeading(
             icon: Icons.tune_rounded,
-            title: 'Your setup',
-            subtitle: 'Enter the values for this mix.',
+            title: AppLocalizations.of(context).message('uiYourSetup'),
+            subtitle: AppLocalizations.of(context)
+                .message('uiEnterTheValuesForThisMix'),
           ),
           const SizedBox(height: 20),
           LayoutBuilder(
@@ -508,9 +525,11 @@ class _FertilizerMixCalculatorPageState
               final plants = _numberInput(
                 key: const Key('plants-input'),
                 controller: _plantsController,
-                label: 'Plants',
-                suffix: 'plants',
-                validator: FertilizerMixValidator.plantCount,
+                label: AppLocalizations.of(context).message('uiPlants'),
+                suffix:
+                    AppLocalizations.of(context).message('deepPlantsf17ded'),
+                validator: (value) => AppLocalizations.of(context)
+                    .validationText(FertilizerMixValidator.plantCount(value)),
                 integerOnly: true,
                 onChanged: _onInputsChanged,
               );
@@ -518,11 +537,15 @@ class _FertilizerMixCalculatorPageState
               final water = _numberInput(
                 key: const Key('water-per-plant-input'),
                 controller: _waterPerPlantController,
-                label: 'Water per plant',
+                label: AppLocalizations.of(context).message('uiWaterPerPlant'),
                 suffix: 'ml',
-                validator: (value) => FertilizerMixValidator.positiveDecimal(
-                  value,
-                  fieldName: 'water per plant',
+                validator: (value) =>
+                    AppLocalizations.of(context).validationText(
+                  FertilizerMixValidator.positiveDecimal(
+                    value,
+                    fieldName: AppLocalizations.of(context)
+                        .message('uiWaterPerPlant48cc7d'),
+                  ),
                 ),
                 onChanged: _onInputsChanged,
               );
@@ -635,10 +658,11 @@ class _FertilizerMixCalculatorPageState
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          const _SectionHeading(
+          _SectionHeading(
             icon: Icons.eco_outlined,
-            title: 'Choose fertilizer',
-            subtitle: 'Select the product you are preparing.',
+            title: AppLocalizations.of(context).message('uiChooseFertilizer'),
+            subtitle: AppLocalizations.of(context)
+                .message('uiSelectTheProductYouArePreparing'),
           ),
           const SizedBox(height: 18),
           for (final product in FertilizerProduct.values) ...[
@@ -746,16 +770,20 @@ class _FertilizerMixCalculatorPageState
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             if (snapshot.hasError)
-              const Text('Could not load saved fertilizers. Please try again.'),
+              Text(
+                AppLocalizations.of(context)
+                    .message('uiCouldNotLoadSavedFertilizersPleaseTryAgain'),
+              ),
             if (snapshot.connectionState == ConnectionState.waiting &&
                 !snapshot.hasData)
               const LinearProgressIndicator(minHeight: 2),
             if (snapshot.hasData && snapshot.data!.isEmpty)
-              const Padding(
-                padding: EdgeInsets.only(bottom: 10),
+              Padding(
+                padding: const EdgeInsets.only(bottom: 10),
                 child: Text(
-                  'No custom fertilizers saved yet.',
-                  style: TextStyle(color: _muted, fontSize: 12),
+                  AppLocalizations.of(context)
+                      .message('uiNoCustomFertilizersSavedYet'),
+                  style: const TextStyle(color: _muted, fontSize: 12),
                 ),
               ),
             for (final fertilizer
@@ -768,7 +796,9 @@ class _FertilizerMixCalculatorPageState
               onPressed:
                   _sessionActive ? () => _editCustomFertilizer(library) : null,
               icon: const Icon(Icons.add_circle_outline),
-              label: const Text('Add New Fertilizer'),
+              label: Text(
+                AppLocalizations.of(context).message('uiAddNewFertilizer'),
+              ),
               style: OutlinedButton.styleFrom(
                 foregroundColor: _greenDark,
                 side: const BorderSide(color: _green),
@@ -788,8 +818,11 @@ class _FertilizerMixCalculatorPageState
   ) {
     final selected = _selectedCustomFertilizer?.id == f.id;
     return Semantics(
-      label:
-          '${f.name}, ${f.description}, ${f.mixingRateGramsPerLitre} grams per litre',
+      label: AppLocalizations.of(context).message('uiGramsPerLitre', {
+        'value0': f.name,
+        'value1': f.description,
+        'value2': f.mixingRateGramsPerLitre,
+      }),
       child: Material(
         color: selected ? _greenTint : const Color(0xFFFAFCF8),
         shape: RoundedRectangleBorder(
@@ -830,7 +863,10 @@ class _FertilizerMixCalculatorPageState
                           if (f.npkComposition.isNotEmpty)
                             'NPK ${f.npkComposition}',
                           if (f.form.isNotEmpty) f.form,
-                          'Saved rate ${f.mixingRateGramsPerLitre} g/L',
+                          AppLocalizations.of(context).message(
+                            'deepSavedratevaluegl9a48b2',
+                            {'value0': f.mixingRateGramsPerLitre},
+                          ),
                         ].where((s) => s.isNotEmpty).join(' · '),
                         style: const TextStyle(fontSize: 12, color: _muted),
                       ),
@@ -844,12 +880,14 @@ class _FertilizerMixCalculatorPageState
                   color: _green,
                 ),
                 IconButton(
-                  tooltip: 'Edit ${f.name}',
+                  tooltip: AppLocalizations.of(context)
+                      .message('uiEdit', {'value0': f.name}),
                   onPressed: () => _editCustomFertilizer(library, existing: f),
                   icon: const Icon(Icons.edit_outlined),
                 ),
                 IconButton(
-                  tooltip: 'Delete ${f.name}',
+                  tooltip: AppLocalizations.of(context)
+                      .message('uiDelete', {'value0': f.name}),
                   onPressed: () => _deleteCustomFertilizer(library, f),
                   icon: const Icon(
                     Icons.delete_outline,
@@ -882,7 +920,9 @@ class _FertilizerMixCalculatorPageState
         context: context,
         builder: (dialogContext) => AlertDialog(
           title: Text(
-            existing == null ? 'Add New Fertilizer' : 'Edit Fertilizer',
+            existing == null
+                ? AppLocalizations.of(context).message('uiAddNewFertilizer')
+                : AppLocalizations.of(context).message('uiEditFertilizer'),
           ),
           content: SizedBox(
             width: 460,
@@ -894,24 +934,27 @@ class _FertilizerMixCalculatorPageState
                   children: [
                     _fertilizerTextField(
                       name,
-                      'Fertilizer name',
+                      AppLocalizations.of(context).message('uiFertilizerName'),
                       required: true,
                     ),
                     _fertilizerTextField(
                       description,
-                      'Description',
+                      AppLocalizations.of(context).message('description'),
                     ),
                     _fertilizerTextField(
                       npk,
-                      'NPK composition (optional)',
+                      AppLocalizations.of(context)
+                          .message('uiNPKCompositionOptional'),
                     ),
                     _fertilizerTextField(
                       fertilizerForm,
-                      'Form / type (optional)',
+                      AppLocalizations.of(context)
+                          .message('uiFormTypeOptional'),
                     ),
                     _fertilizerTextField(
                       rate,
-                      'User-entered mixing rate (g/L)',
+                      AppLocalizations.of(context)
+                          .message('uiUserEnteredMixingRateGL'),
                       required: true,
                       numeric: true,
                       validator: (v) {
@@ -924,14 +967,17 @@ class _FertilizerMixCalculatorPageState
                                 n >
                                     FertilizerMixCalculation
                                         .maximumConcentrationGramsPerLitre
-                            ? 'Enter a rate from 0.5 to 4 g/L to match the calculator range.'
+                            ? AppLocalizations.of(context)
+                                .message('uiEnterARateFromToGLToMatch')
                             : null;
                       },
                     ),
                     const SizedBox(height: 8),
-                    const Text(
-                      'This is your entered rate, not an agricultural recommendation.',
-                      style: TextStyle(
+                    Text(
+                      AppLocalizations.of(context).message(
+                        'uiThisIsYourEnteredRateNotAnAgriculturalRecommendation',
+                      ),
+                      style: const TextStyle(
                         fontSize: 12,
                         color: _muted,
                       ),
@@ -944,7 +990,7 @@ class _FertilizerMixCalculatorPageState
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(dialogContext),
-              child: const Text('Cancel'),
+              child: Text(AppLocalizations.of(context).message('cancel')),
             ),
             FilledButton(
               onPressed: () {
@@ -962,7 +1008,9 @@ class _FertilizerMixCalculatorPageState
                 );
               },
               child: Text(
-                existing == null ? 'Add Fertilizer' : 'Save Changes',
+                existing == null
+                    ? AppLocalizations.of(context).message('uiAddFertilizer')
+                    : AppLocalizations.of(context).message('saveChanges'),
               ),
             ),
           ],
@@ -976,14 +1024,17 @@ class _FertilizerMixCalculatorPageState
       }
       if (mounted)
         _showMessage(
-          existing == null ? 'Fertilizer added.' : 'Fertilizer updated.',
+          existing == null
+              ? AppLocalizations.of(context).message('uiFertilizerAdded')
+              : AppLocalizations.of(context).message('uiFertilizerUpdated'),
         );
     } on Object catch (error) {
       if (mounted)
         _showMessage(
           error is StateError
               ? error.message.toString()
-              : 'Could not save fertilizer. Please try again.',
+              : AppLocalizations.of(context)
+                  .message('uiCouldNotSaveFertilizerPleaseTryAgain'),
           isError: true,
         );
     } finally {
@@ -1018,7 +1069,8 @@ class _FertilizerMixCalculatorPageState
           ),
           validator: validator ??
               (value) => required && (value?.trim().isEmpty ?? true)
-                  ? 'This field is required.'
+                  ? AppLocalizations.of(context)
+                      .message('fertilizerInventoryRequired')
                   : null,
         ),
       );
@@ -1030,18 +1082,21 @@ class _FertilizerMixCalculatorPageState
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('Delete fertilizer?'),
+        title: Text(AppLocalizations.of(context).message('uiDeleteFertilizer')),
         content: Text(
-          'Delete ${f.name}? Saved recipes will keep their existing snapshot.',
+          AppLocalizations.of(context).message(
+            'uiDeleteSavedRecipesWillKeepTheirExistingSnapshot',
+            {'value0': f.name},
+          ),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context, false),
-            child: const Text('Cancel'),
+            child: Text(AppLocalizations.of(context).message('cancel')),
           ),
           FilledButton(
             onPressed: () => Navigator.pop(context, true),
-            child: const Text('Delete'),
+            child: Text(AppLocalizations.of(context).message('delete')),
           ),
         ],
       ),
@@ -1052,12 +1107,15 @@ class _FertilizerMixCalculatorPageState
       if (mounted) {
         if (_selectedCustomFertilizer?.id == f.id)
           setState(() => _selectedCustomFertilizer = null);
-        _showMessage('Fertilizer deleted.');
+        _showMessage(
+          AppLocalizations.of(context).message('uiFertilizerDeleted'),
+        );
       }
     } on Object {
       if (mounted)
         _showMessage(
-          'Could not delete fertilizer. Please try again.',
+          AppLocalizations.of(context)
+              .message('uiCouldNotDeleteFertilizerPleaseTryAgain'),
           isError: true,
         );
     }
@@ -1074,10 +1132,11 @@ class _FertilizerMixCalculatorPageState
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          const _SectionHeading(
+          _SectionHeading(
             icon: Icons.speed_rounded,
-            title: 'Mix rate',
-            subtitle: 'Slide to adjust grams per litre.',
+            title: AppLocalizations.of(context).message('uiMixRate'),
+            subtitle: AppLocalizations.of(context)
+                .message('uiSlideToAdjustGramsPerLitre'),
           ),
           const SizedBox(height: 20),
           Wrap(
@@ -1123,7 +1182,10 @@ class _FertilizerMixCalculatorPageState
               value: _concentration,
               label: '${_concentration.toStringAsFixed(2)} g/L',
               semanticFormatterCallback: (value) =>
-                  '${value.toStringAsFixed(2)} grams per litre',
+                  AppLocalizations.of(context).message(
+                'deepValuegramsperlitred58b5e',
+                {'value0': value.toStringAsFixed(2)},
+              ),
               onChanged: (value) {
                 setState(() => _concentration = value);
               },
@@ -1148,10 +1210,10 @@ class _FertilizerMixCalculatorPageState
             ],
           ),
           const SizedBox(height: 18),
-          const _InfoNote(
+          _InfoNote(
             icon: Icons.info_outline_rounded,
-            text: 'Example range only. This is a user-entered rate, not a '
-                'recommendation. Confirm the dose on the product label.',
+            text: AppLocalizations.of(context)
+                .message('uiExampleRangeOnlyThisIsAUserEnteredRate'),
           ),
         ],
       ),
@@ -1163,10 +1225,11 @@ class _FertilizerMixCalculatorPageState
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          const _SectionHeading(
+          _SectionHeading(
             icon: Icons.water_drop_outlined,
-            title: 'Your mix',
-            subtitle: 'Results update when all setup values are valid.',
+            title: AppLocalizations.of(context).message('uiYourMix2a37e3'),
+            subtitle: AppLocalizations.of(context)
+                .message('uiResultsUpdateWhenAllSetupValuesAreValid'),
           ),
           const SizedBox(height: 20),
           LayoutBuilder(
@@ -1187,33 +1250,37 @@ class _FertilizerMixCalculatorPageState
                     width: tileWidth,
                     child: _ResultTile(
                       icon: Icons.eco_outlined,
-                      label: 'FERTILIZER',
+                      label:
+                          AppLocalizations.of(context).message('uiFERTILIZER'),
                       value: calculation == null
                           ? '—'
                           : '${_formatNumber(calculation.fertilizerGrams)} g',
-                      detail: 'to dissolve',
+                      detail: AppLocalizations.of(context)
+                          .message('deepTodissolve8f67b5'),
                     ),
                   ),
                   SizedBox(
                     width: tileWidth,
                     child: _ResultTile(
                       icon: Icons.water_drop_outlined,
-                      label: 'WATER',
+                      label: AppLocalizations.of(context).message('uiWATER'),
                       value: calculation == null
                           ? '—'
                           : '${_formatNumber(calculation.waterLitres)} L',
-                      detail: 'for the entered plants',
+                      detail: AppLocalizations.of(context)
+                          .message('deepFortheenteredplants80169c'),
                     ),
                   ),
                   SizedBox(
                     width: tileWidth,
                     child: _ResultTile(
                       icon: Icons.local_florist_outlined,
-                      label: 'PER PLANT',
+                      label: AppLocalizations.of(context).message('uiPERPLANT'),
                       value: calculation == null
                           ? '—'
                           : '${_formatNumber(calculation.solutionMillilitresPerPlant)} ml',
-                      detail: 'of solution',
+                      detail: AppLocalizations.of(context)
+                          .message('deepOfsolution7c36f7'),
                     ),
                   ),
                 ],
@@ -1226,11 +1293,14 @@ class _FertilizerMixCalculatorPageState
           _numberInput(
             key: const Key('tank-capacity-input'),
             controller: _tankCapacityController,
-            label: 'Tank capacity',
+            label: AppLocalizations.of(context).message('uiTankCapacity'),
             suffix: 'L',
-            validator: (value) => FertilizerMixValidator.positiveDecimal(
-              value,
-              fieldName: 'tank capacity',
+            validator: (value) => AppLocalizations.of(context).validationText(
+              FertilizerMixValidator.positiveDecimal(
+                value,
+                fieldName: AppLocalizations.of(context)
+                    .message('uiTankCapacity650cb8'),
+              ),
             ),
             onChanged: _onInputsChanged,
           ),
@@ -1256,7 +1326,9 @@ class _FertilizerMixCalculatorPageState
                     children: [
                       Text(
                         calculation == null
-                            ? 'Batches and refills appear when values are valid.'
+                            ? AppLocalizations.of(context).message(
+                                'uiBatchesAndRefillsAppearWhenValuesAreValid',
+                              )
                             : '${_plural(calculation.totalBatches, 'batch')} | '
                                 '${_plural(calculation.additionalRefills, 'additional refill')}',
                         key: const Key('batch-summary'),
@@ -1270,8 +1342,11 @@ class _FertilizerMixCalculatorPageState
                       if (calculation != null) ...[
                         const SizedBox(height: 4),
                         Text(
-                          AppLocalizations.of(context).inlineText('Last batch: '
-                              '${_formatNumber(calculation.batches.last.waterLitres)} L'),
+                          AppLocalizations.of(context).message('uiLastBatchL', {
+                            'value0': _formatNumber(
+                              calculation.batches.last.waterLitres,
+                            ),
+                          }),
                           style: const TextStyle(
                             color: _muted,
                             fontSize: 12,
@@ -1288,9 +1363,8 @@ class _FertilizerMixCalculatorPageState
           if (calculation == null) ...[
             const SizedBox(height: 14),
             Text(
-              AppLocalizations.of(context).inlineText(
-                'Enter positive values above to calculate your mix.',
-              ),
+              AppLocalizations.of(context)
+                  .message('uiEnterPositiveValuesAboveToCalculateYourMix'),
               style: const TextStyle(
                 color: _muted,
                 fontSize: 12,
@@ -1305,34 +1379,41 @@ class _FertilizerMixCalculatorPageState
 
   Widget _buildMixingSteps(FertilizerMixCalculation? calculation) {
     final steps = calculation == null
-        ? const <String>[
-            'Read the product label and confirm the user-entered rate for '
-                'your crop and setup.',
-            'Measure the fertilizer quantity after entering the plant count, '
-                'water per plant and tank capacity.',
-            'Follow the product label for dissolving and handling the product.',
+        ? <String>[
+            AppLocalizations.of(context)
+                .message('deepReadtheproductlabelandconfirm9ddf28'),
+            AppLocalizations.of(context)
+                .message('deepMeasurethefertilizerquantityafterentering1c79e3'),
+            AppLocalizations.of(context)
+                .message('deepFollowtheproductlabelfordissolving3e3d54'),
           ]
         : <String>[
-            'Read the product label and confirm '
-                '${_concentration.toStringAsFixed(1)} g/L is suitable '
-                'for your crop and setup.',
-            'Measure ${_formatNumber(calculation.fertilizerGrams)} g of '
-                '$_selectedName; follow the label '
-                'for dissolving.',
-            'Prepare ${_formatNumber(calculation.waterLitres)} L in '
-                '${_plural(calculation.totalBatches, 'batch')}. '
-                'The last batch is '
-                '${_formatNumber(calculation.batches.last.waterLitres)} L.',
+            AppLocalizations.of(context).message(
+              'deepReadtheproductlabelandconfirma7b89e',
+              {'value0': _concentration.toStringAsFixed(1)},
+            ),
+            AppLocalizations.of(context)
+                .message('deepMeasurevaluegofvaluefollowa3b48e', {
+              'value0': _formatNumber(calculation.fertilizerGrams),
+              'value1': _selectedName,
+            }),
+            AppLocalizations.of(context)
+                .message('deepPreparevaluelinvaluethe62905a', {
+              'value0': _formatNumber(calculation.waterLitres),
+              'value1': _plural(calculation.totalBatches, 'batch'),
+              'value2': _formatNumber(calculation.batches.last.waterLitres),
+            }),
           ];
 
     return _WhiteCard(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          const _SectionHeading(
+          _SectionHeading(
             icon: Icons.fact_check_outlined,
-            title: 'Step-by-step mixing',
-            subtitle: 'Review your mix before opening the checklist.',
+            title: AppLocalizations.of(context).message('uiStepByStepMixing'),
+            subtitle: AppLocalizations.of(context)
+                .message('uiReviewYourMixBeforeOpeningTheChecklist'),
           ),
           const SizedBox(height: 20),
           for (var index = 0; index < steps.length; index++) ...[
@@ -1343,10 +1424,10 @@ class _FertilizerMixCalculatorPageState
             if (index != steps.length - 1) const SizedBox(height: 16),
           ],
           const SizedBox(height: 20),
-          const _InfoNote(
+          _InfoNote(
             icon: Icons.schedule_outlined,
-            text: 'No irrigation run time is estimated. Use verified emitter '
-                'flow data and your existing schedule.',
+            text: AppLocalizations.of(context)
+                .message('uiNoIrrigationRunTimeIsEstimatedUseVerifiedEmitter'),
           ),
         ],
       ),
@@ -1370,7 +1451,9 @@ class _FertilizerMixCalculatorPageState
                 )
               : const Icon(Icons.bookmark_add_outlined, size: 20),
           label: Text(
-            _isSaving ? 'Saving...' : 'Save recipe',
+            _isSaving
+                ? AppLocalizations.of(context).message('uiSaving')
+                : AppLocalizations.of(context).message('uiSaveRecipe'),
             textAlign: TextAlign.center,
           ),
           style: OutlinedButton.styleFrom(
@@ -1402,7 +1485,7 @@ class _FertilizerMixCalculatorPageState
           onPressed: _isSaving ? null : _startMixing,
           icon: const Icon(Icons.checklist_rounded, size: 21),
           label: Text(
-            AppLocalizations.of(context).inlineText('Start mixing'),
+            AppLocalizations.of(context).message('uiStartMixing'),
             textAlign: TextAlign.center,
           ),
           style: FilledButton.styleFrom(
@@ -1447,9 +1530,10 @@ class _FertilizerMixCalculatorPageState
               const SizedBox(height: 12),
               Text(
                 widget.isDevelopmentPreview
-                    ? 'Saving recipe...'
-                    : 'Waiting for cloud confirmation. If offline, Firestore queues this write. '
-                        'Keep this page open to see the result; Saved recipes shows pending writes.',
+                    ? AppLocalizations.of(context).message('uiSavingRecipe')
+                    : AppLocalizations.of(context).message(
+                        'uiWaitingForCloudConfirmationIfOfflineFirestoreQueuesThis',
+                      ),
                 style: const TextStyle(color: _muted, height: 1.5),
               ),
             ],
@@ -1460,7 +1544,7 @@ class _FertilizerMixCalculatorPageState
                 onPressed: _openSavedRecipes,
                 icon: const Icon(Icons.bookmarks_outlined),
                 label: Text(
-                  AppLocalizations.of(context).inlineText('Saved recipes'),
+                  AppLocalizations.of(context).message('uiSavedRecipes'),
                 ),
                 style: OutlinedButton.styleFrom(
                   foregroundColor: _greenDark,
@@ -1472,9 +1556,9 @@ class _FertilizerMixCalculatorPageState
             if (widget.recipeRepository == null) ...[
               const SizedBox(height: 12),
               Text(
-                AppLocalizations.of(context).inlineText(
-                    'Recipe saving is unavailable until persistent storage '
-                    'is configured.'),
+                AppLocalizations.of(context).message(
+                  'uiRecipeSavingIsUnavailableUntilPersistentStorageIsConfigured',
+                ),
                 textAlign: TextAlign.center,
                 style: const TextStyle(
                   color: _muted,
@@ -1502,8 +1586,20 @@ class _FertilizerMixCalculatorPageState
   static String _formatNumber(num value) =>
       NumberFormat('#,##0.##').format(value);
 
-  static String _plural(int count, String singular) =>
-      '$count $singular${count == 1 ? '' : 's'}';
+  String _plural(int count, String singular) {
+    final l10n = AppLocalizations.of(context);
+    if (singular == 'batch') {
+      return count == 1
+          ? l10n.message('deepCountbatchc5648c', {'count': count})
+          : l10n.message('deepCountbatchesa4e363', {'count': count});
+    }
+    if (singular == 'additional refill') {
+      return count == 1
+          ? l10n.message('deepCountadditionalrefilla3ccba', {'count': count})
+          : l10n.message('deepCountadditionalrefills45f790', {'count': count});
+    }
+    return '$count $singular${count == 1 ? '' : 's'}';
+  }
 }
 
 class _WhiteCard extends StatelessWidget {

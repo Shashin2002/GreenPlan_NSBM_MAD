@@ -147,7 +147,8 @@ class _SplashScreenState extends State<SplashScreen> {
                           const GreenPlanBrandHeader(dark: true),
                           const SizedBox(height: 10),
                           Text(
-                            'Smart Greenhouse Farming',
+                            AppLocalizations.of(context)
+                                .message('dashboardSubtitle'),
                             style: GoogleFonts.poppins(color: Colors.white70),
                           ),
                           const SizedBox(height: 36),
@@ -376,7 +377,8 @@ class _LanguagePill extends StatelessWidget {
       button: true,
       enabled: true,
       selected: selected,
-      label: '$label language',
+      label:
+          AppLocalizations.of(context).message('uiLanguage', {'value0': label}),
       child: InkWell(
         onTap: onTap,
         borderRadius: BorderRadius.circular(20),

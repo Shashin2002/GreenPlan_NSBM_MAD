@@ -88,7 +88,6 @@ Swipe horizontally to see all quick actions:
 |------|--------|-------------|
 | ➕ | Create Task | Start a new crop plan |
 | 🔬 | Scan Disease | Detect plant diseases |
-| 📈 | Prices | View market prices |
 | 🌤️ | Weather | Detailed weather info |
 | 📚 | Knowledge | Farming guides |
 | 🩺 | AI Doctor | Chat with AI expert |
@@ -113,9 +112,7 @@ Your upcoming farming tasks:
 
 Tap the **☰ menu** button to access:
 - Farm Profile
-- Market Prices
 - Weather Advisor
-- Farm Records
 - Knowledge Base
 - AI Crop Doctor
 - Yield Prediction

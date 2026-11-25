@@ -1,12 +1,14 @@
 import 'dart:async';
-import 'package:flutter/foundation.dart';
+
 import 'package:cloud_firestore/cloud_firestore.dart';
-import 'offline_storage.dart';
+import 'package:flutter/foundation.dart';
 
 // Conditional imports for platform-specific connectivity
 import 'connectivity_stub.dart'
     if (dart.library.io) 'connectivity_io.dart'
     if (dart.library.html) 'connectivity_web.dart' as platform;
+import 'offline_storage.dart';
+import 'private_cache_session.dart';
 
 /// Connectivity service that monitors network status and syncs data when online.
 class ConnectivityService with ChangeNotifier {
@@ -35,7 +37,8 @@ class ConnectivityService with ChangeNotifier {
         _isOnline = isOnline;
 
         debugPrint(
-            '[Connectivity] Status changed: $_isOnline (was: $wasOnline)');
+          '[Connectivity] Status changed: $_isOnline (was: $wasOnline)',
+        );
 
         if (_isOnline && !wasOnline) {
           // Came back online - trigger sync
@@ -44,7 +47,7 @@ class ConnectivityService with ChangeNotifier {
 
         notifyListeners();
       });
-    } catch (e) {
+    } on Object catch (e) {
       debugPrint('[Connectivity] Error initializing: $e');
       // Assume online if we can't check
       _isOnline = true;
@@ -52,7 +55,10 @@ class ConnectivityService with ChangeNotifier {
   }
 
   /// Sync all pending data to Firestore when online
-  Future<void> syncPendingData() async {
+  Future<void> syncPendingData({
+    PrivateCacheSession? cacheSession,
+    FirebaseFirestore? firestore,
+  }) async {
     if (!_isOnline || _isSyncing) return;
 
     _isSyncing = true;
@@ -69,13 +75,28 @@ class ConnectivityService with ChangeNotifier {
 
         if (type == null || data == null) continue;
 
+        PrivateCacheLease? profileLease;
+        if (type == 'farm_profile') {
+          profileLease =
+              (cacheSession ?? PrivateCacheSession.firebase).capture();
+          if (profileLease == null || data['userId'] != profileLease.uid) {
+            continue;
+          }
+        }
+
         try {
-          await _syncItem(type, data);
+          await _syncItem(
+            type,
+            data,
+            profileLease: profileLease,
+            firestore: firestore,
+          );
+          profileLease?.check();
           // Remove from queue after successful sync
-          final id =
+          final id = item['queueKey'] as String? ??
               '${type}_${DateTime.parse(item['createdAt'] as String).millisecondsSinceEpoch}';
           await OfflineStorage.removeFromSyncQueue(id);
-        } catch (e) {
+        } on Object catch (e) {
           debugPrint('[Connectivity] Failed to sync $type: $e');
         }
       }
@@ -87,12 +108,17 @@ class ConnectivityService with ChangeNotifier {
     }
   }
 
-  Future<void> _syncItem(String type, Map<String, dynamic> data) async {
-    final firestore = FirebaseFirestore.instance;
+  Future<void> _syncItem(
+    String type,
+    Map<String, dynamic> data, {
+    PrivateCacheLease? profileLease,
+    FirebaseFirestore? firestore,
+  }) async {
+    final db = firestore ?? FirebaseFirestore.instance;
 
     switch (type) {
       case 'farm_record':
-        await firestore
+        await db
             .collection('farmers')
             .doc(data['userId'] as String?)
             .collection('records')
@@ -100,16 +126,18 @@ class ConnectivityService with ChangeNotifier {
             .set(data);
         break;
       case 'disease_result':
-        await firestore
+        await db
             .collection('farmers')
             .doc(data['userId'] as String?)
             .collection('disease_results')
             .add(data);
         break;
       case 'farm_profile':
-        await firestore
+        if (profileLease == null) throw const PrivateCacheSessionChanged();
+        profileLease.check();
+        await db
             .collection('farmers')
-            .doc(data['userId'] as String?)
+            .doc(profileLease.uid)
             .set(data, SetOptions(merge: true));
         break;
       default:

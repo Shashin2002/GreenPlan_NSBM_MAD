@@ -1,13 +1,23 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:provider/provider.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:smart_gebere/auth/login/login.dart';
 import 'package:smart_gebere/auth/signup/sign_up.dart';
+import 'package:smart_gebere/l10n/app_localizations.dart';
+import 'package:smart_gebere/onboarding/onboarding_page.dart';
+import 'package:smart_gebere/settings/app_settings.dart';
+import 'package:smart_gebere/splash/language_selection_page.dart';
 
 class FakeLoginAuthGateway implements LoginAuthGateway {
-  FakeLoginAuthGateway(
-      {this.signInError, this.resetError, this.signInCompleter});
+  FakeLoginAuthGateway({
+    this.signInError,
+    this.resetError,
+    this.signInCompleter,
+  });
 
   final Object? signInError;
   final Object? resetError;
@@ -19,13 +29,17 @@ class FakeLoginAuthGateway implements LoginAuthGateway {
   Future<void> signIn({required String email, required String password}) async {
     signIns.add((email: email, password: password));
     if (signInCompleter != null) await signInCompleter!.future;
-    if (signInError != null) throw signInError!;
+    if (signInError != null) {
+      Error.throwWithStackTrace(signInError!, StackTrace.current);
+    }
   }
 
   @override
   Future<void> sendPasswordResetEmail(String email) async {
     resetEmails.add(email);
-    if (resetError != null) throw resetError!;
+    if (resetError != null) {
+      Error.throwWithStackTrace(resetError!, StackTrace.current);
+    }
   }
 }
 
@@ -46,16 +60,36 @@ class FakeLoginEmailStore implements LoginEmailStore {
 }
 
 void main() {
+  setUp(() {
+    SharedPreferences.setMockInitialValues({});
+  });
+
   Widget buildSubject({
     FakeLoginAuthGateway? auth,
     FakeLoginEmailStore? store,
-  }) =>
-      MaterialApp(
-        home: LoginPage(
-          authGateway: auth ?? FakeLoginAuthGateway(),
-          emailStore: store ?? FakeLoginEmailStore(),
+    AppSettings? settings,
+  }) {
+    final appSettings = settings ?? AppSettings();
+    return ChangeNotifierProvider.value(
+      value: appSettings,
+      child: Consumer<AppSettings>(
+        builder: (context, currentSettings, _) => MaterialApp(
+          locale: currentSettings.locale,
+          supportedLocales: AppLocalizations.supportedLocales,
+          localizationsDelegates: const [
+            AppLocalizations.delegate,
+            GlobalMaterialLocalizations.delegate,
+            GlobalWidgetsLocalizations.delegate,
+            GlobalCupertinoLocalizations.delegate,
+          ],
+          home: LoginPage(
+            authGateway: auth ?? FakeLoginAuthGateway(),
+            emailStore: store ?? FakeLoginEmailStore(),
+          ),
         ),
-      );
+      ),
+    );
+  }
 
   Future<void> tapWhenVisible(WidgetTester tester, Finder finder) async {
     await tester.ensureVisible(finder);
@@ -76,11 +110,45 @@ void main() {
     await tester.pumpWidget(buildSubject());
 
     expect(find.text('Welcome back 👋'), findsOneWidget);
-    expect(find.text('EMAIL ADDRESS'), findsOneWidget);
-    expect(find.text('PASSWORD'), findsOneWidget);
+    expect(find.text('Email address'), findsOneWidget);
+    expect(find.text('Password'), findsOneWidget);
     expect(find.text('Forgot password?'), findsOneWidget);
   });
 
+  testWidgets('login follows locale changes and preserves entered credentials',
+      (tester) async {
+    final settings = AppSettings();
+    await tester.pumpWidget(buildSubject(settings: settings));
+    await enterCredentials(tester);
+
+    Future<void> choose(String code, Locale expected) async {
+      await settings.setLocale(expected);
+      await tester.pumpAndSettle();
+      expect(settings.locale, expected);
+      expect(
+        find.text(AppLocalizations(expected).text('logIn')),
+        findsOneWidget,
+      );
+    }
+
+    await choose('si', const Locale('si', 'LK'));
+    await choose('ta', const Locale('ta'));
+    await choose('en', const Locale('en'));
+    expect(
+      tester
+          .widget<TextFormField>(find.byType(TextFormField).at(0))
+          .controller!
+          .text,
+      'grower@example.com',
+    );
+    expect(
+      tester
+          .widget<TextFormField>(find.byType(TextFormField).at(1))
+          .controller!
+          .text,
+      'password123',
+    );
+  });
   testWidgets('validates email and password', (tester) async {
     await tester.pumpWidget(buildSubject());
     await tapWhenVisible(tester, find.text('Log In'));
@@ -121,15 +189,27 @@ void main() {
     expect(store.writes, ['new@example.com']);
   });
 
-  testWidgets('sends a password reset email', (tester) async {
+  testWidgets('opens recovery screens and sends a password reset email',
+      (tester) async {
     final auth = FakeLoginAuthGateway();
     await tester.pumpWidget(buildSubject(auth: auth));
     await tester.tap(find.text('Forgot password?'));
     await tester.pumpAndSettle();
-    await tester.enterText(find.byType(TextField).last, 'grower@example.com');
-    await tester.tap(find.text('Send link'));
+    expect(find.text('Forgot your password?'), findsOneWidget);
+    await tester.enterText(
+      find.byType(TextFormField).last,
+      ' grower@example.com ',
+    );
+    await tester.tap(find.text('Send Reset Link'));
     await tester.pumpAndSettle();
     expect(auth.resetEmails, ['grower@example.com']);
+    expect(find.text('Reset link sent!'), findsOneWidget);
+    expect(
+      find.text(
+        'If an account exists for this email address, you will receive a password reset link. Follow the instructions in the email to continue.',
+      ),
+      findsOneWidget,
+    );
   });
 
   testWidgets('handles failed authentication gracefully', (tester) async {
@@ -138,8 +218,10 @@ void main() {
     await enterCredentials(tester);
     await tapWhenVisible(tester, find.text('Log In'));
     await tester.pump();
-    expect(find.text('Unable to log in. Check your connection and try again.'),
-        findsOneWidget);
+    expect(
+      find.text('Unable to log in. Check your connection and try again.'),
+      findsOneWidget,
+    );
   });
 
   testWidgets('prevents duplicate login submissions while loading',
@@ -170,6 +252,13 @@ void main() {
     final store = FakeLoginEmailStore();
     await tester.pumpWidget(
       MaterialApp(
+        supportedLocales: AppLocalizations.supportedLocales,
+        localizationsDelegates: const [
+          AppLocalizations.delegate,
+          GlobalMaterialLocalizations.delegate,
+          GlobalWidgetsLocalizations.delegate,
+          GlobalCupertinoLocalizations.delegate,
+        ],
         home: Builder(
           builder: (context) => ElevatedButton(
             onPressed: () => Navigator.of(context).push(
@@ -193,32 +282,53 @@ void main() {
     expect(find.byType(LoginPage), findsNothing);
   });
 
-  testWidgets('can navigate back', (tester) async {
+  testWidgets(
+      'Back from Login opens Language Selection after onboarding completes',
+      (tester) async {
     final auth = FakeLoginAuthGateway();
     final store = FakeLoginEmailStore();
-    await tester.pumpWidget(MaterialApp(
-      home: Builder(
-        builder: (context) => ElevatedButton(
-          onPressed: () => Navigator.of(context).push(MaterialPageRoute<void>(
-            builder: (_) => LoginPage(authGateway: auth, emailStore: store),
-          )),
-          child: const Text('Open login'),
+    final settings = AppSettings();
+    await tester.pumpWidget(
+      ChangeNotifierProvider.value(
+        value: settings,
+        child: MaterialApp(
+          locale: settings.locale,
+          supportedLocales: AppLocalizations.supportedLocales,
+          localizationsDelegates: const [
+            AppLocalizations.delegate,
+            GlobalMaterialLocalizations.delegate,
+            GlobalWidgetsLocalizations.delegate,
+            GlobalCupertinoLocalizations.delegate,
+          ],
+          home: OnboardingPage(
+            onCompleted: () async {},
+            loginBuilder: (_) =>
+                LoginPage(authGateway: auth, emailStore: store),
+          ),
         ),
       ),
-    ));
-    await tester.tap(find.text('Open login'));
+    );
+    await tester.tap(find.byKey(const Key('onboarding-next')));
     await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('onboarding-next')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('onboarding-next')));
+    await tester.pumpAndSettle();
+    expect(find.byType(LoginPage), findsOneWidget);
+
     await tester.tap(find.byTooltip('Back'));
     await tester.pumpAndSettle();
-    expect(find.text('Open login'), findsOneWidget);
+    expect(find.byType(LanguageSelectionPage), findsOneWidget);
+    expect(find.byType(OnboardingPage), findsNothing);
   });
-
   testWidgets('does not overflow on a narrow screen', (tester) async {
     await tester.binding.setSurfaceSize(const Size(320, 568));
     addTearDown(() => tester.binding.setSurfaceSize(null));
     await tester.pumpWidget(buildSubject());
     await tester.drag(
-        find.byType(SingleChildScrollView), const Offset(0, -500));
+      find.byType(SingleChildScrollView),
+      const Offset(0, -500),
+    );
     await tester.pumpAndSettle();
     expect(tester.takeException(), isNull);
     expect(find.text('Create an account'), findsOneWidget);

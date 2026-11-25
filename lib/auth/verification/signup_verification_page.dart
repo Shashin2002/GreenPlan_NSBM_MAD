@@ -1,10 +1,11 @@
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:smart_gebere/auth/login/login.dart';
 import 'package:smart_gebere/auth/phone_verification/verify_otp_page.dart';
+import 'package:smart_gebere/auth/signup/account_created_page.dart';
 import 'package:smart_gebere/auth/signup/registration_readiness.dart';
 import 'package:smart_gebere/features/chamoth/presentation/widgets/green_plan_auth_scaffold.dart';
+import 'package:smart_gebere/l10n/app_localizations.dart';
 
 abstract interface class SignupVerificationGateway {
   Future<void> sendEmailVerification();
@@ -83,8 +84,10 @@ class _SignupVerificationPageState extends State<SignupVerificationPage> {
       if (mounted) setState(() => _emailSent = true);
     } on Object {
       if (mounted) {
-        setState(() => _message =
-            'Verification email could not be sent. Check your connection and try again.');
+        setState(
+          () => _message =
+              'Verification email could not be sent. Check your connection and try again.',
+        );
       }
     } finally {
       if (mounted) setState(() => _loading = false);
@@ -99,9 +102,12 @@ class _SignupVerificationPageState extends State<SignupVerificationPage> {
     try {
       final verified = await _gateway.reloadAndCheckEmailVerified();
       if (!verified) {
-        if (mounted)
-          setState(() => _message =
-              'Email verification is not complete yet. Open the Firebase link, then try again.');
+        if (mounted) {
+          setState(
+            () => _message =
+                'Email verification is not complete yet. Open the Firebase link, then try again.',
+          );
+        }
         return;
       }
       await _finish();
@@ -122,18 +128,18 @@ class _SignupVerificationPageState extends State<SignupVerificationPage> {
             VerifyOtpPage(phoneNumber: widget.phoneNumber, onVerified: _finish),
       ),
     );
-    if (result == true && mounted) await _finish();
+    if ((result ?? false) && mounted) await _finish();
   }
 
   Future<void> _finish() async {
     if (_finished) return;
     _finished = true;
-    // The Firebase provider is the authority. No Firestore flag is written.
-    await _gateway.signOut();
-    registrationReadiness.cancel();
+    // The Firebase provider is the authority. Reaching this point means an
+    // existing email or OTP verification callback has completed.
+    registrationReadiness.complete();
     if (mounted) {
       Navigator.of(context).pushAndRemoveUntil(
-        MaterialPageRoute<void>(builder: (_) => const LoginPage()),
+        MaterialPageRoute<void>(builder: (_) => const AccountCreatedPage()),
         (route) => route.isFirst,
       );
     }
@@ -159,35 +165,47 @@ class _SignupVerificationPageState extends State<SignupVerificationPage> {
                         shape: BoxShape.circle,
                         border: Border.all(color: const Color(0xFFC5DEC9)),
                       ),
-                      child: const Icon(Icons.verified_user_outlined,
-                          size: 38, color: Color(0xFF1F5D3B)),
+                      child: const Icon(
+                        Icons.verified_user_outlined,
+                        size: 38,
+                        color: Color(0xFF1F5D3B),
+                      ),
                     ),
                   ),
                   const SizedBox(height: 22),
-                  Text('STEP 2 OF 2 — ACCOUNT VERIFICATION',
-                      textAlign: TextAlign.center,
-                      style: GoogleFonts.poppins(
-                        color: const Color(0xFF527762),
-                        fontWeight: FontWeight.w700,
-                        fontSize: 11,
-                        letterSpacing: 1.1,
-                      )),
-                  const SizedBox(height: 10),
-                  Text('Verify your account',
-                      textAlign: TextAlign.center,
-                      style: GoogleFonts.poppins(
-                        color: const Color(0xFF17452D),
-                        fontSize: 27,
-                        fontWeight: FontWeight.w700,
-                      )),
-                  const SizedBox(height: 9),
                   Text(
-                    "Choose how you'd like to verify your identity and secure your GreenPlan account.",
+                    AppLocalizations.of(context)
+                        .inlineText('STEP 2 OF 2 — ACCOUNT VERIFICATION'),
                     textAlign: TextAlign.center,
                     style: GoogleFonts.poppins(
-                        color: const Color(0xFF66776B),
-                        fontSize: 14,
-                        height: 1.45),
+                      color: const Color(0xFF527762),
+                      fontWeight: FontWeight.w700,
+                      fontSize: 11,
+                      letterSpacing: 1.1,
+                    ),
+                  ),
+                  const SizedBox(height: 10),
+                  Text(
+                    AppLocalizations.of(context)
+                        .inlineText('Verify your account'),
+                    textAlign: TextAlign.center,
+                    style: GoogleFonts.poppins(
+                      color: const Color(0xFF17452D),
+                      fontSize: 27,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                  const SizedBox(height: 9),
+                  Text(
+                    AppLocalizations.of(context).inlineText(
+                      "Choose how you'd like to verify your identity and secure your GreenPlan account.",
+                    ),
+                    textAlign: TextAlign.center,
+                    style: GoogleFonts.poppins(
+                      color: const Color(0xFF66776B),
+                      fontSize: 14,
+                      height: 1.45,
+                    ),
                   ),
                   const SizedBox(height: 28),
                   _VerificationCard(
@@ -209,15 +227,23 @@ class _SignupVerificationPageState extends State<SignupVerificationPage> {
                         color: const Color(0xFFF1F8F3),
                         borderRadius: BorderRadius.circular(14),
                       ),
-                      child: Column(children: [
-                        const Text(
-                            'Open the verification link in your email, then return here.',
-                            textAlign: TextAlign.center),
-                        TextButton(
-                          onPressed: _loading ? null : _confirmEmail,
-                          child: const Text('I verified my email'),
-                        ),
-                      ]),
+                      child: Column(
+                        children: [
+                          Text(
+                            AppLocalizations.of(context).inlineText(
+                              'Open the verification link in your email, then return here.',
+                            ),
+                            textAlign: TextAlign.center,
+                          ),
+                          TextButton(
+                            onPressed: _loading ? null : _confirmEmail,
+                            child: Text(
+                              AppLocalizations.of(context)
+                                  .inlineText('I verified my email'),
+                            ),
+                          ),
+                        ],
+                      ),
                     ),
                   ],
                   const SizedBox(height: 14),
@@ -234,29 +260,43 @@ class _SignupVerificationPageState extends State<SignupVerificationPage> {
                   ),
                   if (_message != null) ...[
                     const SizedBox(height: 16),
-                    Text(_message!,
-                        textAlign: TextAlign.center,
-                        style: const TextStyle(color: Colors.red)),
+                    Text(
+                      _message!,
+                      textAlign: TextAlign.center,
+                      style: const TextStyle(color: Colors.red),
+                    ),
                   ],
                   if (_loading)
                     const Center(
-                        child: Padding(
-                            padding: EdgeInsets.all(16),
-                            child: CircularProgressIndicator())),
+                      child: Padding(
+                        padding: EdgeInsets.all(16),
+                        child: CircularProgressIndicator(),
+                      ),
+                    ),
                   const SizedBox(height: 24),
-                  const Row(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        Icon(Icons.lock_outline,
-                            size: 16, color: Color(0xFF718278)),
-                        SizedBox(width: 7),
-                        Flexible(
-                            child: Text(
-                                'Your account must be verified before you can sign in.',
-                                textAlign: TextAlign.center,
-                                style: TextStyle(
-                                    color: Color(0xFF718278), fontSize: 12))),
-                      ]),
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      const Icon(
+                        Icons.lock_outline,
+                        size: 16,
+                        color: Color(0xFF718278),
+                      ),
+                      const SizedBox(width: 7),
+                      Flexible(
+                        child: Text(
+                          AppLocalizations.of(context).inlineText(
+                            'Your account must be verified before you can sign in.',
+                          ),
+                          textAlign: TextAlign.center,
+                          style: const TextStyle(
+                            color: Color(0xFF718278),
+                            fontSize: 12,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
                   const SizedBox(height: 12),
                 ],
               ),
@@ -267,15 +307,16 @@ class _SignupVerificationPageState extends State<SignupVerificationPage> {
 }
 
 class _VerificationCard extends StatelessWidget {
-  const _VerificationCard(
-      {super.key,
-      required this.semanticLabel,
-      required this.icon,
-      required this.title,
-      required this.description,
-      required this.destination,
-      required this.enabled,
-      required this.onTap});
+  const _VerificationCard({
+    required this.semanticLabel,
+    required this.icon,
+    required this.title,
+    required this.description,
+    required this.destination,
+    required this.enabled,
+    required this.onTap,
+    super.key,
+  });
   final String semanticLabel, title, description, destination;
   final IconData icon;
   final bool enabled;
@@ -295,39 +336,56 @@ class _VerificationCard extends StatelessWidget {
             child: Ink(
               padding: const EdgeInsets.all(18),
               decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(18),
-                  border: Border.all(color: const Color(0xFFD5E6D9))),
-              child: Row(children: [
-                Container(
+                borderRadius: BorderRadius.circular(18),
+                border: Border.all(color: const Color(0xFFD5E6D9)),
+              ),
+              child: Row(
+                children: [
+                  Container(
                     width: 48,
                     height: 48,
                     decoration: BoxDecoration(
-                        color: const Color(0xFFE7F3EA),
-                        borderRadius: BorderRadius.circular(14)),
-                    child: Icon(icon, color: const Color(0xFF1F5D3B))),
-                const SizedBox(width: 14),
-                Expanded(
+                      color: const Color(0xFFE7F3EA),
+                      borderRadius: BorderRadius.circular(14),
+                    ),
+                    child: Icon(icon, color: const Color(0xFF1F5D3B)),
+                  ),
+                  const SizedBox(width: 14),
+                  Expanded(
                     child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                      Text(title,
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          title,
                           style: const TextStyle(
-                              fontWeight: FontWeight.w700,
-                              color: Color(0xFF17452D))),
-                      const SizedBox(height: 3),
-                      Text(description,
+                            fontWeight: FontWeight.w700,
+                            color: Color(0xFF17452D),
+                          ),
+                        ),
+                        const SizedBox(height: 3),
+                        Text(
+                          description,
                           style: const TextStyle(
-                              fontSize: 12, color: Color(0xFF66776B))),
-                      const SizedBox(height: 7),
-                      Text(destination,
+                            fontSize: 12,
+                            color: Color(0xFF66776B),
+                          ),
+                        ),
+                        const SizedBox(height: 7),
+                        Text(
+                          destination,
                           overflow: TextOverflow.ellipsis,
                           style: const TextStyle(
-                              fontWeight: FontWeight.w600,
-                              color: Color(0xFF1F5D3B))),
-                    ])),
-                const SizedBox(width: 8),
-                const Icon(Icons.chevron_right, color: Color(0xFF527762)),
-              ]),
+                            fontWeight: FontWeight.w600,
+                            color: Color(0xFF1F5D3B),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  const Icon(Icons.chevron_right, color: Color(0xFF527762)),
+                ],
+              ),
             ),
           ),
         ),

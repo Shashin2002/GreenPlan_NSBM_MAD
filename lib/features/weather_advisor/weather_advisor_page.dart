@@ -1,15 +1,17 @@
 import 'dart:convert';
+
 import 'package:flutter/material.dart';
-import 'package:http/http.dart' as http;
-import 'package:geolocator/geolocator.dart';
-import 'package:provider/provider.dart';
-import 'package:google_generative_ai/google_generative_ai.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
-import '../../core/services/offline_storage.dart';
-import '../../core/services/connectivity_service.dart';
+import 'package:geolocator/geolocator.dart';
+import 'package:google_generative_ai/google_generative_ai.dart';
+import 'package:http/http.dart' as http;
+import 'package:provider/provider.dart';
+
 import '../../core/services/ai_reliability.dart';
-import '../../settings/app_settings.dart';
+import '../../core/services/connectivity_service.dart';
+import '../../core/services/offline_storage.dart';
 import '../../l10n/app_localizations.dart';
+import '../../settings/app_settings.dart';
 
 class WeatherAdvisorPage extends StatefulWidget {
   const WeatherAdvisorPage({super.key});
@@ -52,6 +54,7 @@ class _WeatherAdvisorPageState extends State<WeatherAdvisorPage> {
     try {
       // Get location
       await _getLocation();
+      if (!mounted) return;
 
       if (_position != null) {
         // Check cache first
@@ -70,7 +73,7 @@ class _WeatherAdvisorPageState extends State<WeatherAdvisorPage> {
           await _fetchWeatherData();
         }
       }
-    } catch (e) {
+    } on Object catch (e) {
       debugPrint('[WeatherAdvisor] Error: $e');
       if (mounted) {
         setState(() => _error = e.toString());
@@ -84,7 +87,7 @@ class _WeatherAdvisorPageState extends State<WeatherAdvisorPage> {
 
   Future<void> _getLocation() async {
     try {
-      final bool serviceEnabled = await Geolocator.isLocationServiceEnabled();
+      final serviceEnabled = await Geolocator.isLocationServiceEnabled();
       if (!serviceEnabled) {
         throw Exception('Location services disabled');
       }
@@ -98,9 +101,10 @@ class _WeatherAdvisorPageState extends State<WeatherAdvisorPage> {
       }
 
       _position = await Geolocator.getCurrentPosition(
-        desiredAccuracy: LocationAccuracy.medium,
+        locationSettings:
+            const LocationSettings(accuracy: LocationAccuracy.medium),
       );
-    } catch (e) {
+    } on Object catch (e) {
       debugPrint('[WeatherAdvisor] Location error: $e');
       // Use default Ethiopian coordinates (Addis Ababa)
       _position = Position(
@@ -145,11 +149,12 @@ class _WeatherAdvisorPageState extends State<WeatherAdvisorPage> {
         final cacheKey =
             '${_position!.latitude.toStringAsFixed(2)}_${_position!.longitude.toStringAsFixed(2)}';
         await OfflineStorage.cacheWeather(cacheKey, data);
+        if (!mounted) return;
 
         _processWeatherData(data);
         await _generateAIAdvice(data);
       }
-    } catch (e) {
+    } on Object catch (e) {
       debugPrint('[WeatherAdvisor] API error: $e');
     }
   }
@@ -297,7 +302,7 @@ class _WeatherAdvisorPageState extends State<WeatherAdvisorPage> {
   }
 
   Future<void> _generateAIAdvice(Map<String, dynamic> weatherData) async {
-    if (_model == null) return;
+    if (!mounted || _model == null) return;
 
     final settings = Provider.of<AppSettings>(context, listen: false);
     final language = settings.aiLanguageName();
@@ -341,93 +346,77 @@ Return ONLY the JSON array.
       if (parsed != null && mounted) {
         setState(() {
           _advice = parsed
-              .whereType<Map>()
-              .map((advice) => FarmingAdvice.fromJson(
-                    Map<String, dynamic>.from(advice),
-                  ))
+              .whereType<Map<String, dynamic>>()
+              .map(
+                (advice) => FarmingAdvice.fromJson(
+                  Map<String, dynamic>.from(advice),
+                ),
+              )
               .toList();
         });
       }
-    } catch (e) {
+    } on Object catch (e) {
       debugPrint('[WeatherAdvisor] AI error: $e');
     }
   }
 
   @override
   Widget build(BuildContext context) {
+    final loc = AppLocalizations.of(context);
     final connectivity = Provider.of<ConnectivityService>(context);
+
     return Scaffold(
-      backgroundColor: const Color(0xFFF0F7E9),
-      body: SafeArea(
-          child: Align(
-              alignment: Alignment.topCenter,
-              child: ConstrainedBox(
-                constraints: BoxConstraints(
-                  maxWidth: MediaQuery.sizeOf(context).width >= 1000
-                      ? 1600
-                      : double.infinity,
+      appBar: AppBar(
+        title: Text(loc.weatherAdvisor),
+        backgroundColor: const Color(0xFF0277BD),
+        foregroundColor: Colors.white,
+        actions: [
+          if (!connectivity.isOnline)
+            const Padding(
+              padding: EdgeInsets.only(right: 8),
+              child: Icon(Icons.cloud_off, color: Colors.orange),
+            ),
+          IconButton(
+            icon: const Icon(Icons.refresh),
+            onPressed: _loadWeatherData,
+          ),
+        ],
+      ),
+      body: _isLoading
+          ? const Center(child: CircularProgressIndicator())
+          : _error != null
+              ? Center(child: Text(_error!))
+              : RefreshIndicator(
+                  onRefresh: _loadWeatherData,
+                  child: ListView(
+                    padding: const EdgeInsets.all(16),
+                    children: [
+                      // Current Weather Card
+                      _buildCurrentWeatherCard(),
+                      const SizedBox(height: 20),
+
+                      // Weather Alerts
+                      if (_alerts.isNotEmpty) ...[
+                        _buildAlertSection(),
+                        const SizedBox(height: 20),
+                      ],
+
+                      // AI Advice
+                      if (_advice.isNotEmpty) ...[
+                        _buildAdviceSection(),
+                        const SizedBox(height: 20),
+                      ],
+
+                      // 7-Day Forecast
+                      _buildForecastSection(),
+                    ],
+                  ),
                 ),
-                child: _isLoading
-                    ? const Center(
-                        child:
-                            CircularProgressIndicator(color: Color(0xFF2E8B43)))
-                    : _error != null && _forecast.isEmpty
-                        ? Center(child: Text(_error!))
-                        : RefreshIndicator(
-                            onRefresh: _loadWeatherData,
-                            color: const Color(0xFF2E8B43),
-                            child: ListView(
-                                padding:
-                                    const EdgeInsets.fromLTRB(18, 14, 18, 28),
-                                children: [
-                                  Row(children: [
-                                    Material(
-                                        color: Colors.white,
-                                        shape: const CircleBorder(),
-                                        child: IconButton(
-                                            onPressed: () =>
-                                                Navigator.maybePop(context),
-                                            icon: const Icon(Icons.arrow_back,
-                                                color: Color(0xFF2E8B43)))),
-                                    const SizedBox(width: 12),
-                                    Expanded(
-                                        child: Column(
-                                            crossAxisAlignment:
-                                                CrossAxisAlignment.start,
-                                            children: [
-                                          const Text('Weather',
-                                              style: TextStyle(
-                                                  fontSize: 23,
-                                                  fontWeight: FontWeight.w800,
-                                                  color: Color(0xFF205F2C))),
-                                          Text(
-                                              '7-day forecast${connectivity.isOnline ? '' : ' · Offline'}',
-                                              style: const TextStyle(
-                                                  fontSize: 12,
-                                                  color: Color(0xFF78A783))),
-                                        ])),
-                                    IconButton(
-                                        onPressed: _loadWeatherData,
-                                        icon: const Icon(Icons.refresh,
-                                            color: Color(0xFF2E8B43))),
-                                  ]),
-                                  const SizedBox(height: 14),
-                                  _buildCurrentWeatherCard(),
-                                  if (_alerts.isNotEmpty) ...[
-                                    const SizedBox(height: 12),
-                                    _buildAlertSection()
-                                  ],
-                                  const SizedBox(height: 18),
-                                  _buildForecastSection(),
-                                  const SizedBox(height: 18),
-                                  _buildAdviceSection(),
-                                ]),
-                          ),
-              ))),
     );
   }
 
   Widget _buildCurrentWeatherCard() {
+    final loc = AppLocalizations.of(context);
     final temp = _currentWeather?['temperature'] ?? '--';
     final humidity = _currentWeather?['humidity'] ?? '--';
     final precipitation = _currentWeather?['precipitation'] ?? 0;
@@ -435,17 +424,17 @@ Return ONLY the JSON array.
     final weatherCode = _currentWeather?['weather_code'] ?? 0;
 
     return Container(
-      padding: const EdgeInsets.all(20),
+      padding: const EdgeInsets.all(24),
       decoration: BoxDecoration(
         gradient: const LinearGradient(
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
-          colors: [Color(0xFF26853A), Color(0xFF16A04B)],
+          colors: [Color(0xFF0277BD), Color(0xFF01579B)],
         ),
-        borderRadius: BorderRadius.circular(28),
+        borderRadius: BorderRadius.circular(20),
         boxShadow: [
           BoxShadow(
-            color: const Color(0xFF26853A).withOpacity(0.2),
+            color: const Color(0xFF0277BD).withValues(alpha: 0.3),
             blurRadius: 15,
             offset: const Offset(0, 5),
           ),
@@ -460,7 +449,7 @@ Return ONLY the JSON array.
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    'NOW · ${TimeOfDay.now().format(context)}',
+                    loc.currentWeather,
                     style: const TextStyle(
                       color: Colors.white70,
                       fontSize: 14,
@@ -471,16 +460,16 @@ Return ONLY the JSON array.
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        '$temp',
+                        AppLocalizations.of(context).inlineText('$temp'),
                         style: const TextStyle(
                           color: Colors.white,
-                          fontSize: 52,
-                          fontWeight: FontWeight.w700,
+                          fontSize: 56,
+                          fontWeight: FontWeight.w300,
                         ),
                       ),
-                      const Text(
-                        '°C',
-                        style: TextStyle(
+                      Text(
+                        AppLocalizations.of(context).inlineText('°C'),
+                        style: const TextStyle(
                           color: Colors.white70,
                           fontSize: 24,
                         ),
@@ -491,18 +480,18 @@ Return ONLY the JSON array.
               ),
               Icon(
                 _getWeatherIcon((weatherCode as num?)?.toInt() ?? 0),
-                size: 66,
-                color: Colors.white.withOpacity(0.9),
+                size: 80,
+                color: Colors.white.withValues(alpha: 0.9),
               ),
             ],
           ),
-          const SizedBox(height: 16),
+          const SizedBox(height: 24),
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceAround,
             children: [
-              _buildWeatherStat(Icons.air, '$windSpeed km/h', 'WIND'),
-              _buildWeatherStat(Icons.grain, '${precipitation} mm', 'RAIN'),
-              _buildWeatherStat(Icons.water_drop, '$humidity%', 'HUMIDITY'),
+              _buildWeatherStat(Icons.water_drop, '$humidity%', loc.humidity),
+              _buildWeatherStat(Icons.grain, '${precipitation}mm', loc.rain),
+              _buildWeatherStat(Icons.air, '$windSpeed km/h', loc.wind),
             ],
           ),
         ],
@@ -511,24 +500,26 @@ Return ONLY the JSON array.
   }
 
   Widget _buildWeatherStat(IconData icon, String value, String label) {
-    return Expanded(
-      child: Container(
-        padding: const EdgeInsets.symmetric(vertical: 11, horizontal: 3),
-        decoration: BoxDecoration(
-            color: Colors.white.withOpacity(.16),
-            borderRadius: BorderRadius.circular(16)),
-        child: Column(children: [
-          Text(label,
-              style: const TextStyle(color: Colors.white70, fontSize: 9)),
-          const SizedBox(height: 4),
-          Text(value,
-              textAlign: TextAlign.center,
-              style: const TextStyle(
-                  color: Colors.white,
-                  fontSize: 14,
-                  fontWeight: FontWeight.bold)),
-        ]),
-      ),
+    return Column(
+      children: [
+        Icon(icon, color: Colors.white70, size: 24),
+        const SizedBox(height: 4),
+        Text(
+          value,
+          style: const TextStyle(
+            color: Colors.white,
+            fontSize: 16,
+            fontWeight: FontWeight.bold,
+          ),
+        ),
+        Text(
+          label,
+          style: const TextStyle(
+            color: Colors.white60,
+            fontSize: 12,
+          ),
+        ),
+      ],
     );
   }
 
@@ -562,9 +553,9 @@ Return ONLY the JSON array.
       margin: const EdgeInsets.only(bottom: 12),
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: alert.color.withOpacity(0.1),
+        color: alert.color.withValues(alpha: 0.1),
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: alert.color.withOpacity(0.3)),
+        border: Border.all(color: alert.color.withValues(alpha: 0.3)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -607,9 +598,13 @@ Return ONLY the JSON array.
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text('• ', style: TextStyle(color: alert.color)),
+                  Text(
+                    AppLocalizations.of(context).inlineText('• '),
+                    style: TextStyle(color: alert.color),
+                  ),
                   Expanded(
-                      child: Text(a, style: const TextStyle(fontSize: 13))),
+                    child: Text(a, style: const TextStyle(fontSize: 13)),
+                  ),
                 ],
               ),
             ),
@@ -639,30 +634,7 @@ Return ONLY the JSON array.
           ],
         ),
         const SizedBox(height: 12),
-        if (_advice.isEmpty)
-          Card(
-            color: Colors.white,
-            elevation: 0,
-            shape:
-                RoundedRectangleBorder(borderRadius: BorderRadius.circular(22)),
-            child: const Padding(
-              padding: EdgeInsets.all(18),
-              child: Column(children: [
-                _TipRow(
-                    text: 'Water early in the morning to reduce evaporation.'),
-                SizedBox(height: 12),
-                _TipRow(
-                    text:
-                        'Check the forecast before spraying or applying fertilizer.'),
-                SizedBox(height: 12),
-                _TipRow(
-                    text:
-                        'Use expected rainfall to plan irrigation and field work.'),
-              ]),
-            ),
-          )
-        else
-          ..._advice.map(_buildAdviceCard),
+        ..._advice.map(_buildAdviceCard),
       ],
     );
   }
@@ -673,7 +645,7 @@ Return ONLY the JSON array.
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
       child: ListTile(
         leading: CircleAvatar(
-          backgroundColor: const Color(0xFF4CAF50).withOpacity(0.1),
+          backgroundColor: const Color(0xFF4CAF50).withValues(alpha: 0.1),
           child: Icon(advice.iconData, color: const Color(0xFF4CAF50)),
         ),
         title: Text(
@@ -689,91 +661,32 @@ Return ONLY the JSON array.
   }
 
   Widget _buildForecastSection() {
+    final loc = AppLocalizations.of(context);
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
-          'This week',
+          loc.sevenDayForecast,
           style: const TextStyle(
-            fontSize: 17,
-            fontWeight: FontWeight.w800,
-            color: Color(0xFF205F2C),
+            fontSize: 18,
+            fontWeight: FontWeight.bold,
           ),
         ),
-        const SizedBox(height: 10),
-        Container(
-          decoration: BoxDecoration(
-              color: Colors.white,
-              borderRadius: BorderRadius.circular(24),
-              boxShadow: [
-                BoxShadow(
-                    color: Colors.black.withOpacity(.04),
-                    blurRadius: 14,
-                    offset: const Offset(0, 5))
-              ]),
-          child: Column(children: [
-            for (var index = 0; index < _forecast.length; index++)
-              _forecastRow(_forecast[index], index),
-          ]),
+        const SizedBox(height: 12),
+        SizedBox(
+          height: 140,
+          child: ListView.builder(
+            scrollDirection: Axis.horizontal,
+            itemCount: _forecast.length,
+            itemBuilder: (context, index) {
+              final day = _forecast[index];
+              return _buildForecastCard(day, index == 0);
+            },
+          ),
         ),
       ],
     );
-  }
-
-  Widget _forecastRow(Map<String, dynamic> day, int index) {
-    final date =
-        DateTime.tryParse(day['date']?.toString() ?? '') ?? DateTime.now();
-    final dayName = index == 0
-        ? 'TODAY'
-        : ['MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT', 'SUN'][date.weekday - 1];
-    final code = (day['weather_code'] as num?)?.toInt() ?? 0;
-    final rain = (day['precipitation'] as num?)?.round() ?? 0;
-    final high = (day['temp_max'] as num?)?.round() ?? 0;
-    final low = (day['temp_min'] as num?)?.round() ?? 0;
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-      decoration: BoxDecoration(
-          border: index == _forecast.length - 1
-              ? null
-              : const Border(bottom: BorderSide(color: Color(0xFFF0F5EF)))),
-      child: Row(children: [
-        SizedBox(
-            width: 48,
-            child: Text(dayName,
-                style: const TextStyle(
-                    fontSize: 10,
-                    color: Color(0xFF286C35),
-                    fontWeight: FontWeight.w800))),
-        Icon(_getWeatherIcon(code), size: 25, color: const Color(0xFF65746C)),
-        const SizedBox(width: 10),
-        Expanded(
-            child: Text(_weatherDescription(code),
-                style: const TextStyle(
-                    fontSize: 12,
-                    color: Color(0xFF286C35),
-                    fontWeight: FontWeight.w700))),
-        Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
-          Text('$high° / $low°',
-              style: const TextStyle(
-                  fontSize: 12,
-                  fontWeight: FontWeight.w800,
-                  color: Color(0xFF286C35))),
-          Text('$rain mm',
-              style: TextStyle(
-                  fontSize: 10,
-                  color: rain > 10 ? Colors.orange[800] : Colors.grey[400])),
-        ]),
-      ]),
-    );
-  }
-
-  String _weatherDescription(int code) {
-    if (code == 0) return 'Sunny';
-    if (code <= 3) return code == 2 ? 'Partly cloudy' : 'Cloudy';
-    if (code <= 48) return 'Foggy';
-    if (code <= 67) return 'Rain showers';
-    if (code <= 77) return 'Snow';
-    return 'Thunderstorms';
   }
 
   Widget _buildForecastCard(Map<String, dynamic> day, bool isToday) {
@@ -793,7 +706,7 @@ Return ONLY the JSON array.
         borderRadius: BorderRadius.circular(16),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(0.05),
+            color: Colors.black.withValues(alpha: 0.05),
             blurRadius: 10,
           ),
         ],
@@ -816,7 +729,8 @@ Return ONLY the JSON array.
           ),
           const SizedBox(height: 8),
           Text(
-            '${day['temp_max']?.toStringAsFixed(0) ?? '--'}°',
+            AppLocalizations.of(context)
+                .inlineText('${day['temp_max']?.toStringAsFixed(0) ?? '--'}°'),
             style: TextStyle(
               color: isToday ? Colors.white : Colors.black,
               fontSize: 18,
@@ -824,7 +738,8 @@ Return ONLY the JSON array.
             ),
           ),
           Text(
-            '${day['temp_min']?.toStringAsFixed(0) ?? '--'}°',
+            AppLocalizations.of(context)
+                .inlineText('${day['temp_min']?.toStringAsFixed(0) ?? '--'}°'),
             style: TextStyle(
               color: isToday ? Colors.white70 : Colors.grey,
               fontSize: 14,
@@ -845,28 +760,6 @@ Return ONLY the JSON array.
     if (code <= 99) return Icons.thunderstorm;
     return Icons.cloud;
   }
-}
-
-class _TipRow extends StatelessWidget {
-  const _TipRow({required this.text});
-  final String text;
-
-  @override
-  Widget build(BuildContext context) =>
-      Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Container(
-            width: 22,
-            height: 22,
-            decoration: BoxDecoration(
-                color: const Color(0xFFE8F5E9),
-                borderRadius: BorderRadius.circular(7)),
-            child: const Icon(Icons.check, size: 15, color: Color(0xFF4A9A56))),
-        const SizedBox(width: 10),
-        Expanded(
-            child: Text(text,
-                style: const TextStyle(
-                    color: Color(0xFF5C665E), fontSize: 12, height: 1.4))),
-      ]);
 }
 
 // Supporting classes

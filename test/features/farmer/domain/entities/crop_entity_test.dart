@@ -15,24 +15,23 @@ void main() {
           startDate: now.subtract(const Duration(days: 14)),
           endDate: now.subtract(const Duration(days: 8)),
           stage: 'Land Preparation',
-          tasks: ['Plow field', 'Add compost', 'Test soil'],
-          completedTasks: {0, 1, 2}, // All complete
+          tasks: const ['Plow field', 'Add compost', 'Test soil'],
+          completedTasks: const {0, 1, 2}, // All complete
         ),
         WeekEntity(
           weekNumber: 2,
           startDate: now.subtract(const Duration(days: 7)),
-          endDate: now.add(const Duration()),
+          endDate: now.add(Duration.zero),
           stage: 'Planting',
-          tasks: ['Sow seeds', 'Water field', 'Apply fertilizer'],
-          completedTasks: {0}, // 1 complete
+          tasks: const ['Sow seeds', 'Water field', 'Apply fertilizer'],
+          completedTasks: const {0}, // 1 complete
         ),
         WeekEntity(
           weekNumber: 3,
           startDate: now.add(const Duration(days: 1)),
           endDate: now.add(const Duration(days: 7)),
           stage: 'Growth',
-          tasks: ['Weed field', 'Check pests', 'Water regularly'],
-          completedTasks: {}, // None complete
+          tasks: const ['Weed field', 'Check pests', 'Water regularly'],
         ),
       ];
 
@@ -100,7 +99,7 @@ void main() {
       final sameCrop = CropEntity(
         id: 'crop-1',
         name: 'Different Name',
-        weeks: [],
+        weeks: const [],
         createdAt: DateTime.now(),
       );
 
@@ -123,8 +122,8 @@ void main() {
         startDate: now.subtract(const Duration(days: 3)),
         endDate: now.add(const Duration(days: 4)),
         stage: 'Planting',
-        tasks: ['Task 1', 'Task 2', 'Task 3', 'Task 4'],
-        completedTasks: {0, 2},
+        tasks: const ['Task 1', 'Task 2', 'Task 3', 'Task 4'],
+        completedTasks: const {0, 2},
       );
     });
 

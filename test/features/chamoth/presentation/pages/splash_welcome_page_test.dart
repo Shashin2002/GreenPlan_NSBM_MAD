@@ -1,11 +1,59 @@
 import 'dart:io';
 
 import 'package:flutter/material.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hive/hive.dart';
+import 'package:provider/provider.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:smart_gebere/auth/login/login.dart';
 import 'package:smart_gebere/auth/signup/sign_up.dart';
+import 'package:smart_gebere/l10n/app_localizations.dart';
+import 'package:smart_gebere/onboarding/onboarding_page.dart';
+import 'package:smart_gebere/settings/app_settings.dart';
+import 'package:smart_gebere/splash/language_selection_page.dart';
 import 'package:smart_gebere/splash/splash_screen.dart';
+
+/// Records the route selected by a welcome button without building an
+/// authentication page that depends on live Firebase services.
+class _RecordingNavigatorObserver extends NavigatorObserver {
+  Route<dynamic>? lastPushed;
+
+  @override
+  void didPush(Route<dynamic> route, Route<dynamic>? previousRoute) {
+    lastPushed = route;
+    super.didPush(route, previousRoute);
+  }
+}
+
+Widget _app(
+  Widget subject, {
+  AppSettings? settings,
+  List<NavigatorObserver> observers = const <NavigatorObserver>[],
+}) =>
+    ChangeNotifierProvider(
+      create: (_) => settings ?? AppSettings(),
+      child: Consumer<AppSettings>(
+        builder: (context, current, child) => MaterialApp(
+          locale: current.locale,
+          supportedLocales: AppLocalizations.supportedLocales,
+          localizationsDelegates: const [
+            AppLocalizations.delegate,
+            GlobalMaterialLocalizations.delegate,
+            GlobalWidgetsLocalizations.delegate,
+            GlobalCupertinoLocalizations.delegate,
+          ],
+          navigatorObservers: observers,
+          home: subject,
+        ),
+      ),
+    );
+
+Future<void> _tapWhenVisible(WidgetTester tester, Finder finder) async {
+  await tester.ensureVisible(finder);
+  await tester.pumpAndSettle();
+  await tester.tap(finder);
+}
 
 void main() {
   late Directory hiveDirectory;
@@ -16,112 +64,181 @@ void main() {
     await Hive.openBox<String>('user_prefs');
   });
 
+  setUp(() async {
+    SharedPreferences.setMockInitialValues({});
+    await Hive.box<String>('user_prefs').clear();
+  });
+
   tearDownAll(() async {
     await Hive.close();
     await hiveDirectory.delete(recursive: true);
   });
 
-  Widget buildSubject({VoidCallback? onGetStarted, VoidCallback? onLogIn}) {
-    return MaterialApp(
-      home: SplashScreen(
-        onGetStarted: onGetStarted,
-        onLogIn: onLogIn,
+  // Default SplashScreen is a routing loader, not the welcome screen.
+  testWidgets('splash routes a first-time grower to onboarding',
+      (tester) async {
+    await tester.pumpWidget(
+      _app(
+        SplashScreen(
+          readOnboardingComplete: () async => false,
+          firstTimeBuilder: (_) => const OnboardingPage(),
+        ),
       ),
     );
-  }
-
-  Future<void> tapWhenVisible(WidgetTester tester, Finder finder) async {
-    await tester.ensureVisible(finder);
+    await tester.pump();
     await tester.pumpAndSettle();
-    await tester.tap(finder);
-  }
+    expect(find.byType(OnboardingPage), findsOneWidget);
+  });
 
-  testWidgets('renders the GreenPlan welcome content and benefit cards',
+  testWidgets('splash routes a returning grower to its signed-out entry',
       (tester) async {
-    await tester.pumpWidget(buildSubject());
+    await tester.pumpWidget(
+      _app(
+        SplashScreen(
+          readOnboardingComplete: () async => true,
+          returningUserBuilder: (_) => const Scaffold(body: Text('Login')),
+        ),
+      ),
+    );
+    await tester.pump();
+    await tester.pumpAndSettle();
+    expect(find.text('Login'), findsOneWidget);
+  });
 
-    expect(find.bySemanticsLabel('GreenPlan logo'), findsOneWidget);
+  testWidgets('onboarding skip persists completion before language selection',
+      (tester) async {
+    var persisted = false;
+    await tester.pumpWidget(
+      _app(OnboardingPage(onCompleted: () async => persisted = true)),
+    );
+    await tester.pump();
+    await tester.tap(find.text('Skip'));
+    await tester.pumpAndSettle();
+    expect(persisted, isTrue);
+    expect(find.byType(LanguageSelectionPage), findsOneWidget);
+  });
+
+  testWidgets('language selection changes locale before continuing',
+      (tester) async {
+    final settings = AppSettings();
+    await tester.pumpWidget(
+      _app(
+        LanguageSelectionPage(onContinue: () {}),
+        settings: settings,
+      ),
+    );
+    await tester.pump();
+    await tester.tap(find.text('தமிழ்'));
+    await tester.pumpAndSettle();
+    expect(settings.locale, const Locale('ta'));
+    expect(find.text('தொடரவும்'), findsOneWidget);
+  });
+
+  testWidgets('language selection works on a small viewport', (tester) async {
+    await tester.binding.setSurfaceSize(const Size(320, 568));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    await tester.pumpWidget(_app(const LanguageSelectionPage()));
+    await tester.pump();
+    expect(tester.takeException(), isNull);
+  });
+
+  // The optional welcome mode is kept separate from startup routing.
+  testWidgets('optional welcome displays GreenPlan content and benefit cards',
+      (tester) async {
+    await tester.pumpWidget(_app(const SplashScreen(showWelcome: true)));
+    await tester.pump();
+    expect(find.byType(GreenPlanWelcomePage), findsOneWidget);
     expect(
-      find.text('Plan, grow and harvest with confidence \u{1F331}'),
+      find.text('Plan, grow and harvest with confidence 🌱'),
       findsOneWidget,
     );
     expect(find.text('BOM & Layout'), findsOneWidget);
     expect(find.text('Disease Scan'), findsOneWidget);
-    expect(find.text('Your Language'), findsOneWidget);
+    expect(find.text('Language'), findsOneWidget);
   });
 
-  testWidgets('runs the supplied Get Started action', (tester) async {
+  testWidgets('welcome runs supplied Get Started callback', (tester) async {
     var opened = false;
-    await tester.pumpWidget(buildSubject(onGetStarted: () => opened = true));
-
-    await tapWhenVisible(tester, find.text('Get Started'));
-
+    await tester.pumpWidget(
+      _app(SplashScreen(onGetStarted: () => opened = true)),
+    );
+    await _tapWhenVisible(tester, find.text('Get Started'));
     expect(opened, isTrue);
   });
 
-  testWidgets('runs the supplied Log In action', (tester) async {
+  testWidgets('welcome runs supplied Log In callback', (tester) async {
     var opened = false;
-    await tester.pumpWidget(buildSubject(onLogIn: () => opened = true));
-
-    await tapWhenVisible(tester, find.text('Log In'));
-
+    await tester.pumpWidget(
+      _app(SplashScreen(onLogIn: () => opened = true)),
+    );
+    await _tapWhenVisible(tester, find.text('Log In'));
     expect(opened, isTrue);
   });
 
-  testWidgets('opens the existing signup screen by default', (tester) async {
-    await tester.pumpWidget(buildSubject());
-
-    await tapWhenVisible(tester, find.text('Get Started'));
-    await tester.pumpAndSettle();
-
-    expect(find.byType(SignupPage), findsOneWidget);
-  });
-
-  testWidgets('opens the existing login screen by default', (tester) async {
-    await tester.pumpWidget(buildSubject());
-
-    await tapWhenVisible(tester, find.text('Log In'));
-    await tester.pumpAndSettle();
-
-    expect(find.byType(LoginPage), findsOneWidget);
-  });
-
-  testWidgets('shows unsupported local languages as unavailable',
+  testWidgets('welcome Get Started targets the existing signup screen',
       (tester) async {
-    await tester.pumpWidget(buildSubject());
-    expect(
-      find.text('\u{0DC3}\u{0DD2}\u{0D82}\u{0DC4} · Soon'),
-      findsOneWidget,
+    final observer = _RecordingNavigatorObserver();
+    await tester.pumpWidget(
+      _app(
+        const SplashScreen(showWelcome: true),
+        observers: [observer],
+      ),
     );
+    await _tapWhenVisible(tester, find.text('Get Started'));
+    final route = observer.lastPushed;
+    expect(route, isA<MaterialPageRoute<void>>());
     expect(
-      find.text('\u{0BA4}\u{0BAE}\u{0BBF}\u{0BB4}\u{0BCD} · Soon'),
-      findsOneWidget,
+      (route! as MaterialPageRoute<void>)
+          .builder(tester.element(find.byType(GreenPlanWelcomePage))),
+      isA<SignupPage>(),
     );
-    for (final language in [
-      '\u{0DC3}\u{0DD2}\u{0D82}\u{0DC4}',
-      '\u{0BA4}\u{0BAE}\u{0BBF}\u{0BB4}\u{0BCD}',
-    ]) {
-      final unavailableLanguage = find.bySemanticsLabel(
-        RegExp('$language language, coming soon'),
-      );
-
-      expect(unavailableLanguage, findsOneWidget);
-      expect(
-        tester.getSemantics(unavailableLanguage),
-        isSemantics(
-          isButton: true,
-          hasEnabledState: true,
-          isEnabled: false,
-          hasTapAction: false,
-        ),
-      );
-    }
   });
 
-  testWidgets('does not overflow across supported viewport sizes',
+  testWidgets('welcome Log In targets the existing login screen',
+      (tester) async {
+    final observer = _RecordingNavigatorObserver();
+    await tester.pumpWidget(
+      _app(
+        const SplashScreen(showWelcome: true),
+        observers: [observer],
+      ),
+    );
+    await _tapWhenVisible(tester, find.text('Log In'));
+    final route = observer.lastPushed;
+    expect(route, isA<MaterialPageRoute<void>>());
+    expect(
+      (route! as MaterialPageRoute<void>)
+          .builder(tester.element(find.byType(GreenPlanWelcomePage))),
+      isA<LoginPage>(),
+    );
+  });
+
+  testWidgets('welcome Sinhala button changes locale and translations',
+      (tester) async {
+    final settings = AppSettings();
+    await tester.pumpWidget(
+      _app(const SplashScreen(showWelcome: true), settings: settings),
+    );
+    await _tapWhenVisible(tester, find.text('සිංහල'));
+    await tester.pumpAndSettle();
+    expect(settings.locale, const Locale('si', 'LK'));
+    expect(find.text('ආරම්භ කරන්න'), findsOneWidget);
+  });
+
+  testWidgets('welcome Tamil button changes locale', (tester) async {
+    final settings = AppSettings();
+    await tester.pumpWidget(
+      _app(const SplashScreen(showWelcome: true), settings: settings),
+    );
+    await _tapWhenVisible(tester, find.text('தமிழ்'));
+    await tester.pumpAndSettle();
+    expect(settings.locale, const Locale('ta'));
+    expect(find.text('தொடங்குங்கள்'), findsOneWidget);
+  });
+
+  testWidgets('welcome does not overflow on supported viewport sizes',
       (tester) async {
     addTearDown(() => tester.binding.setSurfaceSize(null));
-
     for (final size in [
       const Size(320, 568),
       const Size(360, 640),
@@ -130,7 +247,8 @@ void main() {
       const Size(1024, 768),
     ]) {
       await tester.binding.setSurfaceSize(size);
-      await tester.pumpWidget(buildSubject());
+      await tester.pumpWidget(_app(const SplashScreen(showWelcome: true)));
+      await tester.pump();
       expect(tester.takeException(), isNull, reason: 'viewport: $size');
     }
   });

@@ -7,10 +7,10 @@ class DetectionEntry {
     required this.id,
     required this.timestamp,
     required this.result,
-    this.diseaseName,
     required this.confidence,
-    this.imageBytes,
     required this.isHealthy,
+    this.diseaseName,
+    this.imageBytes,
   });
 
   factory DetectionEntry.fromJson(Map<String, dynamic> json) {
@@ -18,7 +18,7 @@ class DetectionEntry {
     if (json['imageBase64'] != null) {
       try {
         bytes = base64Decode(json['imageBase64'] as String);
-      } catch (_) {
+      } on Object catch (_) {
         bytes = null;
       }
     }

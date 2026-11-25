@@ -1,16 +1,19 @@
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_markdown/flutter_markdown.dart';
 import 'package:provider/provider.dart';
-import 'package:cloud_firestore/cloud_firestore.dart';
+
 import '../../core/models/knowledge_article.dart';
-import '../../core/services/offline_storage.dart';
 import '../../core/services/connectivity_service.dart';
-import '../../settings/app_settings.dart';
+import '../../core/services/offline_storage.dart';
 import '../../l10n/app_localizations.dart';
-import '../../l10n/localized_text.dart';
+import '../../settings/app_settings.dart';
+import 'data/sri_lanka_knowledge_articles.dart';
 
 class KnowledgeBasePage extends StatefulWidget {
-  const KnowledgeBasePage({super.key});
+  const KnowledgeBasePage({this.initialArticles, super.key});
+
+  final List<KnowledgeArticle>? initialArticles;
 
   @override
   State<KnowledgeBasePage> createState() => _KnowledgeBasePageState();
@@ -26,7 +29,13 @@ class _KnowledgeBasePageState extends State<KnowledgeBasePage> {
   @override
   void initState() {
     super.initState();
-    _loadArticles();
+    final initialArticles = widget.initialArticles;
+    if (initialArticles == null) {
+      _loadArticles();
+    } else {
+      _articles = KnowledgeBaseCatalog.merge(initialArticles);
+      _isLoading = false;
+    }
   }
 
   @override
@@ -39,11 +48,10 @@ class _KnowledgeBasePageState extends State<KnowledgeBasePage> {
     setState(() => _isLoading = true);
 
     // Load from local cache first
-    final cachedArticles = OfflineStorage.getAllKnowledgeArticles();
-    if (cachedArticles.isNotEmpty) {
-      _articles = cachedArticles.map(KnowledgeArticle.fromJson).toList();
-      setState(() {});
-    }
+    final cachedArticles =
+        OfflineStorage.getAllKnowledgeArticles().map(KnowledgeArticle.fromJson);
+    _articles = KnowledgeBaseCatalog.merge(cachedArticles);
+    if (_articles.isNotEmpty && mounted) setState(() {});
 
     // Try to fetch from Firestore
     final connectivity =
@@ -56,29 +64,22 @@ class _KnowledgeBasePageState extends State<KnowledgeBasePage> {
             .get();
 
         if (snapshot.docs.isNotEmpty) {
-          _articles = snapshot.docs
-              .map((doc) => KnowledgeArticle.fromJson(doc.data()))
-              .toList();
-
-          // Update local cache
-          for (final article in _articles) {
-            await OfflineStorage.cacheKnowledgeArticle(
-                article.id, article.toJson());
-          }
+          final remoteArticles = snapshot.docs.map(
+            (doc) => KnowledgeArticle.fromJson({...doc.data(), 'id': doc.id}),
+          );
+          _articles = KnowledgeBaseCatalog.merge(remoteArticles);
         }
-      } catch (e) {
+      } on Object catch (e) {
         debugPrint('[KnowledgeBase] Error loading from Firestore: $e');
       }
     }
 
-    // If no articles loaded, use default Ethiopian crop guides
-    if (_articles.isEmpty) {
-      _articles = EthiopianCropGuides.getDefaultArticles();
-      // Cache them locally
-      for (final article in _articles) {
-        await OfflineStorage.cacheKnowledgeArticle(
-            article.id, article.toJson());
-      }
+    // Keep the same curated catalog available on both online and offline paths.
+    for (final article in _articles) {
+      await OfflineStorage.cacheKnowledgeArticle(
+        article.id,
+        article.toJson(),
+      );
     }
 
     if (mounted) {
@@ -87,31 +88,14 @@ class _KnowledgeBasePageState extends State<KnowledgeBasePage> {
   }
 
   List<KnowledgeArticle> get _filteredArticles {
-    var filtered = _articles;
-
-    // Filter by category
-    if (_selectedCategory != null) {
-      filtered =
-          filtered.where((a) => a.category == _selectedCategory).toList();
-    }
-
-    // Filter by search query
-    if (_searchQuery.isNotEmpty) {
-      final query = _searchQuery.toLowerCase();
-      final langCode =
-          Provider.of<AppSettings>(context, listen: false).locale.languageCode;
-
-      filtered = filtered.where((a) {
-        final title = a.getTitle(langCode).toLowerCase();
-        final content = a.getContent(langCode).toLowerCase();
-        final tags = a.tags.join(' ').toLowerCase();
-        return title.contains(query) ||
-            content.contains(query) ||
-            tags.contains(query);
-      }).toList();
-    }
-
-    return filtered;
+    final langCode =
+        Provider.of<AppSettings>(context, listen: false).locale.languageCode;
+    return KnowledgeBaseCatalog.filter(
+      articles: _articles,
+      query: _searchQuery,
+      category: _selectedCategory,
+      languageCode: langCode,
+    );
   }
 
   @override
@@ -140,7 +124,7 @@ class _KnowledgeBasePageState extends State<KnowledgeBasePage> {
                 // Search Bar
                 Container(
                   padding: const EdgeInsets.all(16),
-                  color: const Color(0xFF00695C).withOpacity(0.1),
+                  color: const Color(0xFF00695C).withValues(alpha: 0.1),
                   child: Column(
                     children: [
                       TextField(
@@ -192,13 +176,18 @@ class _KnowledgeBasePageState extends State<KnowledgeBasePage> {
                           child: Column(
                             mainAxisAlignment: MainAxisAlignment.center,
                             children: [
-                              Icon(Icons.book_outlined,
-                                  size: 80, color: Colors.grey[300]),
+                              Icon(
+                                Icons.book_outlined,
+                                size: 80,
+                                color: Colors.grey[300],
+                              ),
                               const SizedBox(height: 16),
                               Text(
                                 loc.noArticlesFound,
                                 style: TextStyle(
-                                    color: Colors.grey[600], fontSize: 18),
+                                  color: Colors.grey[600],
+                                  fontSize: 18,
+                                ),
                               ),
                             ],
                           ),
@@ -256,10 +245,13 @@ class _KnowledgeBasePageState extends State<KnowledgeBasePage> {
                 fit: BoxFit.cover,
                 errorBuilder: (context, error, stackTrace) => Container(
                   height: 100,
-                  color: const Color(0xFF00695C).withOpacity(0.1),
+                  color: const Color(0xFF00695C).withValues(alpha: 0.1),
                   child: const Center(
-                    child: Icon(Icons.image_not_supported,
-                        size: 40, color: Colors.grey),
+                    child: Icon(
+                      Icons.image_not_supported,
+                      size: 40,
+                      color: Colors.grey,
+                    ),
                   ),
                 ),
               )
@@ -270,8 +262,8 @@ class _KnowledgeBasePageState extends State<KnowledgeBasePage> {
                 decoration: BoxDecoration(
                   gradient: LinearGradient(
                     colors: [
-                      const Color(0xFF00695C).withOpacity(0.1),
-                      const Color(0xFF00695C).withOpacity(0.2),
+                      const Color(0xFF00695C).withValues(alpha: 0.1),
+                      const Color(0xFF00695C).withValues(alpha: 0.2),
                     ],
                   ),
                 ),
@@ -294,15 +286,19 @@ class _KnowledgeBasePageState extends State<KnowledgeBasePage> {
                     Container(
                       margin: const EdgeInsets.only(bottom: 8),
                       padding: const EdgeInsets.symmetric(
-                          horizontal: 8, vertical: 2),
+                        horizontal: 8,
+                        vertical: 2,
+                      ),
                       decoration: BoxDecoration(
                         color: Colors.amber,
                         borderRadius: BorderRadius.circular(10),
                       ),
-                      child: const Text(
-                        '★ Featured',
-                        style: TextStyle(
-                            fontSize: 10, fontWeight: FontWeight.bold),
+                      child: Text(
+                        AppLocalizations.of(context).inlineText('★ Featured'),
+                        style: const TextStyle(
+                          fontSize: 10,
+                          fontWeight: FontWeight.bold,
+                        ),
                       ),
                     ),
 
@@ -317,15 +313,26 @@ class _KnowledgeBasePageState extends State<KnowledgeBasePage> {
                     overflow: TextOverflow.ellipsis,
                   ),
                   const SizedBox(height: 8),
+                  if (article.summaryEn.isNotEmpty) ...[
+                    Text(
+                      article.summaryEn,
+                      style: TextStyle(color: Colors.grey[700], height: 1.4),
+                      maxLines: 3,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                    const SizedBox(height: 12),
+                  ],
 
                   // Category and views
                   Row(
                     children: [
                       Container(
                         padding: const EdgeInsets.symmetric(
-                            horizontal: 8, vertical: 4),
+                          horizontal: 8,
+                          vertical: 4,
+                        ),
                         decoration: BoxDecoration(
-                          color: const Color(0xFF00695C).withOpacity(0.1),
+                          color: const Color(0xFF00695C).withValues(alpha: 0.1),
                           borderRadius: BorderRadius.circular(8),
                         ),
                         child: Text(
@@ -340,7 +347,8 @@ class _KnowledgeBasePageState extends State<KnowledgeBasePage> {
                       Icon(Icons.visibility, size: 16, color: Colors.grey[400]),
                       const SizedBox(width: 4),
                       Text(
-                        '${article.viewCount}',
+                        AppLocalizations.of(context)
+                            .inlineText('${article.viewCount}'),
                         style: TextStyle(color: Colors.grey[400], fontSize: 12),
                       ),
                     ],
@@ -354,13 +362,15 @@ class _KnowledgeBasePageState extends State<KnowledgeBasePage> {
                     children: article.tags.take(4).map((tag) {
                       return Container(
                         padding: const EdgeInsets.symmetric(
-                            horizontal: 8, vertical: 2),
+                          horizontal: 8,
+                          vertical: 2,
+                        ),
                         decoration: BoxDecoration(
                           color: Colors.grey[200],
                           borderRadius: BorderRadius.circular(10),
                         ),
                         child: Text(
-                          '#$tag',
+                          AppLocalizations.of(context).inlineText('#$tag'),
                           style:
                               TextStyle(fontSize: 10, color: Colors.grey[600]),
                         ),
@@ -379,7 +389,7 @@ class _KnowledgeBasePageState extends State<KnowledgeBasePage> {
   void _openArticle(KnowledgeArticle article) {
     Navigator.push(
       context,
-      MaterialPageRoute(
+      MaterialPageRoute<void>(
         builder: (context) => ArticleDetailPage(article: article),
       ),
     );
@@ -415,7 +425,7 @@ class _KnowledgeBasePageState extends State<KnowledgeBasePage> {
 
 // Article Detail Page
 class ArticleDetailPage extends StatelessWidget {
-  const ArticleDetailPage({super.key, required this.article});
+  const ArticleDetailPage({required this.article, super.key});
   final KnowledgeArticle article;
 
   @override
@@ -455,7 +465,7 @@ class ArticleDetailPage extends StatelessWidget {
                               end: Alignment.bottomCenter,
                               colors: [
                                 Colors.transparent,
-                                Colors.black.withOpacity(0.7),
+                                Colors.black.withValues(alpha: 0.7),
                               ],
                             ),
                           ),
@@ -478,7 +488,9 @@ class ArticleDetailPage extends StatelessWidget {
                     children: [
                       Container(
                         padding: const EdgeInsets.symmetric(
-                            horizontal: 12, vertical: 6),
+                          horizontal: 12,
+                          vertical: 6,
+                        ),
                         decoration: BoxDecoration(
                           color: const Color(0xFF00695C),
                           borderRadius: BorderRadius.circular(20),
@@ -486,13 +498,19 @@ class ArticleDetailPage extends StatelessWidget {
                         child: Text(
                           article.category.displayName,
                           style: const TextStyle(
-                              color: Colors.white, fontSize: 12),
+                            color: Colors.white,
+                            fontSize: 12,
+                          ),
                         ),
                       ),
                       const Spacer(),
                       Icon(Icons.visibility, size: 16, color: Colors.grey[400]),
                       const SizedBox(width: 4),
-                      Text('${article.viewCount} views'),
+                      Text(
+                        AppLocalizations.of(context)
+                            .text('views')
+                            .replaceFirst('{count}', '${article.viewCount}'),
+                      ),
                     ],
                   ),
                   const SizedBox(height: 16),
@@ -504,13 +522,15 @@ class ArticleDetailPage extends StatelessWidget {
                     children: article.tags.map((tag) {
                       return Container(
                         padding: const EdgeInsets.symmetric(
-                            horizontal: 12, vertical: 6),
+                          horizontal: 12,
+                          vertical: 6,
+                        ),
                         decoration: BoxDecoration(
                           color: Colors.grey[200],
                           borderRadius: BorderRadius.circular(20),
                         ),
                         child: Text(
-                          '#$tag',
+                          AppLocalizations.of(context).inlineText('#$tag'),
                           style: TextStyle(color: Colors.grey[700]),
                         ),
                       );
@@ -549,7 +569,9 @@ class ArticleDetailPage extends StatelessWidget {
                         // Open video URL
                       },
                       icon: const Icon(Icons.play_circle_outline),
-                      label: Text(localizedText(context, 'Watch Video Guide', 'வழிகாட்டி காணொளியைப் பார்க்கவும்')),
+                      label: Text(
+                        AppLocalizations.of(context).text('watchVideoGuide'),
+                      ),
                       style: OutlinedButton.styleFrom(
                         foregroundColor: const Color(0xFF00695C),
                       ),
@@ -567,15 +589,15 @@ class ArticleDetailPage extends StatelessWidget {
   }
 
   Widget _buildPlaceholderBackground() {
-    return Container(
-      decoration: const BoxDecoration(
+    return const DecoratedBox(
+      decoration: BoxDecoration(
         gradient: LinearGradient(
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
           colors: [Color(0xFF00695C), Color(0xFF004D40)],
         ),
       ),
-      child: const Center(
+      child: Center(
         child: Icon(Icons.book, size: 80, color: Colors.white24),
       ),
     );

@@ -2,8 +2,10 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:smart_gebere/stream/stream_provider.dart';
 import 'package:smart_gebere/auth/signup/registration_readiness.dart';
+import 'package:smart_gebere/l10n/app_localizations.dart';
+import 'package:smart_gebere/l10n/fallback_localizations.dart';
+import 'package:smart_gebere/stream/stream_provider.dart';
 
 void main() {
   Widget buildGate(
@@ -11,6 +13,13 @@ void main() {
     RegistrationReadinessController? readiness,
   }) {
     return MaterialApp(
+      supportedLocales: AppLocalizations.supportedLocales,
+      localizationsDelegates: const [
+        AppLocalizations.delegate,
+        FallbackMaterialLocalizationsDelegate(),
+        FallbackWidgetsLocalizationsDelegate(),
+        FallbackCupertinoLocalizationsDelegate(),
+      ],
       home: AuthSessionGate(
         authState: stream,
         dashboardBuilder: (_) => const Text('dashboard'),
@@ -42,9 +51,9 @@ void main() {
     addTearDown(controller.close);
     await tester.pumpWidget(buildGate(controller.stream));
 
-    controller.add(UserModel(uid: 'farmer-1'));
+    controller.add(const UserModel(uid: 'farmer-1'));
     await tester.pump();
-    controller.add(UserModel(uid: 'farmer-1'));
+    controller.add(const UserModel(uid: 'farmer-1'));
     await tester.pump();
 
     expect(find.text('dashboard'), findsOneWidget);
@@ -56,7 +65,7 @@ void main() {
     addTearDown(controller.close);
     await tester.pumpWidget(buildGate(controller.stream));
 
-    controller.add(UserModel(uid: 'farmer-1'));
+    controller.add(const UserModel(uid: 'farmer-1'));
     await tester.pump();
     expect(find.text('dashboard'), findsOneWidget);
 
@@ -69,13 +78,15 @@ void main() {
   testWidgets('holds a newly created user until profile setup completes',
       (tester) async {
     final readiness = RegistrationReadinessController()
-      ..begin(email: 'farmer@example.com');
-    readiness.attachUser('farmer-1');
+      ..begin(email: 'farmer@example.com')
+      ..attachUser('farmer-1');
     await tester.pumpWidget(
       buildGate(
-          Stream<UserModel?>.value(
-              UserModel(uid: 'farmer-1', email: 'farmer@example.com')),
-          readiness: readiness),
+        Stream<UserModel?>.value(
+          const UserModel(uid: 'farmer-1', email: 'farmer@example.com'),
+        ),
+        readiness: readiness,
+      ),
     );
     await tester.pump();
 
@@ -91,26 +102,38 @@ void main() {
       (tester) async {
     var retries = 0;
     final readiness = RegistrationReadinessController()
-      ..begin(email: 'farmer@example.com');
-    readiness.attachUser('farmer-1');
+      ..begin(email: 'farmer@example.com')
+      ..attachUser('farmer-1');
+    Future<void> retryProfileSetup() async {
+      retries++;
+      readiness.complete();
+    }
+
     readiness.fail(
       message: 'Profile setup failed.',
-      retry: () async {
-        retries++;
-        readiness.complete();
-      },
+      retry: retryProfileSetup,
     );
     await tester.pumpWidget(
       buildGate(
-          Stream<UserModel?>.value(
-              UserModel(uid: 'farmer-1', email: 'farmer@example.com')),
-          readiness: readiness),
+        Stream<UserModel?>.value(
+          const UserModel(uid: 'farmer-1', email: 'farmer@example.com'),
+        ),
+        readiness: readiness,
+      ),
     );
     await tester.pump();
 
-    expect(find.text('Profile setup failed.'), findsOneWidget);
+    expect(
+      find.text(
+        AppLocalizations(const Locale('en'))
+            .text('registrationProfileIncomplete'),
+      ),
+      findsOneWidget,
+    );
     expect(find.text('dashboard'), findsNothing);
-    await tester.tap(find.text('Retry profile setup'));
+    await tester.tap(
+      find.text(AppLocalizations(const Locale('en')).text('retryProfileSetup')),
+    );
     await tester.pump();
 
     expect(retries, 1);
@@ -120,13 +143,13 @@ void main() {
   testWidgets('holds a new account while verification is pending',
       (tester) async {
     final readiness = RegistrationReadinessController()
-      ..begin(email: 'farmer@example.com');
-    readiness.attachUser('farmer-1');
-    readiness.requireVerification();
+      ..begin(email: 'farmer@example.com')
+      ..attachUser('farmer-1')
+      ..requireVerification();
     await tester.pumpWidget(
       buildGate(
         Stream<UserModel?>.value(
-          UserModel(uid: 'farmer-1', email: 'farmer@example.com'),
+          const UserModel(uid: 'farmer-1', email: 'farmer@example.com'),
         ),
         readiness: readiness,
       ),
@@ -134,7 +157,9 @@ void main() {
     await tester.pump();
 
     expect(
-        find.text('Finish account verification to continue.'), findsOneWidget);
+      find.text('Finish account verification to continue.'),
+      findsOneWidget,
+    );
     expect(find.text('dashboard'), findsNothing);
   });
 }

@@ -7,6 +7,10 @@ class FarmRecord {
     required this.cropName,
     required this.date,
     required this.description,
+    required this.createdAt,
+    required this.updatedAt,
+    this.greenhousePlanId,
+    this.title,
     this.amount,
     this.currency = 'ETB',
     this.expenseCategory,
@@ -21,8 +25,6 @@ class FarmRecord {
     this.notes,
     this.imageUrls,
     this.isSynced = false,
-    required this.createdAt,
-    required this.updatedAt,
   });
 
   factory FarmRecord.fromJson(Map<String, dynamic> json) {
@@ -37,7 +39,8 @@ class FarmRecord {
       currency: _asString(json['currency'], 'ETB'),
       expenseCategory: json['expenseCategory'] != null
           ? ExpenseCategory.fromString(
-              _asString(json['expenseCategory'], 'other'))
+              _asString(json['expenseCategory'], 'other'),
+            )
           : null,
       inputType: json['inputType'] as String?,
       quantity: _asDoubleNullable(json['quantity']),
@@ -52,6 +55,8 @@ class FarmRecord {
       isSynced: _asBool(json['isSynced'], false),
       createdAt: _asDateTime(json['createdAt']),
       updatedAt: _asDateTime(json['updatedAt']),
+      greenhousePlanId: _asNullableString(json['greenhousePlanId']),
+      title: _asNullableString(json['title']),
     );
   }
   final String id;
@@ -89,6 +94,16 @@ class FarmRecord {
   final DateTime createdAt;
   final DateTime updatedAt;
 
+  /// Optional link to the canonical owner-scoped greenhouse plan. Older farm
+  /// records intentionally remain unlinked instead of being guessed.
+  final String? greenhousePlanId;
+
+  /// A short record label. Legacy records use their description as the label.
+  final String? title;
+
+  String get displayTitle =>
+      title?.trim().isNotEmpty ?? false ? title!.trim() : description;
+
   Map<String, dynamic> toJson() {
     return {
       'id': id,
@@ -113,6 +128,8 @@ class FarmRecord {
       'isSynced': isSynced,
       'createdAt': createdAt.toIso8601String(),
       'updatedAt': updatedAt.toIso8601String(),
+      if (greenhousePlanId != null) 'greenhousePlanId': greenhousePlanId,
+      if (title != null) 'title': title,
     };
   }
 
@@ -139,6 +156,8 @@ class FarmRecord {
     bool? isSynced,
     DateTime? createdAt,
     DateTime? updatedAt,
+    String? greenhousePlanId,
+    String? title,
   }) {
     return FarmRecord(
       id: id ?? this.id,
@@ -163,6 +182,8 @@ class FarmRecord {
       isSynced: isSynced ?? this.isSynced,
       createdAt: createdAt ?? this.createdAt,
       updatedAt: updatedAt ?? this.updatedAt,
+      greenhousePlanId: greenhousePlanId ?? this.greenhousePlanId,
+      title: title ?? this.title,
     );
   }
 
@@ -171,6 +192,11 @@ class FarmRecord {
     if (value == null) return fallback;
     if (value is String) return value;
     return value.toString();
+  }
+
+  static String? _asNullableString(dynamic value) {
+    if (value is! String || value.trim().isEmpty) return null;
+    return value.trim();
   }
 
   static double? _asDoubleNullable(dynamic value) {
@@ -272,7 +298,7 @@ class FarmAnalytics {
     double totalExpenses = 0;
     double totalIncome = 0;
     double totalHarvest = 0;
-    int totalLaborHours = 0;
+    var totalLaborHours = 0;
 
     final expensesByCategory = <String, double>{};
     final incomeByMonth = <String, double>{};

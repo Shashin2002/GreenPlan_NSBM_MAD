@@ -3,24 +3,33 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:smart_gebere/auth/signup/registration_readiness.dart';
 
 class RegistrationProfile {
-  const RegistrationProfile(
-      {required this.fullName, required this.phone, required this.email});
+  const RegistrationProfile({
+    required this.fullName,
+    required this.phone,
+    required this.country,
+    required this.email,
+  });
   final String fullName;
   final String phone;
+  final String country;
   final String email;
 }
 
+// Injectable contract shared by production implementations and test doubles.
+// ignore: one_member_abstracts
 abstract interface class RegistrationService {
-  Future<void> register(
-      {required RegistrationProfile profile, required String password});
+  Future<void> register({
+    required RegistrationProfile profile,
+    required String password,
+  });
 }
 
 class FirebaseRegistrationService implements RegistrationService {
-  FirebaseRegistrationService(
-      {FirebaseAuth? auth,
-      FirebaseFirestore? firestore,
-      RegistrationReadinessController? readiness})
-      : _auth = auth ?? FirebaseAuth.instance,
+  FirebaseRegistrationService({
+    FirebaseAuth? auth,
+    FirebaseFirestore? firestore,
+    RegistrationReadinessController? readiness,
+  })  : _auth = auth ?? FirebaseAuth.instance,
         _firestore = firestore ?? FirebaseFirestore.instance,
         _readiness = readiness ?? registrationReadiness;
   final FirebaseAuth _auth;
@@ -28,13 +37,17 @@ class FirebaseRegistrationService implements RegistrationService {
   final RegistrationReadinessController _readiness;
 
   @override
-  Future<void> register(
-      {required RegistrationProfile profile, required String password}) async {
+  Future<void> register({
+    required RegistrationProfile profile,
+    required String password,
+  }) async {
     _readiness.begin(email: profile.email);
     User? user;
     try {
       final credential = await _auth.createUserWithEmailAndPassword(
-          email: profile.email, password: password);
+        email: profile.email,
+        password: password,
+      );
       user = credential.user;
       if (user == null) throw StateError('Firebase did not return a user.');
       _readiness.attachUser(user.uid);
@@ -51,8 +64,11 @@ class FirebaseRegistrationService implements RegistrationService {
           message:
               'Your account was created, but profile setup could not finish.',
           retry: () async {
+            await user!.updateDisplayName(profile.fullName);
             await _ensureProfile(user: user!, profile: profile);
-            _readiness.complete();
+            // Retrying profile persistence must not bypass the verification
+            // challenge required for a newly-created Firebase account.
+            _readiness.requireVerification();
           },
         );
       }
@@ -74,7 +90,7 @@ class FirebaseRegistrationService implements RegistrationService {
       'lastName': names.skip(1).join(' '),
       'email': profile.email,
       'phone': profile.phone,
-      'country': 'Sri Lanka',
+      'country': profile.country,
       'uid': user.uid,
       'createdAt': Timestamp.now(),
     });

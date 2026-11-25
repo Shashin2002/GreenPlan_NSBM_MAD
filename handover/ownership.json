@@ -199,7 +199,6 @@
           "message": "feat: add content contracts and shared theme foundations",
           "files": [
             "lib/core/models/knowledge_article.dart",
-            "lib/core/models/market_price.dart",
             "lib/core/services/content_service.dart",
             "lib/utils/theme/app_theme.dart"
           ]
@@ -212,8 +211,8 @@
           ]
         }
       ],
-      "file_count": 170,
-      "dart_lines": 2951
+      "file_count": 169,
+      "dart_lines": 2699
     },
     {
       "id": "M2",
@@ -529,16 +528,10 @@
           "files": [
             "lib/features/farm_records/farm_records_page.dart"
           ]
-        },
-        {
-          "message": "feat: add market pricing and analysis screen",
-          "files": [
-            "lib/features/market_prices/market_prices_page.dart"
-          ]
         }
       ],
-      "file_count": 5,
-      "dart_lines": 2712
+      "file_count": 4,
+      "dart_lines": 2177
     },
     {
       "id": "M9",

@@ -1,10 +1,11 @@
 import 'dart:convert';
+
 import 'package:flutter/foundation.dart';
+import 'package:flutter_dotenv/flutter_dotenv.dart';
+import 'package:geolocator/geolocator.dart';
 import 'package:google_generative_ai/google_generative_ai.dart';
 import 'package:http/http.dart' as http;
-import 'package:geolocator/geolocator.dart';
-import 'package:flutter_dotenv/flutter_dotenv.dart';
-import 'package:smart_gebere/settings/locale_store.dart';
+import 'package:smart_gebere/settings/ai_language.dart';
 
 class LocationService {
   GenerativeModel? _model;
@@ -37,14 +38,14 @@ class LocationService {
     }
 
     final position = await Geolocator.getCurrentPosition(
-      desiredAccuracy: LocationAccuracy.high,
+      locationSettings: const LocationSettings(accuracy: LocationAccuracy.high),
     );
 
-    final double latitude = position.latitude;
-    final double longitude = position.longitude;
+    final latitude = position.latitude;
+    final longitude = position.longitude;
     final elevation = await getElevation(latitude, longitude);
 
-    var weather = await getWeather(latitude, longitude);
+    final weather = await getWeather(latitude, longitude);
 
     return {
       'latitude': latitude,
@@ -83,7 +84,7 @@ class LocationService {
   }
 
   Future<Map<String, dynamic>> getWeather(double lat, double lon) async {
-    final String apiKey = dotenv.env['OPENWEATHER_API_KEY'] ?? '';
+    final apiKey = dotenv.env['OPENWEATHER_API_KEY'] ?? '';
 
     if (apiKey.isEmpty) {
       throw Exception('Missing OpenWeather API Key.');
@@ -108,8 +109,9 @@ class LocationService {
   }
 
   void initializeModel() {
-    final String apiKey = dotenv.env['API_KEY'] ?? '';
-    final preferredModel = dotenv.env['GEMINI_MODEL'] ?? 'gemini-2.5-flash';
+    final apiKey = dotenv.env['API_KEY'] ?? '';
+    final preferredModel =
+        dotenv.env['GEMINI_MODEL'] ?? 'gemini-3.5-flash-lite';
 
     if (apiKey.isEmpty) {
       throw Exception('API Key is missing. Please set it in the .env file.');
@@ -127,13 +129,7 @@ class LocationService {
   }
 
   Future<String> _aiLanguageName() async {
-    final code = normalizeLocaleCode(await getLocaleStore().readLocaleCode());
-    switch (code) {
-      case 'ta':
-        return 'Tamil';
-      default:
-        return 'English';
-    }
+    return AiLanguage.responseLanguage();
   }
 
   Future<List<Map<String, dynamic>>> generateCropSuggestions(
@@ -144,7 +140,7 @@ class LocationService {
       throw Exception('Model is not initialized. Check your API key.');
     }
 
-    var locationData = await getCurrentLocation();
+    final locationData = await getCurrentLocation();
     final now = DateTime.now();
     final language = await _aiLanguageName();
 
@@ -219,14 +215,15 @@ ${'Respond in $language.'}
       GenerateContentResponse response;
       try {
         response = await _model!.generateContent(content);
-      } catch (e) {
+      } on Object catch (e) {
         final msg = e.toString();
         if (msg.contains('is not found') || msg.contains('not supported')) {
           debugPrint(
-              '[CropSuggestions] Preferred model unavailable; falling back to gemini-1.5-flash. Error: $e');
+            '[CropSuggestions] Configured model unavailable; using the supported fallback.',
+          );
           final apiKey = dotenv.env['API_KEY'] ?? '';
           _model = GenerativeModel(
-            model: 'gemini-1.5-flash',
+            model: 'gemini-3.5-flash-lite',
             apiKey: apiKey,
             safetySettings: [
               SafetySetting(HarmCategory.harassment, HarmBlockThreshold.high),
@@ -239,7 +236,7 @@ ${'Respond in $language.'}
         }
       }
 
-      final String? responseText = response.text;
+      final responseText = response.text;
       _debugPrintAiResponse('CropSuggestions', responseText);
 
       if (responseText!.isEmpty) {
@@ -251,10 +248,10 @@ ${'Respond in $language.'}
         throw const FormatException('AI response must contain a list.');
       }
       return decoded
-          .whereType<Map>()
-          .map((crop) => Map<String, dynamic>.from(crop))
+          .whereType<Map<String, dynamic>>()
+          .map(Map<String, dynamic>.from)
           .toList();
-    } catch (e) {
+    } on Object catch (e) {
       throw Exception('Failed to generate response: $e');
     }
   }

@@ -8,11 +8,6 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 class DashboardSummary {
   const DashboardSummary({required this.cropCount, required this.taskCount});
 
-  const DashboardSummary.empty() : cropCount = 0, taskCount = 0;
-
-  final int cropCount;
-  final int taskCount;
-
   factory DashboardSummary.fromFarmerData(Object? value) {
     if (value is! Map) return const DashboardSummary.empty();
     final crops = value['crops'];
@@ -35,8 +30,17 @@ class DashboardSummary {
     }
     return DashboardSummary(cropCount: cropCount, taskCount: taskCount);
   }
+
+  const DashboardSummary.empty()
+      : cropCount = 0,
+        taskCount = 0;
+
+  final int cropCount;
+  final int taskCount;
 }
 
+// This interface is an injection boundary implemented by production and test adapters.
+// ignore: one_member_abstracts
 abstract interface class DashboardGateway {
   Future<DashboardSummary> loadSummary(String userId);
 }

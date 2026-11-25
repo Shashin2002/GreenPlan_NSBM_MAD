@@ -29,7 +29,7 @@ Widget host(Widget page, {AppSettings? settings}) =>
 void main() {
   setUp(() => SharedPreferences.setMockInitialValues({}));
   for (final width in [360.0, 941.0, 1440.0]) {
-    testWidgets('advisor fits $width and language chips persist',
+    testWidgets('advisor fits $width without language selectors',
         (tester) async {
       tester.view.physicalSize = Size(width, 1100);
       tester.view.devicePixelRatio = 1;
@@ -48,17 +48,53 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.byKey(const Key('advisor-welcome')), findsOneWidget);
       expect(find.byKey(const Key('advisor-upload')), findsOneWidget);
-      await tester.tap(find.byKey(const Key('advisor-language-si')));
-      await tester.pumpAndSettle();
-      expect(settings.aiLanguageCode, 'si');
-      expect(
-        (await SharedPreferences.getInstance())
-            .getString('ai_response_language'),
-        'si',
-      );
+      expect(find.text('Photo /\nUpload'), findsNothing);
+      expect(find.byIcon(Icons.camera_alt_outlined), findsOneWidget);
+      expect(find.byKey(const Key('advisor-language-si')), findsNothing);
       expect(tester.takeException(), isNull);
     });
   }
+
+  testWidgets('history survives reopening and stays separate for each account',
+      (tester) async {
+    Widget page(String owner) => host(
+          AICropDoctorPage(
+            currentUserId: () => owner,
+            loadAccountData: (_) async => {},
+            respond: (_, __, ___) async => 'Saved crop advice',
+          ),
+        );
+    await tester.pumpWidget(page('history-a'));
+    await tester.pumpAndSettle();
+    await tester.enterText(
+      find.byKey(const Key('advisor-message-input')),
+      'Explain drip irrigation',
+    );
+    await tester.tap(find.byKey(const Key('advisor-send')));
+    await tester.pumpAndSettle();
+    await tester.pumpWidget(const SizedBox());
+    await tester.pumpAndSettle();
+    await tester.pumpWidget(page('history-a'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byIcon(Icons.more_vert));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Chat history'));
+    await tester.pumpAndSettle();
+    expect(find.text('Explain drip irrigation'), findsOneWidget);
+    await tester.tap(find.text('Explain drip irrigation'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Saved crop advice'), findsOneWidget);
+    await tester.pumpWidget(const SizedBox());
+    await tester.pumpAndSettle();
+    await tester.pumpWidget(page('history-b'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byIcon(Icons.more_vert));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Chat history'));
+    await tester.pumpAndSettle();
+    expect(find.text('No saved conversations yet'), findsOneWidget);
+    expect(find.text('Explain drip irrigation'), findsNothing);
+  });
 
   testWidgets('question sends fresh account context once and renders reply',
       (tester) async {
@@ -125,8 +161,7 @@ void main() {
     expect(find.byKey(const Key('advisor-welcome')), findsOneWidget);
   });
 
-  testWidgets('health category opens camera and gallery choices',
-      (tester) async {
+  testWidgets('camera icon opens camera and gallery choices', (tester) async {
     await tester.pumpWidget(
       host(
         AICropDoctorPage(
@@ -136,51 +171,37 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    await tester
-        .ensureVisible(find.byKey(const Key('advisor-tool-cropHealth')));
-    await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const Key('advisor-tool-cropHealth')));
+    await tester.tap(find.byKey(const Key('advisor-upload')));
     await tester.pumpAndSettle();
     expect(find.text('Camera'), findsOneWidget);
     expect(find.text('Gallery'), findsOneWidget);
   });
 
-  testWidgets('welcome prompts dispatch and dismissible notice works',
-      (tester) async {
-    String? selected;
+  testWidgets('welcome omits removed suggestions and notice', (tester) async {
     await tester.pumpWidget(
       MaterialApp(
         home: Scaffold(
           body: SingleChildScrollView(
             child: AdvisorWelcome(
-              language: 'en',
-              onLanguage: (_) {},
               onTool: (_) {},
-              onPrompt: (question) => selected = question,
+              onPrompt: (_) {},
             ),
           ),
         ),
       ),
     );
     await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const Key('advisor-dismiss-intro')));
-    await tester.pump();
     expect(find.byKey(const Key('advisor-dismiss-intro')), findsNothing);
-    final prompt = find.text('Is my tomato plant showing a disease?');
-    await tester.ensureVisible(prompt);
-    await tester.tap(prompt);
-    expect(selected, 'Is my tomato plant showing a disease?');
+    expect(find.text('Is my tomato plant showing a disease?'), findsNothing);
+    expect(find.textContaining('GreenPlan Greenhouse Advisor'), findsOneWidget);
   });
 
-  test('farm tools have routes while photo action is handled inline',
-      () {
+  test('farm tools have routes while photo action is handled inline', () {
     for (final tool in AdvisorTool.values) {
       expect(advisorToolLabel(tool), isNotEmpty);
       expect(
         advisorFeaturePage(tool, ownerUid: 'owner'),
-        tool == AdvisorTool.cropHealth
-            ? isNull
-            : isA<Widget>(),
+        tool == AdvisorTool.cropHealth ? isNull : isA<Widget>(),
       );
     }
   });

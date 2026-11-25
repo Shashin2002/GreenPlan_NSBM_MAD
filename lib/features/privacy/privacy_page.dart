@@ -1,11 +1,17 @@
-import 'package:flutter/material.dart';
-import 'package:firebase_auth/firebase_auth.dart';
+import 'dart:async';
+
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:firebase_auth/firebase_auth.dart';
+import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-import '../../core/services/offline_storage.dart';
-import '../../core/services/connectivity_service.dart';
-import '../../l10n/app_localizations.dart';
+
 import '../../auth/login/login.dart';
+import '../../core/services/connectivity_service.dart';
+import '../../core/services/offline_storage.dart';
+import '../../core/services/private_cache_session.dart';
+import '../../l10n/app_localizations.dart';
+import '../../utils/theme/popup_theme.dart';
+import '../ai_doctor/disease_history_repository.dart';
 
 class PrivacyPage extends StatefulWidget {
   const PrivacyPage({super.key});
@@ -216,7 +222,7 @@ class _PrivacyPageState extends State<PrivacyPage> {
     required String subtitle,
     required IconData icon,
     required bool value,
-    required void Function(bool) onChanged,
+    required ValueChanged<bool> onChanged,
   }) {
     return Card(
       margin: const EdgeInsets.only(bottom: 8),
@@ -227,7 +233,7 @@ class _PrivacyPageState extends State<PrivacyPage> {
         subtitle: Text(subtitle, style: const TextStyle(fontSize: 12)),
         value: value,
         onChanged: onChanged,
-        activeColor: const Color(0xFF37474F),
+        activeThumbColor: const Color(0xFF37474F),
       ),
     );
   }
@@ -249,22 +255,24 @@ class _PrivacyPageState extends State<PrivacyPage> {
     final loc = AppLocalizations.of(context);
 
     // Show progress
-    showDialog(
-      context: context,
-      barrierDismissible: false,
-      builder: (context) => AlertDialog(
-        content: Row(
-          children: [
-            const CircularProgressIndicator(),
-            const SizedBox(width: 16),
-            Text(loc.exportingData),
-          ],
+    unawaited(
+      showDialog<void>(
+        context: context,
+        barrierDismissible: false,
+        builder: (context) => AlertDialog(
+          content: Row(
+            children: [
+              const CircularProgressIndicator(),
+              const SizedBox(width: 16),
+              Text(loc.exportingData),
+            ],
+          ),
         ),
       ),
     );
 
     // Simulate export
-    await Future.delayed(const Duration(seconds: 2));
+    await Future<void>.delayed(const Duration(seconds: 2));
 
     if (mounted) {
       Navigator.pop(context);
@@ -275,6 +283,7 @@ class _PrivacyPageState extends State<PrivacyPage> {
   }
 
   Future<void> _clearLocalData() async {
+    final lease = PrivateCacheSession.firebase.capture();
     final loc = AppLocalizations.of(context);
 
     final confirmed = await showDialog<bool>(
@@ -296,12 +305,17 @@ class _PrivacyPageState extends State<PrivacyPage> {
       ),
     );
 
-    if (confirmed == true) {
+    if (confirmed ?? false) {
+      if (lease != null && !lease.isCurrent) return;
       // Clear all Hive boxes
       await OfflineStorage.clearBox(OfflineStorage.cropSuggestionsBox);
-      await OfflineStorage.clearBox(OfflineStorage.diseaseResultsBox);
+      if (lease != null) {
+        await OfflineStorage.clearDiseaseResults(lease);
+        await DiseaseHistoryRepository().clear(lease);
+      }
       await OfflineStorage.clearBox(OfflineStorage.weatherCacheBox);
-      await OfflineStorage.clearBox(OfflineStorage.marketPricesBox);
+      // The market-prices cache is stored under this Hive box name.
+      await OfflineStorage.clearBox('market_prices');
       await OfflineStorage.clearBox(OfflineStorage.knowledgeBaseBox);
 
       if (mounted) {
@@ -355,8 +369,8 @@ class _PrivacyPageState extends State<PrivacyPage> {
           ElevatedButton(
             onPressed: () => Navigator.pop(context, true),
             style: ElevatedButton.styleFrom(
-              backgroundColor: Colors.red,
-              foregroundColor: Colors.white,
+              backgroundColor: GreenPlanPopupTheme.destructiveSurface,
+              foregroundColor: GreenPlanPopupTheme.error,
             ),
             child: Text(loc.deleteAccount),
           ),
@@ -364,25 +378,29 @@ class _PrivacyPageState extends State<PrivacyPage> {
       ),
     );
 
-    if (confirmed == true && passwordController.text.isNotEmpty) {
+    if ((confirmed ?? false) && passwordController.text.isNotEmpty) {
       await _deleteAccount(passwordController.text);
     }
   }
 
   Future<void> _deleteAccount(String password) async {
+    final lease = PrivateCacheSession.firebase.capture();
+    if (lease == null) return;
     final loc = AppLocalizations.of(context);
 
     // Show loading dialog
-    showDialog(
-      context: context,
-      barrierDismissible: false,
-      builder: (context) => const AlertDialog(
-        content: Row(
-          children: [
-            CircularProgressIndicator(),
-            SizedBox(width: 16),
-            Text('Deleting account...'),
-          ],
+    unawaited(
+      showDialog<void>(
+        context: context,
+        barrierDismissible: false,
+        builder: (context) => AlertDialog(
+          content: Row(
+            children: [
+              const CircularProgressIndicator(),
+              const SizedBox(width: 16),
+              Text(loc.text('deletingAccount')),
+            ],
+          ),
         ),
       ),
     );
@@ -397,6 +415,7 @@ class _PrivacyPageState extends State<PrivacyPage> {
         password: password,
       );
       await user.reauthenticateWithCredential(credential);
+      lease.check();
 
       // Delete Firestore data
       await FirebaseFirestore.instance
@@ -410,7 +429,9 @@ class _PrivacyPageState extends State<PrivacyPage> {
           .delete();
 
       // Clear local data
-      await OfflineStorage.clearBox(OfflineStorage.farmProfileBox);
+      await OfflineStorage.clearFarmProfile(lease);
+      await OfflineStorage.clearDiseaseResults(lease);
+      await DiseaseHistoryRepository().clear(lease);
       await OfflineStorage.clearBox(OfflineStorage.farmRecordsBox);
       await OfflineStorage.clearBox(OfflineStorage.syncQueueBox);
 
@@ -421,71 +442,75 @@ class _PrivacyPageState extends State<PrivacyPage> {
         Navigator.pop(context); // Close loading dialog
         // Navigate to login
         Navigator.of(context).pushAndRemoveUntil(
-          MaterialPageRoute(builder: (context) => const LoginPage()),
+          MaterialPageRoute<void>(builder: (context) => const LoginPage()),
           (route) => false,
         );
       }
     } on FirebaseAuthException catch (e) {
       if (mounted) {
         Navigator.pop(context); // Close loading dialog
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(e.message ?? loc.errorDeletingAccount),
-            backgroundColor: Colors.red,
-          ),
+        GreenPlanPopupTheme.showSnackBar(
+          context,
+          message: e.message ?? loc.errorDeletingAccount,
+          tone: GreenPlanFeedbackTone.error,
+          icon: Icons.error_outline,
         );
       }
-    } catch (e) {
+    } on Object {
       if (mounted) {
         Navigator.pop(context); // Close loading dialog
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(loc.errorDeletingAccount),
-            backgroundColor: Colors.red,
-          ),
+        GreenPlanPopupTheme.showSnackBar(
+          context,
+          message: loc.errorDeletingAccount,
+          tone: GreenPlanFeedbackTone.error,
+          icon: Icons.error_outline,
         );
       }
     }
   }
 
   void _showPrivacyPolicy() {
-    showDialog(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: Text(AppLocalizations.of(context).privacyPolicy),
-        content: SingleChildScrollView(
-          child: Text(_privacyPolicyText),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context),
-            child: Text(AppLocalizations.of(context).close),
+    unawaited(
+      showDialog<void>(
+        context: context,
+        builder: (context) => AlertDialog(
+          title: Text(AppLocalizations.of(context).privacyPolicy),
+          content: const SingleChildScrollView(
+            child: Text(_privacyPolicyText),
           ),
-        ],
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(context),
+              child: Text(AppLocalizations.of(context).close),
+            ),
+          ],
+        ),
       ),
     );
   }
 
   void _showTermsOfService() {
-    showDialog(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: Text(AppLocalizations.of(context).termsOfService),
-        content: SingleChildScrollView(
-          child: Text(_termsOfServiceText),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context),
-            child: Text(AppLocalizations.of(context).close),
+    unawaited(
+      showDialog<void>(
+        context: context,
+        builder: (context) => AlertDialog(
+          title: Text(AppLocalizations.of(context).termsOfService),
+          content: const SingleChildScrollView(
+            child: Text(_termsOfServiceText),
           ),
-        ],
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(context),
+              child: Text(AppLocalizations.of(context).close),
+            ),
+          ],
+        ),
       ),
     );
   }
 
   static const String _privacyPolicyText = '''
-Smart Gebere Privacy Policy
+GreenPlan Privacy Policy
 
 Last updated: December 2024
 
@@ -517,12 +542,12 @@ For privacy concerns, contact: privacy@smartgebere.com
 ''';
 
   static const String _termsOfServiceText = '''
-Smart Gebere Terms of Service
+GreenPlan Terms of Service
 
 Last updated: December 2024
 
 1. Acceptance of Terms
-By using Smart Gebere, you agree to these terms.
+By using GreenPlan, you agree to these terms.
 
 2. Use of Service
 - The app provides agricultural guidance only

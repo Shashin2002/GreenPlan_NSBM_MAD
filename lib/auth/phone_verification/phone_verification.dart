@@ -5,6 +5,7 @@ import 'package:flutter/foundation.dart';
 
 enum PhoneVerificationFailure {
   unavailable,
+  invalidPhone,
   invalidCode,
   expired,
   rateLimited,
@@ -31,7 +32,7 @@ String normalizeSriLankanPhone(String input) {
     return '+${value.startsWith('+') ? value.substring(1) : value}';
   }
   throw const PhoneVerificationException(
-    PhoneVerificationFailure.unavailable,
+    PhoneVerificationFailure.invalidPhone,
     'Enter a valid Sri Lankan mobile number.',
   );
 }
@@ -127,11 +128,12 @@ class FirebasePhoneVerificationGateway implements PhoneVerificationGateway {
       );
     }
     await _link(
-        PhoneAuthProvider.credential(
-          verificationId: verificationId,
-          smsCode: code,
-        ),
-        request);
+      PhoneAuthProvider.credential(
+        verificationId: verificationId,
+        smsCode: code,
+      ),
+      request,
+    );
   }
 
   Future<void> _link(PhoneAuthCredential credential, int request) async {

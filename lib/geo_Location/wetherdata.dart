@@ -8,7 +8,7 @@ class WeatherDataFetcher {
   final String apiKey = dotenv.env['apiKeyW'] ?? 'no';
 
   Future<List<Map<String, dynamic>>> fetchWeather() async {
-    final bool serviceEnabled = await Geolocator.isLocationServiceEnabled();
+    final serviceEnabled = await Geolocator.isLocationServiceEnabled();
     if (!serviceEnabled) {
       throw Exception('Location services are disabled.');
     }
@@ -21,11 +21,11 @@ class WeatherDataFetcher {
       }
     }
 
-    var position = await Geolocator.getCurrentPosition(
-      desiredAccuracy: LocationAccuracy.high,
+    final position = await Geolocator.getCurrentPosition(
+      locationSettings: const LocationSettings(accuracy: LocationAccuracy.high),
     );
-    final double latitude = position.latitude;
-    final double longitude = position.longitude;
+    final latitude = position.latitude;
+    final longitude = position.longitude;
 
     final url =
         'https://api.open-meteo.com/v1/forecast?latitude=$latitude&longitude=$longitude&daily=temperature_2m_max,temperature_2m_min,weathercode&timezone=auto&apikey=$apiKey';
@@ -37,14 +37,13 @@ class WeatherDataFetcher {
         if (decoded is! Map || decoded['daily'] is! Map) {
           throw const FormatException('Weather response is invalid.');
         }
-        final data = Map<String, dynamic>.from(decoded);
         final daily = Map<String, dynamic>.from(decoded['daily'] as Map);
         final dates = daily['time'];
         if (dates is! List) {
           throw const FormatException('Weather forecast has no dates.');
         }
         // Build a forecast list for 7 days
-        var forecast = List<Map<String, dynamic>>.generate(
+        final forecast = List<Map<String, dynamic>>.generate(
           dates.length < 7 ? dates.length : 7,
           (index) => {
             'date': dates[index],
@@ -59,7 +58,7 @@ class WeatherDataFetcher {
       } else {
         throw Exception('Failed to load weather data: ${response.statusCode}');
       }
-    } catch (e) {
+    } on Object catch (e) {
       throw Exception('Error fetching weather data: $e');
     }
   }

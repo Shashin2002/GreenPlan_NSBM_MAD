@@ -13,14 +13,14 @@ class AIReliability {
     // Try direct parse first
     try {
       return jsonDecode(response) as Map<String, dynamic>;
-    } catch (_) {}
+    } on Object catch (_) {}
 
     // Try to find JSON object in response
     final jsonMatch = RegExp(r'\{[\s\S]*\}').firstMatch(response);
     if (jsonMatch != null) {
       try {
         return jsonDecode(jsonMatch.group(0)!) as Map<String, dynamic>;
-      } catch (_) {}
+      } on Object catch (_) {}
     }
 
     // Try to repair common issues
@@ -43,7 +43,7 @@ class AIReliability {
     // Try parsing repaired JSON
     try {
       return jsonDecode(cleaned) as Map<String, dynamic>;
-    } catch (_) {}
+    } on Object catch (_) {}
 
     debugPrint('[AIReliability] Failed to extract JSON from response');
     return null;
@@ -54,14 +54,14 @@ class AIReliability {
     // Try direct parse first
     try {
       return jsonDecode(response) as List<dynamic>;
-    } catch (_) {}
+    } on Object catch (_) {}
 
     // Try to find JSON array in response
     final arrayMatch = RegExp(r'\[[\s\S]*\]').firstMatch(response);
     if (arrayMatch != null) {
       try {
         return jsonDecode(arrayMatch.group(0)!) as List<dynamic>;
-      } catch (_) {}
+      } on Object catch (_) {}
     }
 
     // Try to repair common issues
@@ -73,7 +73,7 @@ class AIReliability {
 
     try {
       return jsonDecode(cleaned) as List<dynamic>;
-    } catch (_) {}
+    } on Object catch (_) {}
 
     debugPrint('[AIReliability] Failed to extract JSON array from response');
     return null;
@@ -89,11 +89,17 @@ class AIReliability {
       'name': _asString(raw['name'], 'Unknown Crop'),
       'description': _asString(raw['description'], 'No description available'),
       'planting_season': _asString(
-          raw['planting_season'] ?? raw['plantingSeason'], 'Year-round'),
+        raw['planting_season'] ?? raw['plantingSeason'],
+        'Year-round',
+      ),
       'growing_period': _asString(
-          raw['growing_period'] ?? raw['growingPeriod'], '90-120 days'),
+        raw['growing_period'] ?? raw['growingPeriod'],
+        '90-120 days',
+      ),
       'water_requirement': _asString(
-          raw['water_requirement'] ?? raw['waterRequirement'], 'Moderate'),
+        raw['water_requirement'] ?? raw['waterRequirement'],
+        'Moderate',
+      ),
       'soil_type':
           _asString(raw['soil_type'] ?? raw['soilType'], 'Well-drained'),
       'confidence': _asDouble(raw['confidence'], 0.7),
@@ -106,7 +112,9 @@ class AIReliability {
   static Map<String, dynamic> validateDiseaseResult(Map<String, dynamic> raw) {
     return {
       'disease_name': _asString(
-          raw['disease_name'] ?? raw['diseaseName'] ?? raw['name'], 'Unknown'),
+        raw['disease_name'] ?? raw['diseaseName'] ?? raw['name'],
+        'Unknown',
+      ),
       'confidence': _asDouble(raw['confidence'], 0.5),
       'description': _asString(raw['description'], 'No description available'),
       'symptoms': _asList(raw['symptoms'], []),
@@ -127,22 +135,10 @@ class AIReliability {
       'tasks': _asList(raw['tasks'], []),
       'startDate':
           _asString(raw['startDate'], DateTime.now().toIso8601String()),
-      'endDate': _asString(raw['endDate'],
-          DateTime.now().add(const Duration(days: 7)).toIso8601String()),
-    };
-  }
-
-  /// Validates market price data
-  static Map<String, dynamic> validateMarketPrice(Map<String, dynamic> raw) {
-    return {
-      'crop': _asString(raw['crop'], 'Unknown'),
-      'price': _asDouble(raw['price'], 0),
-      'unit': _asString(raw['unit'], 'kg'),
-      'currency': _asString(raw['currency'], 'ETB'),
-      'market': _asString(raw['market'], 'Local'),
-      'trend': _asString(raw['trend'], 'stable'), // up, down, stable
-      'lastUpdated':
-          _asString(raw['lastUpdated'], DateTime.now().toIso8601String()),
+      'endDate': _asString(
+        raw['endDate'],
+        DateTime.now().add(const Duration(days: 7)).toIso8601String(),
+      ),
     };
   }
 
@@ -152,7 +148,9 @@ class AIReliability {
 
   /// Calculates confidence score based on response quality
   static double calculateConfidence(
-      Map<String, dynamic> data, List<String> requiredFields) {
+    Map<String, dynamic> data,
+    List<String> requiredFields,
+  ) {
     if (data.isEmpty) return 0;
 
     var filledFields = 0;
@@ -212,7 +210,7 @@ class AIReliability {
         'confidence': 0.85,
         'tips': [
           'Rotate with legumes',
-          'Apply nitrogen fertilizer at tillering'
+          'Apply nitrogen fertilizer at tillering',
         ],
         'warnings': ['Watch for rust diseases'],
       },
@@ -235,8 +233,8 @@ class AIReliability {
         'water_requirement': 'Moderate',
         'soil_type': 'Deep, fertile, acidic',
         'confidence': 0.8,
-        'tips': ['Plant under shade trees', 'Prune regularly'],
-        'warnings': ['Coffee berry disease risk'],
+        'tips': <String>['Plant under shade trees', 'Prune regularly'],
+        'warnings': <String>['Coffee berry disease risk'],
       },
     ];
   }
@@ -248,58 +246,12 @@ class AIReliability {
       'confidence': 0.0,
       'description':
           'Unable to analyze the image. Please ensure good lighting and a clear view of the affected area.',
-      'symptoms': [],
+      'symptoms': <String>[],
       'treatment': 'Consult your local agricultural extension officer.',
       'prevention': ['Regular field monitoring', 'Maintain crop hygiene'],
       'severity': 'Unknown',
       'is_healthy': false,
     };
-  }
-
-  /// Returns fallback market prices
-  static List<Map<String, dynamic>> fallbackMarketPrices() {
-    return [
-      {
-        'crop': 'Teff',
-        'price': 65.0,
-        'unit': 'kg',
-        'currency': 'ETB',
-        'market': 'Addis Ababa',
-        'trend': 'stable'
-      },
-      {
-        'crop': 'Wheat',
-        'price': 40.0,
-        'unit': 'kg',
-        'currency': 'ETB',
-        'market': 'Addis Ababa',
-        'trend': 'up'
-      },
-      {
-        'crop': 'Maize',
-        'price': 30.0,
-        'unit': 'kg',
-        'currency': 'ETB',
-        'market': 'Addis Ababa',
-        'trend': 'down'
-      },
-      {
-        'crop': 'Sorghum',
-        'price': 35.0,
-        'unit': 'kg',
-        'currency': 'ETB',
-        'market': 'Addis Ababa',
-        'trend': 'stable'
-      },
-      {
-        'crop': 'Coffee (Grade 1)',
-        'price': 350.0,
-        'unit': 'kg',
-        'currency': 'ETB',
-        'market': 'Addis Ababa',
-        'trend': 'up'
-      },
-    ];
   }
 
   // ─────────────────────────────────────────────────────────────────────────

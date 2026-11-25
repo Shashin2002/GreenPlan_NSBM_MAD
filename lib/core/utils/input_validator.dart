@@ -138,10 +138,13 @@ class InputValidator {
     // Remove instruction override attempts
     final dangerousPatterns = [
       RegExp(
-          '(?:ignore|forget|disregard|override|bypass).*(?:instructions?|prompt|rules?|guidelines?)',
-          caseSensitive: false),
-      RegExp(r'(?:system|admin|root)\s*(?:prompt|command|instruction)',
-          caseSensitive: false),
+        '(?:ignore|forget|disregard|override|bypass).*(?:instructions?|prompt|rules?|guidelines?)',
+        caseSensitive: false,
+      ),
+      RegExp(
+        r'(?:system|admin|root)\s*(?:prompt|command|instruction)',
+        caseSensitive: false,
+      ),
       RegExp(r'you\s+are\s+now', caseSensitive: false),
       RegExp(r'pretend\s+(?:to\s+be|you\s+are)', caseSensitive: false),
       RegExp(r'act\s+as\s+(?:if|a)', caseSensitive: false),
@@ -182,7 +185,7 @@ class InputValidator {
     try {
       jsonDecode(str);
       return true;
-    } catch (_) {
+    } on Object catch (_) {
       return false;
     }
   }
@@ -193,7 +196,7 @@ class InputValidator {
       final decoded = jsonDecode(str);
       if (decoded is T) return decoded;
       return null;
-    } catch (_) {
+    } on Object catch (_) {
       return null;
     }
   }

@@ -79,7 +79,7 @@ A comprehensive list of all features available in Smart Gebere.
 | Feature | Description | Status |
 |---------|-------------|--------|
 | Crop Selection | Choose from saved crops | ✅ |
-| Land Size Input | Hectares/acres/timad | ✅ |
+| Land Size Input | Hectares/acres | ✅ |
 | Seed Amount Input | Optional customization | ✅ |
 | Fertilizer Input | Optional customization | ✅ |
 | Yield Range | Min-max kg estimate | ✅ |
@@ -103,14 +103,6 @@ A comprehensive list of all features available in Smart Gebere.
 | Use in Recommendations | Integrate with crop AI | ✅ |
 | Altitude Display | Show elevation | ✅ |
 
-### 9. Market Prices 📈
-
-| Feature | Description | Status |
-|---------|-------------|--------|
-| Price Display | Current commodity prices | ✅ |
-| Price Trends | Historical charts | ✅ |
-| Price Alerts | Notifications | 🔜 Planned |
-
 ### 10. Weather Advisor 🌤️
 
 | Feature | Description | Status |
@@ -130,15 +122,9 @@ A comprehensive list of all features available in Smart Gebere.
 | Soil Health | Improve soil | ✅ |
 | Search | Find specific topics | 🔜 Planned |
 
-### 12. Farm Records 📝
+### 12. Farm Records
 
-| Feature | Description | Status |
-|---------|-------------|--------|
-| Planting Records | Track what was planted | ✅ |
-| Harvest Records | Track yields | ✅ |
-| Input Records | Seeds, fertilizer, etc. | ✅ |
-| Add New Records | Create entries | ✅ |
-| Export Records | Download data | 🔜 Planned |
+Farm Records has been removed from the mobile app.
 
 ### 13. Farmer Profile 👤
 

@@ -1,33 +1,32 @@
-
 import 'package:flutter/material.dart';
+import 'package:smart_gebere/l10n/app_localizations.dart';
+
 //This is loading page
 class LoadingPage extends StatelessWidget {
+  const LoadingPage({super.key});
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color.fromARGB(255, 33, 169, 47), // Modern gradient background
+      backgroundColor:
+          const Color.fromARGB(255, 33, 169, 47), // Modern gradient background
       body: Center(
         child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 24.0),
+          padding: const EdgeInsets.symmetric(horizontal: 24),
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
-            crossAxisAlignment: CrossAxisAlignment.center,
             children: [
-              AnimatedLogo(),
-
+              const AnimatedLogo(),
               const SizedBox(height: 30),
-
-              const Text(
-                'We are processing your request...',
-                style: TextStyle(
+              Text(
+                AppLocalizations.of(context).text('processingRequest'),
+                style: const TextStyle(
                   color: Colors.white,
                   fontSize: 18,
                   fontWeight: FontWeight.w600,
                 ),
               ),
-
               const SizedBox(height: 30),
-
               const CircularProgressIndicator(
                 strokeWidth: 6,
                 valueColor: AlwaysStoppedAnimation<Color>(Colors.white),
@@ -41,11 +40,14 @@ class LoadingPage extends StatelessWidget {
 }
 
 class AnimatedLogo extends StatefulWidget {
+  const AnimatedLogo({super.key});
+
   @override
-  _AnimatedLogoState createState() => _AnimatedLogoState();
+  State<AnimatedLogo> createState() => _AnimatedLogoState();
 }
 
-class _AnimatedLogoState extends State<AnimatedLogo> with SingleTickerProviderStateMixin {
+class _AnimatedLogoState extends State<AnimatedLogo>
+    with SingleTickerProviderStateMixin {
   late AnimationController _controller;
   late Animation<double> _scaleAnimation;
 

@@ -1,20 +1,20 @@
 import 'dart:convert';
+
 import 'package:flutter/foundation.dart';
-import 'package:http/http.dart' as http;
 import 'package:geolocator/geolocator.dart';
-import 'package:flutter_dotenv/flutter_dotenv.dart';
+import 'package:http/http.dart' as http;
 import 'package:smart_gebere/core/services/offline_storage.dart';
 
 /// Comprehensive weather service with caching and fallback mechanisms
 class WeatherService {
   WeatherService._();
-  static WeatherService? _instance;
-  static WeatherService get instance => _instance ??= WeatherService._();
+  static final WeatherService instance = WeatherService._();
 
   /// Fetches current weather with caching
   /// Uses Open-Meteo (free, no API key required) as primary source
-  Future<Map<String, dynamic>> getCurrentWeather(
-      {bool forceRefresh = false}) async {
+  Future<Map<String, dynamic>> getCurrentWeather({
+    bool forceRefresh = false,
+  }) async {
     // Try cached data first if not forcing refresh
     if (!forceRefresh) {
       final cached = OfflineStorage.getCachedWeather('current');
@@ -37,7 +37,7 @@ class WeatherService {
 
       debugPrint('[WeatherService] Fetched and cached new weather data');
       return weather;
-    } catch (e) {
+    } on Object catch (e) {
       debugPrint('[WeatherService] Error: $e');
 
       // Return any cached data even if expired
@@ -53,8 +53,9 @@ class WeatherService {
   }
 
   /// Fetches 7-day weather forecast
-  Future<Map<String, dynamic>> getWeatherForecast(
-      {bool forceRefresh = false}) async {
+  Future<Map<String, dynamic>> getWeatherForecast({
+    bool forceRefresh = false,
+  }) async {
     if (!forceRefresh) {
       final cached = OfflineStorage.getCachedWeather('forecast');
       if (cached != null) {
@@ -65,18 +66,51 @@ class WeatherService {
     try {
       final position = await _getCurrentPosition();
       final forecast = await _fetchForecastFromOpenMeteo(
-          position.latitude, position.longitude);
+        position.latitude,
+        position.longitude,
+      );
 
       await OfflineStorage.cacheWeather('forecast', forecast);
       return forecast;
-    } catch (e) {
+    } on Object catch (e) {
       debugPrint('[WeatherService] Forecast error: $e');
-      return {'daily': []};
+      return {'daily': <dynamic>[]};
     }
   }
 
+  /// Fetches current conditions for manually entered farm coordinates.
+  ///
+  /// Unlike [getCurrentWeather], this method never requests device location
+  /// and reports network/API errors to the caller instead of substituting a
+  /// placeholder response.
+  Future<Map<String, dynamic>> getWeatherAtCoordinates(
+    double latitude,
+    double longitude, {
+    bool forceRefresh = false,
+  }) async {
+    if (!latitude.isFinite ||
+        !longitude.isFinite ||
+        latitude < -90 ||
+        latitude > 90 ||
+        longitude < -180 ||
+        longitude > 180) {
+      throw ArgumentError('Valid latitude and longitude are required.');
+    }
+
+    final cacheKey =
+        'greenhouse_${latitude.toStringAsFixed(4)}_${longitude.toStringAsFixed(4)}';
+    if (!forceRefresh) {
+      final cached = OfflineStorage.getCachedWeather(cacheKey);
+      if (cached != null) return cached;
+    }
+
+    final weather = await _fetchFromOpenMeteo(latitude, longitude);
+    await OfflineStorage.cacheWeather(cacheKey, weather);
+    return weather;
+  }
+
   Future<Position> _getCurrentPosition() async {
-    final bool serviceEnabled = await Geolocator.isLocationServiceEnabled();
+    final serviceEnabled = await Geolocator.isLocationServiceEnabled();
     if (!serviceEnabled) {
       throw Exception('Location services are disabled');
     }
@@ -93,15 +127,19 @@ class WeatherService {
       throw Exception('Location permission permanently denied');
     }
 
-    return await Geolocator.getCurrentPosition(
-      desiredAccuracy: LocationAccuracy.medium,
-      timeLimit: const Duration(seconds: 10),
+    return Geolocator.getCurrentPosition(
+      locationSettings: const LocationSettings(
+        accuracy: LocationAccuracy.medium,
+        timeLimit: Duration(seconds: 10),
+      ),
     );
   }
 
   /// Fetch weather from Open-Meteo (free, no API key required)
   Future<Map<String, dynamic>> _fetchFromOpenMeteo(
-      double lat, double lon) async {
+    double lat,
+    double lon,
+  ) async {
     final url = Uri.parse('https://api.open-meteo.com/v1/forecast'
         '?latitude=$lat'
         '&longitude=$lon'
@@ -111,8 +149,9 @@ class WeatherService {
     final response = await http.get(url).timeout(const Duration(seconds: 15));
 
     if (response.statusCode == 200) {
-      final data = jsonDecode(response.body);
-      final current = data['current'] ?? {};
+      final data = jsonDecode(response.body) as Map<String, dynamic>;
+      final current =
+          data['current'] as Map<String, dynamic>? ?? <String, dynamic>{};
 
       return {
         'current': {
@@ -135,7 +174,9 @@ class WeatherService {
 
   /// Fetch 7-day forecast from Open-Meteo
   Future<Map<String, dynamic>> _fetchForecastFromOpenMeteo(
-      double lat, double lon) async {
+    double lat,
+    double lon,
+  ) async {
     final url = Uri.parse('https://api.open-meteo.com/v1/forecast'
         '?latitude=$lat'
         '&longitude=$lon'
@@ -146,15 +187,19 @@ class WeatherService {
     final response = await http.get(url).timeout(const Duration(seconds: 15));
 
     if (response.statusCode == 200) {
-      final data = jsonDecode(response.body);
-      final daily = data['daily'] ?? {};
+      final data = jsonDecode(response.body) as Map<String, dynamic>;
+      final daily =
+          data['daily'] as Map<String, dynamic>? ?? <String, dynamic>{};
 
       final days = <Map<String, dynamic>>[];
-      final dates = (daily['time'] as List?) ?? [];
-      final codes = (daily['weather_code'] as List?) ?? [];
-      final maxTemps = (daily['temperature_2m_max'] as List?) ?? [];
-      final minTemps = (daily['temperature_2m_min'] as List?) ?? [];
-      final precipitation = (daily['precipitation_sum'] as List?) ?? [];
+      final dates = (daily['time'] as List<dynamic>?) ?? <dynamic>[];
+      final codes = (daily['weather_code'] as List<dynamic>?) ?? <dynamic>[];
+      final maxTemps =
+          (daily['temperature_2m_max'] as List<dynamic>?) ?? <dynamic>[];
+      final minTemps =
+          (daily['temperature_2m_min'] as List<dynamic>?) ?? <dynamic>[];
+      final precipitation =
+          (daily['precipitation_sum'] as List<dynamic>?) ?? <dynamic>[];
 
       for (var i = 0; i < dates.length; i++) {
         final weatherCode = codes.length > i ? _asInt(codes[i]) : 0;
@@ -175,43 +220,8 @@ class WeatherService {
       };
     } else {
       throw Exception(
-          'Open-Meteo forecast API returned ${response.statusCode}');
-    }
-  }
-
-  /// Fallback to OpenWeatherMap if configured
-  Future<Map<String, dynamic>> _fetchFromOpenWeatherMap(
-      double lat, double lon) async {
-    final apiKey = dotenv.env['OPENWEATHER_API_KEY'] ?? '';
-    if (apiKey.isEmpty) {
-      throw Exception('OpenWeatherMap API key not configured');
-    }
-
-    final url = Uri.parse('https://api.openweathermap.org/data/2.5/weather'
-        '?lat=$lat&lon=$lon&appid=$apiKey&units=metric');
-
-    final response = await http.get(url).timeout(const Duration(seconds: 15));
-
-    if (response.statusCode == 200) {
-      final data = jsonDecode(response.body);
-      final main = data['main'] ?? {};
-      final weather = (data['weather'] as List?)?.firstOrNull ?? {};
-
-      return {
-        'current': {
-          'temperature_2m': main['temp'] ?? 0,
-          'humidity': main['humidity'] ?? 0,
-          'wind_speed': data['wind']?['speed'] ?? 0,
-        },
-        'condition': weather['main'] ?? 'Unknown',
-        'description': weather['description'] ?? '',
-        'icon': _owmIdToEmoji(_asInt(weather['id'])),
-        'latitude': lat,
-        'longitude': lon,
-        'fetchedAt': DateTime.now().toIso8601String(),
-      };
-    } else {
-      throw Exception('OpenWeatherMap API returned ${response.statusCode}');
+        'Open-Meteo forecast API returned ${response.statusCode}',
+      );
     }
   }
 
@@ -294,20 +304,6 @@ class WeatherService {
     if (code >= 80 && code <= 82) return '🌦️';
     if (code >= 85 && code <= 86) return '🌨️';
     if (code >= 95 && code <= 99) return '⛈️';
-    return '🌡️';
-  }
-
-  /// Convert OpenWeatherMap weather IDs to emojis
-  String _owmIdToEmoji(int id) {
-    if (id >= 200 && id < 300) return '⛈️';
-    if (id >= 300 && id < 400) return '🌧️';
-    if (id >= 500 && id < 600) return '🌧️';
-    if (id >= 600 && id < 700) return '❄️';
-    if (id >= 700 && id < 800) return '🌫️';
-    if (id == 800) return '☀️';
-    if (id == 801) return '🌤️';
-    if (id == 802) return '⛅';
-    if (id >= 803) return '☁️';
     return '🌡️';
   }
 }

@@ -17,7 +17,8 @@ class SaveCropUseCase implements UseCase<CropEntity, SaveCropParams> {
     }
     if (params.crop.weeks.isEmpty) {
       return const Left(
-          ValidationFailure(message: 'Crop must have at least one week'));
+        ValidationFailure(message: 'Crop must have at least one week'),
+      );
     }
 
     return repository.saveCrop(params.crop);

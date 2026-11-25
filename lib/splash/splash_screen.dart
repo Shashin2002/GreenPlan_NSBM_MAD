@@ -1,19 +1,202 @@
-// GreenPlan's canonical splash screen.
+// GreenPlan startup routing and optional welcome experience.
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
-import 'package:smart_gebere/auth/signup/sign_up.dart';
-
 import 'package:smart_gebere/auth/login/login.dart';
+import 'package:smart_gebere/auth/signup/sign_up.dart';
 import 'package:smart_gebere/features/chamoth/presentation/widgets/green_plan_auth_scaffold.dart';
+import 'package:smart_gebere/features/chamoth/presentation/widgets/green_plan_auth_ui.dart';
 import 'package:smart_gebere/features/chamoth/presentation/widgets/green_plan_benefit_card.dart';
 import 'package:smart_gebere/features/chamoth/presentation/widgets/green_plan_logo.dart';
 import 'package:smart_gebere/features/chamoth/presentation/widgets/green_plan_primary_button.dart';
-import 'package:smart_gebere/settings/app_settings.dart';
 import 'package:smart_gebere/l10n/app_localizations.dart';
+import 'package:smart_gebere/onboarding/onboarding_page.dart';
+import 'package:smart_gebere/settings/app_settings.dart';
 
-class SplashScreen extends StatelessWidget {
+/// A short, functional startup screen. Firebase and locale setup are completed
+/// before this widget is built; this screen starts the onboarding route.
+class SplashScreen extends StatefulWidget {
   const SplashScreen({
+    super.key,
+    this.firstTimeBuilder,
+    this.readOnboardingComplete,
+    this.returningUserBuilder,
+    this.onGetStarted,
+    this.onLogIn,
+    this.showWelcome = false,
+  });
+
+  final WidgetBuilder? firstTimeBuilder;
+  final Future<bool> Function()? readOnboardingComplete;
+  final WidgetBuilder? returningUserBuilder;
+
+  /// Optional welcome-screen callbacks, retained for existing call sites.
+  /// Providing either callback displays the welcome screen instead of routing.
+  final VoidCallback? onGetStarted;
+  final VoidCallback? onLogIn;
+
+  /// Set to true to explicitly render the illustrated welcome screen.
+  /// The default remains the safe onboarding/auth startup route.
+  final bool showWelcome;
+
+  @override
+  State<SplashScreen> createState() => _SplashScreenState();
+}
+
+class _SplashScreenState extends State<SplashScreen> {
+  Object? _error;
+  var _started = false;
+
+  bool get _showsWelcome =>
+      widget.showWelcome ||
+      widget.onGetStarted != null ||
+      widget.onLogIn != null;
+
+  @override
+  void initState() {
+    super.initState();
+    if (!_showsWelcome) _openNextScreen();
+  }
+
+  Future<void> _openNextScreen() async {
+    if (_started) return;
+    _started = true;
+
+    try {
+      await Future<void>.delayed(const Duration(milliseconds: 900));
+
+      // Test callers may provide a persisted-onboarding reader and a custom
+      // returning-user route. With no overrides, keep the existing production
+      // Splash -> Onboarding -> Language Selection flow unchanged.
+      final isReturningUser =
+          await widget.readOnboardingComplete?.call() ?? false;
+      if (!mounted) return;
+
+      final WidgetBuilder nextPageBuilder;
+      if (isReturningUser && widget.returningUserBuilder != null) {
+        nextPageBuilder = widget.returningUserBuilder!;
+      } else {
+        nextPageBuilder =
+            widget.firstTimeBuilder ?? (_) => const OnboardingPage();
+      }
+
+      // Keep Splash below the following route for browser/mobile Back.
+      Navigator.of(context).push(
+        MaterialPageRoute<void>(builder: nextPageBuilder),
+      );
+    } on Object catch (error) {
+      if (mounted) setState(() => _error = error);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (_showsWelcome) {
+      return GreenPlanWelcomePage(
+        onGetStarted: widget.onGetStarted,
+        onLogIn: widget.onLogIn,
+      );
+    }
+    return Scaffold(
+      body: Stack(
+        fit: StackFit.expand,
+        children: [
+          Image.asset(
+            'assets/auth/onboarding_harvest.png',
+            fit: BoxFit.cover,
+            errorBuilder: (_, __, ___) => const DecoratedBox(
+              decoration: BoxDecoration(color: Color(0xFF003D19)),
+            ),
+          ),
+          const DecoratedBox(
+            decoration: BoxDecoration(
+              gradient: LinearGradient(
+                begin: Alignment.topCenter,
+                end: Alignment.bottomCenter,
+                colors: [
+                  Color(0x99001D0A),
+                  Color(0xCC003D19),
+                  Color(0xF200210A),
+                ],
+              ),
+            ),
+          ),
+          SafeArea(
+            child: Stack(
+              children: [
+                Positioned(
+                  right: -75,
+                  top: -70,
+                  child: Container(
+                    height: 240,
+                    width: 240,
+                    decoration: const BoxDecoration(
+                      shape: BoxShape.circle,
+                      color: Color(0x3300C814),
+                    ),
+                  ),
+                ),
+                Center(
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(maxWidth: 520),
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 24),
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          const GreenPlanBrandHeader(dark: true),
+                          const SizedBox(height: 10),
+                          Text(
+                            'Smart Greenhouse Farming',
+                            style: GoogleFonts.poppins(color: Colors.white70),
+                          ),
+                          const SizedBox(height: 36),
+                          if (_error == null)
+                            const SizedBox(
+                              height: 34,
+                              width: 34,
+                              child: CircularProgressIndicator(
+                                color: Color(0xFF9AFB00),
+                                strokeWidth: 3,
+                              ),
+                            )
+                          else
+                            IconButton.filled(
+                              onPressed: () {
+                                setState(() {
+                                  _error = null;
+                                  _started = false;
+                                });
+                                _openNextScreen();
+                              },
+                              icon: const Icon(Icons.refresh_rounded),
+                            ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+                const Positioned(
+                  left: 18,
+                  bottom: 18,
+                  child: Icon(
+                    Icons.water_drop_outlined,
+                    color: Color(0x889AFB00),
+                    size: 34,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Public welcome page that can be composed into a distinct onboarding route.
+class GreenPlanWelcomePage extends StatelessWidget {
+  const GreenPlanWelcomePage({
     super.key,
     this.onGetStarted,
     this.onLogIn,
@@ -24,9 +207,8 @@ class SplashScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    AppSettings? settings;
-    try { settings = context.watch<AppSettings>(); } catch (_) {}
-    final isTamil = (settings?.locale.languageCode ?? Localizations.localeOf(context).languageCode) == 'ta';
+    final l10n = AppLocalizations.of(context);
+    final selectedLanguage = context.watch<AppSettings>().locale.languageCode;
     return GreenPlanAuthScaffold(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -44,14 +226,16 @@ class SplashScreen extends StatelessWidget {
           ),
           const SizedBox(height: 4),
           Text(
-            isTamil ? 'உங்கள் பசுமைக்குடில் துணை' : 'Your greenhouse companion',
+            l10n.text('yourGreenhouseCompanion'),
             textAlign: TextAlign.center,
             style: GoogleFonts.poppins(
-                color: const Color(0xFF607568), fontSize: 13),
+              color: const Color(0xFF607568),
+              fontSize: 13,
+            ),
           ),
           const SizedBox(height: 28),
           Text(
-            isTamil ? 'நம்பிக்கையுடன் திட்டமிட்டு, வளர்த்து, அறுவடை செய்யுங்கள் \u{1F331}' : 'Plan, grow and harvest with confidence \u{1F331}',
+            l10n.text('planGrowHarvest'),
             textAlign: TextAlign.center,
             style: GoogleFonts.poppins(
               color: const Color(0xFF163625),
@@ -62,7 +246,7 @@ class SplashScreen extends StatelessWidget {
           ),
           const SizedBox(height: 12),
           Text(
-            isTamil ? 'இலங்கை விவசாயிகளுக்கான பசுமைக்குடில் திட்டமிடல், பயிர் பராமரிப்பு மற்றும் அறுவடை முடிவுகளில் GreenPlan உதவுகிறது.' : 'GreenPlan supports greenhouse planning, crop care and harvest decisions for Sri Lankan growers.',
+            l10n.text('greenPlanDescription'),
             textAlign: TextAlign.center,
             style: GoogleFonts.poppins(
               color: const Color(0xFF607568),
@@ -73,60 +257,75 @@ class SplashScreen extends StatelessWidget {
           const SizedBox(height: 28),
           GreenPlanBenefitCard(
             icon: Icons.grid_view_rounded,
-            title: isTamil ? 'பொருட்கள் பட்டியல் மற்றும் அமைப்பு' : 'BOM & Layout',
-            subtitle: isTamil ? 'பொருட்கள் பட்டியல் மற்றும் பசுமைக்குடில் திட்டமிடல்.' : 'Materials list and greenhouse planning in seconds.',
+            title: l10n.text('bomLayout'),
+            subtitle: l10n.text('materialsGreenhousePlanning'),
           ),
           const SizedBox(height: 12),
           GreenPlanBenefitCard(
             icon: Icons.document_scanner_outlined,
-            title: isTamil ? 'நோய் கண்டறிதல்' : 'Disease Scan',
-            subtitle: isTamil ? 'இலையின் புகைப்படத்தை எடுத்து வழிகாட்டுதலைப் பெறுங்கள்.' : 'Capture a leaf photo and receive guidance.',
+            title: l10n.text('diseaseScan'),
+            subtitle: l10n.text('leafPhotoGuidance'),
           ),
           const SizedBox(height: 12),
           GreenPlanBenefitCard(
             icon: Icons.language_rounded,
-            title: isTamil ? 'உங்கள் மொழி' : 'Your Language',
-            subtitle: isTamil ? 'உள்ளூர் விவசாயிகளுக்கான விவசாய ஆதரவு.' : 'Agricultural support designed for local growers.',
+            title: l10n.language,
+            subtitle: l10n.text('localGrowerSupport'),
           ),
           const SizedBox(height: 28),
           Semantics(
-            label: 'Language selection. English and Tamil are available.',
+            label:
+                '${l10n.language}: ${l10n.languageEnglish}, ${l10n.languageSinhala}, ${l10n.languageTamil}',
             child: Wrap(
               alignment: WrapAlignment.center,
               spacing: 8,
               runSpacing: 8,
               children: [
                 _LanguagePill(
-                  label: 'English',
-                  selected: _currentCode(context) == 'en',
-                  onTap: () => _setLanguage(context, 'en'),
+                  label: l10n.languageEnglish,
+                  selected: selectedLanguage == 'en',
+                  onTap: () => _selectLanguage(context, 'en'),
                 ),
                 _LanguagePill(
-                  label: '\u{0BA4}\u{0BAE}\u{0BBF}\u{0BB4}\u{0BCD}',
-                  selected: _currentCode(context) == 'ta',
-                  onTap: () => _setLanguage(context, 'ta'),
+                  label: l10n.languageSinhala,
+                  selected: selectedLanguage == 'si',
+                  onTap: () => _selectLanguage(context, 'si'),
+                ),
+                _LanguagePill(
+                  label: l10n.languageTamil,
+                  selected: selectedLanguage == 'ta',
+                  onTap: () => _selectLanguage(context, 'ta'),
                 ),
               ],
             ),
           ),
           const SizedBox(height: 28),
           GreenPlanPrimaryButton(
-              label: isTamil ? 'தொடங்குங்கள்' : 'Get Started', onPressed: () => _openSignup(context)),
+            label: l10n.text('getStarted'),
+            onPressed: () => _openSignup(context),
+          ),
           const SizedBox(height: 16),
           Wrap(
             alignment: WrapAlignment.center,
             crossAxisAlignment: WrapCrossAlignment.center,
             children: [
-              Text(isTamil ? 'ஏற்கனவே கணக்கு உள்ளதா? ' : 'Already have an account? ',
-                  style: GoogleFonts.poppins(
-                      fontSize: 13, color: const Color(0xFF607568))),
+              Text(
+                '${l10n.alreadyHaveAccount} ',
+                style: GoogleFonts.poppins(
+                  fontSize: 13,
+                  color: const Color(0xFF607568),
+                ),
+              ),
               TextButton(
                 onPressed: () => _openLogin(context),
-                child: Text(isTamil ? 'உள்நுழைக' : 'Log In',
-                    style: GoogleFonts.poppins(
-                        color: const Color(0xFF1F5D3B),
-                        fontSize: 13,
-                        fontWeight: FontWeight.w700)),
+                child: Text(
+                  l10n.text('logIn'),
+                  style: GoogleFonts.poppins(
+                    color: const Color(0xFF1F5D3B),
+                    fontSize: 13,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
               ),
             ],
           ),
@@ -135,21 +334,10 @@ class SplashScreen extends StatelessWidget {
     );
   }
 
-  /// Settings may be absent (e.g. in isolated widget tests); default to English.
-  AppSettings? _settingsOf(BuildContext context) {
-    try {
-      return Provider.of<AppSettings>(context, listen: false);
-    } catch (_) {
-      return null;
-    }
-  }
-
-  String _currentCode(BuildContext context) =>
-      _settingsOf(context)?.locale.languageCode ?? 'en';
-
-  void _setLanguage(BuildContext context, String code) {
-    final settings = _settingsOf(context);
-    if (settings != null) settings.setLocale(Locale(code));
+  Future<void> _selectLanguage(BuildContext context, String code) {
+    return context.read<AppSettings>().setLocale(
+          code == 'si' ? const Locale('si', 'LK') : Locale(code),
+        );
   }
 
   void _openSignup(BuildContext context) {
@@ -190,17 +378,17 @@ class _LanguagePill extends StatelessWidget {
       selected: selected,
       label: '$label language',
       child: InkWell(
-        borderRadius: BorderRadius.circular(20),
         onTap: onTap,
+        borderRadius: BorderRadius.circular(20),
         child: Container(
           padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 8),
           decoration: BoxDecoration(
             color: selected ? const Color(0xFF1F5D3B) : const Color(0xFFE2F1E7),
             borderRadius: BorderRadius.circular(20),
             border: Border.all(
-                color: selected
-                    ? const Color(0xFF1F5D3B)
-                    : const Color(0xFFB8D5C0)),
+              color:
+                  selected ? const Color(0xFF1F5D3B) : const Color(0xFFB8D5C0),
+            ),
           ),
           child: Text(
             label,

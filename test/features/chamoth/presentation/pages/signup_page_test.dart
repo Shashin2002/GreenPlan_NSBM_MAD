@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:smart_gebere/auth/signup/registration_service.dart';
 import 'package:smart_gebere/auth/signup/sign_up.dart';
+import 'package:smart_gebere/l10n/app_localizations.dart';
 
 class FakeRegistrationService implements RegistrationService {
   FakeRegistrationService({this.completer, this.failOnce = false});
@@ -29,10 +30,22 @@ class FakeRegistrationService implements RegistrationService {
 
 void main() {
   Widget buildSubject(FakeRegistrationService service) => MaterialApp(
+        supportedLocales: AppLocalizations.supportedLocales,
+        localizationsDelegates: const [AppLocalizations.delegate],
         home: SignupPage(registrationService: service),
       );
 
+  Future<void> selectCountry(WidgetTester tester, String country) async {
+    await tester.tap(find.byKey(const Key('country-selector')));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField).last, country);
+    await tester.pumpAndSettle();
+    await tester.tap(find.textContaining(country).last);
+    await tester.pumpAndSettle();
+  }
+
   Future<void> enterValidDetails(WidgetTester tester) async {
+    await selectCountry(tester, 'Sri Lanka');
     const values = [
       '  Chamoth Peshan  ',
       '0771234567',
@@ -55,7 +68,7 @@ void main() {
   }
 
   Future<void> submit(WidgetTester tester) async {
-    final button = find.text('Continue');
+    final button = find.text('Sign Up');
     await tester.ensureVisible(button);
     await tester.tap(button);
     await tester.pump();
@@ -67,11 +80,15 @@ void main() {
 
     await submit(tester);
 
-    expect(find.text('Full name is required'), findsOneWidget);
-    expect(find.text('Phone number is required'), findsOneWidget);
-    expect(find.text('Email is required'), findsOneWidget);
-    expect(find.text('Password is required'), findsOneWidget);
-    expect(find.text('Please confirm your password'), findsOneWidget);
+    expect(find.text('Full name is required.'), findsOneWidget);
+    expect(
+      find.text('Select the country for your phone number'),
+      findsOneWidget,
+    );
+    expect(find.text('Select a country first'), findsWidgets);
+    expect(find.text('Email address is required.'), findsOneWidget);
+    expect(find.text('Password is required.'), findsOneWidget);
+    expect(find.text('Please confirm your password.'), findsOneWidget);
     expect(service.registrations, isEmpty);
   });
 
@@ -102,7 +119,8 @@ void main() {
     expect(service.registrations, hasLength(1));
     final registration = service.registrations.single;
     expect(registration.profile.fullName, 'Chamoth Peshan');
-    expect(registration.profile.phone, '0771234567');
+    expect(registration.profile.phone, '+94771234567');
+    expect(registration.profile.country, 'Sri Lanka');
     expect(registration.profile.email, 'grower@example.com');
     expect(registration.password, 'Strong#123');
   });
@@ -122,7 +140,7 @@ void main() {
 
     expect(
       find.text(
-        'An account already exists with this email. Please login instead.',
+        'An account already exists with this email. Please log in instead.',
       ),
       findsOneWidget,
     );

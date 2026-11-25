@@ -1,9 +1,8 @@
-// ignore_for_file: require_trailing_commas, use_if_null_to_convert_nulls_to_bools
-
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:smart_gebere/features/greenhouse_designer/data/greenhouse_plan_repository.dart';
 import 'package:smart_gebere/features/greenhouse_designer/domain/greenhouse_plan.dart';
+import 'package:smart_gebere/features/greenhouse_designer/presentation/greenhouse_designer_module.dart';
 import 'package:smart_gebere/features/greenhouse_designer/presentation/my_greenhouses_page.dart';
 import 'package:smart_gebere/features/personal_profile/edit_personal_profile_page.dart';
 import 'package:smart_gebere/features/personal_profile/personal_profile.dart';
@@ -11,9 +10,7 @@ import 'package:smart_gebere/features/personal_profile/profile_photo.dart';
 import 'package:smart_gebere/l10n/app_localizations.dart';
 import 'package:smart_gebere/settings/settings_page.dart';
 
-/// The account-focused replacement for the legacy agricultural profile form.
-/// It reads account data from `user_data/{uid}` and plan data exclusively from
-/// the canonical greenhouse repository.
+/// The account dashboard replacing the former agricultural questionnaire.
 class MyProfilePage extends StatefulWidget {
   const MyProfilePage({
     this.auth,
@@ -31,9 +28,9 @@ class MyProfilePage extends StatefulWidget {
 }
 
 class _MyProfilePageState extends State<MyProfilePage> {
-  late FirebaseAuth _auth;
-  late PersonalProfileGateway _profiles;
-  late GreenhousePlanRepository _plans;
+  late final FirebaseAuth _auth;
+  late final PersonalProfileGateway _profiles;
+  late final GreenhousePlanRepository _plans;
   Future<List<GreenhousePlan>>? _planFuture;
 
   @override
@@ -52,30 +49,53 @@ class _MyProfilePageState extends State<MyProfilePage> {
         : _plans.loadPlans(uid).then((result) => result.plans);
   }
 
+  Future<void> _openEditProfile() async {
+    final saved = await Navigator.of(context).push<bool>(
+      MaterialPageRoute(builder: (_) => const EditPersonalProfilePage()),
+    );
+    if (saved == true && mounted) setState(() {});
+  }
+
   Future<void> _openGreenhouses() async {
     final uid = _auth.currentUser?.uid;
-    if (uid == null) return;
-    await Navigator.push<void>(
-      context,
+    if (uid == null || uid.isEmpty) return;
+    await Navigator.of(context).push<void>(
       MaterialPageRoute(builder: (_) => MyGreenhousesPage.forOwner(uid)),
     );
     if (mounted) setState(_reloadPlans);
   }
 
+  Future<void> _openDesigner({GreenhousePlan? plan}) async {
+    final uid = _auth.currentUser?.uid;
+    if (uid == null || uid.isEmpty) return;
+    await Navigator.of(context).push<void>(
+      MaterialPageRoute(
+        builder: (_) => GreenhouseDesignerModule(
+          ownerUid: uid,
+          repository: _plans,
+          initialPlanId: plan?.id,
+          openCreateFlow: plan == null,
+        ),
+      ),
+    );
+    if (mounted) setState(_reloadPlans);
+  }
+
   Future<void> _signOut() async {
+    final l10n = AppLocalizations.of(context);
     final confirmed = await showDialog<bool>(
       context: context,
-      builder: (context) => AlertDialog(
-        title: Text(AppLocalizations.of(context).confirmLogoutTitle),
-        content: Text(AppLocalizations.of(context).confirmLogoutBody),
+      builder: (dialogContext) => AlertDialog(
+        title: Text(l10n.confirmLogoutTitle),
+        content: Text(l10n.confirmLogoutBody),
         actions: [
           TextButton(
-            onPressed: () => Navigator.pop(context, false),
-            child: Text(AppLocalizations.of(context).cancel),
+            onPressed: () => Navigator.pop(dialogContext, false),
+            child: Text(l10n.cancel),
           ),
           FilledButton(
-            onPressed: () => Navigator.pop(context, true),
-            child: Text(AppLocalizations.of(context).logout),
+            onPressed: () => Navigator.pop(dialogContext, true),
+            child: Text(l10n.logout),
           ),
         ],
       ),
@@ -89,274 +109,341 @@ class _MyProfilePageState extends State<MyProfilePage> {
     if (user == null) {
       return Scaffold(
         body: Center(
-            child: Text(AppLocalizations.of(context).text('profileSignedOut'))),
+          child: Text(AppLocalizations.of(context).text('profileSignedOut')),
+        ),
       );
     }
     return Scaffold(
-      backgroundColor: const Color(0xFFF2FAF4),
-      body: SafeArea(
-        child: StreamBuilder<PersonalProfile?>(
-          stream: _profiles.watchCurrent(),
-          builder: (context, profileSnapshot) {
-            final profile = profileSnapshot.data;
-            final displayName = profile?.displayName?.trim().isNotEmpty == true
-                ? profile!.displayName!.trim()
-                : user.displayName?.trim().isNotEmpty == true
-                    ? user.displayName!.trim()
-                    : 'Farmer';
-            return RefreshIndicator(
-              onRefresh: () async => setState(_reloadPlans),
-              child: ListView(
-                padding: const EdgeInsets.fromLTRB(16, 12, 16, 32),
-                children: [
-                  _Header(
-                    user: user,
-                    profile: profile,
-                    displayName: displayName,
-                    onEdit: () => Navigator.push<void>(
-                      context,
-                      MaterialPageRoute(
-                        builder: (_) => const EditPersonalProfilePage(),
+      backgroundColor: Theme.of(context).colorScheme.surface,
+      appBar: AppBar(title: Text(AppLocalizations.of(context).myProfile)),
+      body: StreamBuilder<PersonalProfile?>(
+        stream: _profiles.watchCurrent(),
+        builder: (context, profileSnapshot) {
+          final profile = profileSnapshot.data;
+          final name = _displayName(user, profile);
+          final phone = profile?.phone?.trim().isNotEmpty == true
+              ? profile!.phone!
+              : user.phoneNumber;
+          return RefreshIndicator(
+            onRefresh: () async => setState(_reloadPlans),
+            child: ListView(
+              padding: const EdgeInsets.fromLTRB(16, 16, 16, 32),
+              children: [
+                _ProfileHeader(
+                  user: user,
+                  profile: profile,
+                  displayName: name,
+                  phone: phone,
+                  onEdit: _openEditProfile,
+                ),
+                const SizedBox(height: 20),
+                FutureBuilder<List<GreenhousePlan>>(
+                  future: _planFuture,
+                  builder: (context, plansSnapshot) {
+                    if (plansSnapshot.hasError) {
+                      return _LoadError(
+                        onRetry: () => setState(_reloadPlans),
+                      );
+                    }
+                    if (!plansSnapshot.hasData) {
+                      return const Padding(
+                        padding: EdgeInsets.all(32),
+                        child: Center(child: CircularProgressIndicator()),
+                      );
+                    }
+                    return _GreenhouseOverview(
+                      plans: plansSnapshot.data!,
+                      onOpenPlan: (plan) => _openDesigner(plan: plan),
+                      onViewAll: _openGreenhouses,
+                      onDesignNew: () => _openDesigner(),
+                    );
+                  },
+                ),
+                const SizedBox(height: 20),
+                _SectionCard(
+                  title: AppLocalizations.of(context).text('profileActions'),
+                  child: Column(children: [
+                    _ActionTile(
+                      icon: Icons.settings_outlined,
+                      label: AppLocalizations.of(context).settings,
+                      onTap: () => Navigator.of(context).push<void>(
+                        MaterialPageRoute(builder: (_) => const SettingsPage()),
                       ),
                     ),
-                  ),
-                  const SizedBox(height: 20),
-                  _section(
-                      AppLocalizations.of(context)
-                          .text('profileAccountDetails'),
-                      [
-                        _detail(Icons.person_outline, 'Full name', displayName),
-                        _detail(Icons.email_outlined, 'Email address',
-                            user.email ?? 'Not provided'),
-                        _detail(
-                            Icons.phone_outlined,
-                            'Phone number',
-                            profile?.phone?.isNotEmpty == true
-                                ? profile!.phone!
-                                : user.phoneNumber?.isNotEmpty == true
-                                    ? user.phoneNumber!
-                                    : 'Not provided'),
-                        _detail(Icons.badge_outlined, 'Account type', 'Farmer'),
-                        _detail(
-                            Icons.verified_outlined,
-                            'Verification',
-                            user.emailVerified
-                                ? 'Email verified'
-                                : 'Email not verified'),
-                        if (user.metadata.creationTime != null)
-                          _detail(
-                              Icons.calendar_today_outlined,
-                              'Account created',
-                              _date(user.metadata.creationTime!)),
-                      ]),
-                  const SizedBox(height: 20),
-                  FutureBuilder<List<GreenhousePlan>>(
-                    future: _planFuture,
-                    builder: (context, snapshot) {
-                      if (snapshot.hasError) {
-                        return _errorCard(() => setState(_reloadPlans));
-                      }
-                      if (!snapshot.hasData) {
-                        return const Center(
-                            child: Padding(
-                          padding: EdgeInsets.all(24),
-                          child: CircularProgressIndicator(),
-                        ));
-                      }
-                      return _greenhouseSection(snapshot.data!);
-                    },
-                  ),
-                  const SizedBox(height: 20),
-                  _section(
-                      AppLocalizations.of(context).text('profileActions'), [
-                    _action(
-                        Icons.edit_outlined,
-                        'Edit Profile',
-                        () => Navigator.push<void>(
-                            context,
-                            MaterialPageRoute(
-                                builder: (_) =>
-                                    const EditPersonalProfilePage()))),
-                    _action(Icons.warehouse_outlined, 'My Greenhouses',
-                        _openGreenhouses),
-                    _action(
-                        Icons.settings_outlined,
-                        'Settings',
-                        () => Navigator.push<void>(
-                            context,
-                            MaterialPageRoute(
-                                builder: (_) => const SettingsPage()))),
-                    _action(
-                        Icons.lock_outline,
-                        'Change Password',
-                        () => Navigator.push<void>(
-                            context,
-                            MaterialPageRoute(
-                                builder: (_) => const SettingsPage()))),
-                    _action(Icons.logout, 'Sign Out', _signOut,
-                        destructive: true),
+                    const Divider(height: 1),
+                    _ActionTile(
+                      icon: Icons.logout,
+                      label: AppLocalizations.of(context).logout,
+                      destructive: true,
+                      onTap: _signOut,
+                    ),
                   ]),
-                ],
-              ),
-            );
-          },
-        ),
+                ),
+              ],
+            ),
+          );
+        },
       ),
     );
   }
 
-  Widget _greenhouseSection(List<GreenhousePlan> plans) {
-    final area =
-        plans.fold<double>(0, (sum, plan) => sum + plan.areaSquareMeters);
-    final active = plans.where((plan) => plan.activeCrop != null).length;
-    return _section('My Greenhouses', [
-      Wrap(spacing: 10, runSpacing: 10, children: [
-        _metric('Total', '${plans.length}'),
-        _metric('Area', '${area.toStringAsFixed(1)} m²'),
-        _metric('Active crops', '$active'),
-      ]),
-      const SizedBox(height: 14),
-      if (plans.isEmpty)
-        Text(AppLocalizations.of(context).inlineText(
-            'No saved greenhouse plans yet. Create a plan to see it here.'))
-      else
-        ...plans.take(3).map((plan) => Card(
-              child: ListTile(
-                leading:
-                    const CircleAvatar(child: Icon(Icons.warehouse_outlined)),
-                title: Text(plan.name),
-                subtitle: Text(AppLocalizations.of(context).inlineText(
-                    '${plan.lengthMeters} × ${plan.widthMeters} m • ${plan.activeCrop?.name ?? 'No crop selected'}')),
-                trailing: Text(
-                    plan.lifecycle == GreenhousePlanLifecycle.completed
-                        ? 'Completed'
-                        : 'Draft'),
-                onTap: _openGreenhouses,
-              ),
-            )),
-      TextButton.icon(
-          onPressed: _openGreenhouses,
-          icon: const Icon(Icons.arrow_forward),
-          label: Text(
-              AppLocalizations.of(context).inlineText('View My Greenhouses'))),
-    ]);
+  String _displayName(User user, PersonalProfile? profile) {
+    final profileName = profile?.displayName.trim() ?? '';
+    if (profileName.isNotEmpty) return profileName;
+    final authName = user.displayName?.trim() ?? '';
+    return authName.isNotEmpty ? authName : (user.email ?? 'GreenPlan user');
   }
-
-  Widget _section(String title, List<Widget> children) => Container(
-        padding: const EdgeInsets.all(18),
-        decoration: BoxDecoration(
-            color: Colors.white,
-            borderRadius: BorderRadius.circular(20),
-            boxShadow: const [
-              BoxShadow(
-                  color: Color(0x120B3D24),
-                  blurRadius: 14,
-                  offset: Offset(0, 5))
-            ]),
-        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Text(title,
-              style: const TextStyle(
-                  fontSize: 18,
-                  fontWeight: FontWeight.w700,
-                  color: Color(0xFF17452D))),
-          const SizedBox(height: 12),
-          ...children
-        ]),
-      );
-  Widget _detail(IconData icon, String label, String value) => ListTile(
-      contentPadding: EdgeInsets.zero,
-      leading: Icon(icon, color: const Color(0xFF198754)),
-      title: Text(label),
-      subtitle: Text(value));
-  Widget _metric(String label, String value) => SizedBox(
-      width: 130,
-      child: DecoratedBox(
-          decoration: BoxDecoration(
-              color: const Color(0xFFE9F7EC),
-              borderRadius: BorderRadius.circular(14)),
-          child: Padding(
-              padding: const EdgeInsets.all(12),
-              child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(value,
-                        style: const TextStyle(
-                            fontWeight: FontWeight.bold,
-                            fontSize: 20,
-                            color: Color(0xFF126B36))),
-                    Text(label)
-                  ]))));
-  Widget _action(IconData icon, String label, VoidCallback onTap,
-          {bool destructive = false}) =>
-      ListTile(
-          contentPadding: EdgeInsets.zero,
-          leading: Icon(icon,
-              color: destructive ? Colors.red : const Color(0xFF198754)),
-          title: Text(label,
-              style: TextStyle(color: destructive ? Colors.red : null)),
-          trailing: const Icon(Icons.chevron_right),
-          onTap: onTap);
-  Widget _errorCard(VoidCallback retry) => _section('My Greenhouses', [
-        Text(AppLocalizations.of(context)
-            .inlineText('Could not load greenhouse plans.')),
-        TextButton(
-            onPressed: retry,
-            child: Text(AppLocalizations.of(context).inlineText('Retry')))
-      ]);
-  String _date(DateTime value) => '${value.day}/${value.month}/${value.year}';
 }
 
-class _Header extends StatelessWidget {
-  const _Header(
-      {required this.user,
-      required this.profile,
-      required this.displayName,
-      required this.onEdit});
+class _ProfileHeader extends StatelessWidget {
+  const _ProfileHeader({
+    required this.user,
+    required this.profile,
+    required this.displayName,
+    required this.phone,
+    required this.onEdit,
+  });
   final User user;
   final PersonalProfile? profile;
   final String displayName;
+  final String? phone;
   final VoidCallback onEdit;
+
   @override
   Widget build(BuildContext context) => Container(
         padding: const EdgeInsets.all(20),
         decoration: BoxDecoration(
-            gradient: const LinearGradient(
-                colors: [Color(0xFF063C22), Color(0xFF198754)]),
-            borderRadius: BorderRadius.circular(24)),
+          color: Theme.of(context).colorScheme.primaryContainer,
+          borderRadius: BorderRadius.circular(24),
+        ),
         child: Row(children: [
           ProfilePhotoAvatar(
-              photoPath: profile?.photoPath,
-              photoUrl: profile?.profileImage?.secureUrl,
-              initials: displayName,
-              radius: 34),
+            photoPath: profile?.photoPath,
+            photoUrl: profile?.profileImage?.secureUrl,
+            initials: displayName,
+            radius: 34,
+          ),
           const SizedBox(width: 14),
           Expanded(
-              child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                Text(AppLocalizations.of(context).inlineText('My Profile'),
-                    style: Theme.of(context)
-                        .textTheme
-                        .titleMedium
-                        ?.copyWith(color: Colors.white70)),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
                 Text(displayName,
-                    style: const TextStyle(
-                        color: Colors.white,
-                        fontSize: 22,
-                        fontWeight: FontWeight.bold)),
-                Text(user.email ?? '',
-                    style: const TextStyle(color: Colors.white70)),
-                Text(
-                    user.emailVerified
-                        ? 'Email verified'
-                        : 'Email not verified',
-                    style: const TextStyle(color: Colors.white70))
-              ])),
+                    style: Theme.of(context).textTheme.titleLarge),
+                const SizedBox(height: 3),
+                Text(user.email ?? '', overflow: TextOverflow.ellipsis),
+                if (phone?.isNotEmpty == true) ...[
+                  const SizedBox(height: 3),
+                  Text(phone!, overflow: TextOverflow.ellipsis),
+                ],
+              ],
+            ),
+          ),
+          const SizedBox(width: 8),
           IconButton(
-              onPressed: onEdit,
-              color: Colors.white,
-              tooltip: AppLocalizations.of(context).inlineText('Edit Profile'),
-              icon: const Icon(Icons.edit_outlined)),
+            tooltip: AppLocalizations.of(context).inlineText('Edit Profile'),
+            onPressed: onEdit,
+            icon: const Icon(Icons.edit_outlined),
+          ),
         ]),
       );
+}
+
+class _GreenhouseOverview extends StatelessWidget {
+  const _GreenhouseOverview({
+    required this.plans,
+    required this.onOpenPlan,
+    required this.onViewAll,
+    required this.onDesignNew,
+  });
+  final List<GreenhousePlan> plans;
+  final ValueChanged<GreenhousePlan> onOpenPlan;
+  final VoidCallback onViewAll;
+  final VoidCallback onDesignNew;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final area =
+        plans.fold<double>(0, (sum, plan) => sum + plan.areaSquareMeters);
+    final activeCrops = plans.where((plan) => plan.activeCrop != null).length;
+    return _SectionCard(
+      title: l10n.myGreenhouses,
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        LayoutBuilder(builder: (context, constraints) {
+          final width = (constraints.maxWidth - 16) / 3;
+          return Row(children: [
+            _Metric(
+                width: width,
+                value: '${plans.length}',
+                label: 'Total Greenhouses'),
+            const SizedBox(width: 8),
+            _Metric(
+                width: width,
+                value: '${area.toStringAsFixed(1)} m²',
+                label: 'Total Area'),
+            const SizedBox(width: 8),
+            _Metric(width: width, value: '$activeCrops', label: 'Active Crops'),
+          ]);
+        }),
+        const SizedBox(height: 18),
+        if (plans.isEmpty)
+          _EmptyGreenhouses()
+        else ...[
+          ...plans.take(3).map((plan) => _GreenhousePreview(
+                plan: plan,
+                onTap: () => onOpenPlan(plan),
+              )),
+          Align(
+            alignment: Alignment.centerRight,
+            child: TextButton.icon(
+              onPressed: onViewAll,
+              icon: const Icon(Icons.arrow_forward),
+              label: Text(l10n.inlineText('View All')),
+            ),
+          ),
+        ],
+        const SizedBox(height: 4),
+        SizedBox(
+          width: double.infinity,
+          child: FilledButton.icon(
+            onPressed: onDesignNew,
+            icon: const Icon(Icons.add_business_outlined),
+            label: Text(l10n.inlineText('Design New Greenhouse')),
+          ),
+        ),
+      ]),
+    );
+  }
+}
+
+class _Metric extends StatelessWidget {
+  const _Metric(
+      {required this.width, required this.value, required this.label});
+  final double width;
+  final String value;
+  final String label;
+  @override
+  Widget build(BuildContext context) => SizedBox(
+        width: width,
+        child: Container(
+          padding: const EdgeInsets.all(10),
+          decoration: BoxDecoration(
+            color: Theme.of(context).colorScheme.secondaryContainer,
+            borderRadius: BorderRadius.circular(14),
+          ),
+          child:
+              Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Text(value,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: Theme.of(context).textTheme.titleMedium),
+            const SizedBox(height: 4),
+            Text(label,
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                style: Theme.of(context).textTheme.labelSmall),
+          ]),
+        ),
+      );
+}
+
+class _GreenhousePreview extends StatelessWidget {
+  const _GreenhousePreview({required this.plan, required this.onTap});
+  final GreenhousePlan plan;
+  final VoidCallback onTap;
+  @override
+  Widget build(BuildContext context) => Card(
+        clipBehavior: Clip.antiAlias,
+        margin: const EdgeInsets.only(bottom: 10),
+        child: ListTile(
+          onTap: onTap,
+          leading: const CircleAvatar(child: Icon(Icons.warehouse_outlined)),
+          title: Text(plan.name, maxLines: 1, overflow: TextOverflow.ellipsis),
+          subtitle: Text(
+            '${plan.activeCrop?.name ?? AppLocalizations.of(context).noActiveCrop} · ${plan.areaSquareMeters.toStringAsFixed(1)} m²',
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+          ),
+          trailing: Chip(
+            label: Text(
+              plan.lifecycle == GreenhousePlanLifecycle.completed
+                  ? 'Completed'
+                  : 'Draft',
+              style: Theme.of(context).textTheme.labelSmall,
+            ),
+          ),
+        ),
+      );
+}
+
+class _EmptyGreenhouses extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) => Padding(
+        padding: const EdgeInsets.symmetric(vertical: 14),
+        child: Column(children: [
+          Icon(Icons.warehouse_outlined,
+              size: 44, color: Theme.of(context).colorScheme.primary),
+          const SizedBox(height: 8),
+          Text(AppLocalizations.of(context).noGreenhousesYet),
+          const SizedBox(height: 4),
+          Text(AppLocalizations.of(context).createFirstGreenhouseDescription,
+              textAlign: TextAlign.center),
+        ]),
+      );
+}
+
+class _LoadError extends StatelessWidget {
+  const _LoadError({required this.onRetry});
+  final VoidCallback onRetry;
+  @override
+  Widget build(BuildContext context) => _SectionCard(
+        title: AppLocalizations.of(context).myGreenhouses,
+        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Text(AppLocalizations.of(context).greenhouseLoadFailed),
+          TextButton(onPressed: onRetry, child: const Text('Retry')),
+        ]),
+      );
+}
+
+class _SectionCard extends StatelessWidget {
+  const _SectionCard({required this.title, required this.child});
+  final String title;
+  final Widget child;
+  @override
+  Widget build(BuildContext context) => Card(
+        elevation: 0,
+        child: Padding(
+          padding: const EdgeInsets.all(16),
+          child:
+              Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Text(title, style: Theme.of(context).textTheme.titleMedium),
+            const SizedBox(height: 12),
+            child,
+          ]),
+        ),
+      );
+}
+
+class _ActionTile extends StatelessWidget {
+  const _ActionTile(
+      {required this.icon,
+      required this.label,
+      required this.onTap,
+      this.destructive = false});
+  final IconData icon;
+  final String label;
+  final VoidCallback onTap;
+  final bool destructive;
+  @override
+  Widget build(BuildContext context) {
+    final color = destructive ? Theme.of(context).colorScheme.error : null;
+    return ListTile(
+      contentPadding: EdgeInsets.zero,
+      leading: Icon(icon, color: color),
+      title: Text(label, style: TextStyle(color: color)),
+      trailing: const Icon(Icons.chevron_right),
+      onTap: onTap,
+    );
+  }
 }

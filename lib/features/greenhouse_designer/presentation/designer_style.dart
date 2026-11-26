@@ -217,6 +217,7 @@ class DesignerWizardPage extends StatelessWidget {
                       children: [
                         if (onBack != null)
                           IconButton(
+                            key: const Key('designer-wizard-back-button'),
                             onPressed: onBack,
                             tooltip: 'Back',
                             icon: const Icon(
@@ -270,28 +271,16 @@ class DesignerWizardPage extends StatelessWidget {
                             children: [
                               Padding(
                                 padding:
-                                    const EdgeInsets.fromLTRB(12, 10, 20, 0),
-                                child: Row(
-                                  children: [
-                                    if (onBack != null)
-                                      IconButton(
-                                        onPressed: onBack,
-                                        tooltip: 'Back',
-                                        icon: const Icon(
-                                          Icons.arrow_back,
-                                          size: 21,
-                                        ),
-                                      ),
-                                    Expanded(
-                                      child: Text(
-                                        title,
-                                        style: const TextStyle(
-                                          fontSize: 18,
-                                          fontWeight: FontWeight.w800,
-                                        ),
-                                      ),
+                                    const EdgeInsets.fromLTRB(22, 14, 22, 0),
+                                child: Align(
+                                  alignment: Alignment.centerLeft,
+                                  child: Text(
+                                    title,
+                                    style: const TextStyle(
+                                      fontSize: 18,
+                                      fontWeight: FontWeight.w800,
                                     ),
-                                  ],
+                                  ),
                                 ),
                               ),
                               Expanded(
@@ -452,36 +441,13 @@ class DesignerNextButton extends StatelessWidget {
 
 class DesignerActions extends StatelessWidget {
   const DesignerActions({
-    required this.onBack,
     required this.onNext,
     this.label = 'Next',
     super.key,
   });
-  final VoidCallback onBack;
   final VoidCallback? onNext;
   final String label;
   @override
-  Widget build(BuildContext context) => Row(
-        children: [
-          Expanded(
-            flex: 4,
-            child: OutlinedButton.icon(
-              onPressed: onBack,
-              style: OutlinedButton.styleFrom(
-                foregroundColor: const Color(0xFF17291E),
-                side: const BorderSide(color: Color(0xFFE7EDE7)),
-                backgroundColor: Colors.white,
-                minimumSize: const Size(0, 46),
-              ),
-              icon: const Icon(Icons.arrow_back, size: 18),
-              label: const Text('Back'),
-            ),
-          ),
-          const SizedBox(width: 18),
-          Expanded(
-            flex: 5,
-            child: DesignerNextButton(label: label, onPressed: onNext),
-          ),
-        ],
-      );
+  Widget build(BuildContext context) =>
+      DesignerNextButton(label: label, onPressed: onNext);
 }

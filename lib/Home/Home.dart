@@ -63,6 +63,7 @@ class Home_Screen extends StatefulWidget {
 class _Home_ScreenState extends State<Home_Screen>
     with TickerProviderStateMixin {
   final _scaffoldKey = GlobalKey<ScaffoldState>();
+  final _greenhouseDesignerKey = GlobalKey<GreenhouseDesignerModuleState>();
   final _inbox = NotificationInbox();
   late AnimationController _animationController;
   late Animation<double> _fadeAnimation;
@@ -278,6 +279,10 @@ class _Home_ScreenState extends State<Home_Screen>
     return PrimaryNavigationPopScope(
       selectedIndex: _selectedIndex,
       onReturnToHome: () => _selectPrimaryDestination(0),
+      onSecondaryTabBack: _selectedIndex == 1
+          ? () =>
+              _greenhouseDesignerKey.currentState?.handleSystemBack() ?? false
+          : null,
       child: Scaffold(
         key: _scaffoldKey,
         backgroundColor: const Color(0xFFEFFAF2),
@@ -310,8 +315,7 @@ class _Home_ScreenState extends State<Home_Screen>
         return _buildHomePage(l10n, connectivity);
       case 1:
         return GreenhouseDesignerModule(
-          key:
-              ValueKey(_activeUserId ?? FirebaseAuth.instance.currentUser?.uid),
+          key: _greenhouseDesignerKey,
           ownerUid: _activeUserId ?? FirebaseAuth.instance.currentUser?.uid,
           onBack: () => _selectPrimaryDestination(0),
           onProfile: () => unawaited(_openProfile()),

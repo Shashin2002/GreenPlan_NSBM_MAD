@@ -10,18 +10,21 @@ class PrimaryNavigationPopScope extends StatelessWidget {
     required this.selectedIndex,
     required this.onReturnToHome,
     required this.child,
+    this.onSecondaryTabBack,
     super.key,
   });
 
   final int selectedIndex;
   final VoidCallback onReturnToHome;
   final Widget child;
+  final bool Function()? onSecondaryTabBack;
 
   @override
   Widget build(BuildContext context) => PopScope<Object?>(
         canPop: selectedIndex == 0,
         onPopInvokedWithResult: (didPop, _) {
           if (!didPop && selectedIndex != 0) {
+            if (onSecondaryTabBack?.call() ?? false) return;
             onReturnToHome();
           }
         },

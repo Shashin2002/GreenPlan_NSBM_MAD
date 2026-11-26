@@ -7,18 +7,20 @@ import 'designer_style.dart';
 class GreenhousePlanSuccessPage extends StatelessWidget {
   const GreenhousePlanSuccessPage({
     required this.plan,
+    required this.onBack,
     required this.onDetails,
     required this.onAnother,
     super.key,
   });
   final GreenhousePlan plan;
+  final VoidCallback onBack;
   final VoidCallback onDetails;
   final VoidCallback onAnother;
   @override
   Widget build(BuildContext context) => DesignerWizardPage(
         title: 'New Greenhouse Plan',
         step: 3,
-        onBack: onDetails,
+        onBack: onBack,
         children: [
           const SizedBox(height: 18),
           SizedBox(

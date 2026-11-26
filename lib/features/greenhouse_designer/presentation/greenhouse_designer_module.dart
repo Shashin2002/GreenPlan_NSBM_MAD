@@ -211,8 +211,10 @@ class GreenhouseDesignerModuleState extends State<GreenhouseDesignerModule> {
         _backFromMaterials();
         return true;
       case _GreenhouseDesignerView.dashboard:
-      case _GreenhouseDesignerView.success:
         setState(() => _view = _GreenhouseDesignerView.overview);
+        return true;
+      case _GreenhouseDesignerView.success:
+        _backFromSuccess();
         return true;
       case _GreenhouseDesignerView.overview:
         return false;
@@ -236,6 +238,9 @@ class GreenhouseDesignerModuleState extends State<GreenhouseDesignerModule> {
 
   void _backFromMaterials() =>
       setState(() => _view = _GreenhouseDesignerView.design);
+
+  void _backFromSuccess() =>
+      setState(() => _view = _GreenhouseDesignerView.materials);
 
   @override
   Widget build(BuildContext context) => DesignerTheme(
@@ -421,6 +426,7 @@ class GreenhouseDesignerModuleState extends State<GreenhouseDesignerModule> {
         if (plan == null) return _buildUnifiedOverview();
         return GreenhousePlanSuccessPage(
           plan: plan,
+          onBack: _backFromSuccess,
           onDetails: () =>
               setState(() => _view = _GreenhouseDesignerView.dashboard),
           onAnother: () => setState(() {

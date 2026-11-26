@@ -19,6 +19,7 @@ import 'package:smart_gebere/core/services/connectivity_service.dart';
 import 'package:smart_gebere/core/services/offline_storage.dart';
 import 'package:smart_gebere/core/services/weather_service.dart';
 import 'package:smart_gebere/core/widgets/green_plan_bottom_navigation_bar.dart';
+import 'package:smart_gebere/core/widgets/primary_navigation_pop_scope.dart';
 import 'package:smart_gebere/features/ai_doctor/ai_crop_doctor_page.dart';
 import 'package:smart_gebere/features/crop_library/crop_library_page.dart';
 import 'package:smart_gebere/features/crop_recommendation/crop_recommendation_page.dart';
@@ -274,21 +275,25 @@ class _Home_ScreenState extends State<Home_Screen>
         ? screenWidth
         : homeDashboardMaxWidth;
 
-    return Scaffold(
-      key: _scaffoldKey,
-      backgroundColor: const Color(0xFFEFFAF2),
-      drawer: _buildDrawer(context, l10n),
-      body: FadeTransition(
-        opacity: _fadeAnimation,
-        child: _buildBodyContent(_selectedIndex, l10n, connectivity),
-      ),
-      bottomNavigationBar: Center(
-        heightFactor: 1,
-        child: SizedBox(
-          width: navigationWidth,
-          child: GreenPlanBottomNavigationBar(
-            currentIndex: _selectedIndex,
-            onDestinationSelected: _selectPrimaryDestination,
+    return PrimaryNavigationPopScope(
+      selectedIndex: _selectedIndex,
+      onReturnToHome: () => _selectPrimaryDestination(0),
+      child: Scaffold(
+        key: _scaffoldKey,
+        backgroundColor: const Color(0xFFEFFAF2),
+        drawer: _buildDrawer(context, l10n),
+        body: FadeTransition(
+          opacity: _fadeAnimation,
+          child: _buildBodyContent(_selectedIndex, l10n, connectivity),
+        ),
+        bottomNavigationBar: Center(
+          heightFactor: 1,
+          child: SizedBox(
+            width: navigationWidth,
+            child: GreenPlanBottomNavigationBar(
+              currentIndex: _selectedIndex,
+              onDestinationSelected: _selectPrimaryDestination,
+            ),
           ),
         ),
       ),

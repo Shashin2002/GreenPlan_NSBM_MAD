@@ -86,6 +86,30 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Open shell'), findsOneWidget);
   });
+
+  testWidgets('a secondary tab can handle Back before the shell returns home',
+      (tester) async {
+    var handled = false;
+    await tester.pumpWidget(
+      MaterialApp(
+        home: PrimaryNavigationPopScope(
+          selectedIndex: 1,
+          onReturnToHome: () => fail('should not return Home'),
+          onSecondaryTabBack: () {
+            handled = true;
+            return true;
+          },
+          child: const Scaffold(body: Text('Designer wizard')),
+        ),
+      ),
+    );
+
+    await tester.binding.handlePopRoute();
+    await tester.pump();
+
+    expect(handled, isTrue);
+    expect(find.text('Designer wizard'), findsOneWidget);
+  });
 }
 
 class _TestApp extends StatelessWidget {

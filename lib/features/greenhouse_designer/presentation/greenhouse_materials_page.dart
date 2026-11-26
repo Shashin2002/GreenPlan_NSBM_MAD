@@ -85,7 +85,6 @@ class _GreenhouseMaterialsPageState extends State<GreenhouseMaterialsPage> {
         step: 2,
         onBack: widget.onBack,
         footer: DesignerActions(
-          onBack: widget.onBack,
           onNext: widget.isSaving ? null : _save,
           label: widget.isSaving ? 'Saving...' : 'Next: Save',
         ),

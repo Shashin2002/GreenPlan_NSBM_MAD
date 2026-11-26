@@ -113,11 +113,21 @@ class YieldPredictionInput {
 /// Provisional trusted-backend response contract. It deliberately excludes
 /// uncalibrated confidence and market-price claims.
 class YieldPredictionResult {
+  const YieldPredictionResult({
+    required this.estimatedYieldMinKg,
+    required this.estimatedYieldMaxKg,
+    required this.yieldPerHectareKg,
+    required this.factors,
+    required this.recommendations,
+    required this.harvestQuality,
+    required this.optimalHarvestTiming,
+  });
   factory YieldPredictionResult.fromJsonString(String source) {
     final decoded = jsonDecode(source);
     if (decoded is! Map<String, dynamic>) {
       throw const YieldPredictionResponseException(
-          'Response must be a JSON object.');
+        'Response must be a JSON object.',
+      );
     }
     return YieldPredictionResult.fromJson(decoded);
   }
@@ -165,15 +175,6 @@ class YieldPredictionResult {
       optimalHarvestTiming: requiredString('optimal_harvest_timing'),
     );
   }
-  const YieldPredictionResult({
-    required this.estimatedYieldMinKg,
-    required this.estimatedYieldMaxKg,
-    required this.yieldPerHectareKg,
-    required this.factors,
-    required this.recommendations,
-    required this.harvestQuality,
-    required this.optimalHarvestTiming,
-  });
 
   final double estimatedYieldMinKg;
   final double estimatedYieldMaxKg;

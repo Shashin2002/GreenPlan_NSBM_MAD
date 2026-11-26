@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:smart_gebere/features/harvest/harvest_ui.dart';
+import 'package:smart_gebere/l10n/app_localizations.dart';
 import 'package:uuid/uuid.dart';
 
 import 'data/harvest_models.dart';
@@ -13,7 +14,6 @@ import 'data/harvest_photo_upload_service.dart';
 import 'data/harvest_prediction_engine.dart';
 import 'data/harvest_repository.dart';
 import 'harvest_detail_page.dart';
-import 'package:smart_gebere/l10n/app_localizations.dart';
 
 class LogHarvestPage extends StatefulWidget {
   const LogHarvestPage({

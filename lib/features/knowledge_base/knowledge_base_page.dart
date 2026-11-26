@@ -8,7 +8,6 @@ import '../../core/services/connectivity_service.dart';
 import '../../core/services/offline_storage.dart';
 import '../../l10n/app_localizations.dart';
 import '../../settings/app_settings.dart';
-import 'package:smart_gebere/l10n/app_localizations.dart';
 import 'data/sri_lanka_knowledge_articles.dart';
 
 class KnowledgeBasePage extends StatefulWidget {

@@ -100,7 +100,8 @@ void main() {
     final controller = YieldPredictionController(
       const _RejectedService(
         YieldPredictionServiceException(
-            'Sign in before requesting a prediction.'),
+          'Sign in before requesting a prediction.',
+        ),
       ),
     );
 

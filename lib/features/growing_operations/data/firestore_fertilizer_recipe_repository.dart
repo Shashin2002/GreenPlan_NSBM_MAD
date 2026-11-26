@@ -130,7 +130,8 @@ class FirestoreFertilizerRecipeRepository
     await _ensureUniqueName(created);
     _checkOwner();
     await _customCollection.doc(id).set(
-        {..._encodeCustom(created), 'createdAt': FieldValue.serverTimestamp()});
+      {..._encodeCustom(created), 'createdAt': FieldValue.serverTimestamp()},
+    );
     _checkOwner();
     return created;
   }
@@ -147,8 +148,9 @@ class FirestoreFertilizerRecipeRepository
   @override
   Future<void> deleteCustomFertilizer(String id) async {
     _checkOwner();
-    if (id.isEmpty || id.contains('/') || id == '.' || id == '..')
+    if (id.isEmpty || id.contains('/') || id == '.' || id == '..') {
       throw ArgumentError.value(id, 'fertilizerId');
+    }
     await _customCollection.doc(id).delete();
     _checkOwner();
   }

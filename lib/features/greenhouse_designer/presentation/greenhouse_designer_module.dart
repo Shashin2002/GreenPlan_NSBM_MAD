@@ -14,8 +14,8 @@ import 'package:smart_gebere/features/greenhouse_designer/presentation/greenhous
 import 'package:smart_gebere/features/greenhouse_designer/presentation/greenhouse_setup_page.dart';
 import 'package:smart_gebere/features/greenhouse_designer/presentation/my_greenhouses_page.dart';
 import 'package:smart_gebere/features/greenhouse_designer/presentation/unified_designer_dashboard.dart';
-import 'package:uuid/uuid.dart';
 import 'package:smart_gebere/l10n/app_localizations.dart';
+import 'package:uuid/uuid.dart';
 
 import 'designer_style.dart';
 
@@ -67,10 +67,10 @@ class GreenhouseDesignerModule extends StatefulWidget {
 
   @override
   State<GreenhouseDesignerModule> createState() =>
-      _GreenhouseDesignerModuleState();
+      GreenhouseDesignerModuleState();
 }
 
-class _GreenhouseDesignerModuleState extends State<GreenhouseDesignerModule> {
+class GreenhouseDesignerModuleState extends State<GreenhouseDesignerModule> {
   late GreenhousePlanRepository _repository;
   List<GreenhousePlan> _plans = const [];
   GreenhousePlan? _selectedPlan;
@@ -193,6 +193,55 @@ class _GreenhouseDesignerModuleState extends State<GreenhouseDesignerModule> {
   bool _isCurrentLoad(int request) =>
       mounted && request == _loadRequest && widget.ownerUid != null;
 
+  /// Handles system back inside the in-place Home tab before its shell can
+  /// return the user to Home.
+  bool handleSystemBack() {
+    if (!mounted || _isLoading) return false;
+    switch (_view) {
+      case _GreenhouseDesignerView.setup:
+        _backFromSetup();
+        return true;
+      case _GreenhouseDesignerView.location:
+        _backFromLocation();
+        return true;
+      case _GreenhouseDesignerView.design:
+        _backFromDesign();
+        return true;
+      case _GreenhouseDesignerView.materials:
+        _backFromMaterials();
+        return true;
+      case _GreenhouseDesignerView.dashboard:
+        setState(() => _view = _GreenhouseDesignerView.overview);
+        return true;
+      case _GreenhouseDesignerView.success:
+        _backFromSuccess();
+        return true;
+      case _GreenhouseDesignerView.overview:
+        return false;
+    }
+  }
+
+  void _backFromSetup() =>
+      setState(() => _view = _GreenhouseDesignerView.overview);
+
+  void _backFromLocation() => setState(() {
+        _view = _editingLocation
+            ? _GreenhouseDesignerView.dashboard
+            : _GreenhouseDesignerView.setup;
+      });
+
+  void _backFromDesign() => setState(() {
+        _view = _setupDraft == null
+            ? _GreenhouseDesignerView.dashboard
+            : _GreenhouseDesignerView.location;
+      });
+
+  void _backFromMaterials() =>
+      setState(() => _view = _GreenhouseDesignerView.design);
+
+  void _backFromSuccess() =>
+      setState(() => _view = _GreenhouseDesignerView.materials);
+
   @override
   Widget build(BuildContext context) => DesignerTheme(
         child: DesignerWizardChrome(
@@ -289,8 +338,7 @@ class _GreenhouseDesignerModuleState extends State<GreenhouseDesignerModule> {
       case _GreenhouseDesignerView.setup:
         return GreenhouseSetupPage(
           initialDraft: _setupDraft,
-          onBack: () =>
-              setState(() => _view = _GreenhouseDesignerView.overview),
+          onBack: _backFromSetup,
           onContinue: (draft) {
             setState(() {
               _setupDraft = draft;
@@ -305,11 +353,7 @@ class _GreenhouseDesignerModuleState extends State<GreenhouseDesignerModule> {
         return GreenhouseLocationPage(
           initialLocation: currentPlan?.location,
           initialPhotoPreview: currentPlan?.landPhotoPreviewBase64,
-          onBack: () => setState(() {
-            _view = _editingLocation
-                ? _GreenhouseDesignerView.dashboard
-                : _GreenhouseDesignerView.setup;
-          }),
+          onBack: _backFromLocation,
           onContinue: _onLocationContinue,
         );
       case _GreenhouseDesignerView.design:
@@ -317,11 +361,7 @@ class _GreenhouseDesignerModuleState extends State<GreenhouseDesignerModule> {
         if (plan == null) return _buildOverview();
         return GreenhouseDesignPage(
           plan: plan,
-          onBack: () => setState(() {
-            _view = _setupDraft == null
-                ? _GreenhouseDesignerView.dashboard
-                : _GreenhouseDesignerView.location;
-          }),
+          onBack: _backFromDesign,
           onContinue: _onDesignContinue,
         );
       case _GreenhouseDesignerView.materials:
@@ -330,7 +370,7 @@ class _GreenhouseDesignerModuleState extends State<GreenhouseDesignerModule> {
         return GreenhouseMaterialsPage(
           plan: plan,
           isSaving: _isSaving,
-          onBack: () => setState(() => _view = _GreenhouseDesignerView.design),
+          onBack: _backFromMaterials,
           onSave: (updated) async {
             if (_isSaving) return;
             setState(() => _isSaving = true);
@@ -386,6 +426,7 @@ class _GreenhouseDesignerModuleState extends State<GreenhouseDesignerModule> {
         if (plan == null) return _buildUnifiedOverview();
         return GreenhousePlanSuccessPage(
           plan: plan,
+          onBack: _backFromSuccess,
           onDetails: () =>
               setState(() => _view = _GreenhouseDesignerView.dashboard),
           onAnother: () => setState(() {

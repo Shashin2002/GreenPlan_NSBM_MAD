@@ -1,11 +1,11 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:smart_gebere/l10n/app_localizations.dart';
 import 'package:uuid/uuid.dart';
 
 import 'data/harvest_models.dart';
 import 'data/harvest_notification_service.dart';
 import 'data/harvest_repository.dart';
-import 'package:smart_gebere/l10n/app_localizations.dart';
 
 Future<void> showHarvestReminders(
   BuildContext context, {
@@ -130,7 +130,8 @@ class _HarvestRemindersDialogState extends State<_HarvestRemindersDialog> {
               if (snapshot.hasError) {
                 return Text(
                   AppLocalizations.of(context).inlineText(
-                      'Could not load reminders: ${snapshot.error}'),
+                    'Could not load reminders: ${snapshot.error}',
+                  ),
                 );
               }
               if (!snapshot.hasData) {

@@ -3,10 +3,47 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:smart_gebere/features/greenhouse_designer/domain/greenhouse_plan.dart';
 import 'package:smart_gebere/features/greenhouse_designer/presentation/greenhouse_design_page.dart';
 import 'package:smart_gebere/features/greenhouse_designer/presentation/greenhouse_materials_page.dart';
+import 'package:smart_gebere/features/greenhouse_designer/presentation/greenhouse_plan_success_page.dart';
 import 'package:smart_gebere/features/greenhouse_designer/presentation/greenhouse_setup_page.dart';
 import 'package:smart_gebere/l10n/app_localizations.dart';
 
 void main() {
+  testWidgets('each creation step exposes one header Back button',
+      (tester) async {
+    var successBackPressed = false;
+    final steps = <Widget>[
+      GreenhouseSetupPage(onBack: () {}, onContinue: (_) {}),
+      GreenhouseDesignPage(plan: _plan(), onBack: () {}, onContinue: (_) {}),
+      GreenhouseMaterialsPage(plan: _plan(), onBack: () {}, onSave: (_) {}),
+      GreenhousePlanSuccessPage(
+        plan: _plan(),
+        onBack: () => successBackPressed = true,
+        onDetails: () {},
+        onAnother: () {},
+      ),
+    ];
+
+    for (final step in steps) {
+      await tester.pumpWidget(
+        MaterialApp(
+          localizationsDelegates: const [AppLocalizations.delegate],
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: step,
+        ),
+      );
+
+      expect(
+        find.byKey(const Key('designer-wizard-back-button')),
+        findsOneWidget,
+      );
+      expect(find.byIcon(Icons.arrow_back), findsOneWidget);
+      expect(find.text('Back'), findsNothing);
+    }
+
+    await tester.tap(find.byKey(const Key('designer-wizard-back-button')));
+    expect(successBackPressed, isTrue);
+  });
+
   for (final width in [320.0, 390.0, 768.0]) {
     testWidgets('wizard forms fit a $width viewport with keyboard open',
         (tester) async {

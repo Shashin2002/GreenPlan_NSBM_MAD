@@ -4,6 +4,7 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
+import 'package:smart_gebere/l10n/app_localizations.dart';
 import 'package:smart_gebere/utils/theme/popup_theme.dart';
 
 import '../../greenhouse_designer/data/greenhouse_plan_repository.dart';
@@ -17,7 +18,6 @@ import '../domain/fertilizer_schedule_repository.dart';
 import 'fertilizer_growth_stage_panel.dart';
 import 'fertilizer_mix_calculator_page.dart';
 import 'fertilizer_schedule_widgets.dart';
-import 'package:smart_gebere/l10n/app_localizations.dart';
 
 const _green = Color(0xFF07951A);
 

@@ -164,7 +164,7 @@ class _GreenhouseSetupPageState extends State<GreenhouseSetupPage> {
           title: 'New Greenhouse Plan',
           step: 0,
           onBack: widget.onBack,
-          footer: DesignerActions(onBack: widget.onBack, onNext: _continue),
+          footer: DesignerActions(onNext: _continue),
           children: [
             const DesignerHeading(
               title: 'Basic Setup',

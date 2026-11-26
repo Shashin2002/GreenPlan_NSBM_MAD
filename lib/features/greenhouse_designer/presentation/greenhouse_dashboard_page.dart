@@ -516,7 +516,9 @@ class _CropCycleCard extends StatelessWidget {
                     AppLocalizations.of(context)
                         .inlineText('Current crop cycle'),
                     style: const TextStyle(
-                        fontWeight: FontWeight.w800, fontSize: 17),
+                      fontWeight: FontWeight.w800,
+                      fontSize: 17,
+                    ),
                   ),
                 ),
                 TextButton.icon(
@@ -584,7 +586,9 @@ class _LayoutSummary extends StatelessWidget {
                       AppLocalizations.of(context)
                           .inlineText('Layout & irrigation'),
                       style: const TextStyle(
-                          fontWeight: FontWeight.w800, fontSize: 17),
+                        fontWeight: FontWeight.w800,
+                        fontSize: 17,
+                      ),
                     ),
                   ),
                   TextButton(

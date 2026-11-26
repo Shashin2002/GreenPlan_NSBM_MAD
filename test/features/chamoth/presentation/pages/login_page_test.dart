@@ -113,15 +113,19 @@ void main() {
     expect(find.text('Email address'), findsOneWidget);
     expect(find.text('Password'), findsOneWidget);
     expect(find.text('Forgot password?'), findsOneWidget);
+    expect(find.byKey(const Key('login-language-en')), findsNothing);
+    expect(find.byKey(const Key('login-language-si')), findsNothing);
+    expect(find.byKey(const Key('login-language-ta')), findsNothing);
   });
 
-  testWidgets('login follows locale changes and preserves entered credentials',
+  testWidgets(
+      'login follows external locale changes and preserves entered credentials',
       (tester) async {
     final settings = AppSettings();
     await tester.pumpWidget(buildSubject(settings: settings));
     await enterCredentials(tester);
 
-    Future<void> choose(String code, Locale expected) async {
+    Future<void> changeLocale(Locale expected) async {
       await settings.setLocale(expected);
       await tester.pumpAndSettle();
       expect(settings.locale, expected);
@@ -131,9 +135,9 @@ void main() {
       );
     }
 
-    await choose('si', const Locale('si', 'LK'));
-    await choose('ta', const Locale('ta'));
-    await choose('en', const Locale('en'));
+    await changeLocale(const Locale('si', 'LK'));
+    await changeLocale(const Locale('ta'));
+    await changeLocale(const Locale('en'));
     expect(
       tester
           .widget<TextFormField>(find.byType(TextFormField).at(0))

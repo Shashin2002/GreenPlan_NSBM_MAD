@@ -4,6 +4,7 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
+import 'package:smart_gebere/l10n/app_localizations.dart';
 import 'package:smart_gebere/utils/theme/popup_theme.dart';
 
 import '../../core/services/offline_storage.dart';
@@ -12,7 +13,6 @@ import 'finance_export.dart';
 import 'finance_forms.dart';
 import 'finance_store.dart';
 import 'finance_widgets.dart';
-import 'package:smart_gebere/l10n/app_localizations.dart';
 
 enum FinanceView { analytics, income, costs }
 
@@ -823,7 +823,9 @@ class _FinancePageState extends State<FinancePage> {
                         'Observed score • edit in Farm plan. Recorded by you, not an automated diagnosis.',
                       ),
                       style: const TextStyle(
-                          color: const Color(0xFFD5EAD7), fontSize: 12),
+                        color: Color(0xFFD5EAD7),
+                        fontSize: 12,
+                      ),
                     ),
                     const SizedBox(height: 12),
                     LinearProgressIndicator(
@@ -849,7 +851,7 @@ class _FinancePageState extends State<FinancePage> {
                             AppLocalizations.of(context)
                                 .inlineText('Farm insight'),
                             style: const TextStyle(
-                              color: const Color(0xFFAA4D12),
+                              color: Color(0xFFAA4D12),
                               fontWeight: FontWeight.w800,
                             ),
                           ),

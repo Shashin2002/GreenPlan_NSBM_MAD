@@ -12,7 +12,6 @@ import '../../core/services/connectivity_service.dart';
 import '../../core/services/offline_storage.dart';
 import '../../l10n/app_localizations.dart';
 import '../../settings/app_settings.dart';
-import 'package:smart_gebere/l10n/app_localizations.dart';
 
 class WeatherAdvisorPage extends StatefulWidget {
   const WeatherAdvisorPage({super.key});
@@ -41,7 +40,7 @@ class _WeatherAdvisorPageState extends State<WeatherAdvisorPage> {
   Future<void> _initializeModel() async {
     final apiKey = dotenv.env['GEMINI_API_KEY'];
     if (apiKey != null && apiKey.isNotEmpty) {
-      final modelName = dotenv.env['GEMINI_MODEL'] ?? 'gemini-3.5-flash-lite';
+      final modelName = dotenv.env['GEMINI_MODEL'] ?? 'gemini-1.5-flash';
       _model = GenerativeModel(model: modelName, apiKey: apiKey);
     }
   }
@@ -599,8 +598,10 @@ Return ONLY the JSON array.
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(AppLocalizations.of(context).inlineText('• '),
-                      style: TextStyle(color: alert.color)),
+                  Text(
+                    AppLocalizations.of(context).inlineText('• '),
+                    style: TextStyle(color: alert.color),
+                  ),
                   Expanded(
                     child: Text(a, style: const TextStyle(fontSize: 13)),
                   ),

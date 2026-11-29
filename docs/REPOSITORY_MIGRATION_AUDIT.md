@@ -23,12 +23,12 @@ overlap, and Git's merge-tree check found no conflicts.
 
 | Feature/File | Source Main | Target Main | Target dev-chamoth at inspection | Action | Priority |
 |---|---|---|---|---|---|
-| Splash / Login / Signup | Older Smart Gebere pages; the GreenPlan redesign is only in source `dev-chamoth` | GreenPlan welcome, login, and signup already exist | Same GreenPlan pages and reusable widgets already exist | Preserve target implementation; do not copy or cherry-pick source history | P2 |
+| Splash / Login / Signup | Older legacy pages; the GreenPlan redesign is only in source `dev-chamoth` | GreenPlan welcome, login, and signup already exist | Same GreenPlan pages and reusable widgets already exist | Preserve target implementation; do not copy or cherry-pick source history | P2 |
 | Authentication session | Legacy auth stream exists; source `dev-chamoth` adds an injectable gate | Target has `AuthSessionGate` and widget tests | Same gate and tests exist | Preserve; do not add a second auth UI or gate | P2 |
 | Signup service and profile writes | Source `main` does not contain the injectable GreenPlan registration service | Target registration service creates Firebase Auth account, updates display name, then writes `user_data/{uid}` | Same implementation | Keep the target schema; profile-write failure can leave a signed-in partial account | P1 |
 | Signup tests | Dedicated mocked Signup page tests are absent from source `main` and source `dev-chamoth` | No dedicated Signup page test | No dedicated Signup page test | Add only after test/build prerequisites are restored | P2 |
 | Phone verification | No verified Firebase Phone Auth flow found | No `verifyPhoneNumber` / phone-auth provider flow; Signup only validates a phone string | Same | Blocked on approved Firebase project and Phone provider configuration | P1 |
-| Dashboard | Existing field/crop-oriented Smart Gebere dashboard | Existing field/crop-oriented dashboard; not a greenhouse-plan dashboard | Same | Do not import another copy of the legacy dashboard; agree route contracts with feature owners | P1 |
+| Dashboard | Existing field/crop-oriented legacy dashboard | Existing field/crop-oriented dashboard; not a greenhouse-plan dashboard | Same | Do not import another copy of the legacy dashboard; agree route contracts with feature owners | P1 |
 | Profile | Farm profile and settings pages exist in source `main` | Auth repository supports basic Firebase display-name/photo updates; no dedicated account profile editor found | Same auth contract; no dedicated account profile editor found | User profile/edit UI remains incomplete; do not change Firestore schemas without agreement | P1 |
 | Farm profile / records / market prices | Some modules exist in source `main` | Latest target `main` adds farm profile, farm records, and market-price files | These five main-only files are not in the inspected feature branch | Integrate latest target `main` by fast-forward; do not reimplement these modules | P1 |
 | App entry point | `lib/main.dart` exists and wires providers, localization, storage, and Firebase initialization | `lib/main.dart` is absent | `lib/main.dart` is absent | Build is blocked; source startup cannot be copied as-is because it depends on old Firebase options and omitted modules | P0 |
@@ -96,7 +96,7 @@ overlap, and Git's merge-tree check found no conflicts.
 - No old Firebase client options, Android service file, or API-key values were
   copied. Source configuration points to the historical project and is not
   evidence of authorization for the target team.
-- The old Ethiopian locale/settings behavior and field-farming dashboard were
+- The old locale/settings behavior and field-farming dashboard were
   not copied as GreenPlan replacements. Target code and ownership still need
   their shared modules and route contracts.
 - No duplicate authentication pages, cloud collection migrations, or
@@ -196,7 +196,7 @@ not modify application code or cloud data.
 - Restored localization, settings, and knowledge-base modules from the
   target-owned `origin/feature/member9-settings-knowledge` branch. The
   knowledge-base content was not rewritten or reviewed as Sri Lankan guidance;
-  its existing Ethiopian crop-guide fallback remains a product/content review
+  its existing non-Sri Lankan crop-guide fallback remains a product/content review
   item.
 - Localization resources are handwritten and support English, Amharic, and
   Afaan Oromo. Sinhala and Tamil resources are not present; no translations

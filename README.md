@@ -1,87 +1,107 @@
 # GreenPlan
 
-GreenPlan is a Flutter agriculture assistant adapted from the Smart Gebere codebase. It combines crop recommendations, schedules, disease diagnosis, weather advice, field mapping, yield estimates, farm finance and a knowledge library. Features require configured services and data; this repository does not claim that every remote collection is populated or every workflow has been production validated.
+GreenPlan is a Flutter farming assistant for greenhouse and crop growers. It
+brings greenhouse design, crop planning, fertilizer management, harvest
+tracking, farm finance, weather advice and AI crop diagnosis together in one
+app.
 
 Repository: https://github.com/Shashin2002/GreenPlan_NSBM_MAD
 
-## Stack and structure
+## Main features
 
-Flutter/Dart; Firebase Authentication and Cloud Firestore; Hive offline cache; Provider state; GetIt repository/use-case registrations; Gemini AI; HTTP weather services; Geolocator; fl_chart. Android, iOS, Web and desktop host folders are present. Dart SDK constraint: `^3.5.4`. Use a compatible Flutter SDK and agree on one tested version with the team.
+- **Greenhouse designer** with cost estimates and a bill of materials
+- **Crop library, recommendations and farming calendar**
+- **Fertilizer recipes, schedules, inventory and mix calculator**
+- **Harvest records and yield prediction**
+- **AI crop doctor** with photo-based disease detection (Google Gemini)
+- **Weather advisor** (Open-Meteo)
+- **Finance, market prices and farm records**, with PDF export
+- **Profiles, notifications and privacy controls**
+- **Languages:** English, Sinhala and Tamil
 
-- `lib/core/`: shared contracts, services, models and dependency registration.
-- `lib/features/`: feature pages and auth/farmer domain/data layers.
-- `lib/Home/`, `lib/task_management/`, `lib/scheduling/`: dashboard and crop/task workflows.
-- `lib/auth/`, `lib/splash/`, `lib/stream/`: authentication and session flow.
-- `lib/settings/`, `lib/l10n/`: preferences and English/Amharic/Oromo localization.
-- `test/`: existing authentication, session, validator and crop-entity tests.
-- `COMMIT_PLAN.md`: exact nine-member allocation, commit order and commands.
-- `handover/ownership.json`: machine-readable exclusive ownership.
+See [docs/FEATURES.md](docs/FEATURES.md) for the full list and
+[docs/USER_GUIDE.md](docs/USER_GUIDE.md) for how to use the app.
+
+## Stack
+
+Flutter and Dart (SDK `^3.5.4`, CI uses Flutter 3.47.0), Firebase
+(Authentication, Cloud Firestore, Storage, Cloud Functions), Provider for
+state, Hive for the offline cache, Google Gemini, Open-Meteo, Geolocator and fl_chart. Profile photos go through a small
+Cloudflare Worker in `workers/profile-api/`.
+
+## Project structure
+
+- `lib/core/`: shared config, services, models and widgets
+- `lib/features/`: one folder per feature
+- `lib/auth/`, `lib/splash/`, `lib/onboarding/`, `lib/stream/`: sign-in and launch flow
+- `lib/Home/`, `lib/scheduling/`, `lib/task_management/`: dashboard and tasks
+- `lib/settings/`, `lib/l10n/`: settings and translations
+- `test/`: unit, widget and Firestore rules tests
+- `functions/`: Firebase Cloud Functions
+- `workers/profile-api/`: profile photo upload service
+
+Read [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for how these parts fit
+together.
 
 ## Setup
 
-Install Flutter, Git, and the Android SDK for Android development. iOS builds require macOS/Xcode. Check your installation with `flutter doctor`. Firebase configuration requires Firebase CLI and FlutterFire CLI; see the [official Flutter setup](https://firebase.google.com/docs/flutter/setup).
+Install Flutter, Git and, for Android builds, the Android SDK and JDK 17. iOS
+builds need macOS and Xcode. Check your setup with `flutter doctor`.
 
 ```powershell
 git clone https://github.com/Shashin2002/GreenPlan_NSBM_MAD.git
 cd GreenPlan_NSBM_MAD
-git checkout dev-chamoth
 flutter pub get
 ```
 
-For the Firebase configuration required to use authenticated features, follow
-[docs/SETUP.md](docs/SETUP.md). Without approved platform-specific Firebase
-options, the app displays a setup screen rather than connecting to a guessed
-project.
+Copy `.env.example` to `.env` and fill in your API keys. `.env` is ignored by
+Git, so never commit it. The app loads it automatically on Android and Chrome,
+and non-empty `--dart-define` values override it. Values in `.env` are bundled
+into the app, so anyone with the APK or web build can read them.
 
-The app automatically loads the local `.env` asset on Android and Chrome,
-including release builds. On a fresh checkout, copy `.env.example` to `.env`
-and fill in your settings. The `.env` file stays ignored by Git. Nonempty
-`--dart-define` values can override its settings when needed. Bundled client
-configuration is readable from the APK or web assets.
+Firebase setup is described in [docs/SETUP.md](docs/SETUP.md). Without a valid
+Firebase configuration, the app shows a setup screen instead of connecting.
 
-After reviewing the rules, the authorized project administrator may deploy them:
-
-```powershell
-firebase deploy --only firestore:rules --project YOUR_APPROVED_PROJECT_ID
-```
-
-Current collections include `user_data`, `users`, `Farmers`, `farmers`, and nested records/disease results. Capitalization matters. Existing rules cover user documents but do not grant nested-record or knowledge/config access. Agree on and test the required rules before using those features; do not replace them with unrestricted access. New projects start without the old users/content.
-
-## Run and validate
+## Run
 
 ```powershell
 flutter devices
 flutter run -d chrome
-# Or select a connected Android device/emulator:
+# Or on a connected Android device or emulator:
 flutter run -d DEVICE_ID --flavor production
 ```
 
-If the Flutter command is missing, add your installation's bin folder to PATH. First builds can take several minutes. Android requires compatible Java/Gradle/SDK tooling. Native iOS/macOS builds cannot run on Windows.
+On Windows, Flutter needs Developer Mode turned on to build plugins for the
+Windows desktop target. Android and web builds work without it.
+
+## Validate and build
 
 ```powershell
 flutter analyze --no-fatal-infos
 flutter test
 flutter build web
-flutter build apk --debug
+flutter build apk --release --flavor production
 ```
 
-These are validation instructions, not a claim that this new handover has passed every check. Use a blank local .env for build artifacts used only for validation. The existing CI needs its `develop` triggers changed to `dev`, its SDK version verified, and approved Firebase client configuration provided before it can be a required release gate. See COMMIT_PLAN.md for the import-window limitations.
+The release APK is written to
+`build/app/outputs/flutter-apk/app-production-release.apk`.
 
-## Team and handover
+## Team
 
-| Member | Supplied GitHub / contact | Proposed area |
-|---|---|---|
-| Shashin Sandeepa  | Foundation and final wiring |
-| Chamodyha Peshan  | Authentication |
+| Member | Area |
+|---|---|
+| Shashin Sandeepa | Foundation and final wiring |
+| Chamodyha Peshan | Authentication |
 | Sachintha Dilshan | Dashboard and privacy |
-| Sudeesha Ravisara  | Crop management |
+| Sudeesha Ravisara | Crop management |
 | Madushi Wijesekara | Scheduling |
 | Kavishka Dewduni | Weather, mapping and yield |
-| Member 8 | All details pending | Farm business |
-| Member 9 | All details pending | Settings and knowledge |
+| Member 8 | Farm business |
+| Member 9 | Settings and knowledge |
 
-Assignments are proposed maintenance/publication responsibilities, not evidence of equal original authorship. Every member reviews and commits their own assigned import using their own account and real timestamps. Missing details must be confirmed before publication. See [CONTRIBUTING.md](CONTRIBUTING.md) and [COMMIT_PLAN.md](COMMIT_PLAN.md).
+See [CONTRIBUTING.md](CONTRIBUTING.md) for the branch and review workflow and
+[COMMIT_PLAN.md](COMMIT_PLAN.md) for the commit plan.
 
-Generate source-only packages with `python tools/prepare_handover.py`. Download ZIPs from local `handover/packages/`; they are ignored by Git. A member package is applied to a clean clone and is not independently runnable.
+## License
 
-## Acknowledgements and license
+See [LICENSE](LICENSE).

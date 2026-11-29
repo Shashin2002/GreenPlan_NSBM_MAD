@@ -1,14 +1,24 @@
-# Smart_Gebere Documentation
+# GreenPlan Documentation
 
-Developer documentation for this repository. Start with the project [README](../README.md) for a summary, then use these pages when you need to work on the code.
+Developer and user documentation for GreenPlan. Start with the project
+[README](../README.md) for a summary.
 
-- [Architecture](ARCHITECTURE.md): how the system is put together, main components, data flow, and where things live.
-- [Setup](SETUP.md): prerequisites, environment variables, running locally, testing, and deployment.
+- [Architecture](ARCHITECTURE.md): how the app is put together, folders, data and services
+- [Setup](SETUP.md): prerequisites, environment keys, Firebase, running and building
+- [Features](FEATURES.md): feature list with status
+- [User guide](USER_GUIDE.md): how to use the app
+- [API reference](API_REFERENCE.md): external APIs and internal services
+- [Android release build](ANDROID_RELEASE_BUILD.md): building and signing the APK
 
-## Conventions used in these docs
+The other files in this folder are dated reports and audits from development
+phases.
+
+## Conventions
 
 - Commands assume you are in the repository root unless a page says otherwise.
-- `main` is the default branch and the target for pull requests.
-- Environment variables are listed in `.env.example` where one exists; never commit a real `.env`.
+- Pull requests target `dev`, and `dev` is merged into `main` for releases. See
+  [CONTRIBUTING.md](../CONTRIBUTING.md).
+- Environment keys are listed in `.env.example`. Never commit a real `.env`.
 
-If something here is out of date, fix it in the same pull request as the code change. Documentation lives next to the code on purpose.
+If something here is out of date, fix it in the same pull request as the code
+change.

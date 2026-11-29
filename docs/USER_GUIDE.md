@@ -1,556 +1,320 @@
-# 📖 Smart Gebere User Guide
+# GreenPlan User Guide
 
-## የተጠቃሚ መመሪያ | Qajeelfama Fayyadamaa
+GreenPlan helps you plan your greenhouse, look after your crops, and keep track of harvests, income and costs. This guide explains each main screen step by step.
 
-Welcome to Smart Gebere! This guide will help you make the most of your intelligent farming assistant.
+Some features are still being finished. If a button says **Coming soon**, it is not ready yet. See [FEATURES.md](FEATURES.md) for the status of every feature.
 
----
+## Contents
 
-## 📋 Table of Contents
+1. [Before you start](#before-you-start)
+2. [Create an account and log in](#create-an-account-and-log-in)
+3. [Moving around the app](#moving-around-the-app)
+4. [Home](#home)
+5. [Designer: plan a greenhouse](#designer-plan-a-greenhouse)
+6. [AI Bot](#ai-bot)
+7. [Calendar](#calendar)
+8. [Analytics, income and costs](#analytics-income-and-costs)
+9. [Fertilizer tools](#fertilizer-tools)
+10. [Harvest](#harvest)
+11. [Other tools](#other-tools)
+12. [Profile and settings](#profile-and-settings)
+13. [Common questions](#common-questions)
 
-1. [Getting Started](#getting-started)
-2. [Creating an Account](#creating-an-account)
-3. [Home Dashboard](#home-dashboard)
-4. [Getting Crop Recommendations](#getting-crop-recommendations)
-5. [Creating a Crop Plan](#creating-a-crop-plan)
-6. [Managing Your Tasks](#managing-your-tasks)
-7. [Using AI Crop Doctor](#using-ai-crop-doctor)
-8. [Disease Detection](#disease-detection)
-9. [Field Mapping](#field-mapping)
-10. [Yield Prediction](#yield-prediction)
-11. [Changing Language](#changing-language)
-12. [Frequently Asked Questions](#frequently-asked-questions)
+## Before you start
 
----
+You need:
 
-## 🚀 Getting Started
+- An Android phone, or the Chrome web browser.
+- An internet connection for signing in, saving to the cloud and AI features.
+- Location turned on if you want weather, field mapping and crop suggestions for your area.
 
-### Requirements
+## Create an account and log in
 
-- Android phone (version 6.0 or higher) OR
-- iPhone (iOS 12 or higher) OR
-- Web browser (Chrome, Safari, Firefox)
-- Internet connection
-- GPS/Location services enabled
+### Choose your language
 
-### First Launch
+1. Open the app.
+2. On the welcome screen, tap **English**, **Sinhala** or **Tamil**.
 
-1. Download and install the app
-2. Open the app
-3. You'll see the **splash screen** followed by **onboarding**
-4. Swipe through the onboarding screens to learn about features
-5. Tap **Get Started** to continue
+You can change the language later in **Settings**.
 
----
+### Sign up
 
-## 👤 Creating an Account
+1. Tap **Get Started**.
+2. Enter your full name.
+3. Choose your country, then enter your phone number.
+4. Enter your email address.
+5. Create a password. Follow the checklist under the field (length, capital letter, number, special character).
+6. Enter the password again to confirm it.
+7. Tick the box to agree to the terms.
+8. Tap the button to create your account.
 
-### Sign Up (New Users)
+### Verify your account
 
-1. On the login screen, tap **Sign Up**
-2. Enter your **email address**
-3. Create a **strong password** (6+ characters)
-4. Watch the password strength indicator
-5. Tap **Create Account**
-6. You'll be automatically logged in
+After sign up, choose one way to verify:
 
-### Login (Existing Users)
+- **Email:** tap to send a link, open the email, tap the link, then come back and confirm.
+- **Phone:** enter the code sent to your phone by SMS. This links your phone number to your new account. You still log in with your email and password.
 
-1. Enter your **email address**
-2. Enter your **password**
-3. Tap **Login**
-4. Use the 👁️ icon to show/hide password
+When it is done you will see **Account created successfully**. Tap **Continue**.
 
-### Forgot Password?
+### Log in
 
-1. Tap **Forgot Password** on login screen
-2. Enter your email address
-3. Check your email for reset link
-4. Follow the link to reset your password
+1. On the welcome screen, tap **Log in**.
+2. Enter your email and password. Tap the eye icon to show the password.
+3. Tick **Remember me** if you want the app to remember your email.
+4. Tap **Log in**.
 
----
+### Forgot your password
 
-## 🏠 Home Dashboard
+1. On the login screen, tap **Forgot password**.
+2. Enter your email and tap **Send reset link**.
+3. Open the email and follow the link to set a new password.
+4. If the email does not arrive, wait for the timer and tap **Resend reset link**.
 
-The home screen is your central hub with everything you need.
+## Moving around the app
 
-### Header Section
+The bar at the bottom has five tabs:
 
-- **Weather Widget**: Shows current temperature and conditions
-- **Quick Stats**: Number of active crops and tasks
-- **Menu Button**: Access all features
+| Tab | What it is for |
+|---|---|
+| **Home** | Your dashboard and shortcuts to every tool |
+| **Designer** | Plan and manage greenhouses |
+| **AI Bot** | Ask the AI crop doctor questions |
+| **Calendar** | See and add farm tasks and reminders |
+| **Analytics** | Income, costs and profit |
 
-### Quick Actions
+On a large screen, these tabs are in a menu on the left. On Android, pressing the back button takes you back to the Home tab.
 
-Swipe horizontally to see all quick actions:
+## Home
 
-| Icon | Action | Description |
-|------|--------|-------------|
-| ➕ | Create Task | Start a new crop plan |
-| 🔬 | Scan Disease | Detect plant diseases |
-| 🌤️ | Weather | Detailed weather info |
-| 📚 | Knowledge | Farming guides |
-| 🩺 | AI Doctor | Chat with AI expert |
-| 📊 | Yield | Predict your harvest |
-| 🗺️ | Field Map | Map your fields |
+The Home screen shows:
 
-### Created Tasks
+- A greeting and today's weather.
+- Counts of your crops and tasks.
+- An overview of your crops and yield.
+- A bell icon for notifications.
+- A message if you are offline.
 
-Swipe through your active crop plans:
-- Shows crop name and progress
-- Tap any card for details
-- Green circle shows completion %
+### Quick actions
 
-### Expected Events
+Tap any of these to open the tool:
 
-Your upcoming farming tasks:
-- Shows due dates
-- Tap to manage tasks
-- Mark tasks complete
+- **Create Task** – get AI crop suggestions and a weekly plan.
+- **Scan Disease** – check a plant photo for disease.
+- **Weather** – weather and farming tips.
+- **Knowledge** – farming articles.
+- **AI Doctor** – chat with the AI crop doctor.
+- **Yield Prediction** – estimate your harvest.
+- **Field Map** – measure your field with GPS.
 
-### Navigation Drawer
+### Feature shortcuts
 
-Tap the **☰ menu** button to access:
-- Farm Profile
-- Weather Advisor
-- Knowledge Base
-- AI Crop Doctor
-- Yield Prediction
-- Field Mapping
-- Settings
-- Privacy Settings
-- Logout
+Further down you will find shortcuts to Reminders, My Greenhouses, Crop Advisor, Crop Library, Fertilizer Schedule, Mix Calculator, Inventory, Harvest Calendar, Log Harvest, Income Tracker and Cost Analysis.
 
----
+**New Plan**, **Planting Log** and **Growth Calendar** say **Coming soon**. To make a new greenhouse plan, use the **Designer** tab.
 
-## 🌱 Getting Crop Recommendations
+### Notifications
 
-Get AI-powered crop suggestions based on your location.
+1. Tap the bell icon.
+2. Use the filters to see all or unread notices.
+3. Tap a notice to open the related screen (calendar, harvest, weather and so on).
 
-### Step 1: Open Create Task
+### Create a crop plan with AI (Create Task)
 
-1. From Home, tap **Create Task**
-2. Tap **Continue** on the introduction screen
+1. Tap **Create Task**, then **Continue**.
+2. Pick one of your mapped fields, or use your current GPS location.
+3. Tap **Get AI recommendations**.
+4. Look through the suggested crops and pick one.
+5. The app builds a week-by-week plan. Save it to keep it.
 
-### Step 2: Select a Field (Optional)
+## Designer: plan a greenhouse
 
-You can choose to:
+Open the **Designer** tab. You can:
 
-**Option A: Use a Saved Field**
-- If you've mapped fields, they appear here
-- Tap a field to select it
-- The AI will consider field size and soil type
+- Create a new plan.
+- Start from a **template** (tomato, cucumber or pepper).
+- **Plan from measurement** (enter length, width and height).
+- Open **My Greenhouses** to see saved plans.
 
-**Option B: Use GPS Location**
-- Select "Use Current GPS Location"
-- The AI will use your current coordinates
+### Make a new plan
 
-### Step 3: Get Recommendations
+1. **Basic setup:** enter a plan name, crop, length, width and height (in metres), aisle width, number of tiers, orientation and an optional budget.
+2. **Location:** enter latitude and longitude, or tap **Use device location**. Choose your climate zone and water source. Tap **Continue to greenhouse design**.
+3. **Layout:** set rows, columns, tiers, plant spacing and row spacing. Choose the growing system and irrigation method. Check the structure preview.
+4. **Review and cost:** check the bill of materials. You can change quantities. Prices are not included, so check them with your supplier.
+5. Save the plan.
 
-1. Tap **Get AI Recommendations**
-2. Wait while the AI analyzes:
-   - Your GPS location
-   - Current weather
-   - Elevation
-   - Soil type (if field selected)
-3. View the list of recommended crops
+The app does not check that every row fits inside the greenhouse. Please check the layout yourself.
 
-### Understanding Results
+### Greenhouse dashboard
 
-Each crop card shows:
-- **Suitability Score** (0-100%): Higher is better
-- **Description**: Quick overview of the crop
-- **Details**: Tap to expand for full analysis
+Open a saved plan to see its dashboard. From here you can:
 
-**Suitability Colors:**
-- 🟢 Green (80-100%): Excellent choice
-- 🟡 Yellow-Green (60-79%): Good choice
-- 🟠 Orange (40-59%): Possible, with care
-- 🔴 Red (0-39%): Not recommended
+- Start a crop cycle and see its progress.
+- Log watering, fertilizer and harvest.
+- Schedule a task and see upcoming tasks.
+- Scan a plant for disease.
+- See recent records and past crop cycles.
+- Edit the layout or the farm location.
+- Open the bill of materials.
 
----
+### My Greenhouses
 
-## 📅 Creating a Crop Plan
+1. Open **My Greenhouses** from Home, the side menu or the Designer.
+2. Search by name, filter and sort the list.
+3. Tap a plan to open it, or use the menu to **Edit** or **Delete** it. Deleting cannot be undone.
 
-After selecting a crop, create a detailed farming schedule.
+## AI Bot
 
-### Step 1: Select a Crop
+The AI Bot (AI Crop Doctor) answers farming questions.
 
-1. From recommendations, tap **expand** on your chosen crop
-2. Review the details
-3. Tap **Look Schedule**
+1. Open the **AI Bot** tab.
+2. Type your question and send it.
+3. To ask about a sick plant, tap the photo button and take or choose a clear close-up photo.
+4. Read the reply. Use **Chat history** to go back to past conversations, or start a **New conversation**.
 
-### Step 2: Generate Plan
+Tips for better answers: say what crop and growth stage it is, when the problem started, how much of the crop is affected, and what you have already tried.
 
-1. The AI generates a week-by-week guide
-2. This takes a few seconds
-3. Review the generated plan
+The AI reply language follows the **AI language** setting (English, Sinhala or Tamil).
 
-### Step 3: Review Weeks
+AI answers can be wrong. For serious problems, ask a local agriculture officer.
 
-Each week includes:
-- **Week Number**: Week 1, 2, 3, etc.
-- **Date Range**: Start and end dates
-- **Stage**: e.g., Land Preparation, Planting
-- **Tasks**: Specific actions to take
+## Calendar
 
-### Step 4: Save Your Plan
+1. Open the **Calendar** tab.
+2. Pick a month and tap a date to see its activities.
+3. Use the category filters (for example fertilizer, harvest, reminders).
+4. Tap **Add activity**, fill in the details and save.
+5. Tap an activity to see details. You can mark it complete. For reminders you added, you can also edit or delete them.
 
-1. Tap **Save and Confirm**
-2. Read the confirmation message
-3. Tap **Agree** to save
-4. The plan is now saved to your account
+On Android the app can remind you with a phone notification. Reminders do not pop up when using the web version.
 
-### Viewing Your Plan
+## Analytics, income and costs
 
-1. Go to **Home**
-2. Find your crop in **Created Tasks**
-3. Tap to view details
-4. Each week is expandable
+### Analytics tab
 
----
+Shows your income, costs, profit and charts. Choose a month to change the period. Tap **Export analytics PDF** to save a report.
 
-## ✅ Managing Your Tasks
+### Income Tracker
 
-Track your progress by marking tasks complete.
+1. Open **Income Tracker** from Home.
+2. Tap **+ Add** to record a sale: crop, weight and rate. The total is worked out for you.
+3. Add buyers, or import them from a `.vcf` contacts file.
+4. Tap **Mark paid** when a buyer pays. Unpaid sales show under **Payment reminders**.
 
-### From Expected Events
+### Cost Analysis
 
-1. Find your crop in **Expected Events** section
-2. Tap the event card
-3. A task list appears
-4. Tap any task to mark as complete ✓
-5. Progress updates automatically
+1. Open **Cost Analysis** from Home.
+2. Add an expense with its category and amount.
 
-### Task Completion Features
+Finance records are saved only on this phone or browser. They are not copied to your other devices.
 
-- **Checkbox Animation**: Satisfying green checkmark
-- **Strike-through Text**: Completed tasks are crossed out
-- **Progress Circle**: Shows percentage complete
-- **Complete All**: Button to mark all tasks done
+## Fertilizer tools
 
-### How Progress Works
+You must be logged in to save fertilizer data.
 
-- Each completed task adds to your overall progress
-- Progress is shown as percentage on crop cards
-- 100% = All tasks in all weeks complete
+### Mix Calculator
 
----
+1. Open **Mix Calculator** from Home.
+2. Enter the number of plants, water per plant, fertilizer dose (g/L) and tank size.
+3. The app shows how much water and fertilizer you need, and how many tank batches.
+4. Save the recipe to use it again. Open **Saved recipes** to reopen or delete one.
+5. Tap **Start mixing** to follow a checklist and timer.
 
-## 🩺 Using AI Crop Doctor
+Always follow the label on your fertilizer product.
 
-Get instant answers to your farming questions.
+### Fertilizer Schedule
 
-### Opening AI Doctor
+1. Open **Fertilizer Schedule** from Home.
+2. Choose a crop plan (made in the Designer).
+3. Tap **Add feeding**, choose the product, date, time and notes, then save.
+4. Tap a feeding to edit, delete or **Mark completed**.
 
-1. From Home, tap **AI Doctor** quick action
-2. Or open from navigation drawer
+### Inventory
 
-### Asking Questions
+1. Open **Inventory** from Home.
+2. Add a fertilizer item with its unit, amount and low-stock level. You can scan a barcode.
+3. Use **Restock** when you buy more and **Deduct** when you use some.
+4. Items low on stock are marked. Open **Purchase history** to see past purchases.
 
-**Type your question:**
-1. Tap the text input area
-2. Type your question in any language
-3. Tap the send button ➤
-4. Wait for AI response
+## Harvest
 
-**Quick Suggestions:**
-- Tap any suggestion bubble for common questions
-- Examples: "My leaves are yellow", "How to control pests"
+### Log a harvest
 
-### Sending Photos
+1. Open **Log Harvest** from Home, or **Log harvest** from a greenhouse dashboard.
+2. Choose the greenhouse and crop.
+3. Enter the weight, date, quality, number of crates and notes.
+4. Add a photo if you want.
+5. Save.
 
-1. Tap the **📷 camera** button
-2. Choose **Camera** or **Gallery**
-3. Take/select a photo of your plant
-4. Add a question (optional)
-5. Send for analysis
+### Harvest Calendar
 
-### Understanding Responses
+Shows upcoming and past harvests. Tap a harvest to see details, edit it, delete it, or record a sale.
 
-The AI provides:
-- Plant identification
-- Problem diagnosis
-- Treatment recommendations
-- Prevention tips
-- Follow-up advice
+### Harvest prediction
 
-### Tips for Best Results
+Gives a rough estimate of future harvests based on what you logged before. Treat it as a guide only.
 
-✅ **Do:**
-- Be specific about your problem
-- Mention the crop type
-- Describe symptoms clearly
-- Send clear, well-lit photos
+## Other tools
 
-❌ **Don't:**
-- Send blurry photos
-- Ask multiple unrelated questions at once
+Open these from the Home quick actions or the side menu.
 
----
+- **Weather Advisor:** current weather, forecast and farming tips for your location.
+- **Knowledge Base:** farming articles for Sri Lankan growers. Search or pick a category.
+- **Crop Library:** search crops and read growing guides. You can add your own crop.
+- **Crop Advisor:** shows which crops suit your greenhouse based on weather and season. Tap **Why?** to see the reasons.
+- **Yield Prediction:** choose a crop, enter land size and optional seed and fertilizer amounts, then tap **Generate prediction**.
+- **Market Prices:** sample prices and selling tips. These are AI estimates, not live market prices.
+- **Field Mapping:** walk around your field and add a GPS point at each corner. With 3 or more points the app works out the area. Tap save to keep the field.
+- **Farm Records:** add, edit and delete notes for each greenhouse (for example watering or spraying).
+- **Scan Disease:** take or choose a plant photo. The app gives a possible problem and advice. Your past scans are kept on this device for your account.
 
-## 🔬 Disease Detection
+## Profile and settings
 
-Identify plant diseases using your camera.
+Open the profile from the top of the Home screen or the side menu.
 
-### How to Use
+### My Profile
 
-1. From Home, tap **Scan Disease**
-2. Tap **Take Photo** or **Choose from Gallery**
-3. Capture a clear image of the affected plant
-4. Tap **Analyze**
-5. View the diagnosis results
+- Edit your name and details.
+- Add a profile photo.
+- Tap **Verify phone** to add and verify your phone number.
 
-### Best Photo Practices
+### Settings
 
-📸 **For best results:**
-- Good lighting (natural daylight is best)
-- Focus on the affected area
-- Include both healthy and diseased parts
-- Hold camera steady
-- Fill the frame with the plant
+- **Account:** edit profile, change password, reset password.
+- **Language:** app language (English, Sinhala, Tamil) and AI language.
+- **Units:** field size unit and Celsius or Fahrenheit.
+- **Notifications:** turn push notifications on or off.
+- **Data:** see cache size and clear it.
+- **AI assistant:** clear AI chat history.
+- **About:** About Us and app version.
 
-### Understanding Results
+Some items, such as reminder time, export data and privacy policy, say **Coming soon**.
 
-- **Disease Name**: What's affecting your plant
-- **Confidence Score**: How certain the AI is
-- **Severity**: Mild, Moderate, or Severe
-- **Treatment**: What to do
-- **Prevention**: How to avoid in future
+### Privacy
 
-### Detection History
+The Privacy screen has switches for analytics, location, data sharing and offline mode. These switches are not saved yet. You can also clear local data or delete your account here. Deleting your account cannot be undone.
 
-- Previous scans are saved
-- Access from the history tab
-- Review past diagnoses
-- Share results if needed
+### Log out
 
----
+Tap **Logout** on the profile screen and confirm.
 
-## 🗺️ Field Mapping
+## Common questions
 
-Map your farm fields using GPS.
+**Do I need the internet?**
+Yes for signing in, AI features, weather and saving to the cloud. Some data, like weather and your plans, is kept on the device and can be viewed offline. Offline changes to greenhouse plans sync when you are back online.
 
-### Why Map Your Fields?
+**Why does an AI feature show an error?**
+The AI service may be busy, or the app may not be set up with an AI key. Try again later.
 
-- Get more accurate crop recommendations
-- Track field sizes in hectares/acres
-- Record soil types for each field
-- Better yield predictions
+**Are market prices real?**
+No. They are sample estimates for learning and planning.
 
-### Mapping a New Field
+**Is my finance data backed up?**
+Not yet. It is saved only on the device you used.
 
-1. From Home, open **Field Mapping**
-2. Tap **Start Mapping**
-3. Enter a **Field Name** (e.g., "North Plot")
-4. Select **Soil Type**
-5. Walk to the first corner of your field
-6. Tap **Add Point**
-7. Walk to each corner, adding points
-8. Add at least 3 points (more is better)
-9. Tap **Save Field**
+**Why is a button grey and marked Coming soon?**
+That feature is not ready yet.
 
-### During Mapping
-
-- **Current Location**: Shows your GPS position
-- **Points Added**: Shows how many corners marked
-- **Area**: Automatically calculates as you go
-- **Units**: Shows hectares and acres
-
-### Tips for Accurate Mapping
-
-✅ **Do:**
-- Walk the actual boundary
-- Wait for GPS to stabilize at each point
-- Add points at every corner/curve
-- Map on a clear day
-
-❌ **Don't:**
-- Map during heavy rain
-- Rush between points
-- Forget to save your field
-
-### Managing Fields
-
-- View all saved fields on the main screen
-- See area and soil type for each
-- Delete fields you no longer need
-- Use fields when creating crop plans
-
----
-
-## 📊 Yield Prediction
-
-Predict your harvest before you harvest.
-
-### How to Use
-
-1. From Home, open **Yield Prediction**
-2. Select a crop from your saved crops
-3. Enter/verify land size
-4. Add seed amount (optional)
-5. Add fertilizer used (optional)
-6. Tap **Generate Prediction**
-
-### Understanding Predictions
-
-The AI provides:
-
-| Metric | Description |
-|--------|-------------|
-| **Yield Range** | Min-Max expected kg |
-| **Market Value** | Estimated price in ETB |
-| **Confidence** | How certain the prediction is |
-| **Quality** | Expected harvest quality |
-| **Timing** | Best time to harvest |
-| **Factors** | What affects your yield |
-| **Tips** | How to improve yield |
-
-### Improving Accuracy
-
-For better predictions:
-- Use mapped field with soil type
-- Enter accurate seed amounts
-- Specify fertilizer used
-- Keep crop plan up to date
-
----
-
-## 🌐 Changing Language
-
-Switch between English, Amharic, and Afaan Oromo.
-
-### How to Change
-
-1. Open **Settings** from navigation drawer
-2. Find **Language** option
-3. Select your preferred language:
-   - 🇬🇧 English
-   - 🇪🇹 አማርኛ (Amharic)
-   - 🇪🇹 Afaan Oromo
-4. The app updates immediately
-
-### What Changes
-
-- All text and labels
-- AI responses
-- Error messages
-- Loading text
-
-### Saving Preference
-
-Your language choice is saved automatically. The app will remember your preference next time you open it.
-
----
-
-## ❓ Frequently Asked Questions
-
-### Account & Login
-
-**Q: I forgot my password. What do I do?**
-A: Tap "Forgot Password" on the login screen and follow the email instructions.
-
-**Q: Can I use the app offline?**
-A: Some features require internet. Basic viewing works offline, but AI features need connection.
-
-**Q: How do I delete my account?**
-A: Contact support or use Privacy Settings to request account deletion.
-
-### Crop Recommendations
-
-**Q: Why don't I see any crop recommendations?**
-A: Make sure GPS is enabled and you have internet connection.
-
-**Q: The recommendations don't match my area. Why?**
-A: Ensure GPS accuracy is high. Try moving outdoors for better signal.
-
-**Q: Can I get recommendations for crops not in Ethiopia?**
-A: The app is optimized for Ethiopian crops and conditions.
-
-### Disease Detection
-
-**Q: The disease detection is wrong. What should I do?**
-A: AI is not 100% accurate. For serious issues, consult a local agricultural expert.
-
-**Q: What plants can I scan?**
-A: The app recognizes most common Ethiopian crops and vegetables.
-
-### Field Mapping
-
-**Q: My field size seems wrong. Why?**
-A: GPS accuracy varies. For precise measurements, use a professional surveyor.
-
-**Q: Can I edit a saved field?**
-A: Currently, you need to delete and re-map. Editing feature coming soon.
-
-### Technical Issues
-
-**Q: The app is slow. How can I fix it?**
-A: Clear app cache, restart the app, or check your internet connection.
-
-**Q: I get "Permission Denied" errors. Why?**
-A: Make sure you're logged in. Try logging out and back in.
-
-**Q: The AI isn't responding. What's wrong?**
-A: Check internet connection. The AI service may be temporarily busy.
-
----
-
-## 📞 Getting Help
-
-### In-App Support
-
-1. Open Settings
-2. Tap "Help & Support"
-3. Browse FAQs or contact us
-
-### Contact
-
-- **Email**: support@smartgebere.com
-- **Phone**: +251-XXX-XXX-XXX
-
-### Report a Bug
-
-1. Take a screenshot of the error
-2. Note what you were doing
-3. Email support with details
-
----
-
-## 🔄 Keeping Your App Updated
-
-Regular updates bring new features and fixes.
-
-### How to Update
-
-**Android:**
-1. Open Google Play Store
-2. Search "Smart Gebere"
-3. Tap "Update" if available
-
-**iPhone:**
-1. Open App Store
-2. Go to Updates
-3. Find Smart Gebere and tap Update
-
-### Why Update?
-
-- New features and improvements
-- Bug fixes
-- Security updates
-- Better AI accuracy
-
----
-
-## 🙏 Thank You
-
-Thank you for using Smart Gebere! We're committed to helping Ethiopian farmers succeed with modern technology.
-
-**Together, let's grow better! 🌾**
-
----
-
-*Last updated: January 2025*
-
-*Version 2.0*
-
+**Where can I get help?**
+Ask your GreenPlan project team or the person who installed the app for you.

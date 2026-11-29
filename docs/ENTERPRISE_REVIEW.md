@@ -1,16 +1,21 @@
 # 🏢 Enterprise-Level Enhancement Review
 
-## Smart Gebere - Technical Audit & Recommendations
+## GreenPlan - Technical Audit & Recommendations
 
 **Review Date:** January 2025  
 **Current Version:** 1.0.0  
 **Target:** Enterprise-Grade Production Ready
 
+> **Note:** This review reflects the codebase as of its review date and is kept
+> for reference. For GreenPlan's current architecture, see
+> [ARCHITECTURE.md](ARCHITECTURE.md). URLs and project names in the example
+> code are illustrative placeholders.
+
 ---
 
 ## 📊 Executive Summary
 
-This document provides a comprehensive audit of Smart Gebere application, identifying gaps between the current implementation and enterprise-level standards. The review covers architecture, code quality, security, performance, testing, DevOps, and scalability.
+This document provides a comprehensive audit of the GreenPlan application, identifying gaps between the current implementation and enterprise-level standards. The review covers architecture, code quality, security, performance, testing, DevOps, and scalability.
 
 ### Overall Assessment
 
@@ -183,7 +188,7 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
 ```dart
 // Option 1: Backend proxy (RECOMMENDED)
 class SecureApiService {
-  final String _backendUrl = 'https://api.smartgebere.com';
+  final String _backendUrl = 'https://api.example.com';
   
   Future<String> getAiResponse(String prompt) async {
     // Server holds API keys, client never sees them
@@ -720,7 +725,7 @@ void main() async {
     return true;
   };
   
-  runApp(const SmartGebereApp());
+  runApp(const GreenPlanApp());
 }
 ```
 
@@ -867,7 +872,7 @@ jobs:
       - name: Upload coverage
         uses: codecov/codecov-action@v3
         with:
-          file: Smart_Gebere/coverage/lcov.info
+          file: coverage/lcov.info
 
   build-android:
     needs: [analyze, test]
@@ -911,7 +916,7 @@ jobs:
           repoToken: ${{ secrets.GITHUB_TOKEN }}
           firebaseServiceAccount: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
           channelId: live
-          projectId: smart-gebere
+          projectId: your-firebase-project
 ```
 
 ### 6.2 Missing: Environment Configuration
@@ -933,19 +938,19 @@ class AppConfig {
     switch (env) {
       case Environment.development:
         apiBaseUrl = 'http://localhost:8080';
-        firebaseProject = 'smart-gebere-dev';
+        firebaseProject = 'your-project-dev';
         enableAnalytics = false;
         enableCrashlytics = false;
         break;
       case Environment.staging:
-        apiBaseUrl = 'https://staging-api.smartgebere.com';
-        firebaseProject = 'smart-gebere-staging';
+        apiBaseUrl = 'https://staging-api.example.com';
+        firebaseProject = 'your-project-staging';
         enableAnalytics = true;
         enableCrashlytics = true;
         break;
       case Environment.production:
-        apiBaseUrl = 'https://api.smartgebere.com';
-        firebaseProject = 'smart-gebere';
+        apiBaseUrl = 'https://api.example.com';
+        firebaseProject = 'your-project-prod';
         enableAnalytics = true;
         enableCrashlytics = true;
         break;

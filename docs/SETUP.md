@@ -2,9 +2,13 @@
 
 ## Prerequisites
 
-- Flutter and Dart compatible with `pubspec.yaml`
-- Android SDK and Java for Android builds; iOS builds require macOS/Xcode
-- Access to the team's approved Firebase project for authenticated app use
+- Flutter compatible with `pubspec.yaml` (Dart `^3.5.4`). CI uses Flutter
+  3.47.0.
+- For Android builds: the Android SDK (platform 36, NDK 28.2) and JDK 17.
+- For iOS builds: macOS and Xcode.
+- Access to the team's Firebase project.
+- On Windows, Developer Mode turned on if you want to build the Windows desktop
+  target. Android and web builds don't need it.
 
 ## Install dependencies
 
@@ -12,57 +16,80 @@
 flutter pub get
 ```
 
-## Firebase client configuration
+## Environment keys
 
-The verified Firebase project is `smart-gebere-d230e`. Android and Web
-Firebase client options are stored in `lib/firebase_options.dart`, and the
-Android Google Services configuration is in `android/app/google-services.json`.
-These files contain public client configuration, not service-account
-credentials. Keep them aligned with the approved Firebase apps.
+Copy `.env.example` to `.env` and fill in the values:
 
-The app initializes Firebase using
-`DefaultFirebaseOptions.currentPlatform`. If the Firebase apps are changed or
-new platforms are added, regenerate the options with the authenticated
-FlutterFire CLI:
+| Key | Used for |
+|---|---|
+| `GEMINI_API_KEY` / `API_KEY` | Google Gemini (AI crop doctor, disease analysis, advisor) |
+| `GEMINI_MODEL` | Gemini model name |
+| `OPENWEATHER_API_KEY` | Older location screens only. The main weather service uses Open-Meteo, which needs no key |
+
+`.env` is ignored by Git, so never commit it. It is bundled into the app as
+an asset and loaded at startup on Android and Chrome. Non-empty
+`--dart-define` values override it. Anyone with the APK or web build can read
+these values, so use keys that are restricted for client use.
+
+The profile photo service URL is passed at build time:
+
+```powershell
+flutter run --dart-define=PROFILE_IMAGE_API_BASE_URL=https://your-worker-url
+```
+
+Per-environment Firebase values for dev and staging builds go in
+`config/env/dev.json` and `config/env/staging.json` (copy the `.example`
+files).
+
+## Firebase
+
+The production Firebase project is `smart-gebere-d230e`. The Android and Web
+client options are in `lib/firebase_options.dart`, and the Android Google
+Services file is `android/app/google-services.json`. These files hold public
+client settings, not service-account credentials. Never add private keys to
+the repository.
+
+If Firebase apps change or you add platforms, regenerate the options:
 
 ```powershell
 flutterfire configure --project=smart-gebere-d230e --platforms=android,web
 ```
 
-The Android Firebase app must remain registered with the application ID in
-`android/app/build.gradle`. Current Firebase startup is configured only for
-Android and Web; unsupported platforms display an explicit configuration
-message until their app options are generated. Firebase client values are
-visible in distributed applications. Never add service-account credentials
-or private keys to the Flutter repository.
+The Android Firebase app must match the application ID in
+`android/app/build.gradle`. Firebase startup is configured for Android and Web
+only. Other platforms show a configuration message.
 
-Enable Email/Password Authentication and configure Firestore in the approved
-project. Phone authentication requires separate provider setup and is not
-implemented. No Firebase configuration is deployed by these steps.
+In the Firebase console, enable Email/Password and Phone authentication (phone is used to verify and
+link a number to an account) and
+create the Firestore database. Deploy the security rules after review:
 
-## Environment keys and external APIs
+```powershell
+firebase deploy --only firestore:rules --project smart-gebere-d230e
+```
 
-The app loads the tracked, blank `.env.example` template. The ignored `.env`
-file is not included in the Flutter asset bundle. The current AI and weather
-clients still expect service API keys; there is no trusted backend replacement
-in this repository. Do not add real keys to `.env.example`, Flutter assets, or
-client build arguments. Those integrations remain unavailable until a secure
-backend/key-management design is provided.
+Cloud Functions setup is described in [functions/README.md](../functions/README.md),
+and the profile photo worker in
+[workers/profile-api/README.md](../workers/profile-api/README.md).
 
 ## Localization
 
-`lib/l10n/app_localizations.dart` is the runtime implementation; translations
-are maintained in code and are not generated from the `.arb` files by a build
-step. Update the runtime getters and dictionary together when removing a feature;
-do not run `flutter gen-l10n` to replace this implementation. The interface is
-English; AI reply language is a separate saved preference. Legacy `.arb` files
-are not the source of runtime translations.
+Translations live in `lib/l10n/` (English, Sinhala and Tamil). `lib/l10n/app_localizations.dart` is the runtime source of
+translations, so don't replace it by running `flutter gen-l10n`. The AI reply
+language is a separate setting from the app language.
 
-## Validation
+## Run
 
 ```powershell
-flutter analyze --no-pub
-flutter test --no-pub
-flutter build web --no-pub
-flutter build apk --debug --no-pub
+flutter run -d chrome
+flutter run -d DEVICE_ID --flavor production
+flutter run -d DEVICE_ID --flavor dev -t lib/main_dev.dart
+```
+
+## Validate and build
+
+```powershell
+flutter analyze --no-fatal-infos
+flutter test
+flutter build web
+flutter build apk --release --flavor production
 ```

@@ -6,13 +6,13 @@
 
 ## Project
 
-GreenPlan is a Flutter/Dart farming assistant adapted from Smart Gebere. It contains authentication/onboarding, dashboard/navigation, crop library and recommendations, AI crop advice/disease diagnosis, schedules/tasks/calendar/harvest, weather/location, field mapping/yield prediction, greenhouse design, fertilizer operations, profiles/records/finance, market prices, notifications, privacy, and knowledge features.
+GreenPlan is a Flutter/Dart farming assistant. It contains authentication/onboarding, dashboard/navigation, crop library and recommendations, AI crop advice/disease diagnosis, schedules/tasks/calendar/harvest, weather/location, field mapping/yield prediction, greenhouse design, fertilizer operations, profiles/records/finance, market prices, notifications, privacy, and knowledge features.
 
-Stack: Firebase Auth/Firestore/Storage, Provider, GetIt, Hive, Gemini AI, HTTP weather services, Geolocator, `fl_chart`. Package is still `smart_gebere`; `pubspec.yaml` says Dart `^3.5.4`. Android/iOS/Web/Windows/macOS folders exist; iOS build requires macOS/Xcode.
+Stack: Firebase Auth/Firestore/Storage, Provider, GetIt, Hive, Gemini AI, HTTP weather services, Geolocator, `fl_chart`. Dart package name is `smart_gebere`; `pubspec.yaml` says Dart `^3.5.4`. Android/iOS/Web/Windows/macOS folders exist; iOS build requires macOS/Xcode.
 
 Main code: `lib/core/` shared services; `lib/features/` modules; `lib/Home/` dashboard; `lib/auth/`, `lib/onboarding/`, `lib/splash/`, `lib/stream/` app entry/session; `lib/task_management/`, `lib/scheduling/` farm workflows; `lib/settings/`, `lib/l10n/` settings/localization; `test/` automated tests.
 
-Some docs still describe the original Ethiopian Smart Gebere app or older feature states. Verify claims against current code. Features relying on Firebase, AI, weather, or device notifications may need configuration and live validation; their presence in the UI is not proof they are production-ready.
+Some older docs and reports may describe earlier feature states. Verify claims against current code. Features relying on Firebase, AI, weather, or device notifications may need configuration and live validation; their presence in the UI is not proof they are production-ready.
 
 ## Shashin’s recorded work
 

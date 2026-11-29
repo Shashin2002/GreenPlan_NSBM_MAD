@@ -2,11 +2,11 @@
 
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
-import 'package:smart_gebere/core/models/farm_record.dart';
-import 'package:smart_gebere/features/farm_records/greenhouse_record_repository.dart';
-import 'package:smart_gebere/features/greenhouse_designer/data/greenhouse_plan_repository.dart';
-import 'package:smart_gebere/features/greenhouse_designer/domain/greenhouse_plan.dart';
-import 'package:smart_gebere/l10n/app_localizations.dart';
+import 'package:greenplan/core/models/farm_record.dart';
+import 'package:greenplan/features/farm_records/greenhouse_record_repository.dart';
+import 'package:greenplan/features/greenhouse_designer/data/greenhouse_plan_repository.dart';
+import 'package:greenplan/features/greenhouse_designer/domain/greenhouse_plan.dart';
+import 'package:greenplan/l10n/app_localizations.dart';
 import 'package:uuid/uuid.dart';
 
 /// Greenhouse-first presentation of the existing owner-scoped records.

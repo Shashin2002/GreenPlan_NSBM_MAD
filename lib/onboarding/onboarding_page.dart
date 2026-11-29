@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:smart_gebere/core/services/offline_storage.dart';
-import 'package:smart_gebere/features/chamoth/presentation/widgets/green_plan_auth_ui.dart';
-import 'package:smart_gebere/l10n/app_localizations.dart';
-import 'package:smart_gebere/splash/language_selection_page.dart';
+import 'package:greenplan/core/services/offline_storage.dart';
+import 'package:greenplan/features/chamoth/presentation/widgets/green_plan_auth_ui.dart';
+import 'package:greenplan/l10n/app_localizations.dart';
+import 'package:greenplan/splash/language_selection_page.dart';
 
 /// Three illustrated, informational pages shown only before onboarding is saved.
 class OnboardingPage extends StatefulWidget {

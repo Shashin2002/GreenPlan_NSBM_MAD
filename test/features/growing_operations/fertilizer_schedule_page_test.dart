@@ -6,19 +6,19 @@ import 'package:flutter/services.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:greenplan/features/greenhouse_designer/data/greenhouse_plan_repository.dart';
+import 'package:greenplan/features/greenhouse_designer/presentation/greenhouse_designer_module.dart';
+import 'package:greenplan/features/growing_operations/data/in_memory_demo_fertilizer_recipe_repository.dart';
+import 'package:greenplan/features/growing_operations/domain/fertilizer_feeding_entry.dart';
+import 'package:greenplan/features/growing_operations/domain/fertilizer_mix_calculation.dart';
+import 'package:greenplan/features/growing_operations/domain/fertilizer_recipe.dart';
+import 'package:greenplan/features/growing_operations/domain/fertilizer_schedule_repository.dart';
+import 'package:greenplan/features/growing_operations/presentation/fertilizer_growth_stage_panel.dart';
+import 'package:greenplan/features/growing_operations/presentation/fertilizer_mix_calculator_page.dart';
+import 'package:greenplan/features/growing_operations/presentation/fertilizer_schedule_page.dart';
+import 'package:greenplan/features/growing_operations/presentation/fertilizer_schedule_widgets.dart';
+import 'package:greenplan/l10n/app_localizations.dart';
 import 'package:mocktail/mocktail.dart';
-import 'package:smart_gebere/features/greenhouse_designer/data/greenhouse_plan_repository.dart';
-import 'package:smart_gebere/features/greenhouse_designer/presentation/greenhouse_designer_module.dart';
-import 'package:smart_gebere/features/growing_operations/data/in_memory_demo_fertilizer_recipe_repository.dart';
-import 'package:smart_gebere/features/growing_operations/domain/fertilizer_feeding_entry.dart';
-import 'package:smart_gebere/features/growing_operations/domain/fertilizer_mix_calculation.dart';
-import 'package:smart_gebere/features/growing_operations/domain/fertilizer_recipe.dart';
-import 'package:smart_gebere/features/growing_operations/domain/fertilizer_schedule_repository.dart';
-import 'package:smart_gebere/features/growing_operations/presentation/fertilizer_growth_stage_panel.dart';
-import 'package:smart_gebere/features/growing_operations/presentation/fertilizer_mix_calculator_page.dart';
-import 'package:smart_gebere/features/growing_operations/presentation/fertilizer_schedule_page.dart';
-import 'package:smart_gebere/features/growing_operations/presentation/fertilizer_schedule_widgets.dart';
-import 'package:smart_gebere/l10n/app_localizations.dart';
 
 FertilizerFeedingEntry _entry({String notes = ''}) => FertilizerFeedingEntry(
       id: 'one',

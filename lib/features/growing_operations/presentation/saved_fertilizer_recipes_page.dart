@@ -2,9 +2,9 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:greenplan/l10n/app_localizations.dart';
+import 'package:greenplan/utils/theme/popup_theme.dart';
 import 'package:intl/intl.dart';
-import 'package:smart_gebere/l10n/app_localizations.dart';
-import 'package:smart_gebere/utils/theme/popup_theme.dart';
 
 import '../domain/fertilizer_recipe.dart';
 import '../domain/fertilizer_recipe_repository.dart';

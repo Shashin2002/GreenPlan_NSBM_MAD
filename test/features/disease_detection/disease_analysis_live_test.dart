@@ -1,7 +1,7 @@
 import 'package:flutter/services.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:smart_gebere/core/services/disease_analysis_service.dart';
+import 'package:greenplan/core/services/disease_analysis_service.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();

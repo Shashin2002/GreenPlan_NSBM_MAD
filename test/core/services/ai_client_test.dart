@@ -1,9 +1,9 @@
 import 'dart:convert';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:greenplan/core/services/ai_client.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
-import 'package:smart_gebere/core/services/ai_client.dart';
 
 void main() {
   test('low latency preserves payload and enables minimal thinking', () async {

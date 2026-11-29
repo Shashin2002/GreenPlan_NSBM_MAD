@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:smart_gebere/features/personal_profile/personal_profile.dart';
+import 'package:greenplan/features/personal_profile/personal_profile.dart';
 
 void main() {
   test('parses established signup fields and derives a display name', () {

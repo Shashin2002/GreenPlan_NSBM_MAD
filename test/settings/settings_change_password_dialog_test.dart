@@ -4,10 +4,10 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:greenplan/auth/login/login.dart';
+import 'package:greenplan/l10n/app_localizations.dart';
+import 'package:greenplan/settings/settings_change_password_dialog.dart';
 import 'package:mocktail/mocktail.dart';
-import 'package:smart_gebere/auth/login/login.dart';
-import 'package:smart_gebere/l10n/app_localizations.dart';
-import 'package:smart_gebere/settings/settings_change_password_dialog.dart';
 
 class _MockUser extends Mock implements User {}
 

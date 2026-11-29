@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_markdown/flutter_markdown.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:smart_gebere/core/widgets/ai_response.dart';
+import 'package:greenplan/core/widgets/ai_response.dart';
 
 void main() {
   testWidgets('renders structured Markdown with selectable text',

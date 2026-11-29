@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:smart_gebere/utils/theme/app_theme.dart';
-import 'package:smart_gebere/utils/theme/popup_theme.dart';
+import 'package:greenplan/utils/theme/app_theme.dart';
+import 'package:greenplan/utils/theme/popup_theme.dart';
 
 void main() {
   test('applies consistent modern popup component themes', () {

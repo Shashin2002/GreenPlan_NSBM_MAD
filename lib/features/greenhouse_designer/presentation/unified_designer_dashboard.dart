@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:smart_gebere/core/widgets/green_plan_profile_menu.dart';
-import 'package:smart_gebere/l10n/app_localizations.dart';
+import 'package:greenplan/core/widgets/green_plan_profile_menu.dart';
+import 'package:greenplan/l10n/app_localizations.dart';
 
 class UnifiedDesignerDashboard extends StatelessWidget {
   const UnifiedDesignerDashboard({

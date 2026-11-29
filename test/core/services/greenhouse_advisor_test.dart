@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:smart_gebere/core/services/greenhouse_advisor.dart';
+import 'package:greenplan/core/services/greenhouse_advisor.dart';
 
 void main() {
   test('public identity response is identical regardless of question language',

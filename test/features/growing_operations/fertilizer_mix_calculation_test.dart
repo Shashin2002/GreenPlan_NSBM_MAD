@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:smart_gebere/features/growing_operations/domain/fertilizer_mix_calculation.dart';
+import 'package:greenplan/features/growing_operations/domain/fertilizer_mix_calculation.dart';
 
 void main() {
   group('FertilizerMixCalculation', () {

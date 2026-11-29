@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:smart_gebere/features/greenhouse_designer/domain/greenhouse_plan.dart';
-import 'package:smart_gebere/features/greenhouse_designer/presentation/greenhouse_design_page.dart';
-import 'package:smart_gebere/features/greenhouse_designer/presentation/greenhouse_materials_page.dart';
-import 'package:smart_gebere/features/greenhouse_designer/presentation/greenhouse_plan_success_page.dart';
-import 'package:smart_gebere/features/greenhouse_designer/presentation/greenhouse_setup_page.dart';
-import 'package:smart_gebere/l10n/app_localizations.dart';
+import 'package:greenplan/features/greenhouse_designer/domain/greenhouse_plan.dart';
+import 'package:greenplan/features/greenhouse_designer/presentation/greenhouse_design_page.dart';
+import 'package:greenplan/features/greenhouse_designer/presentation/greenhouse_materials_page.dart';
+import 'package:greenplan/features/greenhouse_designer/presentation/greenhouse_plan_success_page.dart';
+import 'package:greenplan/features/greenhouse_designer/presentation/greenhouse_setup_page.dart';
+import 'package:greenplan/l10n/app_localizations.dart';
 
 void main() {
   testWidgets('each creation step exposes one header Back button',

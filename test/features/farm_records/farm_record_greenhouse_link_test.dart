@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:smart_gebere/core/models/farm_record.dart';
+import 'package:greenplan/core/models/farm_record.dart';
 
 void main() {
   test(

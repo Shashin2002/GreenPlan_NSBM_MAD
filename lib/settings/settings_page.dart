@@ -2,18 +2,18 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:greenplan/auth/login/login.dart';
+import 'package:greenplan/core/services/offline_storage.dart';
+import 'package:greenplan/features/personal_profile/edit_personal_profile_page.dart';
+import 'package:greenplan/l10n/app_localizations.dart';
+import 'package:greenplan/settings/about_us_page.dart';
+import 'package:greenplan/settings/app_settings.dart';
+import 'package:greenplan/settings/measurement_unit.dart';
+import 'package:greenplan/settings/settings_card.dart';
+import 'package:greenplan/settings/settings_change_password_dialog.dart';
+import 'package:greenplan/utils/theme/popup_theme.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:provider/provider.dart';
-import 'package:smart_gebere/auth/login/login.dart';
-import 'package:smart_gebere/core/services/offline_storage.dart';
-import 'package:smart_gebere/features/personal_profile/edit_personal_profile_page.dart';
-import 'package:smart_gebere/l10n/app_localizations.dart';
-import 'package:smart_gebere/settings/about_us_page.dart';
-import 'package:smart_gebere/settings/app_settings.dart';
-import 'package:smart_gebere/settings/measurement_unit.dart';
-import 'package:smart_gebere/settings/settings_card.dart';
-import 'package:smart_gebere/settings/settings_change_password_dialog.dart';
-import 'package:smart_gebere/utils/theme/popup_theme.dart';
 
 const supportedMeasurementUnits = <String>['hectares', 'acres'];
 

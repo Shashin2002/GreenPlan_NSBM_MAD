@@ -3,14 +3,14 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:greenplan/auth/login/login.dart';
+import 'package:greenplan/auth/signup/sign_up.dart';
+import 'package:greenplan/l10n/app_localizations.dart';
+import 'package:greenplan/onboarding/onboarding_page.dart';
+import 'package:greenplan/settings/app_settings.dart';
+import 'package:greenplan/splash/language_selection_page.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:smart_gebere/auth/login/login.dart';
-import 'package:smart_gebere/auth/signup/sign_up.dart';
-import 'package:smart_gebere/l10n/app_localizations.dart';
-import 'package:smart_gebere/onboarding/onboarding_page.dart';
-import 'package:smart_gebere/settings/app_settings.dart';
-import 'package:smart_gebere/splash/language_selection_page.dart';
 
 class FakeLoginAuthGateway implements LoginAuthGateway {
   FakeLoginAuthGateway({

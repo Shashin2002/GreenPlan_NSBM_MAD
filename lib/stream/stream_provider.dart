@@ -1,9 +1,9 @@
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
-import 'package:smart_gebere/Home/home_screen.dart';
-import 'package:smart_gebere/auth/signup/registration_readiness.dart';
-import 'package:smart_gebere/l10n/app_localizations.dart';
-import 'package:smart_gebere/splash/splash_screen.dart';
+import 'package:greenplan/Home/home_screen.dart';
+import 'package:greenplan/auth/signup/registration_readiness.dart';
+import 'package:greenplan/l10n/app_localizations.dart';
+import 'package:greenplan/splash/splash_screen.dart';
 
 class UserModel {
   const UserModel({

@@ -2,7 +2,7 @@ import 'dart:ui' show Tristate;
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:smart_gebere/core/widgets/green_plan_bottom_navigation_bar.dart';
+import 'package:greenplan/core/widgets/green_plan_bottom_navigation_bar.dart';
 
 void main() {
   Widget subject({

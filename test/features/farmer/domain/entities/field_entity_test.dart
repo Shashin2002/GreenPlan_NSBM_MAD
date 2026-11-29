@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:smart_gebere/features/farmer/domain/entities/field_entity.dart';
+import 'package:greenplan/features/farmer/domain/entities/field_entity.dart';
 
 void main() {
   test('field area converts accurately between hectares and acres', () {

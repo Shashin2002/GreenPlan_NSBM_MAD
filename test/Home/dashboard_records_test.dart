@@ -1,10 +1,10 @@
 import 'package:fake_cloud_firestore/fake_cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:smart_gebere/Home/created_task.dart';
-import 'package:smart_gebere/Home/expected_event.dart';
-import 'package:smart_gebere/Home/widgets/dashboard_crop_overview.dart';
-import 'package:smart_gebere/l10n/app_localizations.dart';
+import 'package:greenplan/Home/created_task.dart';
+import 'package:greenplan/Home/expected_event.dart';
+import 'package:greenplan/Home/widgets/dashboard_crop_overview.dart';
+import 'package:greenplan/l10n/app_localizations.dart';
 
 void main() {
   test('progress counts unique valid recorded completions only', () {

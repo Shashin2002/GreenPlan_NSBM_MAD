@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:smart_gebere/core/widgets/primary_navigation_pop_scope.dart';
+import 'package:greenplan/core/widgets/primary_navigation_pop_scope.dart';
 
 void main() {
   testWidgets('Back returns every secondary primary tab to Home',

@@ -1,8 +1,8 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:greenplan/features/finance/finance_store.dart';
+import 'package:greenplan/features/harvest/data/harvest_models.dart';
+import 'package:greenplan/features/harvest/data/harvest_repository.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:smart_gebere/features/finance/finance_store.dart';
-import 'package:smart_gebere/features/harvest/data/harvest_models.dart';
-import 'package:smart_gebere/features/harvest/data/harvest_repository.dart';
 
 void main() {
   setUp(() => SharedPreferences.setMockInitialValues({}));

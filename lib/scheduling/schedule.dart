@@ -8,10 +8,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:google_generative_ai/google_generative_ai.dart';
+import 'package:greenplan/Home/Home.dart';
+import 'package:greenplan/l10n/app_localizations.dart';
+import 'package:greenplan/settings/ai_language.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:smart_gebere/Home/Home.dart';
-import 'package:smart_gebere/l10n/app_localizations.dart';
-import 'package:smart_gebere/settings/ai_language.dart';
 import 'package:timeline_tile/timeline_tile.dart';
 
 class WeekTask {

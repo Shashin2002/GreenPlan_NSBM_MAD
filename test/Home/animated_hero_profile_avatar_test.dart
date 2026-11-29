@@ -3,9 +3,9 @@ import 'package:flutter/semantics.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:smart_gebere/Home/widgets/animated_hero_section.dart';
-import 'package:smart_gebere/core/services/connectivity_service.dart';
-import 'package:smart_gebere/l10n/app_localizations.dart';
+import 'package:greenplan/Home/widgets/animated_hero_section.dart';
+import 'package:greenplan/core/services/connectivity_service.dart';
+import 'package:greenplan/l10n/app_localizations.dart';
 
 Widget _host({
   required ValueChanged<BuildContext> onProfileTap,

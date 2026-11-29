@@ -2,8 +2,8 @@ import 'dart:convert';
 
 import 'package:flutter/foundation.dart';
 import 'package:geolocator/geolocator.dart';
+import 'package:greenplan/core/services/offline_storage.dart';
 import 'package:http/http.dart' as http;
-import 'package:smart_gebere/core/services/offline_storage.dart';
 
 /// Comprehensive weather service with caching and fallback mechanisms
 class WeatherService {

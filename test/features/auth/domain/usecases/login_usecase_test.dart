@@ -1,10 +1,10 @@
 import 'package:dartz/dartz.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:greenplan/core/errors/failures.dart';
+import 'package:greenplan/features/auth/domain/entities/user_entity.dart';
+import 'package:greenplan/features/auth/domain/repositories/auth_repository.dart';
+import 'package:greenplan/features/auth/domain/usecases/login_usecase.dart';
 import 'package:mocktail/mocktail.dart';
-import 'package:smart_gebere/core/errors/failures.dart';
-import 'package:smart_gebere/features/auth/domain/entities/user_entity.dart';
-import 'package:smart_gebere/features/auth/domain/repositories/auth_repository.dart';
-import 'package:smart_gebere/features/auth/domain/usecases/login_usecase.dart';
 
 // Mock class
 class MockAuthRepository extends Mock implements AuthRepository {}

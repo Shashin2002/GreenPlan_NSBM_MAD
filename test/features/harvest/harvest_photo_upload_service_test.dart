@@ -2,10 +2,10 @@ import 'dart:convert';
 import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:greenplan/core/config/cloudinary_config.dart';
+import 'package:greenplan/features/harvest/data/harvest_photo_upload_service.dart';
 import 'package:http/http.dart' as http;
 import 'package:image_picker/image_picker.dart';
-import 'package:smart_gebere/core/config/cloudinary_config.dart';
-import 'package:smart_gebere/features/harvest/data/harvest_photo_upload_service.dart';
 
 void main() {
   test('sends an unsigned multipart upload and returns Cloudinary fields',

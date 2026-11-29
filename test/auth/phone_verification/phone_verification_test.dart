@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:smart_gebere/auth/phone_verification/phone_verification.dart';
+import 'package:greenplan/auth/phone_verification/phone_verification.dart';
 
 void main() {
   test('normalizes supported Sri Lankan mobile numbers to E.164', () {

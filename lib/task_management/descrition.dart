@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:smart_gebere/l10n/app_localizations.dart';
-import 'package:smart_gebere/task_management/list_suggestion.dart';
+import 'package:greenplan/l10n/app_localizations.dart';
+import 'package:greenplan/task_management/list_suggestion.dart';
 
 class AgriculturePage extends StatefulWidget {
   const AgriculturePage({super.key});

@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:smart_gebere/auth/phone_verification/phone_verification.dart';
-import 'package:smart_gebere/auth/phone_verification/verify_otp_page.dart';
-import 'package:smart_gebere/l10n/app_localizations.dart';
+import 'package:greenplan/auth/phone_verification/phone_verification.dart';
+import 'package:greenplan/auth/phone_verification/verify_otp_page.dart';
+import 'package:greenplan/l10n/app_localizations.dart';
 
 class FakePhoneGateway implements PhoneVerificationGateway {
   int starts = 0;

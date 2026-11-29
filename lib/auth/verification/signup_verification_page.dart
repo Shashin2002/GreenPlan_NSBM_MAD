@@ -1,11 +1,11 @@
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:smart_gebere/auth/phone_verification/verify_otp_page.dart';
-import 'package:smart_gebere/auth/signup/account_created_page.dart';
-import 'package:smart_gebere/auth/signup/registration_readiness.dart';
-import 'package:smart_gebere/features/chamoth/presentation/widgets/green_plan_auth_scaffold.dart';
-import 'package:smart_gebere/l10n/app_localizations.dart';
+import 'package:greenplan/auth/phone_verification/verify_otp_page.dart';
+import 'package:greenplan/auth/signup/account_created_page.dart';
+import 'package:greenplan/auth/signup/registration_readiness.dart';
+import 'package:greenplan/features/chamoth/presentation/widgets/green_plan_auth_scaffold.dart';
+import 'package:greenplan/l10n/app_localizations.dart';
 
 abstract interface class SignupVerificationGateway {
   Future<void> sendEmailVerification();

@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart' show CircleAvatar, Key, MemoryImage;
 import 'package:flutter_test/flutter_test.dart';
-import 'package:smart_gebere/features/personal_profile/edit_personal_profile_page.dart';
-import 'package:smart_gebere/main_ui_preview.dart';
+import 'package:greenplan/features/personal_profile/edit_personal_profile_page.dart';
+import 'package:greenplan/main_ui_preview.dart';
 
 void main() {
   testWidgets('opens the country-aware Signup preview', (tester) async {

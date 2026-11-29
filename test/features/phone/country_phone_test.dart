@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:smart_gebere/features/phone/country_phone.dart';
+import 'package:greenplan/features/phone/country_phone.dart';
 
 void main() {
   test('resolves supported country metadata and dialing codes', () {

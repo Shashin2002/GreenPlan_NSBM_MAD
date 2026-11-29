@@ -3,9 +3,9 @@ import 'dart:async';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:smart_gebere/auth/signup/registration_service.dart';
-import 'package:smart_gebere/auth/signup/sign_up.dart';
-import 'package:smart_gebere/l10n/app_localizations.dart';
+import 'package:greenplan/auth/signup/registration_service.dart';
+import 'package:greenplan/auth/signup/sign_up.dart';
+import 'package:greenplan/l10n/app_localizations.dart';
 
 class FakeRegistrationService implements RegistrationService {
   FakeRegistrationService({this.completer, this.failOnce = false});

@@ -1,6 +1,6 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
-import 'package:smart_gebere/auth/signup/registration_readiness.dart';
+import 'package:greenplan/auth/signup/registration_readiness.dart';
 
 class RegistrationProfile {
   const RegistrationProfile({

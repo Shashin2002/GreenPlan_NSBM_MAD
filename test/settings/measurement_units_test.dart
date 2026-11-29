@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:smart_gebere/settings/settings_page.dart';
+import 'package:greenplan/settings/settings_page.dart';
 
 void main() {
   test('measurement unit choices retain hectares and acres only', () {

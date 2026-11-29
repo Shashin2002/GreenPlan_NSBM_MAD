@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:smart_gebere/features/farmer/domain/entities/crop_entity.dart';
-import 'package:smart_gebere/features/farmer/domain/entities/week_entity.dart';
+import 'package:greenplan/features/farmer/domain/entities/crop_entity.dart';
+import 'package:greenplan/features/farmer/domain/entities/week_entity.dart';
 
 void main() {
   group('CropEntity', () {

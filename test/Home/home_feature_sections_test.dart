@@ -5,11 +5,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter/semantics.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:smart_gebere/Home/widgets/home_feature_sections.dart';
-import 'package:smart_gebere/features/greenhouse_designer/data/greenhouse_plan_repository.dart';
-import 'package:smart_gebere/features/greenhouse_designer/domain/greenhouse_plan.dart';
-import 'package:smart_gebere/features/greenhouse_designer/presentation/my_greenhouses_page.dart';
-import 'package:smart_gebere/l10n/app_localizations.dart';
+import 'package:greenplan/Home/widgets/home_feature_sections.dart';
+import 'package:greenplan/features/greenhouse_designer/data/greenhouse_plan_repository.dart';
+import 'package:greenplan/features/greenhouse_designer/domain/greenhouse_plan.dart';
+import 'package:greenplan/features/greenhouse_designer/presentation/my_greenhouses_page.dart';
+import 'package:greenplan/l10n/app_localizations.dart';
 
 Widget _quickActions({
   required List<HomeFeatureDestination> opened,

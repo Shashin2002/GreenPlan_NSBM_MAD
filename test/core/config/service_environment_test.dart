@@ -1,6 +1,6 @@
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:smart_gebere/core/config/service_environment.dart';
+import 'package:greenplan/core/config/service_environment.dart';
 
 void main() {
   test('blank template cannot mask credentials supplied to the run', () {

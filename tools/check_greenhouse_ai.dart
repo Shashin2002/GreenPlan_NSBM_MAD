@@ -4,8 +4,8 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:google_generative_ai/google_generative_ai.dart';
-import 'package:smart_gebere/core/services/ai_client.dart';
-import 'package:smart_gebere/core/services/greenhouse_advisor.dart';
+import 'package:greenplan/core/services/ai_client.dart';
+import 'package:greenplan/core/services/greenhouse_advisor.dart';
 
 Future<void> main() async {
   final env = <String, String>{};

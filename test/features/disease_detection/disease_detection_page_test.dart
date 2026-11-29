@@ -4,13 +4,13 @@ import 'dart:convert';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:greenplan/Disease_page/disease_detection.dart';
+import 'package:greenplan/core/services/disease_analysis_service.dart';
+import 'package:greenplan/features/ai_doctor/disease_history_repository.dart';
+import 'package:greenplan/l10n/app_localizations.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:smart_gebere/Disease_page/disease_detection.dart';
-import 'package:smart_gebere/core/services/disease_analysis_service.dart';
-import 'package:smart_gebere/features/ai_doctor/disease_history_repository.dart';
-import 'package:smart_gebere/l10n/app_localizations.dart';
 
 import '../../core/services/private_cache_test_support.dart';
 

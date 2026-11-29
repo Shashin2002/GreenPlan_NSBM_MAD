@@ -1,6 +1,6 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
-import 'package:smart_gebere/core/services/offline_storage.dart';
-import 'package:smart_gebere/features/greenhouse_designer/domain/greenhouse_plan.dart';
+import 'package:greenplan/core/services/offline_storage.dart';
+import 'package:greenplan/features/greenhouse_designer/domain/greenhouse_plan.dart';
 
 abstract interface class GreenhousePlanLocalStore {
   Future<List<GreenhousePlan>> load(String ownerUid);

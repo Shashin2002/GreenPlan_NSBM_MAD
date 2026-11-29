@@ -1,14 +1,14 @@
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
-import 'package:smart_gebere/features/greenhouse_designer/data/greenhouse_plan_repository.dart';
-import 'package:smart_gebere/features/greenhouse_designer/domain/greenhouse_plan.dart';
-import 'package:smart_gebere/features/greenhouse_designer/presentation/greenhouse_designer_module.dart';
-import 'package:smart_gebere/features/greenhouse_designer/presentation/my_greenhouses_page.dart';
-import 'package:smart_gebere/features/personal_profile/edit_personal_profile_page.dart';
-import 'package:smart_gebere/features/personal_profile/personal_profile.dart';
-import 'package:smart_gebere/features/personal_profile/profile_photo.dart';
-import 'package:smart_gebere/l10n/app_localizations.dart';
-import 'package:smart_gebere/settings/settings_page.dart';
+import 'package:greenplan/features/greenhouse_designer/data/greenhouse_plan_repository.dart';
+import 'package:greenplan/features/greenhouse_designer/domain/greenhouse_plan.dart';
+import 'package:greenplan/features/greenhouse_designer/presentation/greenhouse_designer_module.dart';
+import 'package:greenplan/features/greenhouse_designer/presentation/my_greenhouses_page.dart';
+import 'package:greenplan/features/personal_profile/edit_personal_profile_page.dart';
+import 'package:greenplan/features/personal_profile/personal_profile.dart';
+import 'package:greenplan/features/personal_profile/profile_photo.dart';
+import 'package:greenplan/l10n/app_localizations.dart';
+import 'package:greenplan/settings/settings_page.dart';
 
 /// The account dashboard replacing the former agricultural questionnaire.
 class MyProfilePage extends StatefulWidget {

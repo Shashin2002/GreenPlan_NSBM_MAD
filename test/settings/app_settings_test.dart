@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:greenplan/settings/app_settings.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:smart_gebere/settings/app_settings.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();

@@ -1,7 +1,7 @@
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
-import 'package:smart_gebere/features/bill_of_materials/bill_of_materials_page.dart';
-import 'package:smart_gebere/l10n/app_localizations.dart';
+import 'package:greenplan/features/bill_of_materials/bill_of_materials_page.dart';
+import 'package:greenplan/l10n/app_localizations.dart';
 
 class GreenhouseDesigner extends StatefulWidget {
   const GreenhouseDesigner({super.key});

@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:greenplan/l10n/app_localizations.dart';
 import 'package:intl/intl.dart';
-import 'package:smart_gebere/l10n/app_localizations.dart';
 
 import '../domain/custom_fertilizer.dart';
 import '../domain/fertilizer_mix_calculation.dart';

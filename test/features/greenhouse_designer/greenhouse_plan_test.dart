@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:smart_gebere/features/greenhouse_designer/domain/greenhouse_estimates.dart';
-import 'package:smart_gebere/features/greenhouse_designer/domain/greenhouse_plan.dart';
+import 'package:greenplan/features/greenhouse_designer/domain/greenhouse_estimates.dart';
+import 'package:greenplan/features/greenhouse_designer/domain/greenhouse_plan.dart';
 
 void main() {
   group('GreenhousePlan', () {

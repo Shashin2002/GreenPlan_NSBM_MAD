@@ -1,10 +1,10 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
-import 'package:smart_gebere/auth/phone_verification/phone_verification.dart';
-import 'package:smart_gebere/features/chamoth/presentation/widgets/green_plan_auth_scaffold.dart';
-import 'package:smart_gebere/features/chamoth/presentation/widgets/green_plan_primary_button.dart';
-import 'package:smart_gebere/l10n/app_localizations.dart';
+import 'package:greenplan/auth/phone_verification/phone_verification.dart';
+import 'package:greenplan/features/chamoth/presentation/widgets/green_plan_auth_scaffold.dart';
+import 'package:greenplan/features/chamoth/presentation/widgets/green_plan_primary_button.dart';
+import 'package:greenplan/l10n/app_localizations.dart';
 
 class VerifyOtpPage extends StatefulWidget {
   const VerifyOtpPage({

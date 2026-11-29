@@ -1,14 +1,15 @@
 import 'dart:convert';
 import 'dart:io';
 import 'dart:ui' as ui;
+
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:greenplan/features/finance/finance_forms.dart';
+import 'package:greenplan/features/finance/finance_page.dart';
+import 'package:greenplan/features/finance/finance_store.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:smart_gebere/features/finance/finance_forms.dart';
-import 'package:smart_gebere/features/finance/finance_page.dart';
-import 'package:smart_gebere/features/finance/finance_store.dart';
 
 void main() {
   testWidgets('all five finance screens render with populated records',

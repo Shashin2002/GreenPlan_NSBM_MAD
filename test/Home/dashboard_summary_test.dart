@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:smart_gebere/Home/dashboard_summary.dart';
+import 'package:greenplan/Home/dashboard_summary.dart';
 
 void main() {
   group('DashboardSummary.fromFarmerData', () {

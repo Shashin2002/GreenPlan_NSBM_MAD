@@ -1,10 +1,10 @@
 import 'package:fake_cloud_firestore/fake_cloud_firestore.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:greenplan/features/farming_calendar/farming_activity.dart';
+import 'package:greenplan/features/farming_calendar/farming_calendar_gateway.dart';
+import 'package:greenplan/features/harvest/data/harvest_models.dart';
+import 'package:greenplan/features/harvest/data/harvest_repository.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:smart_gebere/features/farming_calendar/farming_activity.dart';
-import 'package:smart_gebere/features/farming_calendar/farming_calendar_gateway.dart';
-import 'package:smart_gebere/features/harvest/data/harvest_models.dart';
-import 'package:smart_gebere/features/harvest/data/harvest_repository.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();

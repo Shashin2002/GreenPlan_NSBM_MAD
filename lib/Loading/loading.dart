@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:smart_gebere/l10n/app_localizations.dart';
+import 'package:greenplan/l10n/app_localizations.dart';
 
 //This is loading page
 class LoadingPage extends StatelessWidget {

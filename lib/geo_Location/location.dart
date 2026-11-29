@@ -4,8 +4,8 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:google_generative_ai/google_generative_ai.dart';
+import 'package:greenplan/settings/ai_language.dart';
 import 'package:http/http.dart' as http;
-import 'package:smart_gebere/settings/ai_language.dart';
 
 class LocationService {
   GenerativeModel? _model;

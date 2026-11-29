@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:smart_gebere/features/chamoth/presentation/widgets/green_plan_auth_ui.dart';
-import 'package:smart_gebere/l10n/app_localizations.dart';
+import 'package:greenplan/features/chamoth/presentation/widgets/green_plan_auth_ui.dart';
+import 'package:greenplan/l10n/app_localizations.dart';
 
 /// Shown only after the existing email or phone verification flow completes.
 class AccountCreatedPage extends StatelessWidget {

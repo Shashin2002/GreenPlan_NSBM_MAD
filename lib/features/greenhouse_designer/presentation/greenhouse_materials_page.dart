@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:smart_gebere/features/greenhouse_designer/domain/greenhouse_estimates.dart';
-import 'package:smart_gebere/features/greenhouse_designer/domain/greenhouse_plan.dart';
-import 'package:smart_gebere/l10n/app_localizations.dart';
+import 'package:greenplan/features/greenhouse_designer/domain/greenhouse_estimates.dart';
+import 'package:greenplan/features/greenhouse_designer/domain/greenhouse_plan.dart';
+import 'package:greenplan/l10n/app_localizations.dart';
 
 import 'designer_style.dart';
 

@@ -4,10 +4,10 @@ import 'dart:typed_data';
 
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:greenplan/features/personal_profile/cloudinary_profile_photo_repository.dart';
+import 'package:greenplan/features/personal_profile/personal_profile.dart';
+import 'package:greenplan/features/personal_profile/profile_photo.dart';
 import 'package:http/http.dart' as http;
-import 'package:smart_gebere/features/personal_profile/cloudinary_profile_photo_repository.dart';
-import 'package:smart_gebere/features/personal_profile/personal_profile.dart';
-import 'package:smart_gebere/features/personal_profile/profile_photo.dart';
 
 class FakeFirebaseAuth extends Fake implements FirebaseAuth {}
 

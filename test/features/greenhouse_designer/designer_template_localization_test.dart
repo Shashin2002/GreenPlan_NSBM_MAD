@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:smart_gebere/features/greenhouse_designer/presentation/designer_entry_pages.dart';
-import 'package:smart_gebere/features/greenhouse_designer/presentation/greenhouse_setup_page.dart';
-import 'package:smart_gebere/l10n/app_localizations.dart';
+import 'package:greenplan/features/greenhouse_designer/presentation/designer_entry_pages.dart';
+import 'package:greenplan/features/greenhouse_designer/presentation/greenhouse_setup_page.dart';
+import 'package:greenplan/l10n/app_localizations.dart';
 
 void main() {
   testWidgets('Sinhala template filters keep crop keys and return a crop draft',

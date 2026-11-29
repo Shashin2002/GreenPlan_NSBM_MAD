@@ -1,17 +1,17 @@
 // GreenPlan startup routing and optional welcome experience.
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:greenplan/auth/login/login.dart';
+import 'package:greenplan/auth/signup/sign_up.dart';
+import 'package:greenplan/features/chamoth/presentation/widgets/green_plan_auth_scaffold.dart';
+import 'package:greenplan/features/chamoth/presentation/widgets/green_plan_auth_ui.dart';
+import 'package:greenplan/features/chamoth/presentation/widgets/green_plan_benefit_card.dart';
+import 'package:greenplan/features/chamoth/presentation/widgets/green_plan_logo.dart';
+import 'package:greenplan/features/chamoth/presentation/widgets/green_plan_primary_button.dart';
+import 'package:greenplan/l10n/app_localizations.dart';
+import 'package:greenplan/onboarding/onboarding_page.dart';
+import 'package:greenplan/settings/app_settings.dart';
 import 'package:provider/provider.dart';
-import 'package:smart_gebere/auth/login/login.dart';
-import 'package:smart_gebere/auth/signup/sign_up.dart';
-import 'package:smart_gebere/features/chamoth/presentation/widgets/green_plan_auth_scaffold.dart';
-import 'package:smart_gebere/features/chamoth/presentation/widgets/green_plan_auth_ui.dart';
-import 'package:smart_gebere/features/chamoth/presentation/widgets/green_plan_benefit_card.dart';
-import 'package:smart_gebere/features/chamoth/presentation/widgets/green_plan_logo.dart';
-import 'package:smart_gebere/features/chamoth/presentation/widgets/green_plan_primary_button.dart';
-import 'package:smart_gebere/l10n/app_localizations.dart';
-import 'package:smart_gebere/onboarding/onboarding_page.dart';
-import 'package:smart_gebere/settings/app_settings.dart';
 
 /// A short, functional startup screen. Firebase and locale setup are completed
 /// before this widget is built; this screen starts the onboarding route.

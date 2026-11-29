@@ -4,11 +4,11 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:smart_gebere/auth/login/forgot_password_page.dart';
-import 'package:smart_gebere/auth/login/login.dart';
-import 'package:smart_gebere/l10n/app_localizations.dart';
-import 'package:smart_gebere/splash/splash_screen.dart';
-import 'package:smart_gebere/stream/stream_provider.dart';
+import 'package:greenplan/auth/login/forgot_password_page.dart';
+import 'package:greenplan/auth/login/login.dart';
+import 'package:greenplan/l10n/app_localizations.dart';
+import 'package:greenplan/splash/splash_screen.dart';
+import 'package:greenplan/stream/stream_provider.dart';
 
 Widget buildSubject({
   required Future<void> Function(String) sendResetEmail,

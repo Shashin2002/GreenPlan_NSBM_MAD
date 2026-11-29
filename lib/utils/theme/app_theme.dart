@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:smart_gebere/utils/theme/popup_theme.dart';
+import 'package:greenplan/utils/theme/popup_theme.dart';
 
 class TAppTheme {
   static final ThemeData lightTheme = GreenPlanPopupTheme.apply(

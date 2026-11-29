@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:smart_gebere/core/widgets/green_plan_profile_menu.dart';
-import 'package:smart_gebere/features/personal_profile/profile_photo.dart';
-import 'package:smart_gebere/l10n/app_localizations.dart';
+import 'package:greenplan/core/widgets/green_plan_profile_menu.dart';
+import 'package:greenplan/features/personal_profile/profile_photo.dart';
+import 'package:greenplan/l10n/app_localizations.dart';
 
 const dashboardGreen = Color(0xFF17831E);
 // Keep the dashboard and bottom navigation aligned on large displays while

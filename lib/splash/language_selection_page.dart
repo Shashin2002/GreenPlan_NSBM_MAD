@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:greenplan/auth/login/login.dart';
+import 'package:greenplan/features/chamoth/presentation/widgets/green_plan_auth_scaffold.dart';
+import 'package:greenplan/features/chamoth/presentation/widgets/green_plan_auth_ui.dart';
+import 'package:greenplan/l10n/app_localizations.dart';
+import 'package:greenplan/settings/app_settings.dart';
 import 'package:provider/provider.dart';
-import 'package:smart_gebere/auth/login/login.dart';
-import 'package:smart_gebere/features/chamoth/presentation/widgets/green_plan_auth_scaffold.dart';
-import 'package:smart_gebere/features/chamoth/presentation/widgets/green_plan_auth_ui.dart';
-import 'package:smart_gebere/l10n/app_localizations.dart';
-import 'package:smart_gebere/settings/app_settings.dart';
 
 /// Lets a first-time grower explicitly choose the interface language.
 class LanguageSelectionPage extends StatelessWidget {

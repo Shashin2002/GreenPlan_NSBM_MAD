@@ -2,10 +2,10 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:smart_gebere/auth/signup/registration_readiness.dart';
-import 'package:smart_gebere/l10n/app_localizations.dart';
-import 'package:smart_gebere/l10n/fallback_localizations.dart';
-import 'package:smart_gebere/stream/stream_provider.dart';
+import 'package:greenplan/auth/signup/registration_readiness.dart';
+import 'package:greenplan/l10n/app_localizations.dart';
+import 'package:greenplan/l10n/fallback_localizations.dart';
+import 'package:greenplan/stream/stream_provider.dart';
 
 void main() {
   Widget buildGate(

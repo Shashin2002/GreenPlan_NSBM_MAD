@@ -1,8 +1,8 @@
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
-import 'package:smart_gebere/auth/login/login.dart';
-import 'package:smart_gebere/l10n/app_localizations.dart';
-import 'package:smart_gebere/utils/theme/popup_theme.dart';
+import 'package:greenplan/auth/login/login.dart';
+import 'package:greenplan/l10n/app_localizations.dart';
+import 'package:greenplan/utils/theme/popup_theme.dart';
 
 class SettingsChangePasswordDialog extends StatefulWidget {
   const SettingsChangePasswordDialog({

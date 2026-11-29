@@ -4,8 +4,8 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:smart_gebere/Home/home_dashboard_repository.dart';
-import 'package:smart_gebere/l10n/app_localizations.dart';
+import 'package:greenplan/Home/home_dashboard_repository.dart';
+import 'package:greenplan/l10n/app_localizations.dart';
 
 class SlideableExpectedEvents extends StatefulWidget {
   const SlideableExpectedEvents({

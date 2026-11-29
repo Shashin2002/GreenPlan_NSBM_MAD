@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:smart_gebere/settings/ai_language.dart';
-import 'package:smart_gebere/settings/locale_store.dart';
+import 'package:greenplan/settings/ai_language.dart';
+import 'package:greenplan/settings/locale_store.dart';
 
 Locale _localeFor(String? code) {
   final normalized = normalizeLocaleCode(code);

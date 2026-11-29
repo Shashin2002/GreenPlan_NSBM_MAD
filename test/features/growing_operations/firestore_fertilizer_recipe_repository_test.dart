@@ -4,11 +4,11 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:fake_cloud_firestore/fake_cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:greenplan/features/growing_operations/data/firestore_fertilizer_recipe_repository.dart';
+import 'package:greenplan/features/growing_operations/domain/fertilizer_mix_calculation.dart';
+import 'package:greenplan/features/growing_operations/domain/fertilizer_recipe.dart';
+import 'package:greenplan/features/growing_operations/domain/fertilizer_recipe_repository.dart';
 import 'package:mocktail/mocktail.dart';
-import 'package:smart_gebere/features/growing_operations/data/firestore_fertilizer_recipe_repository.dart';
-import 'package:smart_gebere/features/growing_operations/domain/fertilizer_mix_calculation.dart';
-import 'package:smart_gebere/features/growing_operations/domain/fertilizer_recipe.dart';
-import 'package:smart_gebere/features/growing_operations/domain/fertilizer_recipe_repository.dart';
 
 class _Auth extends Mock implements FirebaseAuth {}
 

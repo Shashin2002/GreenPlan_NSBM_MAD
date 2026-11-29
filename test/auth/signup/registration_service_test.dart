@@ -1,8 +1,8 @@
 import 'package:fake_cloud_firestore/fake_cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:smart_gebere/auth/signup/registration_readiness.dart';
-import 'package:smart_gebere/auth/signup/registration_service.dart';
+import 'package:greenplan/auth/signup/registration_readiness.dart';
+import 'package:greenplan/auth/signup/registration_service.dart';
 
 class TestUser extends Fake implements User {
   bool failDisplayName = true;

@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:smart_gebere/settings/settings_card.dart';
+import 'package:greenplan/settings/settings_card.dart';
 
 void main() {
   testWidgets('keeps ListTile ink on the rounded white card surface',

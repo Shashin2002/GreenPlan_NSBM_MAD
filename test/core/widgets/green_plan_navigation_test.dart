@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:smart_gebere/core/widgets/green_plan_navigation.dart';
+import 'package:greenplan/core/widgets/green_plan_navigation.dart';
 
 void main() {
   testWidgets('compact web sidebar keeps all five destinations selectable',

@@ -4,11 +4,11 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:smart_gebere/Home/cropdetailpage.dart';
-import 'package:smart_gebere/Home/home_dashboard_repository.dart';
-import 'package:smart_gebere/Home/widgets/dashboard_crop_overview.dart';
-import 'package:smart_gebere/l10n/app_localizations.dart';
-import 'package:smart_gebere/task_management/descrition.dart';
+import 'package:greenplan/Home/cropdetailpage.dart';
+import 'package:greenplan/Home/home_dashboard_repository.dart';
+import 'package:greenplan/Home/widgets/dashboard_crop_overview.dart';
+import 'package:greenplan/l10n/app_localizations.dart';
+import 'package:greenplan/task_management/descrition.dart';
 
 class SlideableCreatedTasks extends StatefulWidget {
   const SlideableCreatedTasks({

@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:smart_gebere/features/farming_calendar/farming_activity.dart';
+import 'package:greenplan/features/farming_calendar/farming_activity.dart';
 
 void main() {
   test('Sunday-first calendars calculate leap years and full week grids', () {

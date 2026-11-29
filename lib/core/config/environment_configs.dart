@@ -1,5 +1,5 @@
-import 'package:smart_gebere/core/config/app_environment.dart';
-import 'package:smart_gebere/firebase_options.dart';
+import 'package:greenplan/core/config/app_environment.dart';
+import 'package:greenplan/firebase_options.dart';
 
 EnvironmentConfig productionEnvironmentConfig() => EnvironmentConfig(
       environment: AppEnvironment.production,

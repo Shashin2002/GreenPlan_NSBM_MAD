@@ -1,6 +1,6 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
-import 'package:smart_gebere/core/models/farm_record.dart';
-import 'package:smart_gebere/core/services/offline_storage.dart';
+import 'package:greenplan/core/models/farm_record.dart';
+import 'package:greenplan/core/services/offline_storage.dart';
 
 /// Adapter for the pre-existing `farmers/{uid}/records` collection. It does
 /// not introduce another record store; greenhouse linkage is optional so all

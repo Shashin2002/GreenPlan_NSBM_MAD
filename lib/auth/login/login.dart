@@ -2,14 +2,14 @@
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:smart_gebere/auth/login/forgot_password_page.dart';
-import 'package:smart_gebere/auth/signup/sign_up.dart';
-import 'package:smart_gebere/core/services/offline_storage.dart';
-import 'package:smart_gebere/features/chamoth/presentation/widgets/green_plan_auth_scaffold.dart';
-import 'package:smart_gebere/features/chamoth/presentation/widgets/green_plan_auth_ui.dart';
-import 'package:smart_gebere/features/chamoth/presentation/widgets/green_plan_primary_button.dart';
-import 'package:smart_gebere/l10n/app_localizations.dart';
-import 'package:smart_gebere/splash/language_selection_page.dart';
+import 'package:greenplan/auth/login/forgot_password_page.dart';
+import 'package:greenplan/auth/signup/sign_up.dart';
+import 'package:greenplan/core/services/offline_storage.dart';
+import 'package:greenplan/features/chamoth/presentation/widgets/green_plan_auth_scaffold.dart';
+import 'package:greenplan/features/chamoth/presentation/widgets/green_plan_auth_ui.dart';
+import 'package:greenplan/features/chamoth/presentation/widgets/green_plan_primary_button.dart';
+import 'package:greenplan/l10n/app_localizations.dart';
+import 'package:greenplan/splash/language_selection_page.dart';
 
 abstract interface class LoginAuthGateway {
   Future<void> signIn({required String email, required String password});

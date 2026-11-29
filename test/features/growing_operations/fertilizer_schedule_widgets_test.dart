@@ -1,10 +1,10 @@
-import 'package:smart_gebere/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:smart_gebere/features/growing_operations/domain/fertilizer_feeding_entry.dart';
-import 'package:smart_gebere/features/growing_operations/domain/fertilizer_mix_calculation.dart';
-import 'package:smart_gebere/features/growing_operations/domain/fertilizer_recipe.dart';
-import 'package:smart_gebere/features/growing_operations/presentation/fertilizer_schedule_widgets.dart';
+import 'package:greenplan/features/growing_operations/domain/fertilizer_feeding_entry.dart';
+import 'package:greenplan/features/growing_operations/domain/fertilizer_mix_calculation.dart';
+import 'package:greenplan/features/growing_operations/domain/fertilizer_recipe.dart';
+import 'package:greenplan/features/growing_operations/presentation/fertilizer_schedule_widgets.dart';
+import 'package:greenplan/l10n/app_localizations.dart';
 
 void main() {
   FertilizerMixCalculation calculate(int plants, double water, double tank) =>

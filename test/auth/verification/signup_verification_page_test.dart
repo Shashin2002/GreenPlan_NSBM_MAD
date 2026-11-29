@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:smart_gebere/auth/signup/account_created_page.dart';
-import 'package:smart_gebere/auth/verification/signup_verification_page.dart';
-import 'package:smart_gebere/l10n/app_localizations.dart';
+import 'package:greenplan/auth/signup/account_created_page.dart';
+import 'package:greenplan/auth/verification/signup_verification_page.dart';
+import 'package:greenplan/l10n/app_localizations.dart';
 
 class FakeVerificationGateway implements SignupVerificationGateway {
   FakeVerificationGateway({this.verified = false, this.failSend = false});

@@ -2,10 +2,10 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:smart_gebere/Home/created_task.dart';
-import 'package:smart_gebere/Home/expected_event.dart';
-import 'package:smart_gebere/Home/home_dashboard_repository.dart';
-import 'package:smart_gebere/l10n/app_localizations.dart';
+import 'package:greenplan/Home/created_task.dart';
+import 'package:greenplan/Home/expected_event.dart';
+import 'package:greenplan/Home/home_dashboard_repository.dart';
+import 'package:greenplan/l10n/app_localizations.dart';
 
 class _DashboardSource implements HomeDashboardDataSource {
   final List<String> createdRequests = [];

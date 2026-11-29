@@ -42,7 +42,7 @@ and no Figma source was accessed; this audit does not claim otherwise.
 | `lib/utils/link.dart` | No source or test use found | Contains an obsolete `chewata` Realtime Database URL | Delete after approval. |
 | `photo_1_2025-02-11_21-45-30.jpg` | No source, test, docs, or declared-asset reference | Screenshot of the legacy disease-detection UI, not a raw sample image | Delete after approval. |
 | `photo_2_2025-02-11_21-45-30.jpg` | No source, test, docs, or declared-asset reference | Screenshot of legacy account creation | Delete after approval. |
-| `photo_3_2025-02-11_21-45-30.jpg` | No source, test, docs, or declared-asset reference | Screenshot of Ethiopian open-field recommendation UI | Delete after approval. |
+| `photo_3_2025-02-11_21-45-30.jpg` | No source, test, docs, or declared-asset reference | Screenshot of a legacy open-field recommendation UI | Delete after approval. |
 | `photo_4_2025-02-11_21-45-30.jpg` | No source, test, docs, or declared-asset reference | Screenshot of an old task/dashboard UI | Delete after approval. |
 | `photo_7_2025-02-11_21-45-30.jpg` | No source, test, docs, or declared-asset reference | Screenshot of legacy open-field onboarding | Delete after approval. |
 
@@ -100,7 +100,7 @@ localized strings, settings, AI prompt language selection, units, geography,
 and validation. No translations were invented and no localization framework or
 files were removed during this audit.
 
-There is additional Ethiopia-specific operational content in the AI adviser,
+There is additional non-Sri Lankan, region-specific operational content in the AI adviser,
 weather advice, market prices, yield prediction, farm profile, knowledge base,
 phone validation, and documentation. This is functional/product content, not a
 safe string-only cleanup; it requires a reviewed GreenPlan domain migration.
@@ -108,7 +108,7 @@ safe string-only cleanup; it requires a reviewed GreenPlan domain migration.
 ## Documentation review
 
 `README.md`, `CHANGELOG.md`, `CONTRIBUTING.md`, `test.md`, and several older
-documents under `docs/` still describe Smart Gebere, Ethiopian farming,
+documents under `docs/` still describe legacy branding, earlier regional farming content,
 Amharic/Oromo support, or obsolete example repository URLs. They should be
 rewritten or archived in a separate documentation pass after GreenPlan product
 copy and support/contact details are approved. Existing Phase 1 GreenPlan
@@ -172,7 +172,7 @@ the residual warnings and information-level lint backlog.
 
 ## Approved and performed changes
 
-- Updated limited English/display metadata from Smart Gebere to GreenPlan.
+- Updated limited English/display metadata from the legacy name to GreenPlan.
 - Updated `.github/workflows/ci.yml` to validation-only CI.
 - Added this audit report.
 - Deleted the five approved legacy Chewata utility files.

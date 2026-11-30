@@ -10,14 +10,14 @@ import 'package:flutter/services.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:flutter_markdown/flutter_markdown.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:greenplan/core/models/detection_history.dart';
+import 'package:greenplan/core/services/disease_analysis_service.dart';
+import 'package:greenplan/core/services/private_cache_session.dart';
+import 'package:greenplan/features/ai_doctor/disease_history_repository.dart';
+import 'package:greenplan/l10n/app_localizations.dart';
+import 'package:greenplan/settings/ai_language.dart';
+import 'package:greenplan/utils/theme/popup_theme.dart';
 import 'package:image_picker/image_picker.dart';
-import 'package:smart_gebere/core/models/detection_history.dart';
-import 'package:smart_gebere/core/services/disease_analysis_service.dart';
-import 'package:smart_gebere/core/services/private_cache_session.dart';
-import 'package:smart_gebere/features/ai_doctor/disease_history_repository.dart';
-import 'package:smart_gebere/l10n/app_localizations.dart';
-import 'package:smart_gebere/settings/ai_language.dart';
-import 'package:smart_gebere/utils/theme/popup_theme.dart';
 
 class ImageAnalyzer extends StatefulWidget {
   const ImageAnalyzer({

@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:smart_gebere/Home/widgets/home_feature_sections.dart';
-import 'package:smart_gebere/Home/widgets/reference_dashboard.dart';
-import 'package:smart_gebere/l10n/app_localizations.dart';
+import 'package:greenplan/Home/widgets/home_feature_sections.dart';
+import 'package:greenplan/Home/widgets/reference_dashboard.dart';
+import 'package:greenplan/l10n/app_localizations.dart';
 
 void main() {
   for (final width in [320.0, 360.0, 390.0, 430.0, 768.0, 1024.0, 1440.0]) {

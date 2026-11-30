@@ -1,12 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:greenplan/auth/login/login.dart';
+import 'package:greenplan/l10n/app_localizations.dart';
+import 'package:greenplan/onboarding/onboarding_page.dart';
+import 'package:greenplan/settings/app_settings.dart';
+import 'package:greenplan/splash/language_selection_page.dart';
+import 'package:greenplan/splash/splash_screen.dart';
 import 'package:provider/provider.dart';
-import 'package:smart_gebere/auth/login/login.dart';
-import 'package:smart_gebere/l10n/app_localizations.dart';
-import 'package:smart_gebere/onboarding/onboarding_page.dart';
-import 'package:smart_gebere/settings/app_settings.dart';
-import 'package:smart_gebere/splash/language_selection_page.dart';
-import 'package:smart_gebere/splash/splash_screen.dart';
 
 class _EmptyLoginEmailStore implements LoginEmailStore {
   @override

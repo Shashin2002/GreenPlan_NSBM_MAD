@@ -4,14 +4,14 @@ import 'dart:typed_data';
 import 'package:country_picker/country_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:greenplan/features/chamoth/presentation/widgets/green_plan_auth_scaffold.dart';
+import 'package:greenplan/features/personal_profile/cloudinary_profile_photo_repository.dart';
+import 'package:greenplan/features/personal_profile/personal_profile.dart';
+import 'package:greenplan/features/personal_profile/profile_photo.dart';
+import 'package:greenplan/features/phone/country_phone.dart';
+import 'package:greenplan/l10n/app_localizations.dart';
+import 'package:greenplan/l10n/localized_text.dart';
 import 'package:image_picker/image_picker.dart';
-import 'package:smart_gebere/features/chamoth/presentation/widgets/green_plan_auth_scaffold.dart';
-import 'package:smart_gebere/features/personal_profile/cloudinary_profile_photo_repository.dart';
-import 'package:smart_gebere/features/personal_profile/personal_profile.dart';
-import 'package:smart_gebere/features/personal_profile/profile_photo.dart';
-import 'package:smart_gebere/features/phone/country_phone.dart';
-import 'package:smart_gebere/l10n/app_localizations.dart';
-import 'package:smart_gebere/l10n/localized_text.dart';
 
 Stream<T> _withInitialTimeout<T>(
   Stream<T> source,

@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:smart_gebere/features/harvest/data/harvest_models.dart';
-import 'package:smart_gebere/features/harvest/data/harvest_repository.dart';
-import 'package:smart_gebere/l10n/app_localizations.dart';
+import 'package:greenplan/features/harvest/data/harvest_models.dart';
+import 'package:greenplan/features/harvest/data/harvest_repository.dart';
+import 'package:greenplan/l10n/app_localizations.dart';
 
 /// Uses the existing harvest repository and never substitutes sample yield.
 class DashboardYieldSummary extends StatefulWidget {

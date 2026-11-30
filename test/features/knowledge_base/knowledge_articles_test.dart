@@ -2,13 +2,13 @@ import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_markdown/flutter_markdown.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:greenplan/core/models/knowledge_article.dart';
+import 'package:greenplan/core/services/connectivity_service.dart';
+import 'package:greenplan/features/knowledge_base/data/sri_lanka_knowledge_articles.dart';
+import 'package:greenplan/features/knowledge_base/knowledge_base_page.dart';
+import 'package:greenplan/l10n/app_localizations.dart';
+import 'package:greenplan/settings/app_settings.dart';
 import 'package:provider/provider.dart';
-import 'package:smart_gebere/core/models/knowledge_article.dart';
-import 'package:smart_gebere/core/services/connectivity_service.dart';
-import 'package:smart_gebere/features/knowledge_base/data/sri_lanka_knowledge_articles.dart';
-import 'package:smart_gebere/features/knowledge_base/knowledge_base_page.dart';
-import 'package:smart_gebere/l10n/app_localizations.dart';
-import 'package:smart_gebere/settings/app_settings.dart';
 
 void main() {
   final builtIns = SriLankaKnowledgeArticles.all;

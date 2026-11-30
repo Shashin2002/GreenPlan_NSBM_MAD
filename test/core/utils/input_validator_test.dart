@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:smart_gebere/core/utils/input_validator.dart';
+import 'package:greenplan/core/utils/input_validator.dart';
 
 void main() {
   late InputValidator validator;

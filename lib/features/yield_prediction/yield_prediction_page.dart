@@ -2,9 +2,9 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:smart_gebere/l10n/app_localizations.dart';
-import 'package:smart_gebere/features/greenhouse_designer/data/greenhouse_plan_repository.dart';
-import 'package:smart_gebere/features/greenhouse_designer/domain/greenhouse_plan.dart';
+import 'package:greenplan/features/greenhouse_designer/data/greenhouse_plan_repository.dart';
+import 'package:greenplan/features/greenhouse_designer/domain/greenhouse_plan.dart';
+import 'package:greenplan/l10n/app_localizations.dart';
 
 import 'data/yield_prediction_service.dart';
 import 'domain/yield_prediction_models.dart';

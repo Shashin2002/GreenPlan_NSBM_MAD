@@ -1,6 +1,6 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
-import 'package:smart_gebere/l10n/app_localizations.dart';
+import 'package:greenplan/l10n/app_localizations.dart';
 
 /// Counts only recorded task completions; elapsed time is not completion.
 class DashboardCropProgress {

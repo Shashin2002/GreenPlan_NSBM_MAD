@@ -1,7 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:smart_gebere/features/growing_operations/domain/fertilizer_feeding_entry.dart';
-import 'package:smart_gebere/features/growing_operations/domain/fertilizer_mix_calculation.dart';
-import 'package:smart_gebere/features/growing_operations/domain/fertilizer_recipe.dart';
+import 'package:greenplan/features/growing_operations/domain/fertilizer_feeding_entry.dart';
+import 'package:greenplan/features/growing_operations/domain/fertilizer_mix_calculation.dart';
+import 'package:greenplan/features/growing_operations/domain/fertilizer_recipe.dart';
 
 void main() {
   FertilizerFeedingEntry entry(

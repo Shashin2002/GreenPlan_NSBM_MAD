@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:smart_gebere/features/growing_operations/domain/fertilizer_growth_stage.dart';
-import 'package:smart_gebere/features/growing_operations/domain/fertilizer_schedule_repository.dart';
-import 'package:smart_gebere/features/growing_operations/presentation/fertilizer_growth_stage_panel.dart';
-import 'package:smart_gebere/l10n/app_localizations.dart';
+import 'package:greenplan/features/growing_operations/domain/fertilizer_growth_stage.dart';
+import 'package:greenplan/features/growing_operations/domain/fertilizer_schedule_repository.dart';
+import 'package:greenplan/features/growing_operations/presentation/fertilizer_growth_stage_panel.dart';
+import 'package:greenplan/l10n/app_localizations.dart';
 
 Widget _localizedApp(Widget child, {Locale locale = const Locale('en')}) =>
     MaterialApp(

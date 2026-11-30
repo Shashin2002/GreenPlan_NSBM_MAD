@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:smart_gebere/Home/home_dashboard_repository.dart';
+import 'package:greenplan/Home/home_dashboard_repository.dart';
 
 void main() {
   group('HomeDashboardRepository projections', () {

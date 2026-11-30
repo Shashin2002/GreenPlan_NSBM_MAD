@@ -4,13 +4,13 @@ import 'dart:io';
 
 import 'package:fake_cloud_firestore/fake_cloud_firestore.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:greenplan/core/services/connectivity_service.dart';
+import 'package:greenplan/core/services/offline_storage.dart';
+import 'package:greenplan/core/services/private_cache_session.dart';
+import 'package:greenplan/features/ai_doctor/disease_history_repository.dart';
+import 'package:greenplan/features/farm_profile/farm_profile_repository.dart';
 import 'package:hive/hive.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:smart_gebere/core/services/connectivity_service.dart';
-import 'package:smart_gebere/core/services/offline_storage.dart';
-import 'package:smart_gebere/core/services/private_cache_session.dart';
-import 'package:smart_gebere/features/ai_doctor/disease_history_repository.dart';
-import 'package:smart_gebere/features/farm_profile/farm_profile_repository.dart';
 
 import 'private_cache_test_support.dart';
 

@@ -3,11 +3,11 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:smart_gebere/features/growing_operations/domain/fertilizer_mix_calculation.dart';
-import 'package:smart_gebere/features/growing_operations/domain/fertilizer_recipe.dart';
-import 'package:smart_gebere/features/growing_operations/domain/fertilizer_recipe_repository.dart';
-import 'package:smart_gebere/features/growing_operations/presentation/saved_fertilizer_recipes_page.dart';
-import 'package:smart_gebere/l10n/app_localizations.dart';
+import 'package:greenplan/features/growing_operations/domain/fertilizer_mix_calculation.dart';
+import 'package:greenplan/features/growing_operations/domain/fertilizer_recipe.dart';
+import 'package:greenplan/features/growing_operations/domain/fertilizer_recipe_repository.dart';
+import 'package:greenplan/features/growing_operations/presentation/saved_fertilizer_recipes_page.dart';
+import 'package:greenplan/l10n/app_localizations.dart';
 
 class _Library implements FertilizerRecipeLibrary {
   @override

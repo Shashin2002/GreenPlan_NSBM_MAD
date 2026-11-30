@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:greenplan/l10n/app_localizations.dart';
 import 'package:intl/intl.dart';
-import 'package:smart_gebere/l10n/app_localizations.dart';
 
 import 'data/harvest_models.dart';
 import 'data/harvest_prediction_engine.dart';

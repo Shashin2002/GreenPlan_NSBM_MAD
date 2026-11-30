@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:smart_gebere/Disease_page/disease_detection.dart';
-import 'package:smart_gebere/l10n/app_localizations.dart';
-import 'package:smart_gebere/task_management/descrition.dart';
+import 'package:greenplan/Disease_page/disease_detection.dart';
+import 'package:greenplan/l10n/app_localizations.dart';
+import 'package:greenplan/task_management/descrition.dart';
 
 class TaskCreationSection extends StatelessWidget {
   const TaskCreationSection({super.key});

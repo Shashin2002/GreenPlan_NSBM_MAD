@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
-import 'package:smart_gebere/features/crop_recommendation/crop_recommendation_page.dart';
-import 'package:smart_gebere/features/harvest/data/harvest_models.dart';
-import 'package:smart_gebere/features/harvest/data/harvest_repository.dart';
-import 'package:smart_gebere/l10n/app_localizations.dart';
+import 'package:greenplan/features/crop_recommendation/crop_recommendation_page.dart';
+import 'package:greenplan/features/harvest/data/harvest_models.dart';
+import 'package:greenplan/features/harvest/data/harvest_repository.dart';
+import 'package:greenplan/l10n/app_localizations.dart';
 
 class CropLibraryPage extends StatefulWidget {
   const CropLibraryPage({

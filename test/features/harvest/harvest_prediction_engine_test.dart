@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:smart_gebere/features/harvest/data/harvest_models.dart';
-import 'package:smart_gebere/features/harvest/data/harvest_prediction_engine.dart';
+import 'package:greenplan/features/harvest/data/harvest_models.dart';
+import 'package:greenplan/features/harvest/data/harvest_prediction_engine.dart';
 
 void main() {
   Harvest record(String id, int day, double weight, {String plot = 'North'}) =>

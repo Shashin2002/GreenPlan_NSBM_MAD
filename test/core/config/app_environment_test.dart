@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:smart_gebere/core/config/app_environment.dart';
-import 'package:smart_gebere/core/config/environment_configs.dart';
+import 'package:greenplan/core/config/app_environment.dart';
+import 'package:greenplan/core/config/environment_configs.dart';
 
 FirebaseEnvironmentConfig firebase({String projectId = 'greenplan-dev'}) =>
     FirebaseEnvironmentConfig(

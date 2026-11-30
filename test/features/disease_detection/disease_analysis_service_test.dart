@@ -2,9 +2,9 @@ import 'dart:convert';
 import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:greenplan/core/services/disease_analysis_service.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
-import 'package:smart_gebere/core/services/disease_analysis_service.dart';
 
 final png = Uint8List.fromList([137, 80, 78, 71, 13, 10, 26, 10]);
 http.Response analysisResponse(String text) => http.Response(

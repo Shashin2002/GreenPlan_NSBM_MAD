@@ -10,11 +10,11 @@ import '../../core/services/connectivity_service.dart';
 import '../../core/services/private_cache_session.dart';
 import '../../core/widgets/private_cache_boundary.dart';
 import '../../l10n/app_localizations.dart';
-import '../harvest/data/harvest_models.dart';
-import '../harvest/data/harvest_repository.dart';
 import '../greenhouse_designer/data/greenhouse_plan_repository.dart';
 import '../greenhouse_designer/domain/greenhouse_plan.dart';
 import '../greenhouse_designer/presentation/my_greenhouses_page.dart';
+import '../harvest/data/harvest_models.dart';
+import '../harvest/data/harvest_repository.dart';
 import 'farm_profile_repository.dart';
 
 class FarmProfilePage extends StatelessWidget {

@@ -4,10 +4,10 @@ import 'package:fake_cloud_firestore/fake_cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:smart_gebere/features/greenhouse_designer/data/greenhouse_plan_repository.dart';
-import 'package:smart_gebere/features/greenhouse_designer/domain/greenhouse_plan.dart';
-import 'package:smart_gebere/features/greenhouse_designer/presentation/my_greenhouses_page.dart';
-import 'package:smart_gebere/l10n/app_localizations.dart';
+import 'package:greenplan/features/greenhouse_designer/data/greenhouse_plan_repository.dart';
+import 'package:greenplan/features/greenhouse_designer/domain/greenhouse_plan.dart';
+import 'package:greenplan/features/greenhouse_designer/presentation/my_greenhouses_page.dart';
+import 'package:greenplan/l10n/app_localizations.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();

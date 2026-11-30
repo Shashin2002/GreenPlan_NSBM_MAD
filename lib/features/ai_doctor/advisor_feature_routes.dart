@@ -1,21 +1,21 @@
 import 'package:flutter/material.dart';
-import 'package:smart_gebere/Disease_page/DiseaseDetection.dart' as disease;
-import 'package:smart_gebere/features/ai_doctor/widgets/advisor_welcome.dart';
-import 'package:smart_gebere/features/crop_library/crop_library_page.dart';
-import 'package:smart_gebere/features/crop_recommendation/crop_recommendation_page.dart';
-import 'package:smart_gebere/features/farm_profile/my_profile_page.dart';
-import 'package:smart_gebere/features/farm_records/farm_records_page.dart';
-import 'package:smart_gebere/features/field_mapping/field_mapping_page.dart';
-import 'package:smart_gebere/features/finance/finance_page.dart';
-import 'package:smart_gebere/features/greenhouse_designer/presentation/greenhouse_designer_module.dart';
-import 'package:smart_gebere/features/greenhouse_designer/presentation/my_greenhouses_page.dart';
-import 'package:smart_gebere/features/growing_operations/presentation/fertilizer_mix_calculator_page.dart';
-import 'package:smart_gebere/features/harvest/harvest_calendar_page.dart';
-import 'package:smart_gebere/features/harvest/log_harvest_page.dart';
-import 'package:smart_gebere/features/knowledge_base/knowledge_base_page.dart';
-import 'package:smart_gebere/features/market_prices/market_prices_page.dart';
-import 'package:smart_gebere/features/weather_advisor/weather_advisor_page.dart';
-import 'package:smart_gebere/features/yield_prediction/yield_prediction_page.dart';
+import 'package:greenplan/Disease_page/DiseaseDetection.dart' as disease;
+import 'package:greenplan/features/ai_doctor/widgets/advisor_welcome.dart';
+import 'package:greenplan/features/crop_library/crop_library_page.dart';
+import 'package:greenplan/features/crop_recommendation/crop_recommendation_page.dart';
+import 'package:greenplan/features/farm_profile/my_profile_page.dart';
+import 'package:greenplan/features/farm_records/farm_records_page.dart';
+import 'package:greenplan/features/field_mapping/field_mapping_page.dart';
+import 'package:greenplan/features/finance/finance_page.dart';
+import 'package:greenplan/features/greenhouse_designer/presentation/greenhouse_designer_module.dart';
+import 'package:greenplan/features/greenhouse_designer/presentation/my_greenhouses_page.dart';
+import 'package:greenplan/features/growing_operations/presentation/fertilizer_mix_calculator_page.dart';
+import 'package:greenplan/features/harvest/harvest_calendar_page.dart';
+import 'package:greenplan/features/harvest/log_harvest_page.dart';
+import 'package:greenplan/features/knowledge_base/knowledge_base_page.dart';
+import 'package:greenplan/features/market_prices/market_prices_page.dart';
+import 'package:greenplan/features/weather_advisor/weather_advisor_page.dart';
+import 'package:greenplan/features/yield_prediction/yield_prediction_page.dart';
 
 Widget? advisorFeaturePage(AdvisorTool tool, {String? ownerUid}) =>
     switch (tool) {

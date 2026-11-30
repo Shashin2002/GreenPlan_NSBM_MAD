@@ -3,17 +3,17 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:greenplan/core/config/app_environment.dart';
+import 'package:greenplan/core/config/environment_configs.dart';
+import 'package:greenplan/core/config/service_environment.dart';
+import 'package:greenplan/core/services/connectivity_service.dart';
+import 'package:greenplan/core/services/offline_storage.dart';
+import 'package:greenplan/l10n/app_localizations.dart';
+import 'package:greenplan/l10n/fallback_localizations.dart';
+import 'package:greenplan/settings/app_settings.dart';
+import 'package:greenplan/stream/stream_provider.dart';
+import 'package:greenplan/utils/theme/app_theme.dart';
 import 'package:provider/provider.dart';
-import 'package:smart_gebere/core/config/app_environment.dart';
-import 'package:smart_gebere/core/config/environment_configs.dart';
-import 'package:smart_gebere/core/config/service_environment.dart';
-import 'package:smart_gebere/core/services/connectivity_service.dart';
-import 'package:smart_gebere/core/services/offline_storage.dart';
-import 'package:smart_gebere/l10n/app_localizations.dart';
-import 'package:smart_gebere/l10n/fallback_localizations.dart';
-import 'package:smart_gebere/settings/app_settings.dart';
-import 'package:smart_gebere/stream/stream_provider.dart';
-import 'package:smart_gebere/utils/theme/app_theme.dart';
 
 Future<void> main() async {
   await initializeGreenPlan(productionEnvironmentConfig());

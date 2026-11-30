@@ -2,11 +2,11 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:smart_gebere/Home/weeklydetailpage.dart';
-import 'package:smart_gebere/features/growing_operations/data/firestore_fertilizer_schedule_repository.dart';
-import 'package:smart_gebere/features/growing_operations/presentation/fertilizer_schedule_page.dart';
-import 'package:smart_gebere/l10n/app_localizations.dart';
-import 'package:smart_gebere/utils/theme/popup_theme.dart';
+import 'package:greenplan/Home/weeklydetailpage.dart';
+import 'package:greenplan/features/growing_operations/data/firestore_fertilizer_schedule_repository.dart';
+import 'package:greenplan/features/growing_operations/presentation/fertilizer_schedule_page.dart';
+import 'package:greenplan/l10n/app_localizations.dart';
+import 'package:greenplan/utils/theme/popup_theme.dart';
 
 class CropDetailPage extends StatefulWidget {
   const CropDetailPage({required this.event, super.key});

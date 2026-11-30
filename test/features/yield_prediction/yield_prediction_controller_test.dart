@@ -1,9 +1,9 @@
 import 'dart:async';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:smart_gebere/features/yield_prediction/data/yield_prediction_service.dart';
-import 'package:smart_gebere/features/yield_prediction/domain/yield_prediction_models.dart';
-import 'package:smart_gebere/features/yield_prediction/presentation/yield_prediction_controller.dart';
+import 'package:greenplan/features/yield_prediction/data/yield_prediction_service.dart';
+import 'package:greenplan/features/yield_prediction/domain/yield_prediction_models.dart';
+import 'package:greenplan/features/yield_prediction/presentation/yield_prediction_controller.dart';
 
 class _FakeService implements YieldPredictionService {
   _FakeService(this.completer);

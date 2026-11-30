@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:smart_gebere/settings/settings_card.dart';
+import 'package:greenplan/settings/settings_card.dart';
 
 void main() {
   testWidgets('settings card provides Material for ListTile ink and color',

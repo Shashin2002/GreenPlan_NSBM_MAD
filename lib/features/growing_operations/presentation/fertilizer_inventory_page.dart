@@ -2,7 +2,7 @@ import 'dart:async';
 
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
-import 'package:smart_gebere/utils/theme/popup_theme.dart';
+import 'package:greenplan/utils/theme/popup_theme.dart';
 
 import '../../../l10n/app_localizations.dart';
 import '../domain/fertilizer_inventory.dart';

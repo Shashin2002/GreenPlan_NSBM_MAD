@@ -1,12 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:smart_gebere/features/growing_operations/domain/fertilizer_mix_calculation.dart';
-import 'package:smart_gebere/features/growing_operations/domain/fertilizer_recipe.dart';
-import 'package:smart_gebere/features/growing_operations/presentation/fertilizer_mix_calculator_page.dart';
-import 'package:smart_gebere/features/growing_operations/presentation/fertilizer_mix_checklist_page.dart';
-import 'package:smart_gebere/features/growing_operations/presentation/fertilizer_mixing_timer_page.dart';
-import 'package:smart_gebere/l10n/app_localizations.dart';
+import 'package:greenplan/features/growing_operations/domain/fertilizer_mix_calculation.dart';
+import 'package:greenplan/features/growing_operations/domain/fertilizer_recipe.dart';
+import 'package:greenplan/features/growing_operations/presentation/fertilizer_mix_calculator_page.dart';
+import 'package:greenplan/features/growing_operations/presentation/fertilizer_mix_checklist_page.dart';
+import 'package:greenplan/features/growing_operations/presentation/fertilizer_mixing_timer_page.dart';
+import 'package:greenplan/l10n/app_localizations.dart';
 
 Widget _app(
   Widget home, {

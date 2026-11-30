@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:smart_gebere/firebase_options.dart';
+import 'package:greenplan/firebase_options.dart';
 
 void main() {
   test('configures Android for the verified Firebase project and app', () {

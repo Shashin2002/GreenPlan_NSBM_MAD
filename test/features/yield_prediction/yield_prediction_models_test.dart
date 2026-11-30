@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:smart_gebere/features/yield_prediction/domain/yield_prediction_models.dart';
+import 'package:greenplan/features/yield_prediction/domain/yield_prediction_models.dart';
 
 void main() {
   group('LandArea', () {

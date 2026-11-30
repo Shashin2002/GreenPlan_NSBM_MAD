@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:smart_gebere/features/chamoth/presentation/widgets/green_plan_auth_ui.dart';
+import 'package:greenplan/features/chamoth/presentation/widgets/green_plan_auth_ui.dart';
 
 /// Choose the existing shared auth button or the modern GreenPlan solid button.
 enum GreenPlanPrimaryButtonVariant { authGradient, solidGreen }

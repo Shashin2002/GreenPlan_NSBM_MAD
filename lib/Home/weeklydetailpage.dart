@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:smart_gebere/geo_Location/wetherdata.dart';
-import 'package:smart_gebere/l10n/app_localizations.dart';
+import 'package:greenplan/geo_Location/wetherdata.dart';
+import 'package:greenplan/l10n/app_localizations.dart';
 
 class WeekDetailPage extends StatefulWidget {
   const WeekDetailPage({required this.week, super.key});

@@ -4,10 +4,10 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:smart_gebere/Loading/loading.dart';
-import 'package:smart_gebere/geo_Location/location.dart';
-import 'package:smart_gebere/l10n/app_localizations.dart';
-import 'package:smart_gebere/scheduling/schedule.dart';
+import 'package:greenplan/Loading/loading.dart';
+import 'package:greenplan/geo_Location/location.dart';
+import 'package:greenplan/l10n/app_localizations.dart';
+import 'package:greenplan/scheduling/schedule.dart';
 
 class CropListPage extends StatefulWidget {
   const CropListPage({super.key});

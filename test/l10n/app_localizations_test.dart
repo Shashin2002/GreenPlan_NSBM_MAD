@@ -4,9 +4,9 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:smart_gebere/l10n/app_localizations.dart';
-import 'package:smart_gebere/l10n/fallback_localizations.dart';
-import 'package:smart_gebere/onboarding/onboarding_page.dart';
+import 'package:greenplan/l10n/app_localizations.dart';
+import 'package:greenplan/l10n/fallback_localizations.dart';
+import 'package:greenplan/onboarding/onboarding_page.dart';
 
 void main() {
   test('all ARB source catalogs are valid JSON', () {

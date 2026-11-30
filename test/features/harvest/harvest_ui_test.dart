@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:smart_gebere/features/harvest/harvest_ui.dart';
+import 'package:greenplan/features/harvest/harvest_ui.dart';
 
 void main() {
   for (final values in <List<double>>[[], [0, 0]]) {

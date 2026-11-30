@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
-import 'package:smart_gebere/core/services/offline_storage.dart';
-import 'package:smart_gebere/core/services/private_cache_session.dart';
-import 'package:smart_gebere/core/services/weather_service.dart';
-import 'package:smart_gebere/l10n/app_localizations.dart';
+import 'package:greenplan/core/services/offline_storage.dart';
+import 'package:greenplan/core/services/private_cache_session.dart';
+import 'package:greenplan/core/services/weather_service.dart';
+import 'package:greenplan/l10n/app_localizations.dart';
 
 class CropRecommendationPage extends StatefulWidget {
   const CropRecommendationPage({super.key});
